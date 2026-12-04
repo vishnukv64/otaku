@@ -127,7 +127,7 @@ export function ReleaseCheckOverlay() {
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
       }`}
     >
-      <div className="flex items-center gap-3 px-4 py-3 bg-sheet border border-rule  max-w-sm">
+      <div className="flex max-w-sm items-center gap-3 border-2 border-rule-strong bg-paper px-4 py-3" role="status">
         {/* Spinner */}
         <div className="flex-shrink-0">
           <Loader2 className="w-5 h-5 text-cobalt animate-spin" />
@@ -136,7 +136,7 @@ export function ReleaseCheckOverlay() {
         {/* Content */}
         <div className="flex-1 min-w-0">
           {/* Progress indicator */}
-          <div className="flex items-center gap-2 text-xs text-ink-3 mb-0.5">
+          <div className="mb-0.5 flex items-center gap-2 font-display text-[13px] text-ink-2 italic">
             {progress.media_type === 'anime' ? (
               <Tv className="w-3 h-3" />
             ) : (
@@ -148,14 +148,14 @@ export function ReleaseCheckOverlay() {
           </div>
 
           {/* Media title */}
-          <p className="text-sm text-ink truncate">
+          <p className="truncate font-display text-[16px] font-semibold text-ink">
             {progress.media_title}
           </p>
 
           {/* Progress bar */}
-          <div className="mt-1.5 h-1 bg-hover rounded-full overflow-hidden">
+          <div className="mt-1.5 h-1 overflow-hidden bg-rule">
             <div
-              className="h-full bg-cobalt rounded-full transition-all duration-300"
+              className="h-full bg-cobalt transition-all duration-300"
               style={{
                 width: `${(progress.current_index / progress.total_count) * 100}%`,
               }}
@@ -169,8 +169,9 @@ export function ReleaseCheckOverlay() {
           <button
             onClick={handleStop}
             disabled={isStopping}
-            className="p-1.5  text-flag hover:text-flag hover:bg-flag/20 transition-colors disabled:opacity-50"
+            className="grid h-9 w-9 place-items-center text-flag hover:bg-hover disabled:opacity-50"
             title="Stop checking"
+            aria-label="Stop checking"
           >
             {isStopping ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -182,8 +183,9 @@ export function ReleaseCheckOverlay() {
           {/* Dismiss button - hides overlay but continues check */}
           <button
             onClick={handleDismiss}
-            className="p-1.5  text-ink-3 hover:text-ink hover:bg-hover transition-colors"
+            className="grid h-9 w-9 place-items-center text-ink-3 hover:bg-hover hover:text-ink"
             title="Dismiss (check continues in background)"
+            aria-label="Hide (check continues in background)"
           >
             <X className="w-4 h-4" />
           </button>
