@@ -1575,8 +1575,8 @@ function MediaDetailModalDesktop({
         <div className="py-20 px-8">
           <div className="max-w-md mx-auto text-center">
             {/* Error Icon */}
-            <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-red-500/10 flex items-center justify-center">
-              <WifiOff className="w-12 h-12 text-red-400" />
+            <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-flag/10 flex items-center justify-center">
+              <WifiOff className="w-12 h-12 text-flag" />
             </div>
 
             {/* Title */}
@@ -1645,25 +1645,17 @@ function MediaDetailModalDesktop({
           )}
 
           {/* Banner */}
-          <div className="relative h-[280px] overflow-hidden rounded-t-xl">
-            {details.cover_url && (
-              <img
-                src={details.cover_url}
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-deep)] via-[var(--color-deep)]/80 to-transparent" />
-            <div
-              className="absolute inset-0 bg-gradient-to-r from-[var(--color-deep)] to-transparent"
-              style={{ opacity: 0.5 }}
-            />
+          {/* Zine detail head (zine-anime-detail.html): poster + serif title on paper, no banner scrim. */}
+          <div className="relative grid grid-cols-[120px_minmax(0,1fr)] md:grid-cols-[160px_minmax(0,1fr)] gap-6 px-5 md:px-7 pt-7 pb-5 border-b border-rule">
+            <div data-theme="night" className="aspect-[3/4] overflow-hidden bg-raised">
+              {details.cover_url && <img src={details.cover_url} alt="" className="w-full h-full object-cover" />}
+            </div>
 
             {/* Close button */}
             {!mobile && (
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 backdrop-blur-sm hover:bg-white/20 flex items-center justify-center transition-all border border-white/10"
+                className="absolute top-2 right-2 z-10 w-11 h-11 grid place-items-center text-ink hover:bg-hover"
                 aria-label="Close"
               >
                 <X size={18} strokeWidth={2.5} />
@@ -1671,15 +1663,12 @@ function MediaDetailModalDesktop({
             )}
 
             {/* Banner content */}
-            <div className="absolute bottom-0 left-0 right-0 px-7 pb-5">
-              <h1
-                className="font-['Space_Grotesk',sans-serif] text-2xl md:text-[2rem] font-extrabold text-white mb-2.5 leading-tight"
-                style={{ textShadow: '0 2px 8px rgba(0,0,0,0.7)' }}
-              >
+            <div className="min-w-0 self-end pr-10">
+              <h1 className="font-display text-[34px] md:text-[48px] font-bold text-ink mb-2 leading-[0.98] tracking-[-0.02em] [text-wrap:balance]">
                 {details.english_name || details.title}
               </h1>
               {details.english_name && details.title !== details.english_name && (
-                <p className="text-sm text-white/70 mb-2">{details.title}</p>
+                <p className="font-display italic text-base text-ink-3 mb-3">{details.title}</p>
               )}
               <div className="flex flex-wrap gap-2">
                 {details.type && <span className="chip">{details.type}</span>}
@@ -1709,7 +1698,7 @@ function MediaDetailModalDesktop({
           </div>
 
           {/* Action Bar */}
-          <div className="flex items-center gap-2.5 px-5 md:px-7 py-3.5 bg-[var(--color-deep)] border-b border-[var(--color-glass-border)] relative flex-wrap">
+          <div className="flex items-center gap-2.5 px-5 md:px-7 py-3.5 border-b border-rule relative flex-wrap">
             {details.episodes.length > 0 &&
               (() => {
                 // Determine which episode to play and button text
@@ -1762,10 +1751,10 @@ function MediaDetailModalDesktop({
                 return (
                   <button
                     onClick={() => handleWatch(episodeToPlay.id)}
-                    className={`flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-[var(--radius-md)] transition-all duration-150 shadow-[0_0_20px_rgba(229,9,20,0.3)] hover:shadow-[0_0_30px_rgba(229,9,20,0.45)] whitespace-nowrap text-sm ${
+                    className={`flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-[var(--radius-md)] transition-all duration-150 whitespace-nowrap text-sm ${
                       isNewEpisode
-                        ? 'bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 shadow-emerald-500/30'
-                        : 'bg-[var(--color-accent-gradient)]'
+                        ? 'bg-green'
+                        : 'bg-cobalt'
                     }`}
                   >
                     {isNewEpisode && <Sparkles size={16} />}
@@ -1821,7 +1810,7 @@ function MediaDetailModalDesktop({
               onClick={handleToggleFavorite}
               className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
                 isFavorite
-                  ? 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
+                  ? 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
                   : 'glass text-[var(--color-text-muted)] hover:text-white'
               }`}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
@@ -1854,7 +1843,7 @@ function MediaDetailModalDesktop({
                   }}
                   className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 cursor-pointer ${
                     feedback === 'disliked'
-                      ? 'bg-red-500 text-white border border-red-400'
+                      ? 'bg-flag text-white border border-flag'
                       : 'bg-[var(--color-glass-bg)] text-[var(--color-text-muted)] border border-[var(--color-glass-border)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this anime'}
@@ -1924,7 +1913,7 @@ function MediaDetailModalDesktop({
               {/* Stats Grid */}
               <div className="grid grid-cols-2 gap-2.5 mt-4">
                 <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
-                  <div className="font-['Space_Grotesk',sans-serif] font-bold text-[1.1rem] text-[var(--color-gold)]">
+                  <div className="font-display font-bold text-[1.1rem] text-[var(--color-gold)]">
                     {details.rating ? details.rating.toFixed(2) : 'N/A'}
                   </div>
                   <div className="text-[0.65rem] text-[var(--color-text-muted)] uppercase tracking-[0.08em] mt-0.5">
@@ -1933,7 +1922,7 @@ function MediaDetailModalDesktop({
                 </div>
                 {details.rank && (
                   <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
-                    <div className="font-['Space_Grotesk',sans-serif] font-bold text-[1.1rem] text-[var(--color-cyan)]">
+                    <div className="font-display font-bold text-[1.1rem] text-[var(--color-cyan)]">
                       #{details.rank}
                     </div>
                     <div className="text-[0.65rem] text-[var(--color-text-muted)] uppercase tracking-[0.08em] mt-0.5">
@@ -1943,7 +1932,7 @@ function MediaDetailModalDesktop({
                 )}
                 {details.popularity && (
                   <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
-                    <div className="font-['Space_Grotesk',sans-serif] font-bold text-[1.1rem]">
+                    <div className="font-display font-bold text-[1.1rem]">
                       #{details.popularity}
                     </div>
                     <div className="text-[0.65rem] text-[var(--color-text-muted)] uppercase tracking-[0.08em] mt-0.5">
@@ -1952,7 +1941,7 @@ function MediaDetailModalDesktop({
                   </div>
                 )}
                 <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
-                  <div className="font-['Space_Grotesk',sans-serif] font-bold text-[1.1rem]">
+                  <div className="font-display font-bold text-[1.1rem]">
                     {details.episodes.length || '?'}
                   </div>
                   <div className="text-[0.65rem] text-[var(--color-text-muted)] uppercase tracking-[0.08em] mt-0.5">
@@ -2380,10 +2369,10 @@ function MediaDetailModalDesktop({
                                     : selectionMode
                                       ? `hover:border-[var(--color-accent-mid)] cursor-pointer ${
                                           selectedEpisodes.has(episode.id)
-                                            ? 'border-[var(--color-accent-primary)] shadow-[0_0_12px_rgba(229,9,20,0.2)]'
+                                            ? 'border-[var(--color-accent-primary)]'
                                             : 'hover:border-white/30'
                                         }`
-                                      : 'hover:border-[var(--color-accent-mid)] hover:shadow-[0_0_12px_rgba(229,9,20,0.15)]'
+                                      : 'hover:border-[var(--color-accent-mid)]'
                               }`}
                               onClick={
                                 bridgeFailed || isUnaired
@@ -2504,7 +2493,7 @@ function MediaDetailModalDesktop({
                                             e.stopPropagation()
                                             handleDeleteEpisode(episode.number)
                                           }}
-                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 hover:bg-red-600 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
+                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 hover:bg-flag backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
                                           title="Delete downloaded episode"
                                         >
                                           <Trash2 size={14} />
@@ -2617,7 +2606,7 @@ function MediaDetailModalDesktop({
                                                 episode.number
                                               )
                                             }
-                                            className="absolute bottom-2 right-2 px-2 py-1 bg-blue-600/90 hover:bg-red-600/90 backdrop-blur-sm rounded-md text-xs font-bold flex items-center gap-1 transition-colors z-10"
+                                            className="absolute bottom-2 right-2 px-2 py-1 bg-blue-600/90 hover:bg-flag/90 backdrop-blur-sm rounded-md text-xs font-bold flex items-center gap-1 transition-colors z-10"
                                             title="Click to mark as unwatched"
                                           >
                                             <Check className="w-3 h-3" />
@@ -2864,7 +2853,7 @@ function MediaDetailModalDesktop({
         onClick={onClose}
       />
       <div className="relative min-h-screen flex items-start justify-center p-4 sm:p-6 lg:p-8">
-        <div className="relative bg-[var(--color-panel)] rounded-[var(--radius-lg)] max-w-[1000px] w-full my-8 shadow-[0_40px_120px_rgba(0,0,0,0.8),0_0_60px_var(--color-accent-glow,rgba(229,9,20,0.15))] animate-in slide-in-from-bottom-4 duration-500 border border-[var(--color-glass-border)]">
+        <div className="relative bg-[var(--color-panel)] rounded-[var(--radius-lg)] max-w-[1000px] w-full my-8 animate-in slide-in-from-bottom-4 duration-500 border border-[var(--color-glass-border)]">
           {modalContent}
         </div>
       </div>

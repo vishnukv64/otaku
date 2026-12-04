@@ -1,8 +1,8 @@
 /**
  * HeroSection Component
  *
- * Cinematic hero banner with auto-rotating carousel,
- * abyss-themed overlays, metadata chips, and action buttons.
+ * Zine lead story: auto-rotating trending carousel with a serif headline,
+ * poster + stat column, and Watch / More Info / Trailer actions.
  */
 
 import { useState, useEffect } from 'react'
@@ -47,202 +47,136 @@ export function HeroSection({
     onTrailerStateChange?.(showTrailer)
   }, [showTrailer])
 
-  // Determine status chip variant
-  const statusLower = media.status?.toLowerCase() || ''
-  const isAiring = statusLower.includes('airing') || statusLower.includes('ongoing') || statusLower.includes('releasing')
+  const meta = [
+    media.media_type ? (media.media_type === 'anime' ? 'TV' : media.media_type) : null,
+    media.available_episodes ? `${media.available_episodes} episodes` : null,
+    media.year ? String(media.year) : null,
+    media.genres?.length ? media.genres.slice(0, 3).join(', ') : null,
+  ].filter(Boolean) as string[]
+  const hasRating = media.rating != null && media.rating > 0
 
   return (
-    // Text sits on cover art, so the hero stays night in both themes.
-    <div data-theme="night" className="relative w-full aspect-[16/9] max-h-[70vh] mb-10 rounded-[var(--radius-xl)] overflow-hidden group">
-      {/* Background Image */}
-      {media.cover_url ? (
-        <img
-          src={media.cover_url}
-          alt={media.title}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${showTrailer ? 'opacity-0' : 'opacity-100'}`}
-        />
-      ) : (
-        <div className="absolute inset-0 bg-[var(--color-deep)]" />
-      )}
-
-      {/* YouTube Trailer Embed */}
-      {showTrailer && trailerEmbedUrl && (
-        <iframe
-          src={trailerEmbedUrl}
-          className="absolute inset-0 w-full h-full z-[5]"
-          allow="autoplay; encrypted-media"
-          allowFullScreen
-          title={`${media.title} trailer`}
-        />
-      )}
-
-      {/* Cinematic Overlay Layers (hidden during trailer) */}
-      <div className={`transition-opacity duration-500 ${showTrailer ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-        {/* Left-to-right gradient for text readability */}
-        <div
-          className="absolute inset-0 z-[1]"
-          style={{
-            background: 'linear-gradient(to right, rgba(20,20,20,0.95), rgba(20,20,20,0.6) 50%, rgba(20,20,20,0.2))',
-          }}
-        />
-
-        {/* Bottom-to-top gradient for seamless transition */}
-        <div
-          className="absolute inset-0 z-[2]"
-          style={{
-            background: 'linear-gradient(to top, rgba(20,20,20,0.8), transparent 40%)',
-          }}
-        />
-
-        {/* Scan-lines effect */}
-        <div
-          className="absolute inset-0 z-[3] pointer-events-none"
-          style={{
-            background: 'repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px)',
-          }}
-        />
-
-        {/* Ambient accent glow */}
-        <div
-          className="absolute bottom-0 left-0 w-[500px] h-[300px] z-[3] pointer-events-none opacity-30"
-          style={{
-            background: 'radial-gradient(ellipse at bottom left, rgba(229,9,20,0.3), transparent 70%)',
-          }}
-        />
-      </div>
-
-      {/* Hero Content */}
-      <div className={`absolute inset-0 flex items-end p-12 z-10 transition-opacity duration-500 ${showTrailer ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-        <div className="max-w-[55%] min-w-[300px]">
-          {/* Trending Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-accent-glow)] border border-[rgba(229,9,20,0.4)] text-[var(--color-accent-light)] text-xs font-bold uppercase tracking-[0.08em] mb-3 w-fit">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-            Trending Now
-          </div>
-
-          {/* Title */}
-          <h1
-            className="font-display font-extrabold mb-4 leading-[1.05] tracking-tight drop-shadow-[0_2px_20px_rgba(0,0,0,0.5)]"
-            style={{ fontSize: 'clamp(2rem, 4vw, 4rem)', letterSpacing: '-0.02em' }}
+    // Zine front page (zine-home.html): one lead story with a serif headline, poster + stat column on the right.
+    <section
+      className="relative grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-12 pt-10 pb-11 border-b border-rule"
+      aria-roledescription="carousel"
+      aria-label="Trending"
+    >
+      <div className="min-w-0">
+        <p className="font-display italic text-[20px] leading-[1.3] text-cobalt">Trending Now</p>
+        <h1 className="font-display font-bold text-ink text-[clamp(48px,6.4vw,92px)] leading-[0.92] tracking-[-0.025em] mt-2.5 mb-[18px] line-clamp-3 [text-wrap:balance]">
+          {media.title}
+        </h1>
+        <p className="flex flex-wrap gap-x-3.5 gap-y-1 text-sm text-ink-3 mb-1.5">
+          {hasRating && <span className="font-bold text-ink">★ {media.rating!.toFixed(1)}</span>}
+          {meta.map((m) => <span key={m}>{m}</span>)}
+        </p>
+        {media.description && (
+          <p className="font-display text-[22px] leading-[1.45] text-ink-2 max-w-[34ch] mt-3 mb-[22px] line-clamp-4">
+            {media.description.replace(/<[^>]*>/g, '')}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            onClick={onWatch}
+            className="inline-flex items-center gap-2 min-h-[44px] px-[18px] bg-cobalt text-on-accent text-[15px] font-semibold hover:bg-cobalt-hover"
           >
-            {media.title}
-          </h1>
-
-          {/* Metadata Chips */}
-          <div className="flex items-center gap-2.5 flex-wrap mb-4">
-            {media.rating != null && media.rating > 0 && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[0.7rem] font-semibold font-mono text-[var(--color-gold)] bg-[rgba(245,197,24,0.08)] border border-[rgba(245,197,24,0.2)]">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--color-gold)" stroke="none">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
-                {media.rating.toFixed(2)}
-              </span>
-            )}
-            {media.media_type && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.7rem] font-semibold font-mono text-[var(--color-cyan)] bg-[rgba(6,182,212,0.08)] border border-[rgba(6,182,212,0.2)]">
-                {media.media_type === 'anime' ? 'TV' : media.media_type.toUpperCase()}
-              </span>
-            )}
-            {media.year && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.7rem] font-semibold font-mono text-[var(--color-text-muted)] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)]">
-                {media.year}
-              </span>
-            )}
-            {media.status && statusLower !== 'unknown' && (
-              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[0.7rem] font-semibold font-mono ${
-                isAiring
-                  ? 'text-[var(--color-green)] bg-[rgba(16,185,129,0.08)] border border-[rgba(16,185,129,0.2)]'
-                  : 'text-[var(--color-text-muted)] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)]'
-              }`}>
-                {isAiring && <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-green)] animate-pulse" />}
-                {media.status}
-              </span>
-            )}
-          </div>
-
-          {/* Genre Tags */}
-          {media.genres && media.genres.length > 0 && (
-            <div className="flex items-center gap-2 flex-wrap mb-5">
-              {media.genres.slice(0, 4).map((genre) => (
-                <span
-                  key={genre}
-                  className="px-2.5 py-0.5 rounded-full text-xs text-[var(--color-text-secondary)] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)]"
-                >
-                  {genre}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* Description */}
-          {media.description && (
-            <p className="text-[0.9375rem] text-[var(--color-text-secondary)] mb-7 line-clamp-3 max-w-xl" style={{ lineHeight: '1.65' }}>
-              {media.description.replace(/<[^>]*>/g, '')}
-            </p>
-          )}
-
-          {/* Action Buttons */}
-          <div className="flex items-center gap-3.5">
+            <Play size={18} fill="currentColor" />
+            Watch Now
+          </button>
+          <button
+            onClick={onMoreInfo}
+            className="inline-flex items-center gap-2 min-h-[44px] px-[18px] border border-ink text-ink text-[15px] font-semibold hover:bg-hover"
+          >
+            <Info size={18} />
+            More Info
+          </button>
+          {trailerEmbedUrl && import.meta.env.DEV && (
             <button
-              onClick={onWatch}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-[var(--radius-md)] font-semibold text-white transition-all duration-200 hover:brightness-110"
-              style={{ background: 'var(--accent-gradient)' }}
+              onClick={() => setShowTrailer(true)}
+              className="inline-flex items-center gap-2 min-h-[44px] px-[18px] text-ink text-[15px] font-semibold hover:bg-hover"
             >
-              <Play size={18} fill="currentColor" />
-              <span>Watch Now</span>
+              <Film size={18} />
+              Trailer
             </button>
-
-            <button
-              onClick={onMoreInfo}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-[var(--radius-md)] font-semibold text-white bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.15)] backdrop-blur-sm hover:bg-[rgba(255,255,255,0.15)] transition-all duration-200"
-            >
-              <Info size={18} />
-              <span>More Info</span>
-            </button>
-
-            {trailerEmbedUrl && import.meta.env.DEV && (
-              <button
-                onClick={() => setShowTrailer(true)}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-[var(--radius-md)] font-semibold text-white bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.15)] backdrop-blur-sm hover:bg-[rgba(255,255,255,0.15)] transition-all duration-200"
-              >
-                <Film size={18} />
-                <span>Trailer</span>
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
-      {/* Close Trailer Button */}
+      <div className="grid grid-cols-[minmax(0,1fr)_120px] gap-3.5 items-end min-w-0">
+        <button
+          onClick={onMoreInfo}
+          aria-label={media.title}
+          data-theme="night"
+          className="relative block aspect-[3/4] max-h-[460px] w-full overflow-hidden bg-raised"
+        >
+          {media.cover_url && (
+            <img
+              src={media.cover_url}
+              alt=""
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${showTrailer ? 'opacity-0' : 'opacity-100'}`}
+            />
+          )}
+          {showTrailer && trailerEmbedUrl && (
+            <iframe
+              src={trailerEmbedUrl}
+              className="absolute inset-0 w-full h-full"
+              allow="autoplay; encrypted-media"
+              allowFullScreen
+              title={`${media.title} trailer`}
+            />
+          )}
+        </button>
+        <div className="text-[13px] text-ink-2">
+          {hasRating && (
+            <div className="border-t border-rule py-2">
+              <b className="block font-display text-[22px] leading-[1.05] text-ink">{media.rating!.toFixed(1)}</b>
+              Score
+            </div>
+          )}
+          <div className="border-t border-rule py-2">
+            <b className="block font-display text-[22px] leading-[1.05] text-ink">#{media.rank ?? currentIndex + 1}</b>
+            {media.rank ? 'Top rated' : 'Trending'}
+          </div>
+          {media.available_episodes ? (
+            <div className="border-t border-rule py-2">
+              <b className="block font-display text-[22px] leading-[1.05] text-ink">{media.available_episodes}</b>
+              Episodes
+            </div>
+          ) : media.year ? (
+            <div className="border-t border-rule py-2">
+              <b className="block font-display text-[22px] leading-[1.05] text-ink">{media.year}</b>
+              Year
+            </div>
+          ) : null}
+        </div>
+      </div>
+
       {showTrailer && (
         <button
           onClick={() => setShowTrailer(false)}
-          className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-black/90 flex items-center justify-center transition-colors"
+          className="absolute top-12 right-2 z-20 w-11 h-11 bg-ink text-paper flex items-center justify-center"
           aria-label="Close trailer"
         >
           <X size={20} />
         </button>
       )}
 
-      {/* Carousel Dot Indicators */}
       {totalItems > 1 && onIndexChange && !showTrailer && (
-        <div className="absolute top-6 right-6 flex items-center gap-1.5 z-10">
+        <div className="absolute left-0 bottom-0 flex" role="group" aria-label="Slides">
           {Array.from({ length: totalItems }).map((_, index) => (
             <button
               key={index}
               onClick={() => onIndexChange(index)}
-              className={`rounded-full transition-all duration-300 ${
-                index === currentIndex
-                  ? 'w-6 h-1.5 rounded-[3px] bg-[var(--color-accent-mid)] shadow-[0_0_10px_var(--color-accent-primary)]'
-                  : 'w-1.5 h-1.5 bg-white/30 hover:bg-white/50'
-              }`}
+              className="w-11 h-11 grid place-items-center"
               aria-label={`Go to slide ${index + 1}`}
-            />
+              aria-current={index === currentIndex ? 'true' : undefined}
+            >
+              <i className={`block w-2 h-2 rounded-full border border-ink ${index === currentIndex ? 'bg-ink' : ''}`} />
+            </button>
           ))}
         </div>
       )}
-    </div>
+    </section>
   )
 }

@@ -90,27 +90,22 @@ export function MigrationScreen({ onComplete }: MigrationScreenProps) {
   const isRunning = progress.status === 'running'
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--color-bg-primary)]">
+    // Zine boot/upgrade screen (zine-boot.html): serif head over a heavy rule, thin progress rule, square buttons.
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-paper text-ink">
       <div className="max-w-md w-full mx-4 px-2 text-center pb-[var(--sab,0px)]">
         {/* Icon */}
         <div className="mb-6 flex justify-center">
           {isComplete ? (
-            <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center">
-              <CheckCircle2 className="w-8 h-8 text-green-500" />
-            </div>
+            <CheckCircle2 className="w-8 h-8 text-green" aria-hidden="true" />
           ) : isError ? (
-            <div className="w-16 h-16 rounded-full bg-yellow-500/10 flex items-center justify-center">
-              <AlertTriangle className="w-8 h-8 text-yellow-500" />
-            </div>
+            <AlertTriangle className="w-8 h-8 text-flag" aria-hidden="true" />
           ) : (
-            <div className="w-16 h-16 rounded-full bg-[var(--color-accent-primary)]/10 flex items-center justify-center">
-              <Database className="w-8 h-8 text-[var(--color-accent-primary)]" />
-            </div>
+            <Database className="w-8 h-8 text-ink" aria-hidden="true" />
           )}
         </div>
 
         {/* Title */}
-        <h1 className="text-2xl font-bold text-[var(--color-text-primary)] mb-2">
+        <h1 className="font-display text-[34px] font-bold leading-tight text-ink mb-3 border-b-2 border-rule-strong pb-3">
           {isComplete
             ? 'Upgrade Complete'
             : isError
@@ -119,7 +114,7 @@ export function MigrationScreen({ onComplete }: MigrationScreenProps) {
         </h1>
 
         {/* Description */}
-        <p className="text-[var(--color-text-secondary)] mb-8">
+        <p className="font-display text-[17px] text-ink-2 mb-8">
           {isComplete
             ? 'Your library has been successfully upgraded.'
             : isError
@@ -130,15 +125,19 @@ export function MigrationScreen({ onComplete }: MigrationScreenProps) {
         {/* Progress bar */}
         {(isRunning || isComplete) && progress.total > 0 && (
           <div className="mb-6">
-            <div className="h-2 bg-[var(--color-bg-tertiary)] rounded-full overflow-hidden">
+            <div
+              className="h-0.5 bg-rule overflow-hidden"
+              role="progressbar"
+              aria-valuenow={percentage}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
               <div
-                className={`h-full rounded-full transition-all duration-300 ${
-                  isComplete ? 'bg-green-500' : 'bg-[var(--color-accent-primary)]'
-                }`}
+                className={`h-full transition-[width] duration-300 ${isComplete ? 'bg-green' : 'bg-cobalt'}`}
                 style={{ width: `${percentage}%` }}
               />
             </div>
-            <div className="mt-2 text-sm text-[var(--color-text-muted)]">
+            <div className="mt-2 text-sm text-ink-3">
               {progress.processed} / {progress.total} entries ({percentage}%)
             </div>
           </div>
@@ -146,7 +145,7 @@ export function MigrationScreen({ onComplete }: MigrationScreenProps) {
 
         {/* Current title being migrated */}
         {isRunning && progress.current_title && (
-          <div className="mb-6 flex items-center justify-center gap-2 text-sm text-[var(--color-text-secondary)]">
+          <div className="mb-6 flex items-center justify-center gap-2 text-sm text-ink-2">
             <Loader2 className="w-4 h-4 animate-spin flex-shrink-0" />
             <span className="truncate max-w-[280px]">{progress.current_title}</span>
           </div>
@@ -155,7 +154,7 @@ export function MigrationScreen({ onComplete }: MigrationScreenProps) {
         {/* Loading spinner for pending state */}
         {progress.status === 'pending' && !error && (
           <div className="flex justify-center">
-            <Loader2 className="w-6 h-6 text-[var(--color-accent-primary)] animate-spin" />
+            <Loader2 className="w-6 h-6 text-cobalt animate-spin" />
           </div>
         )}
 
@@ -163,17 +162,17 @@ export function MigrationScreen({ onComplete }: MigrationScreenProps) {
         {progress.processed > 0 && (
           <div className="flex justify-center gap-6 text-sm">
             <div>
-              <div className="text-[var(--color-text-primary)] font-medium">{progress.matched}</div>
-              <div className="text-[var(--color-text-muted)]">Migrated</div>
+              <div className="font-display text-[22px] text-ink">{progress.matched}</div>
+              <div className="text-ink-3">Migrated</div>
             </div>
             <div>
-              <div className="text-[var(--color-text-primary)] font-medium">{progress.archived}</div>
-              <div className="text-[var(--color-text-muted)]">Archived</div>
+              <div className="font-display text-[22px] text-ink">{progress.archived}</div>
+              <div className="text-ink-3">Archived</div>
             </div>
             {progress.failed > 0 && (
               <div>
-                <div className="text-yellow-500 font-medium">{progress.failed}</div>
-                <div className="text-[var(--color-text-muted)]">Failed</div>
+                <div className="font-display text-[22px] text-flag">{progress.failed}</div>
+                <div className="text-ink-3">Failed</div>
               </div>
             )}
           </div>
@@ -186,7 +185,7 @@ export function MigrationScreen({ onComplete }: MigrationScreenProps) {
               setError(null)
               startedRef.current = false
             }}
-            className="mt-6 px-6 py-2 min-h-[48px] max-sm:w-full rounded-lg bg-[var(--color-accent-primary)] text-white hover:bg-[var(--color-accent-primary)]/90 transition-colors"
+            className="mt-6 px-[22px] min-h-[44px] max-sm:w-full bg-cobalt text-on-accent font-semibold hover:bg-cobalt-hover"
           >
             Retry
           </button>
@@ -196,7 +195,7 @@ export function MigrationScreen({ onComplete }: MigrationScreenProps) {
         {isComplete && (
           <button
             onClick={onComplete}
-            className="mt-6 px-6 py-2 min-h-[48px] max-sm:w-full rounded-lg bg-[var(--color-accent-primary)] text-white hover:bg-[var(--color-accent-primary)]/90 transition-colors"
+            className="mt-6 px-[22px] min-h-[44px] max-sm:w-full bg-cobalt text-on-accent font-semibold hover:bg-cobalt-hover"
           >
             Continue
           </button>
@@ -206,7 +205,7 @@ export function MigrationScreen({ onComplete }: MigrationScreenProps) {
         {isError && (
           <button
             onClick={onComplete}
-            className="mt-4 px-6 py-2 min-h-[48px] max-sm:w-full rounded-lg bg-[var(--color-bg-tertiary)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]/80 transition-colors"
+            className="mt-4 px-[22px] min-h-[44px] max-sm:w-full border border-ink text-ink font-semibold hover:bg-hover"
           >
             Continue Anyway
           </button>

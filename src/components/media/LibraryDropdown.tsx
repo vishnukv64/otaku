@@ -109,7 +109,7 @@ export function LibraryDropdown({
           className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-[var(--radius-md)] transition-all duration-150 border disabled:opacity-50 disabled:cursor-not-allowed ${
             isOnTrack
               ? 'bg-[rgba(34,197,94,0.15)] border-[var(--color-green)] text-[var(--color-green)]'
-              : 'bg-[rgba(229,9,20,0.12)] border-[var(--color-accent-mid)] text-white'
+              : 'bg-[var(--color-current)] border-[var(--color-accent-mid)] text-white'
           }`}
         >
           {loading ? (
@@ -137,7 +137,7 @@ export function LibraryDropdown({
                   }}
                   className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors ${
                     isActive
-                      ? 'bg-[rgba(229,9,20,0.12)] text-white'
+                      ? 'bg-[var(--color-current)] text-white'
                       : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white'
                   }`}
                 >
@@ -154,7 +154,7 @@ export function LibraryDropdown({
                   onRemove()
                   setOpen(false)
                 }}
-                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-400 hover:bg-[rgba(239,68,68,0.1)] hover:text-red-300 transition-colors"
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-flag hover:bg-flag/10 hover:text-flag transition-colors"
               >
                 <Trash2 size={15} />
                 <span>Remove from Library</span>

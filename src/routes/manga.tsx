@@ -755,7 +755,7 @@ function MangaScreen() {
       {/* Main Content */}
       <main className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 3xl:px-12 overflow-visible ${mobile ? 'py-3' : 'py-8'}`}>
         {mobile && !isOnline && (
-          <div className="mb-3 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] px-3 py-2 text-xs text-[var(--color-text-secondary)]">
+          <div className="mb-3 flex items-center gap-2 border border-rule bg-sheet px-3 py-2 text-xs text-[var(--color-text-secondary)]">
             <WifiOff size={14} /> You’re offline. Browsing needs a connection — showing what was loaded.
           </div>
         )}
@@ -810,7 +810,7 @@ function MangaScreen() {
               onChange={(e) => setSearchInput(e.target.value)}
               aria-label="Search manga"
               placeholder="Search for manga..."
-              className="w-full pl-10 pr-10 py-2.5 bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-md)] text-sm text-white placeholder-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-accent-primary)] transition-colors"
+              className="w-full min-h-[44px] pl-10 pr-10 bg-sheet border border-rule text-[15px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink"
             />
             {searchInput && (
               <button
