@@ -1,6 +1,6 @@
 @import 'tailwindcss';
-/* Only the player's subtitle-font setting (Inter / Space Grotesk / JetBrains Mono) still uses these. */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+/* The player (subtitle-font setting, controls) still uses Inter and JetBrains Mono. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
 /*
  * Zine design system (direction B). Mocks: .praxis/design/redesign-2026-12/mocks-src/b.css + zine.css.
