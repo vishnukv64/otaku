@@ -1,14 +1,16 @@
 /**
  * ContinueWatchingSection Component
  *
- * Displays recently watched anime in a horizontal scrolling carousel
- * with progress indicators
+ * Zine resume list of recently watched anime with a thin progress rule,
+ * hover View Details / Remove on desktop and a kebab sheet on phones.
  */
 
 import { displayTitle } from '@/utils/mediaHelpers'
-import { useEffect, useState, useRef } from 'react'
-import { useNavigate, Link } from '@tanstack/react-router'
-import { Play, Loader2, ChevronLeft, ChevronRight, X, Info, MoreHorizontal, SkipForward, Check, List } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import { Play, X, Info, MoreVertical, SkipForward, Check, List } from 'lucide-react'
+import { RowHeader, RowSection } from './RowHeader'
+import { ResumeRow, ResumeSkeleton } from './ResumeRow'
 import { getContinueWatchingWithDetails, removeFromContinueWatching, saveWatchProgress, loadExtension, type ContinueWatchingEntry } from '@/utils/tauri-commands'
 import { useSettingsStore } from '@/store/settingsStore'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
@@ -27,12 +29,9 @@ export function ContinueWatchingSection({ extensionId }: ContinueWatchingSection
   const nsfwFilter = useSettingsStore((state) => state.nsfwFilter)
   const [continueWatching, setContinueWatching] = useState<ContinueWatchingEntry[]>([])
   const [loading, setLoading] = useState(true)
-  const [canScrollLeft, setCanScrollLeft] = useState(false)
-  const [canScrollRight, setCanScrollRight] = useState(false)
   const [selectedMedia, setSelectedMedia] = useState<SearchResult | null>(null)
   const [menuEntry, setMenuEntry] = useState<ContinueWatchingEntry | null>(null)
   const [allanimeExtId, setAllanimeExtId] = useState<string | null>(extensionId || null)
-  const scrollContainerRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -62,42 +61,6 @@ export function ContinueWatchingSection({ extensionId }: ContinueWatchingSection
 
     loadContinueWatching()
   }, [nsfwFilter])
-
-  // Check scroll position and update arrow visibility
-  const checkScrollPosition = () => {
-    const container = scrollContainerRef.current
-    if (!container) return
-
-    setCanScrollLeft(container.scrollLeft > 0)
-    setCanScrollRight(
-      container.scrollLeft < container.scrollWidth - container.clientWidth - 10
-    )
-  }
-
-  useEffect(() => {
-    checkScrollPosition()
-    const container = scrollContainerRef.current
-    if (container) {
-      container.addEventListener('scroll', checkScrollPosition)
-      window.addEventListener('resize', checkScrollPosition)
-    }
-    return () => {
-      container?.removeEventListener('scroll', checkScrollPosition)
-      window.removeEventListener('resize', checkScrollPosition)
-    }
-  }, [continueWatching])
-
-  const scroll = (direction: 'left' | 'right') => {
-    const container = scrollContainerRef.current
-    if (!container) return
-
-    const cardWidth = 200 // approximate card width + gap
-    const scrollAmount = cardWidth * 3 // scroll 3 cards at a time
-    container.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    })
-  }
 
   const handleContinueWatching = (entry: ContinueWatchingEntry) => {
     // If episode is completed, don't pass episodeId - let watch route find next unwatched
@@ -161,14 +124,10 @@ export function ContinueWatchingSection({ extensionId }: ContinueWatchingSection
 
   if (loading) {
     return (
-      <div className="mb-10">
-        <h2 className="text-xl font-bold font-display mb-4 flex items-center gap-2 border-l-[3px] border-[var(--color-accent-primary)] pl-3 max-sm:border-l-0 max-sm:pl-0 max-sm:text-[19px]">
-          Continue Watching
-        </h2>
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-[var(--color-accent-primary)]" />
-        </div>
-      </div>
+      <RowSection>
+        <RowHeader title="Continue Watching" />
+        <ResumeSkeleton />
+      </RowSection>
     )
   }
 
@@ -176,169 +135,69 @@ export function ContinueWatchingSection({ extensionId }: ContinueWatchingSection
     return null // Don't show section if no continue watching items
   }
 
+  const mobile = isMobile()
+
   return (
-    <div className="mb-10 overflow-visible">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold font-display border-l-[3px] border-[var(--color-accent-primary)] pl-3 max-sm:border-l-0 max-sm:pl-0 max-sm:text-[19px]">
-          Continue Watching
-        </h2>
-        <Link
-          to={isMobile() ? '/history' : '/library'}
-          className="flex items-center gap-1 text-sm max-sm:min-h-[44px] max-sm:text-[13px] max-sm:text-[var(--color-text-secondary)] text-[var(--color-text-muted)] hover:text-[var(--color-accent-light)] transition-colors"
-        >
-          {isMobile() ? 'History' : 'See all'}
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6" /></svg>
-        </Link>
-      </div>
+    <RowSection>
+      <RowHeader title="Continue Watching" moreHref={mobile ? '/history' : '/library'} />
 
-      {/* Carousel Container */}
-      <div className="relative group/carousel overflow-visible">
-        {/* Left Arrow */}
-        {canScrollLeft && (
-          <button
-            onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 glass rounded-full flex items-center justify-center shadow-[var(--shadow-md)] opacity-0 group-hover/carousel:opacity-100 transition-opacity -ml-2"
-            aria-label="Scroll left"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-        )}
+      {/* Zine resume list (zine-home.html .cont): two columns of rows with a thin progress rule. */}
+      <div className="grid grid-cols-1 md:grid-cols-2 md:gap-x-10">
+        {continueWatching.slice(0, 8).map((entry) => {
+          const media = toSearchResult(entry)
+          const totalEpisodes = entry.media.episode_count
+          const progressPercent = entry.duration ? (entry.progress_seconds / entry.duration) * 100 : 0
+          const left = entry.duration ? Math.max(0, entry.duration - entry.progress_seconds) : 0
+          const leftText = left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left` : null
+          const detail = entry.completed
+            ? `Next: Episode ${entry.episode_number + 1}`
+            : [`Episode ${entry.episode_number}${totalEpisodes ? ` of ${totalEpisodes}` : ''}`, leftText].filter(Boolean).join(' · ')
 
-        {/* Right Arrow */}
-        {canScrollRight && (
-          <button
-            onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 glass rounded-full flex items-center justify-center shadow-[var(--shadow-md)] opacity-0 group-hover/carousel:opacity-100 transition-opacity -mr-2"
-            aria-label="Scroll right"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        )}
-
-        {/* Scrollable Container */}
-        <div
-          ref={scrollContainerRef}
-          className="flex gap-4 overflow-x-auto overflow-y-visible scrollbar-hide scroll-smooth py-4 -my-4 px-4 -mx-4"
-          style={{
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
-          }}
-        >
-          {continueWatching.map((entry) => {
-            // Convert MediaEntry to SearchResult format
-            const media: SearchResult = {
-              id: entry.media.id,
-              title: entry.media.title,
-              cover_url: entry.media.cover_url,
-              description: entry.media.description,
-              rating: entry.media.rating,
-              year: entry.media.year,
-              status: entry.media.status,
-            }
-
-            const totalEpisodes = entry.media.episode_count
-            const progressPercent = entry.duration ? (entry.progress_seconds / entry.duration) * 100 : 0
-
-            return (
-              <div key={entry.media.id} className="flex-shrink-0 w-[240px] group/card relative">
-                <button
-                  onClick={() => handleContinueWatching(entry)}
-                  className="w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] rounded-[var(--radius-md)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_40px_rgba(0,0,0,0.6),0_0_20px_var(--color-accent-glow)]"
-                >
-                  {/* Card container */}
-                  <div className="rounded-[var(--radius-md)] overflow-hidden bg-[var(--color-card)] shadow-[var(--shadow-card)]">
-                    {/* 16:9 Thumbnail */}
-                    <div className="relative w-full h-[135px] bg-[var(--color-panel)]">
-                      {media.cover_url ? (
-                        <img
-                          src={media.cover_url}
-                          alt={displayTitle(media)}
-                          className="w-full h-full object-cover"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <Play size={24} className="text-[var(--color-text-dim)]" />
-                        </div>
-                      )}
-
-                      {/* Hover play overlay */}
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 bg-[rgba(20,20,20,0.5)]">
-                        <div className="w-[42px] h-[42px] rounded-full bg-[var(--color-accent-primary)] flex items-center justify-center shadow-[0_0_30px_rgba(229,9,20,0.45)]">
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3" /></svg>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Card info panel */}
-                    <div className="px-3 py-2.5 pb-3">
-                      <h3 className="text-[0.875rem] font-semibold font-display text-white truncate mb-1">
-                        {displayTitle(media)}
-                      </h3>
-                      <p className="text-xs text-[var(--color-text-muted)] mb-2">
-                        {entry.completed
-                          ? `Next: EP ${entry.episode_number + 1}`
-                          : `EP ${entry.episode_number}${totalEpisodes ? ` of ${totalEpisodes}` : ''}`
-                        }
-                      </p>
-                      {/* Progress bar inside info panel */}
-                      {!entry.completed && entry.duration != null && entry.duration > 0 && (
-                        <div className="h-[3px] rounded-full bg-[var(--color-glass-border)] overflow-hidden">
-                          <div
-                            className="h-full rounded-full shadow-[0_0_8px_var(--color-accent-glow)]"
-                            style={{ width: `${progressPercent}%`, background: 'var(--accent-gradient-h)' }}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </button>
-
-                {isMobile() && (
+          return (
+            <ResumeRow
+              key={entry.media.id}
+              cover={media.cover_url}
+              title={displayTitle(media)}
+              detail={detail}
+              progress={!entry.completed && entry.duration ? progressPercent : undefined}
+              resumeLabel={`Resume ${displayTitle(media)}, episode ${entry.episode_number}`}
+              onResume={() => handleContinueWatching(entry)}
+              actions={
+                mobile ? (
                   <button
                     onClick={() => setMenuEntry(entry)}
                     aria-label={`More actions for ${displayTitle(media)}`}
-                    className="absolute right-0 top-0 z-[60] flex h-11 w-11 items-center justify-center text-white"
+                    className="w-11 h-11 grid place-items-center text-ink"
                   >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/60">
-                      <MoreHorizontal size={18} />
-                    </span>
+                    <MoreVertical size={20} />
                   </button>
-                )}
-                {/* Info button: hover on desktop, always shown on phones (no hover there) */}
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setSelectedMedia(media)
-                  }}
-                  aria-label={`Details for ${displayTitle(media)}`}
-                  className={
-                    isMobile()
-                      ? 'absolute left-0 top-0 z-[60] flex h-11 w-11 items-center justify-center text-white'
-                      : 'absolute top-2 left-2 z-[60] p-1.5 rounded-full glass text-white opacity-0 group-hover/card:opacity-100 transition-opacity pointer-events-auto'
-                  }
-                  title="View Details"
-                >
-                  {isMobile() ? (
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/60">
+                ) : (
+                  <>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelectedMedia(media)
+                      }}
+                      aria-label={`Details for ${displayTitle(media)}`}
+                      title="View Details"
+                      className="w-11 h-11 grid place-items-center text-ink hover:bg-hover rounded-full"
+                    >
                       <Info size={18} />
-                    </span>
-                  ) : (
-                    <Info className="w-4 h-4" />
-                  )}
-                </button>
-                {/* Remove button */}
-                <button
-                  onClick={(e) => handleRemove(e, entry.media.id, entry.media.title)}
-                  className={`${isMobile() ? 'hidden ' : ''}absolute top-2 right-2 z-[60] p-1.5 rounded-full glass hover:!bg-red-600/80 text-white opacity-0 group-hover/card:opacity-100 transition-opacity pointer-events-auto`}
-                  title="Remove from Continue Watching"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            )
-          })}
-        </div>
+                    </button>
+                    <button
+                      onClick={(e) => handleRemove(e, entry.media.id, entry.media.title)}
+                      aria-label={`Remove ${displayTitle(media)} from Continue Watching`}
+                      title="Remove from Continue Watching"
+                      className="w-11 h-11 grid place-items-center text-ink hover:bg-hover rounded-full"
+                    >
+                      <X size={18} />
+                    </button>
+                  </>
+                )
+              }
+            />
+          )
+        })}
       </div>
 
       {menuEntry && (
@@ -403,6 +262,6 @@ export function ContinueWatchingSection({ extensionId }: ContinueWatchingSection
           onMediaChange={setSelectedMedia}
         />
       )}
-    </div>
+    </RowSection>
   )
 }

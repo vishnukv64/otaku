@@ -9,10 +9,10 @@
 
 import { useCallback } from 'react'
 import { isMobile } from '@/utils/platform'
-import { Link } from '@tanstack/react-router'
 import useEmblaCarousel from 'embla-carousel-react'
 import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { AlertTriangle, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react'
+import { RowHeader, RowSection } from './RowHeader'
 import { MediaCard, MediaCardSkeleton } from './MediaCard'
 import { useSettingsStore } from '@/store/settingsStore'
 import { useMediaStatusContext } from '@/contexts/MediaStatusContext'
@@ -85,30 +85,35 @@ export function MediaCarousel({ title, items, loading = false, onItemClick, erro
 
   if (loading) {
     return (
-      <div className="mb-9">
-        <h2 className="text-xl font-bold font-display mb-4 border-l-[3px] border-[var(--color-accent-primary)] pl-3 max-sm:border-l-0 max-sm:pl-0 max-sm:text-[19px]">{title}</h2>
-        <div className={`grid ${skeletonGridClasses[gridDensity]}`}>
+      <RowSection>
+        <RowHeader title={title} sub="Loading" />
+        <div className={`grid ${skeletonGridClasses[gridDensity]}`} aria-busy="true">
           {Array.from({ length: 6 }).map((_, i) => (
             <MediaCardSkeleton key={i} />
           ))}
         </div>
-      </div>
+      </RowSection>
     )
   }
 
-  if (items.length === 0 && error && isMobile()) {
+  if (items.length === 0 && error) {
     return (
-      <div className="mb-9">
-        <h2 className="text-xl font-bold font-display mb-4 border-l-[3px] border-[var(--color-accent-primary)] pl-3 max-sm:border-l-0 max-sm:pl-0 max-sm:text-[19px]">{title}</h2>
-        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] px-4 py-3">
-          <span className="text-sm text-[var(--color-text-secondary)]">Couldn’t load {title}</span>
+      <RowSection>
+        <RowHeader title={title} />
+        <div role="alert" className="flex items-center gap-3.5 border border-dashed border-rule px-[18px] py-4 text-sm text-ink-2">
+          <AlertTriangle size={20} className="shrink-0 text-flag" />
+          <span>
+            <b className="block text-ink">Couldn’t load {title}</b>
+            Check your connection and try again.
+          </span>
           {onRetry && (
-            <button onClick={onRetry} className="min-h-[44px] px-3 text-sm font-semibold text-[var(--color-accent-light)]">
+            <button onClick={onRetry} className="ml-auto inline-flex min-h-[36px] items-center gap-2 border border-rule px-3 text-[13px] font-semibold text-ink hover:bg-hover">
+              <RotateCw size={16} />
               Retry
             </button>
           )}
         </div>
-      </div>
+      </RowSection>
     )
   }
 
@@ -117,45 +122,21 @@ export function MediaCarousel({ title, items, loading = false, onItemClick, erro
   }
 
   return (
-    <div className="mb-9 group/carousel overflow-visible">
-      {/* Section Header */}
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold font-display border-l-[3px] border-[var(--color-accent-primary)] pl-3 max-sm:border-l-0 max-sm:pl-0 max-sm:text-[19px]">{title}</h2>
-        {seeAllHref && (
-          <Link
-            to={seeAllHref}
-            className="flex items-center gap-1 text-sm max-sm:min-h-[44px] max-sm:text-[13px] max-sm:text-[var(--color-text-secondary)] text-[var(--color-text-muted)] hover:text-[var(--color-accent-light)] transition-colors"
-          >
-            {seeAllText}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6" /></svg>
-          </Link>
+    <RowSection className="group/carousel overflow-visible">
+      <RowHeader title={title} moreHref={seeAllHref} moreText={seeAllText}>
+        {!mobile && (
+          <>
+            <button onClick={scrollPrev} aria-label="Previous" className="w-11 h-11 grid place-items-center text-ink hover:bg-hover">
+              <ChevronLeft size={20} />
+            </button>
+            <button onClick={scrollNext} aria-label="Next" className="w-11 h-11 grid place-items-center text-ink hover:bg-hover">
+              <ChevronRight size={20} />
+            </button>
+          </>
         )}
-      </div>
+      </RowHeader>
 
-      {/* Carousel Container */}
       <div className="relative" style={{ overflow: 'visible' }}>
-        {/* Previous Button */}
-        <button
-          onClick={scrollPrev}
-          className="absolute left-0 top-0 bottom-0 z-10 w-14 bg-gradient-to-r from-[var(--color-void)] to-transparent opacity-0 group-hover/carousel:opacity-100 transition-all flex items-center justify-start pl-1"
-          aria-label="Previous"
-        >
-          <div className="w-10 h-10 rounded-full glass flex items-center justify-center hover:scale-110 transition-all">
-            <ChevronLeft size={22} />
-          </div>
-        </button>
-
-        {/* Next Button */}
-        <button
-          onClick={scrollNext}
-          className="absolute right-0 top-0 bottom-0 z-10 w-14 bg-gradient-to-l from-[var(--color-void)] to-transparent opacity-0 group-hover/carousel:opacity-100 transition-all flex items-center justify-end pr-1"
-          aria-label="Next"
-        >
-          <div className="w-10 h-10 rounded-full glass flex items-center justify-center hover:scale-110 transition-all">
-            <ChevronRight size={22} />
-          </div>
-        </button>
-
         {/* Desktop: Embla viewport. Phone: native horizontal scroll with snap, which iOS
             axis-locks and flings natively (Embla's JS drag let rows drift vertically). */}
         <div
@@ -167,7 +148,7 @@ export function MediaCarousel({ title, items, loading = false, onItemClick, erro
           }
           ref={mobile ? undefined : emblaRef}
         >
-          <div className={`flex ${carouselGapClasses[gridDensity]} ${mobile ? 'w-max px-4' : 'px-4 -mx-4'} py-4 ${disabled ? 'pointer-events-none opacity-40' : ''}`}>
+          <div className={`flex ${carouselGapClasses[gridDensity]} ${mobile ? 'w-max px-4' : ''} pb-2 ${disabled ? 'pointer-events-none opacity-40' : ''}`}>
             {items.map((item, index) => (
               <div
                 key={item.id}
@@ -184,6 +165,6 @@ export function MediaCarousel({ title, items, loading = false, onItemClick, erro
           </div>
         </div>
       </div>
-    </div>
+    </RowSection>
   )
 }
