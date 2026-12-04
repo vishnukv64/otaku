@@ -82,7 +82,7 @@ function ScrollPageImageInner({
           <button
             type="button"
             onClick={onRetry}
-            className="mt-2 flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-glass-border-hover)] px-[18px] text-[15px] font-semibold text-white"
+            className="mt-2 flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-[18px] text-[15px] font-semibold text-white"
           >
             <RefreshCw size={16} aria-hidden="true" /> Retry
           </button>

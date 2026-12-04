@@ -849,7 +849,7 @@ function MangaScreen() {
                   <Search size={40} className="mb-3 text-[var(--color-text-muted)]" aria-hidden="true" />
                   <h3 className="font-display text-lg font-bold text-white">No manga found for “{searchInput}”</h3>
                   <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Try a different spelling or a shorter title.</p>
-                  <button type="button" onClick={handleClearSearch} className="mt-4 min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-glass-border-hover)] px-5 text-sm font-semibold text-white">
+                  <button type="button" onClick={handleClearSearch} className="mt-4 min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-5 text-sm font-semibold text-white">
                     Clear search
                   </button>
                 </div>
@@ -1078,7 +1078,7 @@ function MangaScreen() {
                 <button
                   type="button"
                   onClick={() => carousels.forEach((c) => void c.hook.refetch())}
-                  className="mt-4 flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-glass-border-hover)] px-5 text-sm font-semibold text-white"
+                  className="mt-4 flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-5 text-sm font-semibold text-white"
                 >
                   <RefreshCw size={16} /> Retry
                 </button>

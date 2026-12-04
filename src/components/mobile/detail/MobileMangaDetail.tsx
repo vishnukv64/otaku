@@ -713,13 +713,13 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
               </div>
             )}
             {details.background && (
-              <div className="mb-5 rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-secondary)] p-4">
+              <div className="mb-5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-bg-secondary)] p-4">
                 <div className={`${label} mb-1`}>Background</div>
                 <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">{details.background}</p>
               </div>
             )}
             <h3 className={`${label} mb-2`}>Details</h3>
-            <dl className="mb-5 divide-y divide-[var(--color-glass-border)]  border border-[var(--color-glass-border)] bg-[var(--color-bg-secondary)] text-sm">
+            <dl className="mb-5 divide-y divide-[var(--color-rule)]  border border-[var(--color-rule)] bg-[var(--color-bg-secondary)] text-sm">
               {(
                 [
                   ['Status', statusCh],
@@ -995,7 +995,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
       {/* Bulk bar (mock .selbar) */}
       {selecting && (
         <div
-          className="fixed inset-x-3 z-[210] flex items-center gap-2 rounded-[var(--radius-xl)] border border-[var(--color-glass-border-hover)] bg-[var(--color-panel)] py-2.5 pl-4 pr-2.5 shadow-lg"
+          className="fixed inset-x-3 z-[210] flex items-center gap-2 rounded-[var(--radius-xl)] border border-[var(--color-ink-3)] bg-[var(--color-panel)] py-2.5 pl-4 pr-2.5 shadow-lg"
           style={{ bottom: 'calc(var(--sab) + 12px)' }}
         >
           <b className="flex-1 text-sm leading-tight text-white">{selected.size} selected</b>
@@ -1096,7 +1096,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                 min={0}
                 value={val}
                 onChange={(e) => set(e.target.value)}
-                className="h-11 w-28 rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-secondary)] px-3 text-right"
+                className="h-11 w-28 rounded-lg border border-[var(--color-rule)] bg-[var(--color-bg-secondary)] px-3 text-right"
               />
             </label>
           ))}

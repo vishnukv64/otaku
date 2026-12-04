@@ -52,7 +52,7 @@ function Row({ r, checked, onSelect }: { r: SearchResult; checked: boolean; onSe
       role="radio"
       aria-checked={checked}
       onClick={onSelect}
-      className={`flex min-h-24 w-full items-center gap-3 border-b border-[var(--color-glass-border)] px-4 py-2.5 text-left ${
+      className={`flex min-h-24 w-full items-center gap-3 border-b border-[var(--color-rule)] px-4 py-2.5 text-left ${
         checked ? 'bg-[var(--color-current)]' : ''
       }`}
     >
@@ -69,7 +69,7 @@ function Row({ r, checked, onSelect }: { r: SearchResult; checked: boolean; onSe
       <span
         aria-hidden="true"
         className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 ${
-          checked ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]' : 'border-[var(--color-glass-border-hover)]'
+          checked ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]' : 'border-[var(--color-ink-3)]'
         }`}
       >
         {checked && <span className="h-2 w-2 rounded-full bg-white" />}
@@ -187,7 +187,7 @@ export function ProviderMatchPicker({
 
   const body = (
     <>
-      <label className="mx-4 mb-2.5 mt-0.5 flex min-h-11 items-center gap-2 rounded-xl border border-[var(--color-glass-border-hover)] bg-[var(--color-surface)] px-3">
+      <label className="mx-4 mb-2.5 mt-0.5 flex min-h-11 items-center gap-2 rounded-xl border border-[var(--color-ink-3)] bg-[var(--color-surface)] px-3">
         <Search size={16} className="text-[var(--color-text-muted)]" aria-hidden="true" />
         <input
           value={query}
@@ -213,7 +213,7 @@ export function ProviderMatchPicker({
               }}
               aria-pressed={query === t}
               className={`min-h-9 max-w-full truncate rounded-full border px-3.5 text-[13px] ${
-                query === t ? 'border-white bg-white font-semibold text-paper' : 'border-[var(--color-glass-border-hover)]'
+                query === t ? 'border-white bg-white font-semibold text-paper' : 'border-[var(--color-ink-3)]'
               }`}
             >
               {t}
@@ -267,7 +267,7 @@ export function ProviderMatchPicker({
   )
 
   const footer = (
-    <div className="flex gap-2.5 border-t border-[var(--color-glass-border)] px-4 pb-3 pt-3">
+    <div className="flex gap-2.5 border-t border-[var(--color-rule)] px-4 pb-3 pt-3">
       <button className="btn min-h-11 flex-1" onClick={onClose}>
         Cancel
       </button>

@@ -107,7 +107,7 @@ export function ReaderControls({
     const mobBtn =
       'flex h-11 w-[42px] shrink-0 items-center justify-center text-[var(--color-text-primary)]'
     const chBtn =
-      'inline-flex min-h-11 min-w-11 max-w-[30%] shrink items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-[var(--radius-md)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg-hover)] px-2 text-[13px] font-semibold text-[var(--color-text-primary)] disabled:opacity-40'
+      'inline-flex min-h-11 min-w-11 max-w-[30%] shrink items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-[var(--radius-md)] border border-[var(--color-rule)] bg-[var(--color-hover)] px-2 text-[13px] font-semibold text-[var(--color-text-primary)] disabled:opacity-40'
     const pct = totalPages > 1 ? ((currentPage - 1) / (totalPages - 1)) * 100 : 0
     return (
       <>
@@ -176,7 +176,7 @@ export function ReaderControls({
               <SkipBack size={16} className="shrink-0" />
               <span className="truncate">{hasPreviousChapter && previousChapterNumber ? `Ch. ${previousChapterNumber}` : 'Prev'}</span>
             </button>
-            <div role="group" aria-label="Reading mode" className="flex shrink-0 rounded-[var(--radius-md)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] p-0.5">
+            <div role="group" aria-label="Reading mode" className="flex shrink-0 rounded-[var(--radius-md)] border border-[var(--color-rule)] bg-[var(--color-raised)] p-0.5">
               {[
                 { label: 'Page', mode: 'single' as const, on: !scroll, Icon: ReaderPagedLtr },
                 { label: 'Webtoon', mode: 'webtoon' as const, on: scroll, Icon: ReaderWebtoon },

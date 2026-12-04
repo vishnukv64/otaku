@@ -12,7 +12,7 @@ interface DetailTabBarProps {
 
 export function DetailTabBar({ tabs, activeTab, onTabChange }: DetailTabBarProps) {
   return (
-    <div className="border-b border-[var(--color-glass-border)] overflow-x-auto scrollbar-hide">
+    <div className="border-b border-[var(--color-rule)] overflow-x-auto scrollbar-hide">
       <div className="flex whitespace-nowrap">
         {tabs.map((tab) => (
           <button

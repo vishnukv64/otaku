@@ -1001,7 +1001,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
             {/* Tags */}
             {inLibrary && (
               <>
-                <div className="w-px h-6 bg-[var(--color-glass-border)] mx-1" />
+                <div className="w-px h-6 bg-[var(--color-rule)] mx-1" />
                 <TagChips tags={mediaTags} onRemove={handleRemoveTag} />
                 <div className="relative">
                   <button
@@ -1050,7 +1050,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                     />
                   )}
                   {details.background && (
-                    <div className="mb-5 p-4 rounded-lg bg-[var(--color-bg-secondary)] border border-[var(--color-glass-border)]">
+                    <div className="mb-5 p-4 rounded-lg bg-[var(--color-bg-secondary)] border border-[var(--color-rule)]">
                       <div className="text-[0.65rem] font-bold text-[var(--color-text-muted)] uppercase tracking-[0.08em] mb-1">
                         Background
                       </div>
