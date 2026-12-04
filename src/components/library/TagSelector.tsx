@@ -20,7 +20,7 @@ import {
 import { notifyError } from '@/utils/notify'
 
 // Default color for quick-created tags
-const DEFAULT_TAG_COLOR = 'var(--color-ink-2)'
+const DEFAULT_TAG_COLOR = '#6366f1'
 
 interface TagSelectorProps {
   mediaId: string
