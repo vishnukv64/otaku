@@ -9,13 +9,7 @@ export function StepIndicator({ totalSteps, currentStep }: StepIndicatorProps) {
       {Array.from({ length: totalSteps }, (_, i) => (
         <div
           key={i}
-          className={`rounded-full transition-all duration-300 ${
-            i === currentStep
-              ? 'w-2.5 h-2.5 bg-cobalt'
-              : i < currentStep
-                ? 'w-2 h-2 bg-cobalt/60'
-                : 'w-2 h-2 bg-white/30'
-          }`}
+          className={`w-2 h-2 rounded-full border border-ink ${i <= currentStep ? 'bg-ink' : ''}`}
           aria-current={i === currentStep ? 'step' : undefined}
         />
       ))}
