@@ -20,7 +20,7 @@ import {
   Settings,
   Terminal,
 } from 'lucide-react'
-import logoImage from '@/assets/logo.png'
+import { KanaMark } from '@/components/ui/Logo'
 import {
   getReadingStatsSummary,
   getTotalStorageUsed,
@@ -124,7 +124,7 @@ function YouHub() {
   return (
     <div className="pb-8">
       <section className="flex items-center gap-3 px-4 pt-2" aria-label="Profile">
-        <img src={logoImage} alt="Otaku logo" className="h-14 w-14 rounded-[var(--radius-lg)] object-contain" />
+        <KanaMark label="Otaku logo" className="h-14 w-14 shrink-0" />
         <div>
           <div className="font-display text-[22px] font-bold text-white">Otaku</div>
           <div className="text-[13px] text-[var(--color-text-muted)]">{version ? `v${version}` : '\u00a0'}</div>

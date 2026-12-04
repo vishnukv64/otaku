@@ -265,6 +265,20 @@ function SettingsScreen() {
             </p>
 
             <SettingSection title="General" description="App-wide preferences">
+              <SettingRow label="Theme" description="The player and reader always stay dark">
+                <SettingDropdown
+                  title="Theme"
+                  value={settings.theme}
+                  options={[
+                    { value: 'light', label: 'Light' },
+                    { value: 'night', label: 'Night' },
+                    { value: 'system', label: 'System' },
+                  ]}
+                  onChange={(value) =>
+                    settings.updateSettings({ theme: value as 'light' | 'night' | 'system' })
+                  }
+                />
+              </SettingRow>
               <SettingRow
                 label="NSFW Content Filter"
                 description="Hide adult content in search and library"

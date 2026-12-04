@@ -494,6 +494,7 @@ export function MiniPlayer() {
 
   return (
     <div
+      data-theme="night"
       className="fixed z-[9999] rounded-xl overflow-hidden transition-all duration-300 ease-out"
       style={{
         right: position.right,

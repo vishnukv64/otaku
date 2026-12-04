@@ -56,7 +56,9 @@ export function MobileHeroSection({
   }
 
   return (
+    // Text sits on cover art, so the hero stays night in both themes.
     <div
+      data-theme="night"
       className="relative mx-auto mb-6 w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-glass-border)] shadow-[0_12px_40px_rgba(0,0,0,0.5)]"
       style={{ height: '62vh', maxHeight: 560 }}
       onTouchStart={handleTouchStart}

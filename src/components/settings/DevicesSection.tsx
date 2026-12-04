@@ -115,7 +115,7 @@ export function DevicesSection() {
 
       {pairing && !request && (
         <div className="flex flex-wrap items-center gap-6 py-4">
-          <div className="rounded-lg bg-white p-3">
+          <div className="rounded-lg bg-[#fff] p-3">
             <QRCodeSVG value={pairing.qr} size={176} />
           </div>
           <div className="space-y-2 text-sm text-[var(--color-text-secondary)]">
