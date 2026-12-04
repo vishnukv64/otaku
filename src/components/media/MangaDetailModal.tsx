@@ -836,25 +836,17 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
       {!loading && !error && details && !isNsfwBlocked && (
         <>
           {/* Banner */}
-          <div className="relative h-[280px] overflow-hidden rounded-t-xl">
-            {bannerSrc && (
-              <img
-                src={bannerSrc}
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-deep)] via-[var(--color-deep)]/80 to-transparent" />
-            <div
-              className="absolute inset-0 bg-gradient-to-r from-[var(--color-deep)] to-transparent"
-              style={{ opacity: 0.5 }}
-            />
+          {/* Zine detail head (zine-anime-detail.html): poster + serif title on paper, no banner scrim. */}
+          <div className="relative grid grid-cols-[120px_minmax(0,1fr)] md:grid-cols-[160px_minmax(0,1fr)] gap-6 px-5 md:px-7 pt-7 pb-5 border-b border-rule">
+            <div data-theme="night" className="aspect-[3/4] overflow-hidden bg-raised">
+              {bannerSrc && <img src={bannerSrc} alt="" className="w-full h-full object-cover" />}
+            </div>
 
             {/* Close button */}
             {!mobile && (
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 backdrop-blur-sm hover:bg-white/20 flex items-center justify-center transition-all border border-white/10"
+                className="absolute top-2 right-2 z-10 w-11 h-11 grid place-items-center text-ink hover:bg-hover"
                 aria-label="Close"
               >
                 <X size={18} strokeWidth={2.5} />
@@ -862,15 +854,12 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
             )}
 
             {/* Banner content */}
-            <div className="absolute bottom-0 left-0 right-0 px-7 pb-5">
-              <h1
-                className="font-['Space_Grotesk',sans-serif] text-2xl md:text-[2rem] font-extrabold text-white mb-2.5 leading-tight"
-                style={{ textShadow: '0 2px 8px rgba(0,0,0,0.7)' }}
-              >
+            <div className="min-w-0 self-end pr-10">
+              <h1 className="font-display text-[34px] md:text-[48px] font-bold text-ink mb-2 leading-[0.98] tracking-[-0.02em] [text-wrap:balance]">
                 {details.english_name || details.title}
               </h1>
               {details.english_name && details.title !== details.english_name && (
-                <p className="text-sm text-white/70 mb-2">{details.title}</p>
+                <p className="font-display italic text-base text-ink-3 mb-3">{details.title}</p>
               )}
               <div className="flex flex-wrap gap-2">
                 {details.type && <span className="chip">{details.type}</span>}
@@ -904,7 +893,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
           </div>
 
           {/* Action Bar */}
-          <div className="flex items-center gap-2.5 px-5 md:px-7 py-3.5 bg-[var(--color-deep)] border-b border-[var(--color-glass-border)] relative flex-wrap">
+          <div className="flex items-center gap-2.5 px-5 md:px-7 py-3.5 border-b border-rule relative flex-wrap">
             {/* Read / Continue Reading button */}
             {readingProgress ? (
               <button
