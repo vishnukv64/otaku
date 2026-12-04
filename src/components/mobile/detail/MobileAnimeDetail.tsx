@@ -1435,7 +1435,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
       {/* Pinned bulk bar */}
       {selecting && (
         <div
-          className="fixed inset-x-0 bottom-0 z-[210] flex items-center gap-3 border-t border-[var(--color-glass-border)] bg-[var(--color-bg-secondary)] px-4 pt-3"
+          className="fixed inset-x-0 bottom-0 z-[210] flex items-center gap-3 border-t border-[var(--color-rule)] bg-[var(--color-bg-secondary)] px-4 pt-3"
           style={{ paddingBottom: 'calc(var(--sab) + 12px)' }}
         >
           <span className="mr-auto text-sm font-medium">{selected.size} selected</span>

@@ -373,7 +373,7 @@ export function ApiStatusIndicator({ inline = false }: { inline?: boolean }) {
         </div>
 
         {/* Anime endpoint */}
-        <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)]">
+        <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-[var(--color-raised)] border border-[var(--color-rule)]">
           <div className="flex items-center gap-2.5">
             {getStatusIcon(status.anime.status)}
             <span className="text-sm">Anikoto API</span>
@@ -389,7 +389,7 @@ export function ApiStatusIndicator({ inline = false }: { inline?: boolean }) {
         </div>
 
         {/* Manga endpoint */}
-        <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)]">
+        <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-[var(--color-raised)] border border-[var(--color-rule)]">
           <div className="flex items-center gap-2.5">
             {getStatusIcon(status.manga.status)}
             <span className="text-sm">Mangakakalot API</span>

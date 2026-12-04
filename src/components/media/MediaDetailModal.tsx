@@ -1444,8 +1444,8 @@ function MediaDetailModalDesktop({
     <>
       {downloadPicker && (
         <div className="fixed inset-0 z-[260] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-[560px] rounded-xl border border-[var(--color-glass-border)] bg-[var(--color-panel)] shadow-2xl">
-            <div className="flex items-start justify-between gap-4 p-5 border-b border-[var(--color-glass-border)]">
+          <div className="w-full max-w-[560px] rounded-xl border border-[var(--color-rule)] bg-[var(--color-panel)] shadow-2xl">
+            <div className="flex items-start justify-between gap-4 p-5 border-b border-[var(--color-rule)]">
               <div>
                 <h3 className="text-xl font-bold text-white">Download Options</h3>
                 <p className="text-sm text-[var(--color-text-muted)] mt-1">
@@ -1506,7 +1506,7 @@ function MediaDetailModalDesktop({
                           className={`w-full rounded-lg border px-4 py-3 text-left transition-colors ${
                             selectedDownloadChoiceKey === choice.key
                               ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]/12'
-                              : 'border-[var(--color-glass-border)] bg-white/[0.03] hover:bg-white/[0.07]'
+                              : 'border-[var(--color-rule)] bg-white/[0.03] hover:bg-white/[0.07]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-3">
@@ -1531,7 +1531,7 @@ function MediaDetailModalDesktop({
                       id="download-subtitle-select"
                       value={selectedDownloadSubtitleKey}
                       onChange={(event) => setSelectedDownloadSubtitleKey(event.target.value)}
-                      className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-glass-border)] rounded-lg px-3 py-2 text-sm text-white"
+                      className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-rule)] rounded-lg px-3 py-2 text-sm text-white"
                     >
                       {activeSubtitleOptions.map((option) => (
                         <option key={option.key} value={option.key}>
@@ -1544,7 +1544,7 @@ function MediaDetailModalDesktop({
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-3 p-5 border-t border-[var(--color-glass-border)]">
+            <div className="flex items-center justify-end gap-3 p-5 border-t border-[var(--color-rule)]">
               <button
                 type="button"
                 onClick={() => setDownloadPicker(null)}
@@ -1828,7 +1828,7 @@ function MediaDetailModalDesktop({
                   className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 cursor-pointer ${
                     feedback === 'liked'
                       ? 'bg-emerald-500 text-white border border-emerald-400'
-                      : 'bg-[var(--color-glass-bg)] text-[var(--color-text-muted)] border border-[var(--color-glass-border)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white'
+                      : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-white'
                   }`}
                   aria-label={feedback === 'liked' ? 'Remove like' : 'Like this anime'}
                 >
@@ -1844,7 +1844,7 @@ function MediaDetailModalDesktop({
                   className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 cursor-pointer ${
                     feedback === 'disliked'
                       ? 'bg-flag text-white border border-flag'
-                      : 'bg-[var(--color-glass-bg)] text-[var(--color-text-muted)] border border-[var(--color-glass-border)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white'
+                      : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-white'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this anime'}
                 >
@@ -1870,7 +1870,7 @@ function MediaDetailModalDesktop({
                 className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 border ${
                   autoDownload
                     ? 'bg-sky-500/20 text-sky-300 border-sky-400/60'
-                    : 'bg-[var(--color-glass-bg)] text-[var(--color-text-muted)] border-[var(--color-glass-border)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white'
+                    : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-white'
                 }`}
                 aria-label={
                   autoDownload ? 'Disable auto-download' : 'Enable auto-download for new episodes'
@@ -1900,7 +1900,7 @@ function MediaDetailModalDesktop({
           {/* Two-Column Body */}
           <div className="flex flex-col md:flex-row">
             {/* Sidebar */}
-            <div className="hidden md:block w-[220px] shrink-0 p-5 border-r border-[var(--color-glass-border)]">
+            <div className="hidden md:block w-[220px] shrink-0 p-5 border-r border-[var(--color-rule)]">
               {/* Poster */}
               {(kaa?.banner_url || details.cover_url) && (
                 <img
@@ -1912,7 +1912,7 @@ function MediaDetailModalDesktop({
 
               {/* Stats Grid */}
               <div className="grid grid-cols-2 gap-2.5 mt-4">
-                <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
+                <div className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-lg p-2.5 text-center">
                   <div className="font-display font-bold text-[1.1rem] text-[var(--color-gold)]">
                     {details.rating ? details.rating.toFixed(2) : 'N/A'}
                   </div>
@@ -1921,7 +1921,7 @@ function MediaDetailModalDesktop({
                   </div>
                 </div>
                 {details.rank && (
-                  <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
+                  <div className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-lg p-2.5 text-center">
                     <div className="font-display font-bold text-[1.1rem] text-[var(--color-cyan)]">
                       #{details.rank}
                     </div>
@@ -1931,7 +1931,7 @@ function MediaDetailModalDesktop({
                   </div>
                 )}
                 {details.popularity && (
-                  <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
+                  <div className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-lg p-2.5 text-center">
                     <div className="font-display font-bold text-[1.1rem]">
                       #{details.popularity}
                     </div>
@@ -1940,7 +1940,7 @@ function MediaDetailModalDesktop({
                     </div>
                   </div>
                 )}
-                <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
+                <div className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-lg p-2.5 text-center">
                   <div className="font-display font-bold text-[1.1rem]">
                     {details.episodes.length || '?'}
                   </div>
@@ -2361,7 +2361,7 @@ function MediaDetailModalDesktop({
                           return (
                             <div
                               key={episode.id}
-                              className={`group relative rounded-[var(--radius-md)] overflow-hidden bg-[var(--color-card)] border border-[var(--color-glass-border)] transition-all duration-150 ${
+                              className={`group relative rounded-[var(--radius-md)] overflow-hidden bg-[var(--color-card)] border border-[var(--color-rule)] transition-all duration-150 ${
                                 isUnaired
                                   ? 'opacity-50 cursor-default'
                                   : bridgeFailed
@@ -2668,7 +2668,7 @@ function MediaDetailModalDesktop({
                     onClick={() => setEpisodeInfoTarget(null)}
                   >
                     <div
-                      className="relative w-full max-w-lg max-h-[80vh] overflow-y-auto bg-[var(--color-panel)] border border-[var(--color-glass-border)] rounded-t-2xl sm:rounded-[var(--radius-lg)] p-5 shadow-[var(--shadow-lg)]"
+                      className="relative w-full max-w-lg max-h-[80vh] overflow-y-auto bg-[var(--color-panel)] border border-[var(--color-rule)] rounded-t-2xl sm:rounded-[var(--radius-lg)] p-5 shadow-[var(--shadow-lg)]"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {/* Mobile grab handle */}
@@ -2797,7 +2797,7 @@ function MediaDetailModalDesktop({
 
           {/* Post-completion recommendations */}
           {libraryStatus === 'completed' && completionRecs.length > 0 && (
-            <div className="px-5 md:px-7 py-5 border-t border-[var(--color-glass-border)]">
+            <div className="px-5 md:px-7 py-5 border-t border-[var(--color-rule)]">
               <div className="bg-[var(--color-surface-subtle)] rounded-[var(--radius-md)] p-4">
                 <h3 className="text-sm font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider mb-3">
                   What to watch next
@@ -2818,7 +2818,7 @@ function MediaDetailModalDesktop({
                         onMediaChange?.(asSearchResult)
                       }}
                     >
-                      <div className="aspect-[2/3] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)] border border-[var(--color-glass-border)] group-hover/rec:border-[var(--color-accent-mid)] transition-all">
+                      <div className="aspect-[2/3] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)] border border-[var(--color-rule)] group-hover/rec:border-[var(--color-accent-mid)] transition-all">
                         {rec.media.cover_url ? (
                           <img
                             src={rec.media.cover_url}
@@ -2853,7 +2853,7 @@ function MediaDetailModalDesktop({
         onClick={onClose}
       />
       <div className="relative min-h-screen flex items-start justify-center p-4 sm:p-6 lg:p-8">
-        <div className="relative bg-[var(--color-panel)] rounded-[var(--radius-lg)] max-w-[1000px] w-full my-8 animate-in slide-in-from-bottom-4 duration-500 border border-[var(--color-glass-border)]">
+        <div className="relative bg-[var(--color-panel)] rounded-[var(--radius-lg)] max-w-[1000px] w-full my-8 animate-in slide-in-from-bottom-4 duration-500 border border-[var(--color-rule)]">
           {modalContent}
         </div>
       </div>

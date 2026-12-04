@@ -124,7 +124,7 @@ export function LibraryDropdown({
         </button>
 
         {open && (
-          <div className="absolute top-full left-0 mt-1.5 z-50 min-w-[200px] glass rounded-[var(--radius-md)] border border-[var(--color-glass-border)] shadow-[var(--shadow-lg)] overflow-hidden">
+          <div className="absolute top-full left-0 mt-1.5 z-50 min-w-[200px] glass rounded-[var(--radius-md)] border border-[var(--color-rule)] shadow-[var(--shadow-lg)] overflow-hidden">
             {statuses.map((item) => {
               const Icon = item.icon
               const isActive = currentStatus === item.status
@@ -138,7 +138,7 @@ export function LibraryDropdown({
                   className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors ${
                     isActive
                       ? 'bg-[var(--color-current)] text-white'
-                      : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white'
+                      : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)] hover:text-white'
                   }`}
                 >
                   <Icon size={15} />
@@ -148,7 +148,7 @@ export function LibraryDropdown({
               )
             })}
 
-            <div className="border-t border-[var(--color-glass-border)]">
+            <div className="border-t border-[var(--color-rule)]">
               <button
                 onClick={() => {
                   onRemove()
@@ -172,7 +172,7 @@ export function LibraryDropdown({
       <button
         onClick={() => setOpen(!open)}
         disabled={loading}
-        className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-[var(--radius-md)] transition-all duration-150 border glass text-white hover:bg-[var(--color-glass-bg-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+        className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-[var(--radius-md)] transition-all duration-150 border glass text-white hover:bg-[var(--color-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? (
           <Loader2 size={16} className="animate-spin" />
@@ -184,7 +184,7 @@ export function LibraryDropdown({
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 mt-1.5 z-50 min-w-[200px] glass rounded-[var(--radius-md)] border border-[var(--color-glass-border)] shadow-[var(--shadow-lg)] overflow-hidden">
+        <div className="absolute top-full left-0 mt-1.5 z-50 min-w-[200px] glass rounded-[var(--radius-md)] border border-[var(--color-rule)] shadow-[var(--shadow-lg)] overflow-hidden">
           {statuses.map((item) => {
             const Icon = item.icon
             return (
@@ -194,7 +194,7 @@ export function LibraryDropdown({
                   onAdd(item.status)
                   setOpen(false)
                 }}
-                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white transition-colors"
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)] hover:text-white transition-colors"
               >
                 <Icon size={15} />
                 <span>{item.label}</span>

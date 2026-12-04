@@ -53,7 +53,7 @@ export function CharacterGrid({ characters, loading }: CharacterGridProps) {
 
           return (
             <div key={entry.character.mal_id} className="text-center group/char cursor-pointer">
-              <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-[var(--color-card)] border-2 border-[var(--color-glass-border)] group-hover/char:border-[var(--color-accent-mid)] transition-all duration-150">
+              <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-[var(--color-card)] border-2 border-[var(--color-rule)] group-hover/char:border-[var(--color-accent-mid)] transition-all duration-150">
                 {imgUrl ? (
                   <img
                     src={imgUrl}
@@ -83,7 +83,7 @@ export function CharacterGrid({ characters, loading }: CharacterGridProps) {
         <div className="flex justify-center mt-6">
           <button
             onClick={() => setPage(p => p + 1)}
-            className="px-5 py-2 rounded-full text-sm font-medium bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] text-[var(--color-text-secondary)] hover:text-white hover:border-[var(--color-accent-primary)] transition-all"
+            className="px-5 py-2 rounded-full text-sm font-medium bg-[var(--color-raised)] border border-[var(--color-rule)] text-[var(--color-text-secondary)] hover:text-white hover:border-[var(--color-accent-primary)] transition-all"
           >
             Load More Characters
           </button>

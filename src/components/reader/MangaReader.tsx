@@ -645,7 +645,7 @@ export function MangaReader({
       {renderContent()}
 
       {mobile && offline && showControls && (
-        <div className="pointer-events-none absolute inset-x-3 z-[150] flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-glass-bg-hover)] px-3 py-2 text-[13px] text-[var(--color-text-primary)]" style={{ top: 'calc(var(--sat) + 64px)' }}>
+        <div className="pointer-events-none absolute inset-x-3 z-[150] flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-hover)] px-3 py-2 text-[13px] text-[var(--color-text-primary)]" style={{ top: 'calc(var(--sat) + 64px)' }}>
           <WifiOff size={16} className="shrink-0 text-[var(--color-warn)]" aria-hidden="true" />
           You are offline. Reading from downloaded content.
         </div>
@@ -678,7 +678,7 @@ export function MangaReader({
             return (
               <>
                 {zone(rtl ? 'bg-black/45' : 'bg-black/45', ChevronLeft, rtl ? 'Next' : 'Previous', 'left 30%')}
-                {zone('border-x border-dashed border-[var(--color-glass-border-hover)] bg-black/35', Hand, 'Show / hide controls', 'centre 40%')}
+                {zone('border-x border-dashed border-[var(--color-ink-3)] bg-black/35', Hand, 'Show / hide controls', 'centre 40%')}
                 {zone(rtl ? 'bg-black/45' : 'bg-black/45', ChevronRight, rtl ? 'Previous' : 'Next', 'right 30%')}
               </>
             )
@@ -705,7 +705,7 @@ export function MangaReader({
       {mobile && showResume && !showZones && (
         <div
           role="status"
-          className="absolute inset-x-3 z-[150] flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-[var(--color-glass-border-hover)] bg-[#2b2b2b] px-3.5 py-3 text-[13.5px] shadow-md"
+          className="absolute inset-x-3 z-[150] flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-[var(--color-ink-3)] bg-[#2b2b2b] px-3.5 py-3 text-[13.5px] shadow-md"
           style={{ bottom: 'calc(var(--sab) + 60px)' }}
         >
           <Info size={18} className="shrink-0 text-[var(--color-info)]" aria-hidden="true" />

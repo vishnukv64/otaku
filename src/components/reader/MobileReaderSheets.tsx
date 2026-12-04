@@ -235,7 +235,7 @@ export function MobileChapterSheet(p: {
             disabled={off}
             aria-current={cur ? 'true' : undefined}
             onClick={() => p.onSelect(c.id)}
-            className={`flex min-h-[56px] w-full items-center justify-between gap-3 border-b border-[var(--color-glass-border)] px-[18px] text-left last:border-b-0 active:bg-[var(--color-glass-bg-hover)] ${read && !cur ? 'opacity-60' : ''} ${cur ? 'bg-[var(--color-glass-bg)]' : ''} ${off ? 'opacity-45' : ''}`}
+            className={`flex min-h-[56px] w-full items-center justify-between gap-3 border-b border-[var(--color-rule)] px-[18px] text-left last:border-b-0 active:bg-[var(--color-hover)] ${read && !cur ? 'opacity-60' : ''} ${cur ? 'bg-[var(--color-raised)]' : ''} ${off ? 'opacity-45' : ''}`}
           >
             <span className="min-w-0">
               <b className="block truncate text-[15px] font-semibold text-white">

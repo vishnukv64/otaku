@@ -6,7 +6,7 @@ export function AnimeSegment({ active }: { active: 'discover' | 'schedule' }) {
   const on = 'bg-[var(--color-accent-primary)] text-white'
   const off = 'text-[var(--color-text-secondary)]'
   return (
-    <div className="mx-4 mb-3 flex gap-1 rounded-[var(--radius-lg)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] p-1">
+    <div className="mx-4 mb-3 flex gap-1 rounded-[var(--radius-lg)] border border-[var(--color-rule)] bg-[var(--color-raised)] p-1">
       <Link to="/anime" className={`${base} ${active === 'discover' ? on : off}`}>
         Discover
       </Link>

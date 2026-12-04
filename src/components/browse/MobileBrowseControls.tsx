@@ -37,7 +37,7 @@ const pill = (on: boolean) =>
   `min-h-[40px] rounded-full border px-4 text-sm ${
     on
       ? 'border-[var(--color-accent-mid)] bg-[var(--color-current)] text-white'
-      : 'border-[var(--color-glass-border)] text-[var(--color-text-secondary)]'
+      : 'border-[var(--color-rule)] text-[var(--color-text-secondary)]'
   }`
 
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
@@ -89,7 +89,7 @@ export function MobileBrowseControls({
       <div className="mt-1 flex items-center gap-2">
         <button
           onClick={() => setSheet('filters')}
-          className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] px-4 text-sm text-white"
+          className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-raised)] px-4 text-sm text-white"
         >
           <SlidersHorizontal size={16} /> Filters
           {count > 0 && (
@@ -98,7 +98,7 @@ export function MobileBrowseControls({
         </button>
         <button
           onClick={() => setSheet('sort')}
-          className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] px-4 text-sm text-white"
+          className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-raised)] px-4 text-sm text-white"
         >
           <ArrowUpDown size={16} /> {sortLabel}
         </button>
@@ -128,7 +128,7 @@ export function MobileBrowseControls({
             <select
               value={filters.year || ''}
               onChange={(e) => onFiltersChange({ ...filters, year: e.target.value ? Number(e.target.value) : undefined })}
-              className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] px-3 text-sm text-white"
+              className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--color-rule)] bg-[var(--color-raised)] px-3 text-sm text-white"
             >
               <option value="">Any Year</option>
               {yearOptions.map((y) => (
@@ -205,10 +205,10 @@ export function MobileBrowseControls({
             )}
           </Group>
         </div>
-        <div className="flex gap-3 border-t border-[var(--color-glass-border)] px-4 py-3">
+        <div className="flex gap-3 border-t border-[var(--color-rule)] px-4 py-3">
           <button
             onClick={onReset}
-            className="min-h-[44px] flex-1 rounded-full border border-[var(--color-glass-border)] text-sm text-[var(--color-text-secondary)]"
+            className="min-h-[44px] flex-1 rounded-full border border-[var(--color-rule)] text-sm text-[var(--color-text-secondary)]"
           >
             Reset
           </button>
