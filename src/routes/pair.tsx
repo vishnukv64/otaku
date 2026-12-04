@@ -59,13 +59,13 @@ const ERRORS: Record<string, { title: string; body: string }> = {
   unauthorized: { title: 'Code not valid', body: 'This pairing code was not accepted. Show a new QR on your Mac and scan again.' },
 }
 
-const card = 'overflow-hidden  bg-sheet'
+const card = 'border-y border-rule'
 const primaryBtn =
-  'flex min-h-[48px] w-full items-center justify-center  bg-cobalt px-4 text-[15px] font-semibold text-on-accent active:opacity-80 disabled:opacity-40'
+  'flex min-h-[48px] w-full items-center justify-center bg-cobalt px-4 text-[15px] font-semibold text-on-accent active:opacity-80 disabled:opacity-40'
 const ghostBtn =
-  'flex min-h-[48px] w-full items-center justify-center  bg-raised px-4 text-[15px] font-medium text-ink active:opacity-80'
+  'flex min-h-[48px] w-full items-center justify-center border border-rule-strong px-4 text-[15px] font-semibold text-ink hover:bg-hover active:opacity-80'
 const input =
-  'min-h-[48px] w-full  border border-rule bg-sheet px-3.5 text-[16px] text-ink outline-none focus:border-cobalt'
+  'min-h-[48px] w-full border border-rule bg-sheet px-3.5 text-[16px] text-ink outline-none focus:border-cobalt'
 
 function Dot({ state }: { state: string }) {
   const c =
@@ -81,14 +81,14 @@ function Dot({ state }: { state: string }) {
 
 function Screen({ title, sub, children, onBack }: { title: string; sub?: string; children: ReactNode; onBack?: () => void }) {
   return (
-    <div className="px-4 pb-10 pt-2">
+    <div className="mx-auto max-w-[640px] px-4 pb-10 pt-2 md:pt-9">
       {onBack && (
         <button type="button" onClick={onBack} className="mb-2 min-h-[44px] text-[15px] text-cobalt">
           ‹ Back
         </button>
       )}
-      <h1 className="font-display text-[22px] font-bold text-ink">{title}</h1>
-      {sub && <p className="mt-1 mb-4 text-[14px] text-ink-2">{sub}</p>}
+      <h1 className="border-b-2 border-rule-strong pb-2 font-display text-[30px] leading-tight font-bold text-ink md:text-[44px]">{title}</h1>
+      {sub && <p className="mt-2 mb-4 font-display text-[17px] text-ink-2 italic">{sub}</p>}
       <div className="mt-4 flex flex-col gap-3">{children}</div>
     </div>
   )
@@ -237,13 +237,13 @@ function PairPage() {
     }
     default:
       return (
-        <div className="pb-10">
+        <div className="mx-auto max-w-[640px] pb-10 md:pt-9">
           <section className="px-4 pt-2">
             <div className={`${card} flex items-center gap-3 p-4`}>
               <PairMac size={28} className="shrink-0 text-cobalt" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <div className="text-[15px] font-semibold text-ink">{status?.devices.length ? 'Pair & sync' : 'Pair with your Mac'}</div>
-                <div className="flex items-center gap-1.5 text-[12.5px] text-ink-3">
+                <div className="font-display text-[22px] leading-tight font-bold text-ink">{status?.devices.length ? 'Pair & sync' : 'Pair with your Mac'}</div>
+                <div className="flex items-center gap-1.5 text-[13px] text-ink-3">
                   {status && <Dot state={status.state} />}
                   {status ? syncLabel(status) : error ? 'Couldn’t load your devices.' : 'Loading…'}
                 </div>
@@ -260,7 +260,7 @@ function PairPage() {
           )}
 
           {status && status.state === 'error' && (
-            <p className="mx-4 mt-3  bg-sheet p-3.5 text-[13.5px] text-ink-2">
+            <p className="mx-4 mt-3 border-l-2 border-flag py-2 pl-3.5 text-[13.5px] text-ink-2">
               {ERRORS[status.error ?? '']?.body ?? 'Can’t reach your Mac. Changes are queued and send when it is back.'}
             </p>
           )}
@@ -271,14 +271,14 @@ function PairPage() {
               onClick={() => void syncMarkConflictsSeen().then(refresh)}
             >
               <div className="text-[15px] font-semibold text-ink">Synced, {status.conflicts.unseen} conflicts resolved</div>
-              <div className="text-[12.5px] text-ink-3">
+              <div className="text-[13px] text-ink-3">
                 Latest change wins per item; the overwritten value is kept 30 days. Tap to dismiss.
                 {status.conflicts.byDevice.map((c) => ` ${c.device} kept ${c.count}.`)}
               </div>
             </button>
           )}
 
-          <h2 className="px-[30px] pb-2 pt-[22px] text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+          <h2 className="mx-4 mt-6 mb-2 font-display text-[19px] text-ink-2 italic">
             Paired devices
           </h2>
           <nav className={`${card} mx-4`} aria-label="Paired devices">
@@ -291,7 +291,7 @@ function PairPage() {
                 {d.role === 'mac' ? <PairMac size={20} aria-hidden="true" className="text-ink" /> : <Smartphone size={20} className="text-ink" aria-hidden="true" />}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-medium text-ink">{d.name}</span>
-                  <span className="block truncate text-[12.5px] text-ink-3">
+                  <span className="block truncate text-[13px] text-ink-3">
                     {d.connected ? 'Online' : 'Offline'} · synced {formatSynced(d.lastSynced)}
                     {d.queued > 0 && ` · ${d.queued} queued`}
                   </span>
@@ -494,7 +494,7 @@ function Row({ label, sub, children }: { label: string; sub?: string; children: 
     <div className="flex min-h-[52px] items-center justify-between gap-3 border-b border-rule px-4 py-2.5 last:border-b-0">
       <div className="min-w-0">
         <div className="text-[15px] text-ink">{label}</div>
-        {sub && <div className="text-[12.5px] text-ink-3">{sub}</div>}
+        {sub && <div className="text-[13px] text-ink-3">{sub}</div>}
       </div>
       {children}
     </div>
@@ -597,13 +597,13 @@ function Remote({ d, onBack }: { d?: SyncDevice; onBack: () => void }) {
         className="w-full"
       />
       <div className="flex items-center justify-center gap-6">
-        <button className="h-14 w-14 rounded-full bg-ink text-paper" aria-label={playing ? 'Pause' : 'Play'} onClick={() => send(playing ? 'pause' : 'play')}>
+        <button className="h-14 w-14 bg-ink text-paper" aria-label={playing ? 'Pause' : 'Play'} onClick={() => send(playing ? 'pause' : 'play')}>
           {playing ? <Pause className="mx-auto" /> : <Play className="mx-auto" />}
         </button>
-        <button className="h-12 w-12 rounded-full bg-raised text-ink" aria-label="Next episode" onClick={() => send('next')}>
+        <button className="h-12 w-12 border border-rule-strong text-ink" aria-label="Next episode" onClick={() => send('next')}>
           <SkipForward className="mx-auto" size={20} />
         </button>
-        <button className="h-12 w-12 rounded-full bg-raised text-ink" aria-label="Skip intro" onClick={() => send('skip-intro')}>
+        <button className="h-12 w-12 border border-rule-strong text-ink" aria-label="Skip intro" onClick={() => send('skip-intro')}>
           <FastForward className="mx-auto" size={20} />
         </button>
       </div>
@@ -627,14 +627,14 @@ function StatsSplit() {
   return (
     <section className={`${card} p-4`} aria-label="Combined stats">
       <div className="font-display text-[26px] font-bold text-ink">{fmt(total)}</div>
-      <div className="mb-3 text-[12.5px] text-ink-3">This week, all devices</div>
+      <div className="mb-3 text-[13px] text-ink-3">This week, all devices</div>
       {secs.map(({ d, s }) => (
         <div key={d.id} className="py-1.5">
           <div className="flex justify-between text-[14px] text-ink">
             <span>{d.self ? `This phone` : d.name}</span>
             <span>{fmt(s)}</span>
           </div>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised">
+          <div className="mt-1 h-1.5 overflow-hidden bg-raised">
             <div className="h-full bg-cobalt" style={{ width: `${total ? (s / total) * 100 : 0}%` }} />
           </div>
         </div>
