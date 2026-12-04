@@ -27,6 +27,8 @@ import {
 import { BottomSheet, SheetOption } from '@/components/ui/BottomSheet'
 import { ConfirmSheet, ErrorState } from '@/components/mobile/you/ui'
 import { isMobile } from '@/utils/platform'
+import { PageHead, toolBtn } from '@/components/you/PageHead'
+import { SettingToggle } from '@/components/settings/SettingToggle'
 import { NotificationItem } from './NotificationItem'
 import {
   ReleaseRadarGroupCard,
@@ -330,158 +332,96 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
     INTERVAL_OPTIONS.find((o) => o.value === releaseSettings?.interval_minutes)?.label ??
     `${releaseSettings?.interval_minutes ?? 60}m`
 
+  const tools = notifications.length > 0 && (
+    <>
+      <button type="button" onClick={markAllAsRead} className={toolBtn()} aria-label="Mark all as read">
+        <CheckCheck size={18} aria-hidden="true" />
+        <span className="max-sm:sr-only">Mark all read</span>
+      </button>
+      <button type="button" onClick={mobile ? () => setConfirmClear(true) : clearAll} className={toolBtn(true)} aria-label="Clear all">
+        <Trash2 size={18} aria-hidden="true" />
+        <span className="max-sm:sr-only">Clear all</span>
+      </button>
+    </>
+  )
+  const tab = (id: TabType, label: string, count: number) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={activeTab === id}
+      onClick={() => setActiveTab(id)}
+      className={`inline-flex min-h-[46px] items-center gap-1.5 px-3.5 text-[15px] font-semibold ${
+        activeTab === id ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]' : 'text-ink-2 hover:text-ink'
+      }`}
+    >
+      {label}
+      {count > 0 && <small className="text-xs text-ink-3">{count}</small>}
+    </button>
+  )
+
   return (
-    <div className="flex flex-col min-h-0">
-      {/* Header */}
-      <div className="p-4 border-b border-white/10 flex-shrink-0">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <Bell className="w-5 h-5 text-[var(--color-accent-primary)] max-sm:hidden" />
-            <h2 className="text-lg font-bold max-sm:hidden">Notifications</h2>
-            {unreadCount > 0 && (
-              <span className="px-1.5 py-0.5 text-xs bg-[var(--color-accent-primary)] text-white rounded-full">
-                {unreadCount}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1">
-            {notifications.length > 0 && (
-              <>
-                <button
-                  onClick={markAllAsRead}
-                  className="p-2 max-sm:min-h-[44px] max-sm:min-w-[44px] flex items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
-                  title="Mark all as read"
-                >
-                  <CheckCheck size={18} />
-                </button>
-                <button
-                  onClick={mobile ? () => setConfirmClear(true) : clearAll}
-                  className="p-2 max-sm:min-h-[44px] max-sm:min-w-[44px] flex items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
-                  title="Clear all"
-                >
-                  <Trash2 size={18} />
-                </button>
-              </>
-            )}
-          </div>
+    <div className={`flex min-h-0 flex-col ${onNavigateAway ? '' : 'mx-auto w-full max-w-[860px] px-4 sm:px-6'}`}>
+      {onNavigateAway ? (
+        <div className="flex shrink-0 items-center gap-2 border-b-2 border-rule-strong py-4 pr-14 pl-4">
+          <h2 className="flex-1 font-display text-[26px] leading-tight font-bold text-ink">Notifications</h2>
+          {tools}
         </div>
+      ) : (
+        <PageHead title="Notifications" dek={unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}>
+          {tools}
+        </PageHead>
+      )}
 
-        {/* Tabs */}
-        <div className="flex gap-4">
-          <button
-            onClick={() => setActiveTab('all')}
-            className={`pb-2 max-sm:min-h-[44px] text-sm font-medium border-b-2 transition-colors ${
-              activeTab === 'all'
-                ? 'text-[var(--color-accent-primary)] border-[var(--color-accent-primary)]'
-                : 'text-[var(--color-text-secondary)] border-transparent hover:text-[var(--color-text-primary)]'
-            }`}
-          >
-            All
-          </button>
-          <button
-            onClick={() => setActiveTab('releases')}
-            className={`pb-2 max-sm:min-h-[44px] text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5 ${
-              activeTab === 'releases'
-                ? 'text-[var(--color-accent-primary)] border-[var(--color-accent-primary)]'
-                : 'text-[var(--color-text-secondary)] border-transparent hover:text-[var(--color-text-primary)]'
-            }`}
-          >
-            Releases
-            {releaseCount > 0 && (
-              <span className="px-1.5 py-0.5 text-xs bg-[var(--color-accent-primary)] text-white rounded-full">
-                {releaseCount}
-              </span>
-            )}
-          </button>
-        </div>
+      <div role="tablist" aria-label="Filter" className={`flex shrink-0 gap-1 border-b border-rule ${onNavigateAway ? 'px-4' : ''}`}>
+        {tab('all', 'All', unreadCount)}
+        {tab('releases', 'Releases', releaseCount)}
       </div>
 
       {/* Release Check Controls (only on Releases tab) */}
       {activeTab === 'releases' && releaseSettings && (
-        <div className="px-4 py-3 border-b border-white/10 bg-[var(--color-bg-secondary)] flex-shrink-0">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-[var(--color-text-secondary)]">Auto-check</span>
-              {/* Toggle Switch */}
-              <button
-                onClick={handleToggleReleaseCheck}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  releaseSettings.enabled
-                    ? 'bg-[var(--color-accent-primary)]'
-                    : 'bg-[var(--color-bg-hover)]'
-                }`}
-                title={releaseSettings.enabled ? 'Disable release alerts' : 'Enable release alerts'}
-              >
-                <span
-                  className="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
-                  style={{
-                    transform: releaseSettings.enabled ? 'translateX(24px)' : 'translateX(4px)',
-                  }}
-                />
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {/* Interval Picker */}
-              <div className="relative">
-                <button
-                  onClick={() => setShowIntervalPicker(!showIntervalPicker)}
-                  className="flex items-center gap-1 px-2 py-1 max-sm:min-h-[44px] text-xs rounded-md bg-[var(--color-bg-hover)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
-                >
-                  {currentIntervalLabel}
-                  <ChevronDown size={12} />
-                </button>
-
-                {showIntervalPicker && !mobile && (
-                  <div className="absolute right-0 top-full mt-1 w-28 bg-[var(--color-bg-primary)] border border-[var(--color-bg-hover)] rounded-lg shadow-lg z-10 overflow-hidden">
-                    <div className="py-1">
-                      {INTERVAL_OPTIONS.map((option) => (
-                        <button
-                          key={option.value}
-                          onClick={() => handleIntervalChange(option.value)}
-                          className={`w-full px-3 py-2 text-sm text-left transition-colors ${
-                            releaseSettings.interval_minutes === option.value
-                              ? 'bg-[var(--color-accent-primary)] text-white'
-                              : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)]'
-                          }`}
-                        >
-                          {option.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Check Now Button */}
-              <button
-                onClick={handleCheckNow}
-                disabled={isChecking}
-                className={`flex items-center gap-1.5 px-3 py-1.5 max-sm:min-h-[44px] rounded-md text-xs font-medium transition-colors ${
-                  isChecking
-                    ? 'text-[var(--color-text-muted)] bg-[var(--color-bg-hover)] cursor-not-allowed'
-                    : 'text-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]/10 hover:bg-[var(--color-accent-primary)]/20'
-                }`}
-              >
-                <RefreshCw size={12} className={isChecking ? 'animate-spin' : ''} />
-                {isChecking ? 'Checking...' : 'Check Now'}
-              </button>
-            </div>
+        <div className={`flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule py-2 ${onNavigateAway ? 'px-4' : ''}`}>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-semibold text-ink">Auto-check</span>
+            <SettingToggle value={releaseSettings.enabled} onChange={handleToggleReleaseCheck} />
           </div>
-
-          {/* Status Line */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowIntervalPicker(!showIntervalPicker)}
+              aria-expanded={showIntervalPicker}
+              className="inline-flex min-h-[44px] items-center gap-1 border border-rule px-3 text-sm text-ink hover:bg-hover"
+            >
+              Every {currentIntervalLabel}
+              <ChevronDown size={14} aria-hidden="true" />
+            </button>
+            {showIntervalPicker && !mobile && (
+              <div className="absolute top-full left-0 z-10 mt-1 w-32 border border-rule-strong bg-paper py-1">
+                {INTERVAL_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => handleIntervalChange(option.value)}
+                    className={`min-h-[36px] w-full px-3 text-left text-sm ${
+                      releaseSettings.interval_minutes === option.value ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-hover'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <button type="button" onClick={handleCheckNow} disabled={isChecking} className={toolBtn()}>
+            <RefreshCw size={14} className={isChecking ? 'animate-spin' : ''} aria-hidden="true" />
+            {isChecking ? 'Checking' : 'Check now'}
+          </button>
           {releaseStatus && releaseSettings.enabled && (
-            <div className="flex items-center gap-1 mt-2 text-xs text-[var(--color-text-muted)]">
-              <Clock size={10} />
-              <span>
-                Last checked: {formatRelativeTime(releaseStatus.last_check)}
-                {releaseStatus.items_checked > 0 && <> · {releaseStatus.items_checked} items</>}
-                {releaseStatus.new_releases_found > 0 && (
-                  <> · {releaseStatus.new_releases_found} new</>
-                )}
-              </span>
-            </div>
+            <span className="flex items-center gap-1 text-xs text-ink-3">
+              <Clock size={11} aria-hidden="true" />
+              Last checked {formatRelativeTime(releaseStatus.last_check).toLowerCase()}
+              {releaseStatus.items_checked > 0 && <> · {releaseStatus.items_checked} items</>}
+              {releaseStatus.new_releases_found > 0 && <> · {releaseStatus.new_releases_found} new</>}
+            </span>
           )}
         </div>
       )}
@@ -492,18 +432,18 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
           <ErrorState message="Couldn't load notifications." onRetry={loadReleaseData} />
         ) : displayedNotificationCount === 0 ? (
           <div className="py-16 px-4 text-center">
-            <Bell size={40} className="mx-auto mb-4 text-[var(--color-text-muted)]" />
-            <p className="text-[var(--color-text-secondary)] font-medium">
+            <Bell size={34} className="mx-auto mb-3 text-ink-3" aria-hidden="true" />
+            <p className="font-display text-[22px] font-bold text-ink">
               {activeTab === 'releases' ? 'No release notifications' : 'No notifications yet'}
             </p>
-            <p className="text-sm text-[var(--color-text-muted)] mt-1">
+            <p className="text-sm text-ink-3 mt-1">
               {activeTab === 'releases'
                 ? 'New episodes and chapters will appear here'
                 : 'Download updates and alerts will appear here'}
             </p>
           </div>
         ) : (
-          <div className="space-y-2 px-3 py-3">
+          <div className={onNavigateAway ? 'px-4' : ''}>
             {releaseGroups.map((group) => (
               <ReleaseRadarGroupCard
                 key={group.mediaId ?? `${group.mediaType}:${group.mediaTitle}`}
@@ -545,8 +485,8 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
 
       {/* Footer */}
       {displayedNotificationCount > 0 && (
-        <div className="px-4 py-2 border-t border-white/10 text-center flex-shrink-0">
-          <span className="text-xs text-[var(--color-text-muted)]">
+        <div className="shrink-0 border-t border-rule px-4 py-2 text-center">
+          <span className="text-xs text-ink-3">
             {displayedNotificationCount} notification
             {displayedNotificationCount !== 1 ? 's' : ''}
             {activeTab === 'all' && unreadCount > 0 && ` (${unreadCount} unread)`}
@@ -583,17 +523,18 @@ export function MobileNotificationCenter({ isOpen, onClose }: MobileNotification
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-300">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/90 backdrop-blur-md -z-10" onClick={onClose} />
+      <div className="fixed inset-0 -z-10 bg-[rgba(21,21,26,0.6)]" onClick={onClose} />
 
       {/* Modal Content */}
       <div
-        className="relative bg-[var(--color-bg-primary)] rounded-xl max-w-lg w-full shadow-2xl animate-in slide-in-from-bottom-4 duration-500 border border-white/5 max-h-[85vh] flex flex-col"
+        className="relative bg-paper  max-w-lg w-full animate-in slide-in-from-bottom-4 duration-500 border-2 border-rule-strong max-h-[85vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button (modal only) */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors"
+          className="absolute top-4 right-3 z-10 flex h-11 w-11 items-center justify-center text-ink hover:bg-hover"
+          aria-label="Close notifications"
         >
           <X size={20} />
         </button>

@@ -24,7 +24,7 @@ interface PairRequest {
 }
 
 const btn =
-  'rounded-lg bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--color-surface-hover)] disabled:opacity-50'
+  ' bg-raised px-3 py-1.5 text-sm font-medium text-ink hover:bg-hover disabled:opacity-50'
 
 /** Mac (desktop) side of Pair & sync: QR + code, approve words, linked phones with revoke. */
 export function DevicesSection() {
@@ -115,36 +115,36 @@ export function DevicesSection() {
 
       {pairing && !request && (
         <div className="flex flex-wrap items-center gap-6 py-4">
-          <div className="rounded-lg bg-[#fff] p-3">
+          <div className="bg-[#fff] p-3">
             <QRCodeSVG value={pairing.qr} size={176} />
           </div>
-          <div className="space-y-2 text-sm text-[var(--color-text-secondary)]">
+          <div className="space-y-2 text-sm text-ink-2">
             <div>Or enter on the phone:</div>
-            <div className="font-mono text-3xl tracking-[0.3em] text-white" aria-label="Pairing code">
+            <div className="font-mono text-3xl tracking-[0.3em] text-ink" aria-label="Pairing code">
               {pairing.code}
             </div>
             <div className="font-mono text-xs">{pairing.lan || 'no LAN address'}</div>
             <div>
               Expires in {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} · single use
             </div>
-            {!pairing.signedIn && <div className="text-[var(--color-warning)]">Not signed in to the relay, so this works on your Wi-Fi only.</div>}
+            {!pairing.signedIn && <div className="text-[var(--color-warn)]">Not signed in to the relay, so this works on your Wi-Fi only.</div>}
           </div>
         </div>
       )}
 
       {request && (
         <div className="space-y-3 py-4">
-          <div className="text-sm text-white">
+          <div className="text-sm text-ink">
             <strong>{request.name || 'A phone'}</strong> wants to pair. Check these words match the phone:
           </div>
-          <div className="flex gap-3 font-display text-xl font-bold text-white">
+          <div className="flex gap-3 font-display text-xl font-bold text-ink">
             {request.words.map((w, i) => (
               <span key={`${w}-${i}`}>{w}</span>
             ))}
           </div>
           <div className="flex gap-2">
             <button
-              className={`${btn} !bg-[var(--color-accent-primary)]`}
+              className={`${btn} !bg-cobalt`}
               onClick={() => void run(() => syncApprovePair(true)).then(() => setRequest(null))}
             >
               Approve
@@ -157,7 +157,7 @@ export function DevicesSection() {
       )}
 
       {phones.length === 0 && (
-        <div className="py-3 text-sm text-[var(--color-text-secondary)]">No phones linked yet.</div>
+        <div className="py-3 text-sm text-ink-2">No phones linked yet.</div>
       )}
       {phones.map((d) => (
         <SettingRow
@@ -166,7 +166,7 @@ export function DevicesSection() {
           description={`${d.connected ? 'Online' : 'Offline'} · synced ${formatSynced(d.lastSynced)}${d.queued ? ` · ${d.queued} queued` : ''}`}
         >
           <div className="flex items-center gap-2">
-            <Smartphone size={16} className="text-[var(--color-text-muted)]" aria-hidden="true" />
+            <Smartphone size={16} className="text-ink-3" aria-hidden="true" />
             <button className={btn} onClick={() => void run(() => syncUnpair(d.id))} disabled={busy}>
               Revoke
             </button>

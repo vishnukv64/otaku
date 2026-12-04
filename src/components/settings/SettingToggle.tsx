@@ -4,25 +4,24 @@ interface SettingToggleProps {
   disabled?: boolean
 }
 
+/** Square ink switch: on fills cobalt, the knob is paper. */
 export function SettingToggle({ value, onChange, disabled }: SettingToggleProps) {
   return (
     <button
-      onClick={() => !disabled && onChange(!value)}
-      disabled={disabled}
-      className={`
-        relative inline-flex h-6 w-11 max-sm:h-[31px] max-sm:w-[51px] items-center rounded-full transition-colors
-        ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-        ${value ? 'bg-[var(--color-accent-primary)]' : 'bg-white/20'}
-      `}
-      aria-checked={value}
+      type="button"
       role="switch"
+      aria-checked={value}
+      disabled={disabled}
+      onClick={() => !disabled && onChange(!value)}
+      className="group relative inline-flex min-h-[44px] items-center disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span
-        className={`
-          inline-block h-4 w-4 max-sm:h-[27px] max-sm:w-[27px] transform rounded-full bg-white transition-transform
-          ${value ? 'translate-x-6 max-sm:translate-x-[22px]' : 'translate-x-1 max-sm:translate-x-[2px]'}
-        `}
-      />
+        className={`relative inline-block h-[26px] w-[46px] border-2 transition-colors ${value ? 'border-cobalt bg-cobalt' : 'border-ink-3 bg-transparent'}`}
+      >
+        <span
+          className={`absolute top-[2px] h-[18px] w-[18px] transition-[left] ${value ? 'left-[22px] bg-on-accent' : 'left-[2px] bg-ink-3'}`}
+        />
+      </span>
     </button>
   )
 }

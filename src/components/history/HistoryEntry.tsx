@@ -128,11 +128,11 @@ export function HistoryEntry({ entry, onRemoved }: HistoryEntryProps) {
   }
 
   return (
-    <div className="flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-md)] hover:bg-[var(--color-glass-bg)] transition-colors group/entry">
+    <div className="flex items-center gap-3 border-b border-rule py-2.5 hover:bg-hover transition-colors group/entry">
       {/* Cover thumbnail */}
       <button
         onClick={handleResume}
-        className="flex-shrink-0 w-12 h-16 rounded-[var(--radius-sm)] overflow-hidden bg-[var(--color-panel)] relative"
+        className="flex-shrink-0 w-12 h-16 overflow-hidden bg-[var(--color-panel)] relative"
       >
         {coverSrc ? (
           <img src={coverSrc} alt={displayTitle(entry.media)} className="w-full h-full object-cover" loading="lazy" />
@@ -145,10 +145,10 @@ export function HistoryEntry({ entry, onRemoved }: HistoryEntryProps) {
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <h4 className="text-sm font-semibold text-[var(--color-text-primary)] truncate">
+        <h4 className="font-display text-[17px] font-semibold text-ink truncate">
           {displayTitle(entry.media)}
         </h4>
-        <p className="text-xs text-[var(--color-text-muted)] mt-0.5">{progressLabel}</p>
+        <p className="text-xs text-ink-3 mt-0.5">{progressLabel}</p>
         {mobile && <p className="text-[0.7rem] text-[var(--color-text-dim)]">{relativeTimestamp(entry.timestamp)}</p>}
 
         {/* Progress bar or checkmark */}
@@ -158,9 +158,9 @@ export function HistoryEntry({ entry, onRemoved }: HistoryEntryProps) {
             <span className="text-[0.65rem] text-[var(--color-green)]">Completed</span>
           </div>
         ) : (
-          <div className="mt-1.5 h-[3px] w-full max-w-[180px] rounded-full bg-[var(--color-glass-border)] overflow-hidden">
+          <div className="mt-1.5 h-[3px] w-full max-w-[180px] bg-rule overflow-hidden">
             <div
-              className="h-full rounded-full"
+              className="h-full"
               style={{ width: `${Math.min(progressPercent, 100)}%`, background: 'var(--accent-gradient-h)' }}
             />
           </div>
@@ -178,7 +178,7 @@ export function HistoryEntry({ entry, onRemoved }: HistoryEntryProps) {
           <button
             onClick={() => setMenuOpen(true)}
             aria-label={`Actions for ${entry.media.title}`}
-            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)]"
+            className="flex h-11 w-11 flex-shrink-0 items-center justify-center text-ink-2"
           >
             <MoreHorizontal size={20} />
           </button>
@@ -191,14 +191,14 @@ export function HistoryEntry({ entry, onRemoved }: HistoryEntryProps) {
       <div className="flex items-center gap-1 flex-shrink-0 opacity-0 group-hover/entry:opacity-100 transition-opacity">
         <button
           onClick={handleResume}
-          className="p-1.5 rounded-full hover:bg-[var(--color-accent-primary)] text-[var(--color-text-secondary)] hover:text-white transition-colors"
+          className="grid h-9 w-9 place-items-center text-ink-2 hover:bg-hover hover:text-ink"
           title="Resume"
         >
           <Play size={14} />
         </button>
         <button
           onClick={handleRemove}
-          className="p-1.5 rounded-full hover:bg-red-600/80 text-[var(--color-text-secondary)] hover:text-white transition-colors"
+          className="grid h-9 w-9 place-items-center text-ink-2 hover:bg-hover hover:text-flag"
           title="Remove"
         >
           <X size={14} />

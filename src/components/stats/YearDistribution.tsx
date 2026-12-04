@@ -54,11 +54,11 @@ function groupByYear(entries: YearDistEntry[]): DecadeBucket[] {
 export function YearDistribution({ data }: YearDistributionProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-4">
+      <div className="border border-rule bg-sheet p-6">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-4">
           Release Year Distribution
         </h2>
-        <p className="text-sm text-[var(--color-text-muted)]">
+        <p className="text-sm text-ink-3">
           No release year data available yet. Add some anime or manga to your library.
         </p>
       </div>
@@ -71,11 +71,11 @@ export function YearDistribution({ data }: YearDistributionProps) {
   const maxTotal = Math.max(...buckets.map((b) => b.total), 1)
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-      <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1">
+    <div className="border border-rule bg-sheet p-6">
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1">
         Release Year Distribution
       </h2>
-      <p className="text-xs text-[var(--color-text-muted)] mb-5">
+      <p className="text-xs text-ink-3 mb-5">
         {useDecades ? 'Grouped by decade' : 'By individual year'}
       </p>
 
@@ -84,16 +84,16 @@ export function YearDistribution({ data }: YearDistributionProps) {
         <div className="flex items-center gap-1.5">
           <div
             className="w-3 h-3 rounded-sm"
-            style={{ backgroundColor: 'var(--color-accent-primary)' }}
+            style={{ backgroundColor: 'var(--color-cobalt)' }}
           />
-          <span className="text-xs text-[var(--color-text-secondary)]">Anime</span>
+          <span className="text-xs text-ink-2">Anime</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div
             className="w-3 h-3 rounded-sm"
             style={{ backgroundColor: 'var(--color-info)' }}
           />
-          <span className="text-xs text-[var(--color-text-secondary)]">Manga</span>
+          <span className="text-xs text-ink-2">Manga</span>
         </div>
       </div>
 
@@ -106,12 +106,12 @@ export function YearDistribution({ data }: YearDistributionProps) {
 
           return (
             <div key={bucket.label} className="flex items-center gap-3">
-              <span className="text-sm text-[var(--color-text-secondary)] w-12 text-right shrink-0 tabular-nums">
+              <span className="text-sm text-ink-2 w-12 text-right shrink-0 tabular-nums">
                 {bucket.label}
               </span>
               <div className="flex-1 flex items-center gap-2">
                 <div
-                  className="h-7 rounded-md flex overflow-hidden transition-all"
+                  className="h-7  flex overflow-hidden transition-all"
                   style={{ width: `${Math.max(widthPct, 2)}%` }}
                 >
                   {bucket.animeCount > 0 && (
@@ -119,7 +119,7 @@ export function YearDistribution({ data }: YearDistributionProps) {
                       className="h-full transition-all"
                       style={{
                         width: `${animePct}%`,
-                        backgroundColor: 'var(--color-accent-primary)',
+                        backgroundColor: 'var(--color-cobalt)',
                         minWidth: bucket.animeCount > 0 ? '4px' : '0',
                       }}
                     />
@@ -135,7 +135,7 @@ export function YearDistribution({ data }: YearDistributionProps) {
                     />
                   )}
                 </div>
-                <span className="text-xs text-[var(--color-text-tertiary)] shrink-0 tabular-nums">
+                <span className="text-xs text-ink-3 shrink-0 tabular-nums">
                   {bucket.total}
                 </span>
               </div>

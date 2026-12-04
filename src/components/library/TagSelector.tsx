@@ -20,7 +20,7 @@ import {
 import { notifyError } from '@/utils/notify'
 
 // Default color for quick-created tags
-const DEFAULT_TAG_COLOR = '#6366f1'
+const DEFAULT_TAG_COLOR = 'var(--color-ink-2)'
 
 interface TagSelectorProps {
   mediaId: string
@@ -191,7 +191,7 @@ export function TagSelector({
   const popoverContent = (
     <div
       ref={popoverRef}
-      className="fixed w-64 bg-[var(--color-bg-secondary)] rounded-lg shadow-2xl border border-[var(--color-bg-hover)] overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+      className="fixed w-64 bg-sheet  border border-rule overflow-hidden animate-in fade-in zoom-in-95 duration-150"
       style={{
         top: position.top,
         left: position.left,
@@ -199,14 +199,14 @@ export function TagSelector({
       }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--color-bg-hover)]">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-rule">
         <span className="text-sm font-medium flex items-center gap-2">
           <Tags className="w-4 h-4" />
           Tags
         </span>
         <button
           onClick={onClose}
-          className="p-1 rounded hover:bg-[var(--color-bg-hover)] transition-colors"
+          className="p-1 rounded hover:bg-hover transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -216,18 +216,18 @@ export function TagSelector({
       <div className="max-h-64 overflow-y-auto">
         {loading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent-primary)]" />
-            <span className="ml-2 text-sm text-[var(--color-text-secondary)]">Loading tags...</span>
+            <Loader2 className="w-6 h-6 animate-spin text-cobalt" />
+            <span className="ml-2 text-sm text-ink-2">Loading tags...</span>
           </div>
         ) : allTags.length === 0 && !showCreate ? (
           <div className="py-6 px-4 text-center">
-            <Tags className="w-8 h-8 mx-auto mb-2 text-[var(--color-text-secondary)]" />
-            <p className="text-sm text-[var(--color-text-secondary)] mb-3">
+            <Tags className="w-8 h-8 mx-auto mb-2 text-ink-2" />
+            <p className="text-sm text-ink-2 mb-3">
               No tags created yet
             </p>
             <button
               onClick={() => setShowCreate(true)}
-              className="px-4 py-2 text-sm bg-[var(--color-accent-primary)] text-white rounded-lg hover:bg-[var(--color-accent-primary)]/90 transition-colors"
+              className="px-4 py-2 text-sm bg-ink text-paper  hover:bg-cobalt/90 transition-colors"
             >
               Create your first tag
             </button>
@@ -243,19 +243,19 @@ export function TagSelector({
                   key={tag.id}
                   onClick={() => handleToggleTag(tag.id, isAssigned)}
                   disabled={isToggling}
-                  className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-[var(--color-bg-hover)] transition-colors disabled:opacity-50"
+                  className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-hover transition-colors disabled:opacity-50"
                 >
                   <div
-                    className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
+                    className={`w-5 h-5 border-2 flex items-center justify-center transition-colors ${
                       isAssigned
-                        ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]'
-                        : 'border-[var(--color-text-muted)]'
+                        ? 'border-cobalt bg-cobalt'
+                        : 'border-ink-3'
                     }`}
                   >
                     {isToggling ? (
-                      <Loader2 className="w-3 h-3 animate-spin text-white" />
+                      <Loader2 className="w-3 h-3 animate-spin text-on-accent" />
                     ) : isAssigned ? (
-                      <Check className="w-3 h-3 text-white" />
+                      <Check className="w-3 h-3 text-on-accent" />
                     ) : null}
                   </div>
                   <span
@@ -271,7 +271,7 @@ export function TagSelector({
       </div>
 
       {/* Create new tag */}
-      <div className="border-t border-[var(--color-bg-hover)]">
+      <div className="border-t border-rule">
         {showCreate ? (
           <div className="p-2 space-y-2">
             <input
@@ -279,7 +279,7 @@ export function TagSelector({
               value={newTagName}
               onChange={e => setNewTagName(e.target.value)}
               placeholder="Tag name"
-              className="w-full px-3 py-2 rounded-lg bg-[var(--color-bg-hover)] border border-transparent focus:outline-none focus:border-[var(--color-accent-primary)] text-sm"
+              className="w-full px-3 py-2  bg-hover border border-transparent focus:outline-none focus:border-cobalt text-sm"
               autoFocus
               onKeyDown={e => {
                 if (e.key === 'Enter') handleCreateTag()
@@ -295,14 +295,14 @@ export function TagSelector({
                   setShowCreate(false)
                   setNewTagName('')
                 }}
-                className="flex-1 py-1.5 rounded-lg text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)] transition-colors"
+                className="flex-1 py-1.5  text-sm text-ink-2 hover:bg-hover transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleCreateTag}
                 disabled={!newTagName.trim() || creating}
-                className="flex-1 py-1.5 rounded-lg text-sm bg-[var(--color-accent-primary)] text-white hover:bg-[var(--color-accent-primary)]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="flex-1 py-1.5  text-sm bg-ink text-paper hover:bg-cobalt/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {creating ? (
                   <Loader2 className="w-4 h-4 animate-spin mx-auto" />
@@ -315,7 +315,7 @@ export function TagSelector({
         ) : (
           <button
             onClick={() => setShowCreate(true)}
-            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)] transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-ink-2 hover:bg-hover transition-colors"
           >
             <Plus className="w-4 h-4" />
             Create new tag
@@ -349,7 +349,7 @@ export function TagChips({ tags, onRemove, className = '' }: TagChipsProps) {
       {tags.map(tag => (
         <span
           key={tag.id}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-white"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#fff]"
           style={{ backgroundColor: tag.color }}
         >
           {tag.name}

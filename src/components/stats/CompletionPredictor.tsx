@@ -56,13 +56,13 @@ function PredictorTile({
   iconColor: string
 }) {
   return (
-    <div className="rounded-xl bg-[var(--color-surface-hover)] p-5 transition-colors hover:bg-[color-mix(in_srgb,var(--color-surface-hover)_82%,white)]">
+    <div className="bg-hover p-5 transition-colors hover:bg-[color-mix(in_srgb,var(--color-hover)_82%,white)]">
       <div className="mb-3 flex items-center gap-2">
         <div className={iconColor}>{icon}</div>
-        <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+        <span className="text-sm text-ink-2">{label}</span>
       </div>
-      <p className="text-xl font-bold text-[var(--color-text-primary)]">{value}</p>
-      <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">{hint}</p>
+      <p className="text-xl font-bold text-ink">{value}</p>
+      <p className="mt-1 text-xs text-ink-3">{hint}</p>
     </div>
   )
 }
@@ -76,9 +76,9 @@ export function CompletionPredictor({ timeToComplete, completionRate, patterns }
 
   if (!avgDays && !completionPct && !patterns?.avg_daily_minutes) {
     return (
-      <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-3">Completion Predictor</h2>
-        <p className="text-sm text-[var(--color-text-muted)]">
+      <div className="border border-rule bg-sheet p-6">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-3">Completion Predictor</h2>
+        <p className="text-sm text-ink-3">
           Finish a few series and build some activity history to unlock prediction insights.
         </p>
       </div>
@@ -86,10 +86,10 @@ export function CompletionPredictor({ timeToComplete, completionRate, patterns }
   }
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
+    <div className="border border-rule bg-sheet p-6">
       <div className="mb-5">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Completion Predictor</h2>
-        <p className="mt-1 text-sm text-[var(--color-text-muted)]">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Completion Predictor</h2>
+        <p className="mt-1 text-sm text-ink-3">
           A simple forecast built from your finish rate, completion speed, and daily rhythm.
         </p>
       </div>
@@ -104,7 +104,7 @@ export function CompletionPredictor({ timeToComplete, completionRate, patterns }
               ? `${totalCompleted} finished out of ${totalStarted} started`
               : 'Start and complete more series to measure this'
           }
-          iconColor="text-[var(--color-accent-primary)]"
+          iconColor="text-cobalt"
         />
 
         <PredictorTile
@@ -132,7 +132,7 @@ export function CompletionPredictor({ timeToComplete, completionRate, patterns }
         />
       </div>
 
-      <div className="mt-5 rounded-lg bg-[var(--color-surface-hover)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">
+      <div className="mt-5  bg-hover px-4 py-3 text-sm text-ink-2">
         {predictionCopy(avgDays, completionPct)}
       </div>
     </div>

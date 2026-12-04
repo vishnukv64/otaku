@@ -26,22 +26,22 @@ function FunnelBar({
 
   return (
     <div className="flex-1 min-w-0">
-      <h3 className="text-sm font-medium text-[var(--color-text-secondary)] mb-3">{label}</h3>
+      <h3 className="text-sm font-medium text-ink-2 mb-3">{label}</h3>
 
       {isEmpty ? (
-        <p className="text-sm text-[var(--color-text-tertiary)]">
+        <p className="text-sm text-ink-3">
           {label === 'Anime' ? 'Start watching to track!' : 'Start reading to track!'}
         </p>
       ) : (
         <>
           <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-3xl font-bold text-[var(--color-text-primary)]">
+            <span className="text-3xl font-bold text-ink">
               {Math.round(rate)}%
             </span>
-            <span className="text-sm text-[var(--color-text-tertiary)]">finish rate</span>
+            <span className="text-sm text-ink-3">finish rate</span>
           </div>
 
-          <div className="h-3 rounded-full bg-[var(--color-surface-hover)] overflow-hidden mb-2">
+          <div className="h-3 rounded-full bg-hover overflow-hidden mb-2">
             <div
               className="h-full rounded-full transition-all duration-700 ease-out"
               style={{
@@ -51,7 +51,7 @@ function FunnelBar({
             />
           </div>
 
-          <p className="text-xs text-[var(--color-text-tertiary)]">
+          <p className="text-xs text-ink-3">
             {started} started → {completed} completed
           </p>
         </>
@@ -62,8 +62,8 @@ function FunnelBar({
 
 export function CompletionFunnel({ data }: CompletionFunnelProps) {
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-      <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-6">
+    <div className="border border-rule bg-sheet p-6">
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">
         Completion Rate
       </h2>
 
@@ -73,14 +73,14 @@ export function CompletionFunnel({ data }: CompletionFunnelProps) {
           started={data?.anime_started ?? 0}
           completed={data?.anime_completed ?? 0}
           rate={data?.anime_rate ?? 0}
-          color="rgba(229, 9, 20, 0.9)"
+          color="color-mix(in srgb, var(--color-cobalt) 90%, transparent)"
         />
         <FunnelBar
           label="Manga"
           started={data?.manga_started ?? 0}
           completed={data?.manga_completed ?? 0}
           rate={data?.manga_rate ?? 0}
-          color="rgba(59, 130, 246, 0.9)"
+          color="var(--color-ink-2)"
         />
       </div>
     </div>
