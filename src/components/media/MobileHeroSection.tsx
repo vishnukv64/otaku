@@ -56,108 +56,73 @@ export function MobileHeroSection({
   }
 
   return (
-    // Text sits on cover art, so the hero stays night in both themes.
-    <div
-      data-theme="night"
-      className="relative mx-auto mb-6 w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-glass-border)] shadow-[0_12px_40px_rgba(0,0,0,0.5)]"
-      style={{ height: '62vh', maxHeight: 560 }}
+    // Zine phone lead story (zine-home.html): headline + small poster, Play / My List, slide dots.
+    <section
+      className="relative -mx-4 px-4 pt-4 pb-11 border-b border-rule"
+      aria-roledescription="carousel"
+      aria-label="Trending"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Full-width poster background */}
-      {media.cover_url ? (
-        <img
-          src={media.cover_url}
-          alt={media.title}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-      ) : (
-        <div className="absolute inset-0 bg-[var(--color-bg-secondary)]" />
+      <div className="grid grid-cols-[minmax(0,1fr)_112px] gap-3.5 items-start">
+        <div className="min-w-0">
+          <p className="font-display italic text-base text-cobalt">
+            {rank != null && rank <= 10 ? `Top 10 · #${rank} today` : 'Trending Now'}
+          </p>
+          <h1 className="font-display font-bold text-ink text-[36px] leading-[0.95] tracking-[-0.02em] mt-1 mb-2 line-clamp-4">
+            {media.title}
+          </h1>
+        </div>
+        <button onClick={onMoreInfo} aria-label={media.title} data-theme="night" className="block aspect-[3/4] overflow-hidden bg-raised">
+          {media.cover_url && <img src={media.cover_url} alt="" className="w-full h-full object-cover" />}
+        </button>
+      </div>
+
+      <p className="flex flex-wrap gap-x-3 text-[13px] text-ink-3 mb-1">
+        {media.rating ? <span className="font-bold text-ink">★ {media.rating.toFixed(1)}</span> : null}
+        {media.year && <span>{media.year}</span>}
+        {media.status && media.status.toLowerCase() !== 'unknown' && <span className="capitalize">{media.status.toLowerCase()}</span>}
+      </p>
+
+      {media.description && (
+        <p className="font-display text-[15px] leading-[1.4] text-ink-2 mb-3 line-clamp-4">
+          {media.description.replace(/<[^>]*>/g, '')}
+        </p>
       )}
 
-      {/* Gradient overlay at bottom */}
-      <div onClick={onMoreInfo} className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg-primary)] via-black/50 to-transparent" />
-
-      {/* Content overlaid at bottom */}
-      <div className="absolute bottom-0 left-0 right-0 p-5">
-        {/* Title */}
-        {rank != null && rank <= 10 && (
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-white">
-            <em className="rounded-[3px] bg-[var(--color-accent-primary)] px-1.5 py-px font-display font-extrabold not-italic">TOP 10</em>
-            #{rank} in Anime today
-          </div>
-        )}
-        <h1 className="text-2xl font-bold mb-1.5 drop-shadow-lg line-clamp-2">
-          {media.title}
-        </h1>
-
-        {/* Metadata */}
-        <div className="flex items-center gap-3 text-sm mb-2">
-          {media.rating && (
-            <span className="flex items-center gap-1 text-yellow-400 font-bold">
-              ★ {media.rating.toFixed(1)}
-            </span>
-          )}
-          {media.year && (
-            <>
-              {media.rating && <span className="text-[var(--color-text-muted)]">·</span>}
-              <span className="text-[var(--color-text-secondary)]">{media.year}</span>
-            </>
-          )}
-          {media.status && media.status.toLowerCase() !== 'unknown' && (
-            <>
-              <span className="text-[var(--color-text-muted)]">·</span>
-              <span className="text-[var(--color-text-secondary)] capitalize">
-                {media.status.toLowerCase()}
-              </span>
-            </>
-          )}
-        </div>
-
-        {/* Description */}
-        {media.description && (
-          <p className="text-xs text-[var(--color-text-secondary)] mb-4 line-clamp-2">
-            {media.description.replace(/<[^>]*>/g, '')}
-          </p>
-        )}
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onWatch}
-            className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-5 text-sm font-semibold text-black"
-          >
-            <Play size={16} fill="currentColor" />
-            Play
-          </button>
-          <button
-            onClick={() => void addToList()}
-            disabled={added}
-            className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-white/20 px-5 text-sm font-semibold text-white backdrop-blur-sm"
-          >
-            {added ? <Check size={16} /> : <Plus size={16} />}
-            My List
-          </button>
-        </div>
-
-        {/* Carousel dots */}
-        {totalItems > 1 && onIndexChange && (
-          <div className="flex items-center gap-1.5 mt-4">
-            {Array.from({ length: Math.min(totalItems, 20) }).map((_, index) => (
-              <button
-                key={index}
-                onClick={() => onIndexChange(index)}
-                className={`h-1 rounded-full transition-all ${
-                  index === currentIndex
-                    ? 'w-8 bg-[var(--color-accent-primary)]'
-                    : 'w-5 bg-white/40'
-                }`}
-                aria-label={`Go to slide ${index + 1}`}
-              />
-            ))}
-          </div>
-        )}
+      <div className="flex items-center">
+        <button
+          onClick={onWatch}
+          className="flex min-h-[44px] items-center justify-center gap-2 bg-cobalt px-[22px] text-[15px] font-semibold text-on-accent"
+        >
+          <Play size={16} fill="currentColor" />
+          Play
+        </button>
+        <button
+          onClick={() => void addToList()}
+          disabled={added}
+          className="flex min-h-[44px] items-center justify-center gap-2 border border-ink px-[22px] text-[15px] font-semibold text-ink"
+        >
+          {added ? <Check size={16} /> : <Plus size={16} />}
+          My List
+        </button>
       </div>
-    </div>
+
+      {totalItems > 1 && onIndexChange && (
+        <div className="absolute left-0 bottom-0 flex" role="group" aria-label="Slides">
+          {Array.from({ length: Math.min(totalItems, 7) }).map((_, index) => (
+            <button
+              key={index}
+              onClick={() => onIndexChange(index)}
+              className="w-11 h-11 grid place-items-center"
+              aria-label={`Go to slide ${index + 1}`}
+              aria-current={index === currentIndex ? 'true' : undefined}
+            >
+              <i className={`block w-2 h-2 rounded-full border border-ink ${index === currentIndex ? 'bg-ink' : ''}`} />
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
   )
 }
