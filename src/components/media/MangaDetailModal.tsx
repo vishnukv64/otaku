@@ -1201,8 +1201,8 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
               {activeTab === 'chapters' && (
                 <div>
                   <div className="flex items-center justify-between gap-2 flex-wrap mb-4">
-                    <h2 className="text-xl sm:text-2xl font-semibold flex items-center gap-2 border-l-[3px] border-[var(--color-accent-primary)] pl-3">
-                      <BookMarked className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--color-accent-primary)]" />
+                    <h2 className="font-display text-[26px] font-bold text-ink flex items-center gap-2">
+                      <BookMarked className="w-5 h-5 sm:w-6 sm:h-6 text-ink" aria-hidden="true" />
                       Chapters {effectiveChapters.length > 0 ? `(${effectiveChapters.length})` : ''}
                       {chaptersLoading && <Loader2 className="w-4 h-4 animate-spin inline ml-2" />}
                     </h2>
