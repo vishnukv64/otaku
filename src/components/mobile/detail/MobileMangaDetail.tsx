@@ -542,7 +542,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-flag/20">
             <ShieldOff className="h-8 w-8 text-flag" aria-hidden="true" />
           </div>
-          <h2 className="text-xl font-bold text-white">Content Blocked</h2>
+          <h2 className="text-xl font-bold text-ink">Content Blocked</h2>
           <p className="text-[var(--color-text-secondary)]">
             This manga contains adult content and has been blocked by your NSFW filter settings.
           </p>
@@ -801,7 +801,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                   <button
                     onClick={() => downloadMany(chapters.filter((c) => !downloaded.has(c.id)))}
                     disabled={downloadingAll || allDownloaded}
-                    className={`mb-3 flex min-h-11 w-full items-center justify-center gap-2  text-sm font-medium text-white ${
+                    className={`mb-3 flex min-h-11 w-full items-center justify-center gap-2  text-sm font-medium text-on-accent ${
                       allDownloaded
                         ? 'bg-green-600'
                         : downloadingAll
@@ -901,7 +901,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                               {sub}
                             </small>
                             {dl?.status === 'downloading' && (
-                              <span className="mt-1.5 block h-1 w-[120px] overflow-hidden rounded bg-white/10">
+                              <span className="mt-1.5 block h-1 w-[120px] overflow-hidden rounded bg-ink/10">
                                 <span
                                   className="block h-full bg-[var(--color-accent-primary)]"
                                   style={{ width: `${dl.percentage}%` }}
@@ -998,10 +998,10 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
           className="fixed inset-x-3 z-[210] flex items-center gap-2 rounded-[var(--radius-xl)] border border-[var(--color-ink-3)] bg-[var(--color-panel)] py-2.5 pl-4 pr-2.5 shadow-lg"
           style={{ bottom: 'calc(var(--sab) + 12px)' }}
         >
-          <b className="flex-1 text-sm leading-tight text-white">{selected.size} selected</b>
+          <b className="flex-1 text-sm leading-tight text-ink">{selected.size} selected</b>
           <button
             disabled={selected.size === 0 || !isOnline}
-            className="flex min-h-10 items-center gap-2  bg-[var(--color-accent-primary)] px-3 text-sm font-semibold text-white disabled:opacity-40"
+            className="flex min-h-10 items-center gap-2  bg-[var(--color-accent-primary)] px-3 text-sm font-semibold text-on-accent disabled:opacity-40"
             onClick={() => {
               const list = chapters.filter((c) => selected.has(c.id) && !downloaded.has(c.id))
               exitSelect()
@@ -1116,7 +1116,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
               Cancel
             </button>
             <button
-              className="btn min-h-11 flex-1 bg-[var(--color-accent-primary)] text-white"
+              className="btn min-h-11 flex-1 bg-[var(--color-accent-primary)] text-on-accent"
               onClick={() => {
                 setSheet(null)
                 if (rowChapter) void deleteDownload(rowChapter)

@@ -1447,7 +1447,7 @@ function MediaDetailModalDesktop({
           <div className="w-full max-w-[560px] rounded-xl border border-[var(--color-rule)] bg-[var(--color-panel)] shadow-2xl">
             <div className="flex items-start justify-between gap-4 p-5 border-b border-[var(--color-rule)]">
               <div>
-                <h3 className="text-xl font-bold text-white">Download Options</h3>
+                <h3 className="text-xl font-bold text-ink">Download Options</h3>
                 <p className="text-sm text-[var(--color-text-muted)] mt-1">
                   {downloadPicker.episodes.length} episode{downloadPicker.episodes.length === 1 ? '' : 's'} selected
                 </p>
@@ -1455,7 +1455,7 @@ function MediaDetailModalDesktop({
               <button
                 type="button"
                 onClick={() => setDownloadPicker(null)}
-                className="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center"
+                className="w-9 h-9 rounded-full hover:bg-ink/10 flex items-center justify-center"
                 disabled={downloadStarting}
               >
                 <X size={18} />
@@ -1475,7 +1475,7 @@ function MediaDetailModalDesktop({
                       Video
                     </div>
                     {hasBothDownloadAudioTabs && (
-                      <div className="grid grid-cols-2 gap-1 rounded-lg bg-white/5 p-1 mb-3">
+                      <div className="grid grid-cols-2 gap-1 rounded-lg bg-ink/5 p-1 mb-3">
                         {(['sub', 'dub'] as const).map((tab) => (
                           <button
                             key={tab}
@@ -1488,8 +1488,8 @@ function MediaDetailModalDesktop({
                             }}
                             className={`px-3 py-2 rounded-md text-sm font-semibold transition-colors ${
                               activeDownloadAudioTab === tab
-                                ? 'bg-[var(--color-accent-primary)] text-white'
-                                : 'text-[var(--color-text-muted)] hover:text-white hover:bg-white/10'
+                                ? 'bg-[var(--color-accent-primary)] text-on-accent'
+                                : 'text-[var(--color-text-muted)] hover:text-ink hover:bg-ink/10'
                             }`}
                           >
                             {tab === 'sub' ? 'Sub' : 'Dub'}
@@ -1506,11 +1506,11 @@ function MediaDetailModalDesktop({
                           className={`w-full rounded-lg border px-4 py-3 text-left transition-colors ${
                             selectedDownloadChoiceKey === choice.key
                               ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]/12'
-                              : 'border-[var(--color-rule)] bg-white/[0.03] hover:bg-white/[0.07]'
+                              : 'border-[var(--color-rule)] bg-ink/[0.03] hover:bg-ink/[0.07]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-3">
-                            <span className="font-semibold text-white">
+                            <span className="font-semibold text-ink">
                               {audioTypeLabel(choice.audioType)} · {choice.quality}
                             </span>
                             <span className="text-xs text-[var(--color-text-muted)]">{choice.server}</span>
@@ -1531,7 +1531,7 @@ function MediaDetailModalDesktop({
                       id="download-subtitle-select"
                       value={selectedDownloadSubtitleKey}
                       onChange={(event) => setSelectedDownloadSubtitleKey(event.target.value)}
-                      className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-rule)] rounded-lg px-3 py-2 text-sm text-white"
+                      className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-rule)] rounded-lg px-3 py-2 text-sm text-ink"
                     >
                       {activeSubtitleOptions.map((option) => (
                         <option key={option.key} value={option.key}>
@@ -1549,7 +1549,7 @@ function MediaDetailModalDesktop({
                 type="button"
                 onClick={() => setDownloadPicker(null)}
                 disabled={downloadStarting}
-                className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-ink/10 hover:bg-ink/15 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -1580,7 +1580,7 @@ function MediaDetailModalDesktop({
             </div>
 
             {/* Title */}
-            <h2 className="text-2xl font-bold mb-3 text-white">Unable to Load Details</h2>
+            <h2 className="text-2xl font-bold mb-3 text-ink">Unable to Load Details</h2>
 
             {/* Description */}
             <p className="text-[var(--color-text-secondary)] mb-6 leading-relaxed">
@@ -1612,7 +1612,7 @@ function MediaDetailModalDesktop({
                   />
                 )}
                 <div className="text-left flex-1 min-w-0">
-                  <p className="font-medium text-white truncate">{media.title}</p>
+                  <p className="font-medium text-ink truncate">{media.title}</p>
                   {media.year && (
                     <p className="text-sm text-[var(--color-text-secondary)]">{media.year}</p>
                   )}
@@ -1751,7 +1751,7 @@ function MediaDetailModalDesktop({
                 return (
                   <button
                     onClick={() => handleWatch(episodeToPlay.id)}
-                    className={`flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-[var(--radius-md)] transition-all duration-150 whitespace-nowrap text-sm ${
+                    className={`flex items-center gap-2 px-5 py-2.5 text-on-accent font-semibold rounded-[var(--radius-md)] transition-all duration-150 whitespace-nowrap text-sm ${
                       isNewEpisode
                         ? 'bg-green'
                         : 'bg-cobalt'
@@ -1811,7 +1811,7 @@ function MediaDetailModalDesktop({
               className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
                 isFavorite
                   ? 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
-                  : 'glass text-[var(--color-text-muted)] hover:text-white'
+                  : 'glass text-[var(--color-text-muted)] hover:text-ink'
               }`}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             >
@@ -1828,7 +1828,7 @@ function MediaDetailModalDesktop({
                   className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 cursor-pointer ${
                     feedback === 'liked'
                       ? 'bg-emerald-500 text-white border border-emerald-400'
-                      : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-white'
+                      : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'liked' ? 'Remove like' : 'Like this anime'}
                 >
@@ -1844,7 +1844,7 @@ function MediaDetailModalDesktop({
                   className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 cursor-pointer ${
                     feedback === 'disliked'
                       ? 'bg-flag text-white border border-flag'
-                      : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-white'
+                      : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this anime'}
                 >
@@ -1870,7 +1870,7 @@ function MediaDetailModalDesktop({
                 className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 border ${
                   autoDownload
                     ? 'bg-sky-500/20 text-sky-300 border-sky-400/60'
-                    : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-white'
+                    : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
                 }`}
                 aria-label={
                   autoDownload ? 'Disable auto-download' : 'Enable auto-download for new episodes'
@@ -1959,7 +1959,7 @@ function MediaDetailModalDesktop({
                   {relatedAnime.slice(0, 3).map((anime) => (
                     <div
                       key={anime.id}
-                      className="flex gap-3 py-2 cursor-pointer hover:bg-white/[0.03] rounded-md px-1"
+                      className="flex gap-3 py-2 cursor-pointer hover:bg-ink/[0.03] rounded-md px-1"
                       onClick={() => onMediaChange?.(anime)}
                     >
                       {anime.cover_url && (
@@ -1970,7 +1970,7 @@ function MediaDetailModalDesktop({
                         />
                       )}
                       <div className="min-w-0">
-                        <p className="text-[0.8rem] font-semibold text-white line-clamp-2 leading-snug">
+                        <p className="text-[0.8rem] font-semibold text-ink line-clamp-2 leading-snug">
                           {anime.title}
                         </p>
                         {anime.year && (
@@ -2011,7 +2011,7 @@ function MediaDetailModalDesktop({
                     <button
                       ref={tagButtonRef}
                       onClick={() => setShowTagSelector(!showTagSelector)}
-                      className="flex items-center gap-1.5 px-2.5 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-full transition-colors border border-white/20"
+                      className="flex items-center gap-1.5 px-2.5 py-1 text-xs bg-ink/10 hover:bg-ink/20 rounded-full transition-colors border border-ink/20"
                     >
                       <Tags className="w-3 h-3" />
                       <span>{mediaTags.length > 0 ? 'Edit' : 'Add Tags'}</span>
@@ -2148,7 +2148,7 @@ function MediaDetailModalDesktop({
                         </span>
                         <button
                           onClick={() => setMatchOpen(true)}
-                          className="px-3 py-1.5 rounded-lg bg-[var(--color-accent-primary)] text-white text-sm font-medium"
+                          className="px-3 py-1.5 rounded-lg bg-[var(--color-accent-primary)] text-on-accent text-sm font-medium"
                         >
                           Find on {downloadProviderLabel}
                         </button>
@@ -2160,7 +2160,7 @@ function MediaDetailModalDesktop({
                                 streamingProvider: nextStreamingProvider(streamingProvider, extendedCatalog),
                               })
                             }
-                            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-medium"
+                            className="px-3 py-1.5 rounded-lg bg-ink/10 hover:bg-ink/20 text-sm font-medium"
                           >
                             Try another provider
                           </button>
@@ -2218,7 +2218,7 @@ function MediaDetailModalDesktop({
                                   ? deselectAllEpisodes
                                   : selectAllEpisodes
                               }
-                              className="px-2 sm:px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-xs sm:text-sm font-medium whitespace-nowrap"
+                              className="px-2 sm:px-3 py-1.5 bg-ink/10 hover:bg-ink/20 rounded-lg transition-colors text-xs sm:text-sm font-medium whitespace-nowrap"
                             >
                               {selectedEpisodes.size === details.episodes.length
                                 ? 'Deselect All'
@@ -2279,7 +2279,7 @@ function MediaDetailModalDesktop({
                                 setSelectionMode(false)
                                 setSelectedEpisodes(new Set())
                               }}
-                              className="px-2 sm:px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-xs sm:text-sm font-medium whitespace-nowrap"
+                              className="px-2 sm:px-3 py-1.5 bg-ink/10 hover:bg-ink/20 rounded-lg transition-colors text-xs sm:text-sm font-medium whitespace-nowrap"
                             >
                               Cancel
                             </button>
@@ -2297,7 +2297,7 @@ function MediaDetailModalDesktop({
                             </button>
                             <button
                               onClick={() => setSelectionMode(true)}
-                              className="px-2 sm:px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
+                              className="px-2 sm:px-3 py-1.5 bg-ink/10 hover:bg-ink/20 rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
                             >
                               <CheckSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                               Select
@@ -2319,7 +2319,7 @@ function MediaDetailModalDesktop({
                           <button
                             onClick={() => setEpisodePage((p) => Math.max(0, p - 1))}
                             disabled={episodePage === 0}
-                            className="px-3 py-1.5 bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
+                            className="px-3 py-1.5 bg-ink/10 hover:bg-ink/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
                           >
                             Prev
                           </button>
@@ -2340,7 +2340,7 @@ function MediaDetailModalDesktop({
                               episodePage >=
                               Math.ceil(details.episodes.length / EPISODES_PER_PAGE) - 1
                             }
-                            className="px-3 py-1.5 bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
+                            className="px-3 py-1.5 bg-ink/10 hover:bg-ink/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
                           >
                             Next
                           </button>
@@ -2370,7 +2370,7 @@ function MediaDetailModalDesktop({
                                       ? `hover:border-[var(--color-accent-mid)] cursor-pointer ${
                                           selectedEpisodes.has(episode.id)
                                             ? 'border-[var(--color-accent-primary)]'
-                                            : 'hover:border-white/30'
+                                            : 'hover:border-ink/30'
                                         }`
                                       : 'hover:border-[var(--color-accent-mid)]'
                               }`}
@@ -2643,7 +2643,7 @@ function MediaDetailModalDesktop({
                                 </p>
                                 {episode.title && (
                                   <p
-                                    className="text-[0.875rem] font-semibold text-white line-clamp-1 mt-0.5"
+                                    className="text-[0.875rem] font-semibold text-ink line-clamp-1 mt-0.5"
                                     style={{
                                       whiteSpace: 'nowrap',
                                       overflow: 'hidden',
@@ -2672,7 +2672,7 @@ function MediaDetailModalDesktop({
                       onClick={(e) => e.stopPropagation()}
                     >
                       {/* Mobile grab handle */}
-                      <div className="sm:hidden w-10 h-1 bg-white/20 rounded-full mx-auto mb-4" />
+                      <div className="sm:hidden w-10 h-1 bg-ink/20 rounded-full mx-auto mb-4" />
                       {/* Header */}
                       <div className="flex items-start justify-between gap-3 mb-4">
                         <div>
@@ -2700,7 +2700,7 @@ function MediaDetailModalDesktop({
                         </div>
                         <button
                           onClick={() => setEpisodeInfoTarget(null)}
-                          className="shrink-0 p-1.5 rounded-lg hover:bg-white/10 transition-colors text-[var(--color-text-muted)]"
+                          className="shrink-0 p-1.5 rounded-lg hover:bg-ink/10 transition-colors text-[var(--color-text-muted)]"
                         >
                           <X size={16} />
                         </button>
@@ -2710,7 +2710,7 @@ function MediaDetailModalDesktop({
                       {episodeInfo && (
                         <div className="flex flex-wrap gap-2 mb-4">
                           {episodeInfo.aired && (
-                            <span className="px-2 py-0.5 bg-white/8 rounded text-xs text-[var(--color-text-secondary)]">
+                            <span className="px-2 py-0.5 bg-ink/8 rounded text-xs text-[var(--color-text-secondary)]">
                               {new Date(episodeInfo.aired).toLocaleDateString('en-US', {
                                 year: 'numeric',
                                 month: 'short',
@@ -2719,7 +2719,7 @@ function MediaDetailModalDesktop({
                             </span>
                           )}
                           {episodeInfo.duration && (
-                            <span className="px-2 py-0.5 bg-white/8 rounded text-xs text-[var(--color-text-secondary)]">
+                            <span className="px-2 py-0.5 bg-ink/8 rounded text-xs text-[var(--color-text-secondary)]">
                               {Math.floor(episodeInfo.duration / 60)} min
                             </span>
                           )}
@@ -2832,7 +2832,7 @@ function MediaDetailModalDesktop({
                           </div>
                         )}
                       </div>
-                      <p className="text-xs font-medium text-[var(--color-text-secondary)] mt-1.5 line-clamp-2 leading-snug group-hover/rec:text-white transition-colors">
+                      <p className="text-xs font-medium text-[var(--color-text-secondary)] mt-1.5 line-clamp-2 leading-snug group-hover/rec:text-ink transition-colors">
                         {rec.media.title}
                       </p>
                     </div>

@@ -207,7 +207,7 @@ export function GenreFilterBar({
                         mobile ? 'min-h-[44px] flex items-center' : ''
                       } ${
                         isSelected
-                          ? 'bg-[var(--color-accent-primary)] text-white'
+                          ? 'bg-[var(--color-accent-primary)] text-on-accent'
                           : 'bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]'
                       }`}
                     >
@@ -251,7 +251,7 @@ export function GenreFilterBar({
               Filters
             </span>
             {activeFilterCount > 0 && (
-              <span className="bg-[var(--color-accent-primary)] text-white text-xs px-2 py-0.5 rounded-full">
+              <span className="bg-[var(--color-accent-primary)] text-on-accent text-xs px-2 py-0.5 rounded-full">
                 {activeFilterCount}
               </span>
             )}

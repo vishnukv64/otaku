@@ -79,7 +79,7 @@ export function MobileAppBar({ onSearchClick }: { onSearchClick: () => void }) {
             >
               <Bell size={24} aria-hidden="true" />
               {unread > 0 && (
-                <span className="absolute right-[3px] top-[5px] box-content h-4 min-w-4 rounded-full border-2 border-paper bg-flag px-1 text-center text-[10px] font-bold leading-4 text-white [--color-white:#fff]">
+                <span className="absolute right-[3px] top-[5px] box-content h-4 min-w-4 rounded-full border-2 border-paper bg-flag px-1 text-center text-[10px] font-bold leading-4 text-white">
                   {unread > 99 ? '99+' : unread}
                 </span>
               )}

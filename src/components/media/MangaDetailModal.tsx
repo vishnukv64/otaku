@@ -822,7 +822,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-flag/20 flex items-center justify-center">
             <X className="w-8 h-8 text-flag" />
           </div>
-          <h3 className="text-xl font-bold text-white mb-2">Content Blocked</h3>
+          <h3 className="text-xl font-bold text-ink mb-2">Content Blocked</h3>
           <p className="text-[var(--color-text-secondary)] max-w-md mx-auto mb-4">
             This manga contains adult content and has been blocked by your NSFW filter settings.
           </p>
@@ -898,7 +898,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
             {readingProgress ? (
               <button
                 onClick={handleContinueReading}
-                className="flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-[var(--radius-md)] transition-all duration-150 bg-cobalt whitespace-nowrap text-sm"
+                className="flex items-center gap-2 px-5 py-2.5 text-on-accent font-semibold rounded-[var(--radius-md)] transition-all duration-150 bg-cobalt whitespace-nowrap text-sm"
               >
                 <BookOpen size={16} />
                 <span>
@@ -912,7 +912,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                 className={`flex items-center gap-2 px-5 py-2.5 font-semibold rounded-[var(--radius-md)] transition-all duration-150 whitespace-nowrap text-sm ${
                   chaptersLoading || effectiveChapters.length === 0
                     ? 'bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] cursor-not-allowed'
-                    : 'text-white bg-cobalt'
+                    : 'text-on-accent bg-cobalt'
                 }`}
               >
                 <BookOpen size={16} />
@@ -948,7 +948,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
               className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
                 isFavorite
                   ? 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
-                  : 'glass text-[var(--color-text-muted)] hover:text-white'
+                  : 'glass text-[var(--color-text-muted)] hover:text-ink'
               }`}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             >
@@ -965,7 +965,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                   className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
                     feedback === 'liked'
                       ? 'bg-emerald-500 text-white border-emerald-400'
-                      : 'glass text-[var(--color-text-muted)] hover:text-white'
+                      : 'glass text-[var(--color-text-muted)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'liked' ? 'Remove like' : 'Like this manga'}
                 >
@@ -979,7 +979,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                   className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
                     feedback === 'disliked'
                       ? 'bg-flag text-white border-flag'
-                      : 'glass text-[var(--color-text-muted)] hover:text-white'
+                      : 'glass text-[var(--color-text-muted)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this manga'}
                 >
@@ -1007,7 +1007,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                   <button
                     ref={tagButtonRef}
                     onClick={() => setShowTagSelector(!showTagSelector)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium glass rounded-[var(--radius-md)] text-[var(--color-text-muted)] hover:text-white transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium glass rounded-[var(--radius-md)] text-[var(--color-text-muted)] hover:text-ink transition-colors"
                   >
                     <Tags size={14} />
                     <span>{mediaTags.length > 0 ? 'Tags' : 'Add Tags'}</span>
@@ -1217,7 +1217,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                             ? 'bg-green-600 text-white cursor-default'
                             : isDownloadingAll
                               ? 'bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] cursor-wait'
-                              : 'bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-secondary)] text-white'
+                              : 'bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-secondary)] text-on-accent'
                         }`}
                       >
                         {isDownloadingAll ? (
@@ -1257,7 +1257,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                             <button
                               onClick={() => setChapterPage((p) => Math.max(0, p - 1))}
                               disabled={chapterPage === 0}
-                              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
+                              className="px-3 py-1.5 bg-ink/10 hover:bg-ink/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
                             >
                               Prev
                             </button>
@@ -1269,7 +1269,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                                 setChapterPage((p) => Math.min(totalChapterPages - 1, p + 1))
                               }
                               disabled={chapterPage >= totalChapterPages - 1}
-                              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
+                              className="px-3 py-1.5 bg-ink/10 hover:bg-ink/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
                             >
                               Next
                             </button>
@@ -1330,7 +1330,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                                 className={`absolute top-2 right-2 p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-all ${
                                   isDownloaded
                                     ? 'bg-green-600 hover:bg-flag text-white'
-                                    : 'bg-[var(--color-bg-hover)] hover:bg-[var(--color-accent-primary)] text-[var(--color-text-secondary)] hover:text-white'
+                                    : 'bg-[var(--color-bg-hover)] hover:bg-[var(--color-accent-primary)] text-[var(--color-text-secondary)] hover:text-on-accent'
                                 }`}
                                 title={isDownloaded ? 'Delete download' : 'Download chapter'}
                               >
@@ -1387,7 +1387,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
       />
       <div className="relative min-h-screen flex items-start justify-center p-4 sm:p-6 lg:p-8">
         <div
-          className="relative bg-[var(--color-bg-primary)] rounded-xl max-w-[1000px] w-full my-8 shadow-2xl animate-in slide-in-from-bottom-4 duration-500 border border-white/5"
+          className="relative bg-[var(--color-bg-primary)] rounded-xl max-w-[1000px] w-full my-8 shadow-2xl animate-in slide-in-from-bottom-4 duration-500 border border-ink/5"
           onClick={(e) => e.stopPropagation()}
         >
           {modalContent}

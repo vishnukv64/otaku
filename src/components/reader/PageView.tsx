@@ -143,7 +143,7 @@ export function PageView({
                 e.stopPropagation()
                 onRetry()
               }}
-              className={cn('mt-3 min-h-[44px] rounded-lg px-5 text-sm text-white', isMobile() ? 'flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] text-[15px] font-semibold' : 'bg-white/10')}
+              className={cn('mt-3 min-h-[44px] rounded-lg px-5 text-sm', isMobile() ? 'flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] text-[15px] font-semibold text-on-accent' : 'bg-white/10 text-white')}
             >
               {isMobile() && <RefreshCw size={16} aria-hidden="true" />}
               Retry

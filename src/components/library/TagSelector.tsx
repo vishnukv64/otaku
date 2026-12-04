@@ -359,7 +359,7 @@ export function TagChips({ tags, onRemove, className = '' }: TagChipsProps) {
                 e.stopPropagation()
                 onRemove(tag.id)
               }}
-              className="p-0.5 rounded-full hover:bg-white/20 transition-colors"
+              className="p-0.5 rounded-full hover:bg-ink/20 transition-colors"
             >
               <X className="w-3 h-3" />
             </button>

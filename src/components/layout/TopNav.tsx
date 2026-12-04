@@ -46,7 +46,7 @@ const toolButton =
   'relative inline-flex h-11 w-11 items-center justify-center text-ink hover:bg-hover transition-colors'
 
 const badge =
-  'absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-flag text-white text-[10px] font-bold leading-[18px] text-center [--color-white:#fff]'
+  'absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-flag text-white text-[10px] font-bold leading-[18px] text-center'
 
 interface TopNavProps {
   onSearchClick?: () => void

@@ -816,7 +816,7 @@ function MangaScreen() {
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-white transition-colors"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-ink transition-colors"
                 aria-label="Clear search"
               >
                 <X size={16} />
@@ -847,9 +847,9 @@ function MangaScreen() {
               mobile ? (
                 <div className="flex flex-col items-center px-6 py-12 text-center">
                   <Search size={40} className="mb-3 text-[var(--color-text-muted)]" aria-hidden="true" />
-                  <h3 className="font-display text-lg font-bold text-white">No manga found for “{searchInput}”</h3>
+                  <h3 className="font-display text-lg font-bold text-ink">No manga found for “{searchInput}”</h3>
                   <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Try a different spelling or a shorter title.</p>
-                  <button type="button" onClick={handleClearSearch} className="mt-4 min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-5 text-sm font-semibold text-white">
+                  <button type="button" onClick={handleClearSearch} className="mt-4 min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-5 text-sm font-semibold text-ink">
                     Clear search
                   </button>
                 </div>
@@ -1073,12 +1073,12 @@ function MangaScreen() {
             {mobile && isOnline && carousels.every((c) => c.hook.error && c.hook.data.length === 0) && (
               <div role="alert" className="flex flex-col items-center px-6 py-16 text-center">
                 <CircleAlert size={40} className="mb-3 text-[var(--color-text-muted)]" aria-hidden="true" />
-                <h3 className="font-display text-lg font-bold text-white">Couldn’t load manga</h3>
+                <h3 className="font-display text-lg font-bold text-ink">Couldn’t load manga</h3>
                 <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Check your connection and try again.</p>
                 <button
                   type="button"
                   onClick={() => carousels.forEach((c) => void c.hook.refetch())}
-                  className="mt-4 flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-5 text-sm font-semibold text-white"
+                  className="mt-4 flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-5 text-sm font-semibold text-ink"
                 >
                   <RefreshCw size={16} /> Retry
                 </button>
@@ -1103,7 +1103,7 @@ function MangaScreen() {
             {mobile && !isOnline && (
               <Link
                 to="/downloads"
-                className="mt-5 flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] text-sm font-semibold text-white"
+                className="mt-5 flex min-h-[48px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] text-sm font-semibold text-on-accent"
               >
                 <Download size={16} /> Open Offline Hub
               </Link>

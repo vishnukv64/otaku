@@ -774,7 +774,7 @@ function AnimeScreen() {
             <button
               type="button"
               onClick={() => { setSearchInput(''); clearSearch() }}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-white transition-colors"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-ink transition-colors"
               aria-label="Clear search"
             >
               <X size={16} />

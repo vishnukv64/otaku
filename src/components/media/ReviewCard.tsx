@@ -34,7 +34,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
     <div className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-[var(--radius-md)] p-4">
       {/* Header */}
       <div className="flex items-center gap-2.5 mb-3">
-        <div className="w-9 h-9 rounded-full shrink-0 bg-cobalt flex items-center justify-center text-white text-sm font-bold">
+        <div className="w-9 h-9 rounded-full shrink-0 bg-cobalt flex items-center justify-center text-on-accent text-sm font-bold">
           {avatarUrl ? (
             <img
               src={avatarUrl}
@@ -160,7 +160,7 @@ export function ReviewList({ reviews, loading, onLoadMore, hasMore, loadingMore 
           <button
             onClick={onLoadMore}
             disabled={loadingMore}
-            className="px-5 py-2 rounded-full text-sm font-medium bg-[var(--color-raised)] border border-[var(--color-rule)] text-[var(--color-text-secondary)] hover:text-white hover:border-[var(--color-accent-primary)] transition-all disabled:opacity-50"
+            className="px-5 py-2 rounded-full text-sm font-medium bg-[var(--color-raised)] border border-[var(--color-rule)] text-[var(--color-text-secondary)] hover:text-ink hover:border-[var(--color-accent-primary)] transition-all disabled:opacity-50"
           >
             {loadingMore ? 'Loading...' : 'Load More Reviews'}
           </button>

@@ -36,7 +36,7 @@ interface Props {
 const pill = (on: boolean) =>
   `min-h-[40px] rounded-full border px-4 text-sm ${
     on
-      ? 'border-[var(--color-accent-mid)] bg-[var(--color-current)] text-white'
+      ? 'border-[var(--color-accent-mid)] bg-[var(--color-current)] text-ink'
       : 'border-[var(--color-rule)] text-[var(--color-text-secondary)]'
   }`
 
@@ -89,7 +89,7 @@ export function MobileBrowseControls({
       <div className="mt-1 flex items-center gap-2">
         <button
           onClick={() => setSheet('filters')}
-          className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-raised)] px-4 text-sm text-white"
+          className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-raised)] px-4 text-sm text-ink"
         >
           <SlidersHorizontal size={16} /> Filters
           {count > 0 && (
@@ -98,7 +98,7 @@ export function MobileBrowseControls({
         </button>
         <button
           onClick={() => setSheet('sort')}
-          className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-raised)] px-4 text-sm text-white"
+          className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-raised)] px-4 text-sm text-ink"
         >
           <ArrowUpDown size={16} /> {sortLabel}
         </button>
@@ -128,7 +128,7 @@ export function MobileBrowseControls({
             <select
               value={filters.year || ''}
               onChange={(e) => onFiltersChange({ ...filters, year: e.target.value ? Number(e.target.value) : undefined })}
-              className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--color-rule)] bg-[var(--color-raised)] px-3 text-sm text-white"
+              className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--color-rule)] bg-[var(--color-raised)] px-3 text-sm text-ink"
             >
               <option value="">Any Year</option>
               {yearOptions.map((y) => (
@@ -214,7 +214,7 @@ export function MobileBrowseControls({
           </button>
           <button
             onClick={() => setSheet(null)}
-            className="min-h-[44px] flex-1 rounded-full bg-[var(--color-accent-primary)] text-sm font-semibold text-white"
+            className="min-h-[44px] flex-1 rounded-full bg-[var(--color-accent-primary)] text-sm font-semibold text-on-accent"
           >
             {resultCount ? `Show ${resultCount} results` : 'Done'}
           </button>

@@ -4,7 +4,7 @@ function App() {
   const [count, setCount] = useState(0)
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg-primary)] text-white flex items-center justify-center">
+    <div className="min-h-screen bg-[var(--color-bg-primary)] text-ink flex items-center justify-center">
       <div className="text-center">
         <h1 className="text-5xl font-bold mb-4 text-[var(--color-accent-primary)]">
           Otaku
@@ -14,7 +14,7 @@ function App() {
         </p>
         <button
           onClick={() => setCount((count) => count + 1)}
-          className="bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-hover)] text-white px-6 py-3 rounded transition-colors"
+          className="bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-hover)] text-on-accent px-6 py-3 rounded transition-colors"
         >
           Count: {count}
         </button>

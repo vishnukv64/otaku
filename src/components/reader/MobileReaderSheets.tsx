@@ -13,12 +13,12 @@ import type { Chapter } from '@/types/extension'
 
 const chip = (on: boolean) =>
   `min-h-[44px] rounded-lg px-3 text-sm ${
-    on ? 'bg-[var(--color-accent-primary)] text-white' : 'bg-white/10 text-white/80'
+    on ? 'bg-[var(--color-accent-primary)] text-on-accent' : 'bg-white/10 text-white/80'
   }`
 
 const seg = (on: boolean) =>
   `flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-xs font-semibold ${
-    on ? 'bg-[var(--color-accent-primary)] text-white' : 'bg-white/10 text-white/70'
+    on ? 'bg-[var(--color-accent-primary)] text-on-accent' : 'bg-white/10 text-white/70'
   }`
 
 function Head({ children }: { children: React.ReactNode }) {
@@ -246,7 +246,7 @@ export function MobileChapterSheet(p: {
             </span>
             <span className="flex shrink-0 items-center gap-2">
               {(cur || isNew) && (
-                <span className="rounded-full bg-[var(--color-accent-primary)] px-2 py-0.5 text-[11px] font-bold text-white">{cur ? 'Reading' : 'NEW'}</span>
+                <span className="rounded-full bg-[var(--color-accent-primary)] px-2 py-0.5 text-[11px] font-bold text-on-accent">{cur ? 'Reading' : 'NEW'}</span>
               )}
               {read && <Check size={16} className="text-[var(--color-green)]" aria-label="Read" />}
               {isDl && <Download size={16} className="text-white/60" aria-label="Downloaded" />}

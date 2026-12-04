@@ -1138,7 +1138,7 @@ export function DownloadManager({ isOpen, onClose }: DownloadManagerProps) {
 
       {/* Modal Content */}
       <div
-        className="relative bg-[var(--color-bg-primary)] rounded-xl max-w-4xl w-full shadow-2xl animate-in slide-in-from-bottom-4 duration-500 border border-white/5 max-h-[85vh] overflow-y-auto"
+        className="relative bg-[var(--color-bg-primary)] rounded-xl max-w-4xl w-full shadow-2xl animate-in slide-in-from-bottom-4 duration-500 border border-ink/5 max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button (modal only) */}
@@ -1315,10 +1315,10 @@ function DownloadItem({
       <div className="flex items-center gap-1.5 flex-shrink-0">
         {download.status === 'downloading' && (
           <>
-            <button onClick={() => onPause(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Pause">
+            <button onClick={() => onPause(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-ink hover:bg-ink/10 flex items-center justify-center transition-all" title="Pause">
               <Pause size={13} />
             </button>
-            <button onClick={() => onCancel(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Cancel">
+            <button onClick={() => onCancel(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-ink hover:bg-ink/10 flex items-center justify-center transition-all" title="Cancel">
               <X size={13} />
             </button>
           </>
@@ -1483,7 +1483,7 @@ function ChapterDownloadItem({
       {/* Action buttons */}
       <div className="flex items-center gap-1.5 flex-shrink-0">
         {(download.status === 'downloading' || download.status === 'queued') && (
-          <button onClick={() => onCancel(download.media_id, download.chapter_id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Cancel">
+          <button onClick={() => onCancel(download.media_id, download.chapter_id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-ink hover:bg-ink/10 flex items-center justify-center transition-all" title="Cancel">
             <X size={13} />
           </button>
         )}
