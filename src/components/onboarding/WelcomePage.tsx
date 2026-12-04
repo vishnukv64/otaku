@@ -1,120 +1,62 @@
-import { Play, BookOpen, Library, Download, Search, FastForward } from 'lucide-react'
-import { FeatureCard } from './FeatureCard'
-import { isMobile } from '@/utils/platform'
+import { ChevronRight } from 'lucide-react'
 import { KanaMark } from '@/components/ui/Logo'
 
 const features = [
-  {
-    icon: Play,
-    title: 'Anime Streaming',
-    description: 'Stream anime with quality selection and multiple servers',
-    accentColor: '#e50914',
-  },
-  {
-    icon: BookOpen,
-    title: 'Manga Reader',
-    description: 'Read manga in single, double, or vertical scroll mode',
-    accentColor: '#e50914',
-  },
-  {
-    icon: Library,
-    title: 'Library & Tracking',
-    description: 'Track progress and organize your watchlist',
-    accentColor: '#e50914',
-  },
-  {
-    icon: Download,
-    title: 'Offline Downloads',
-    description: 'Download episodes and chapters for offline viewing',
-    accentColor: '#e50914',
-  },
-  {
-    icon: Search,
-    title: 'Smart Search',
-    description: 'Find any anime or manga with spotlight search',
-    accentColor: '#e50914',
-  },
-  {
-    icon: FastForward,
-    title: 'Continue Watching',
-    description: 'Resume right where you left off',
-    accentColor: '#e50914',
-  },
+  { title: 'Anime Streaming', description: 'Stream anime with quality selection and multiple servers' },
+  { title: 'Manga Reader', description: 'Read manga in single, double, or vertical scroll mode' },
+  { title: 'Library & Tracking', description: 'Track progress and organize your watchlist' },
+  { title: 'Offline Downloads', description: 'Download episodes and chapters for offline viewing' },
+  { title: 'Smart Search', description: 'Find any anime or manga with spotlight search' },
+  { title: 'Continue Watching', description: 'Resume right where you left off' },
 ]
 
 interface WelcomePageProps {
   onGetStarted: () => void
 }
 
+// Zine welcome (zine-onboarding.html): masthead over a double rule, serif tagline,
+// numbered feature list, one cobalt Get Started.
 export function WelcomePage({ onGetStarted }: WelcomePageProps) {
-  const mobile = isMobile()
-
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-auto">
-      {/* Subtle radial gradient overlay */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse at top, rgba(229, 9, 20, 0.1), transparent 60%)',
-        }}
-      />
-
-      <div
-        className={`relative z-10 w-full flex flex-col items-center ${
-          mobile ? 'px-6 py-12 pt-[calc(12px+var(--sat))]' : 'px-8 py-16 max-w-3xl mx-auto'
-        }`}
-      >
-        {/* Logo */}
-        <span className="animate-onboarding-fade-up mb-4" style={{ animationDelay: '0ms' }}>
-          <KanaMark label="Otaku" className="h-20 w-20" />
-        </span>
-
-        {/* Title */}
-        <h1
-          className="animate-onboarding-fade-up text-4xl font-bold bg-gradient-to-r from-red-500 via-red-600 to-red-700 bg-clip-text text-transparent mb-2"
-          style={{ animationDelay: '100ms' }}
-        >
-          OTAKU
-        </h1>
-
-        {/* Tagline */}
+    <div className="min-h-screen flex items-center justify-center overflow-auto bg-paper text-ink">
+      <div className="w-full max-w-[980px] px-6 py-12 pt-[calc(48px+var(--sat,0px))] sm:px-8 sm:py-16">
+        <div className="animate-onboarding-fade-up flex items-center justify-center gap-4">
+          <KanaMark className="h-12 w-12 sm:h-14 sm:w-14" />
+          <h1 className="font-display text-[44px] sm:text-[52px] font-bold leading-none tracking-[-0.02em]">Otaku</h1>
+        </div>
+        <div className="mt-6 border-t-4 border-double border-rule-strong" />
         <p
-          className={`animate-onboarding-fade-up text-[var(--color-text-secondary)] text-base ${mobile ? 'mb-6' : 'mb-10'}`}
-          style={{ animationDelay: '200ms' }}
+          className="animate-onboarding-fade-up mt-5 mb-8 text-center font-display text-[20px] text-ink-2"
+          style={{ animationDelay: '100ms' }}
         >
           Your anime &amp; manga companion
         </p>
 
-        {/* Feature Cards */}
-        <div
-          className={
-            mobile
-              ? 'w-full grid grid-cols-2 gap-3 mb-8'
-              : 'w-full grid grid-cols-3 gap-4 mb-12'
-          }
-        >
-          {features.map((feature, i) => (
-            <FeatureCard
-              key={feature.title}
-              icon={feature.icon}
-              title={feature.title}
-              description={feature.description}
-              accentColor={feature.accentColor}
-              delay={300 + i * 80}
-              mobile={mobile}
-            />
+        <ol className="grid grid-cols-1 sm:grid-cols-3 sm:gap-x-7">
+          {features.map((f, i) => (
+            <li
+              key={f.title}
+              className="animate-onboarding-fade-up grid grid-cols-[36px_minmax(0,1fr)] sm:grid-cols-[50px_minmax(0,1fr)] gap-2 border-t border-rule py-3.5"
+              style={{ animationDelay: `${200 + i * 60}ms` }}
+            >
+              <span className="font-display text-[26px] leading-none text-ink-3">{i + 1}</span>
+              <span>
+                <b className="block font-display text-[21px] font-bold leading-tight">{f.title}</b>
+                <span className="text-[13px] leading-relaxed text-ink-2">{f.description}</span>
+              </span>
+            </li>
           ))}
-        </div>
+        </ol>
 
-        {/* CTA Button */}
-        <button
-          onClick={onGetStarted}
-          className={`animate-onboarding-fade-up px-8 py-3 min-h-[48px] rounded-xl ${mobile ? 'w-full' : ''} bg-[#e50914] text-white font-semibold text-base hover:bg-[#ff1a25] transition-all active:scale-95`}
-          style={{ animationDelay: `${300 + features.length * 80 + 100}ms` }}
-        >
-          Get Started
-        </button>
+        <div className="mt-8 flex justify-center">
+          <button
+            onClick={onGetStarted}
+            className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 bg-cobalt px-[22px] text-[15px] font-semibold text-on-accent hover:bg-cobalt-hover"
+          >
+            <ChevronRight size={18} aria-hidden="true" />
+            Get Started
+          </button>
+        </div>
       </div>
     </div>
   )

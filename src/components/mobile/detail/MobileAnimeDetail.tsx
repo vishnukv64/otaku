@@ -897,10 +897,10 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
         <div className="animate-pulse" aria-busy="true" aria-label="Loading">
           <div className="h-[300px] bg-[var(--color-bg-secondary)]" />
           <div className="space-y-3 p-4">
-            <div className="h-12 rounded-xl bg-[var(--color-bg-secondary)]" />
+            <div className="h-12  bg-[var(--color-bg-secondary)]" />
             <div className="h-7 w-2/3 rounded bg-[var(--color-bg-secondary)]" />
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-16 rounded-xl bg-[var(--color-bg-secondary)]" />
+              <div key={i} className="h-16  bg-[var(--color-bg-secondary)]" />
             ))}
           </div>
         </div>
@@ -913,7 +913,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
       <PushedScreen onClose={onClose}>
         <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-8 text-center">
           {isOnline ? (
-            <AlertCircle className="h-12 w-12 text-red-500" aria-hidden="true" />
+            <AlertCircle className="h-12 w-12 text-flag" aria-hidden="true" />
           ) : (
             <WifiOff className="h-12 w-12 text-amber-400" aria-hidden="true" />
           )}
@@ -936,8 +936,8 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
 
   const label = 'text-[0.65rem] font-bold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
   const iconBtn = (on: boolean, cls = '') =>
-    `flex h-11 w-11 items-center justify-center rounded-xl border transition-colors ${
-      on ? cls : 'glass border-[var(--color-glass-border)] text-[var(--color-text-muted)]'
+    `flex h-11 w-11 items-center justify-center border transition-colors ${
+      on ? cls : 'border-rule text-ink-2'
     }`
   const statusOk = details.status && details.status.toLowerCase() !== 'unknown' ? details.status : ''
   const epCount = details.episode_count || episodes.length
@@ -968,16 +968,21 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
 
   return (
     <PushedScreen onClose={onClose} shareTitle={title} onMenu={() => setSheet('menu')}>
-      {/* Key art header */}
-      <div className="relative h-[300px] overflow-hidden">
-        {coverSrc && <img src={coverSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg-primary)] via-[var(--color-bg-primary)]/70 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 px-4 pb-3">
-          <h1 className="font-['Space_Grotesk',sans-serif] text-2xl font-extrabold leading-tight text-white">
+      {/* Zine detail head (zine-anime-detail.html, phone): poster + serif title on paper, no scrim. */}
+      <div className="grid grid-cols-[112px_minmax(0,1fr)] gap-4 border-b border-rule px-4 pt-14 pb-4">
+        <div data-theme="night" className="aspect-[3/4] overflow-hidden bg-raised">
+          {coverSrc && <img src={coverSrc} alt="" className="h-full w-full object-cover" />}
+        </div>
+        <div className="min-w-0 self-end">
+          <h1 className="font-display text-[30px] font-bold leading-[0.98] tracking-[-0.02em] text-ink">
             {details.english_name || details.title}
           </h1>
-          {details.native_name && <p className="mt-0.5 text-sm text-white/60">{details.native_name}</p>}
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          {details.native_name && <p className="mt-1 font-display text-sm italic text-ink-3">{details.native_name}</p>}
+        </div>
+      </div>
+      <div className="border-b border-rule px-4 py-3">
+        <div>
+          <div className="flex flex-wrap gap-1.5">
             {details.rating ? <span className="chip chip-gold">★ {details.rating.toFixed(1)}</span> : null}
             {details.type && <span className="chip">{details.type}</span>}
             {kaa?.age_rating && <span className="chip">{kaa.age_rating}</span>}
@@ -989,7 +994,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
             {showNew && <span className="chip chip-green">NEW EP {media.latest_episode}</span>}
           </div>
           {(kaaInfo.length > 0) && (
-            <p className="mt-2 text-xs leading-relaxed text-white/60">{kaaInfo.join(' · ')}</p>
+            <p className="mt-2 text-xs leading-relaxed text-ink-3">{kaaInfo.join(' · ')}</p>
           )}
           {details.genres.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -1003,7 +1008,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
 
       {/* Banners */}
       {usingCache && (
-        <div className="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-400">
+        <div className="mx-4 mt-3 flex items-center gap-2 border border-rule bg-sheet px-3 py-2.5 text-sm text-ink-2">
           <Database size={16} aria-hidden="true" />
           <span>
             Showing saved data — source unavailable.
@@ -1014,18 +1019,18 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
         </div>
       )}
       {!isOnline && (
-        <div className="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-400">
+        <div className="mx-4 mt-3 flex items-center gap-2 border border-rule bg-sheet px-3 py-2.5 text-sm text-ink-2">
           <WifiOff size={16} aria-hidden="true" />
           You’re offline. Only downloaded episodes are available.
         </div>
       )}
       {isOnline && bridgeFailed && (
-        <div className="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-400">
+        <div className="mx-4 mt-3 flex items-center gap-2 border border-rule bg-sheet px-3 py-2.5 text-sm text-ink-2">
           <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
           <span className="flex-1">Couldn’t match this anime on {providerLabel}.</span>
           <div className="flex shrink-0 flex-col items-end">
             {extId && (
-              <button className="btn btn-primary min-h-11 px-3" onClick={() => setSheet('match')}>
+              <button className="min-h-11 bg-cobalt px-3 font-semibold text-on-accent" onClick={() => setSheet('match')}>
                 Find on {providerLabel}
               </button>
             )}
@@ -1046,7 +1051,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
         {primary && (
           <button
             onClick={() => watch(primary.ep.id)}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-gradient)] text-sm font-semibold text-white"
+            className="flex min-h-12 w-full items-center justify-center gap-2 bg-cobalt text-[15px] font-semibold text-on-accent"
           >
             <Play size={18} className="fill-current" aria-hidden="true" />
             {primary.text}
@@ -1056,7 +1061,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
           <button
             onClick={() => setSheet('library')}
             disabled={libraryLoading}
-            className="glass flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--color-glass-border)] px-3.5 text-sm font-medium"
+            className="flex min-h-11 items-center gap-1.5 border border-ink px-3.5 text-sm font-semibold text-ink"
           >
             {libraryLoading ? (
               <Loader2 size={16} className="animate-spin" aria-hidden="true" />
@@ -1069,13 +1074,13 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
           <button
             onClick={favorite}
             aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-            className={iconBtn(isFavorite, 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]')}
+            className={iconBtn(isFavorite, 'bg-[var(--color-current)] text-cobalt border-cobalt')}
           >
             <Heart size={20} className={isFavorite ? 'fill-current' : ''} aria-hidden="true" />
           </button>
           {isTracked && (
             <span
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-400/40 bg-indigo-500/15 text-indigo-300"
+              className="flex h-11 w-11 items-center justify-center  border border-indigo-400/40 bg-indigo-500/15 text-indigo-300"
               role="img"
               aria-label="Tracking new episode releases"
             >
@@ -1087,14 +1092,14 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
               <button
                 onClick={() => sendFeedback('liked')}
                 aria-label={feedback === 'liked' ? 'Remove like' : 'Like this anime'}
-                className={iconBtn(feedback === 'liked', 'bg-emerald-500 text-white border-emerald-400')}
+                className={iconBtn(feedback === 'liked', 'bg-green text-white border-green')}
               >
                 <ThumbsUp size={20} className={feedback === 'liked' ? 'fill-current' : ''} aria-hidden="true" />
               </button>
               <button
                 onClick={() => sendFeedback('disliked')}
                 aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this anime'}
-                className={iconBtn(feedback === 'disliked', 'bg-red-500 text-white border-red-400')}
+                className={iconBtn(feedback === 'disliked', 'bg-flag text-white border-flag')}
               >
                 <ThumbsDown size={20} className={feedback === 'disliked' ? 'fill-current' : ''} aria-hidden="true" />
               </button>
@@ -1109,7 +1114,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
               <button
                 ref={tagButtonRef}
                 onClick={() => setShowTagSelector((v) => !v)}
-                className="glass flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--color-glass-border)] px-3 text-sm text-[var(--color-text-muted)]"
+                className="flex min-h-11 items-center gap-1.5 border border-rule px-3 text-sm text-ink-2"
               >
                 <Tags size={16} aria-hidden="true" />
                 {tags.length > 0 ? 'Tags' : 'Add Tags'}
@@ -1126,7 +1131,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
           anchorRef={tagButtonRef}
         />
         {isAiring(details.status) && ((details.last_update_end && details.broadcast_interval) || kaaCountdown) && (
-          <div className="flex items-center gap-2 rounded-xl bg-[var(--color-bg-secondary)] px-3 py-2.5">
+          <div className="flex items-center gap-2 border border-rule px-3 py-2.5">
             <NextEpisodeCountdown
               latestEpisodeDate={media.latest_episode_date}
               lastUpdateEnd={details.last_update_end || kaaCountdown!.lastUpdateEnd}
@@ -1199,7 +1204,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
               {isOnline && ranges.length > 1 && range && (
                 <button
                   onClick={() => setSheet('range')}
-                  className="glass flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm"
+                  className="border border-rule flex min-h-11 items-center gap-1.5  px-3 text-sm"
                 >
                   {range.label}
                   <ChevronDown size={14} aria-hidden="true" />
@@ -1207,13 +1212,13 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
               )}
               <button
                 onClick={() => (selecting ? exitSelect() : setSelecting(true))}
-                className="glass min-h-11 rounded-xl px-3 text-sm"
+                className="border border-rule min-h-11  px-3 text-sm"
               >
                 {selecting ? 'Done' : 'Select'}
               </button>
             </div>
             {isOnline && pickedTitle && (
-              <div className="mb-3 flex min-h-11 items-center gap-2 rounded-xl bg-white/5 px-3 text-sm">
+              <div className="mb-3 flex min-h-11 items-center gap-2  bg-white/5 px-3 text-sm">
                 <span className="min-w-0 flex-1 truncate">
                   Playing from <b>{pickedTitle}</b> (your pick)
                 </span>
@@ -1226,7 +1231,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
               <button
                 onClick={() => openPicker(episodes)}
                 disabled={providerResolving}
-                className="mb-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-accent-primary)] text-sm font-medium text-white disabled:opacity-50"
+                className="mb-3 flex min-h-11 w-full items-center justify-center gap-2  bg-[var(--color-accent-primary)] text-sm font-medium text-white disabled:opacity-50"
               >
                 {providerResolving ? (
                   <Loader2 size={16} className="animate-spin" aria-hidden="true" />
@@ -1257,7 +1262,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
                   return (
                     <li
                       key={e.id}
-                      className={`flex items-center gap-3 rounded-xl bg-[var(--color-bg-secondary)] p-2 ${
+                      className={`flex items-center gap-3  bg-[var(--color-bg-secondary)] p-2 ${
                         selected.has(e.id) ? 'ring-2 ring-[var(--color-accent-primary)]' : ''
                       } ${unavailable ? 'opacity-50' : ''}`}
                     >
@@ -1316,7 +1321,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
                           <span className="block truncate text-sm">{e.title || `Episode ${e.number}`}</span>
                           <span
                             className={`block truncate text-xs ${
-                              dl?.status === 'failed' ? 'text-red-400' : 'text-[var(--color-text-muted)]'
+                              dl?.status === 'failed' ? 'text-flag' : 'text-[var(--color-text-muted)]'
                             }`}
                           >
                             {unavailable
@@ -1444,7 +1449,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
           </button>
           <button
             disabled={selected.size === 0 || !isOnline}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-[var(--color-accent-primary)] px-5 text-sm font-semibold text-white disabled:opacity-40"
+            className="flex min-h-11 items-center gap-2  bg-[var(--color-accent-primary)] px-5 text-sm font-semibold text-white disabled:opacity-40"
             onClick={() => openPicker(episodes.filter((e) => selected.has(e.id)))}
           >
             <Download size={16} aria-hidden="true" /> Download
@@ -1642,7 +1647,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
                         setSubKey(englishSub(c)?.key || 'off')
                       }
                     }}
-                    className={`min-h-11 flex-1 rounded-xl text-sm font-medium ${
+                    className={`min-h-11 flex-1  text-sm font-medium ${
                       activeAudio === t ? 'bg-[var(--color-accent-primary)] text-white' : 'glass'
                     }`}
                   >

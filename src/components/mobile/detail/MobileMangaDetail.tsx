@@ -504,10 +504,10 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
         <div className="animate-pulse" aria-busy="true" aria-label="Loading">
           <div className="h-[300px] bg-[var(--color-bg-secondary)]" />
           <div className="space-y-3 p-4">
-            <div className="h-11 rounded-xl bg-[var(--color-bg-secondary)]" />
+            <div className="h-11  bg-[var(--color-bg-secondary)]" />
             <div className="h-8 w-2/3 rounded bg-[var(--color-bg-secondary)]" />
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-14 rounded-xl bg-[var(--color-bg-secondary)]" />
+              <div key={i} className="h-14  bg-[var(--color-bg-secondary)]" />
             ))}
           </div>
         </div>
@@ -519,7 +519,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
     return (
       <PushedScreen onClose={onClose}>
         <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-8 text-center">
-          <AlertCircle className="h-12 w-12 text-red-500" aria-hidden="true" />
+          <AlertCircle className="h-12 w-12 text-flag" aria-hidden="true" />
           <h2 className="text-lg font-semibold">Couldn’t load this manga</h2>
           <p className="text-sm text-[var(--color-text-secondary)]">{!isOnline ? 'You’re offline.' : error}</p>
           <div className="mt-2 flex gap-3">
@@ -539,8 +539,8 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
     return (
       <PushedScreen onClose={onClose}>
         <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-8 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-500/20">
-            <ShieldOff className="h-8 w-8 text-red-500" aria-hidden="true" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-flag/20">
+            <ShieldOff className="h-8 w-8 text-flag" aria-hidden="true" />
           </div>
           <h2 className="text-xl font-bold text-white">Content Blocked</h2>
           <p className="text-[var(--color-text-secondary)]">
@@ -558,25 +558,25 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
   }
 
   const pillBtn = (on: boolean) =>
-    `inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] ${
+    `inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap border px-3.5 text-[13px] font-semibold ${
       on
-        ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)] text-white'
-        : 'border-[var(--color-glass-border-hover)] text-[var(--color-text)]'
+        ? 'border-ink bg-ink text-paper'
+        : 'border-rule text-ink'
     }`
   const label = 'text-[0.65rem] font-bold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
   const statusCh = details.status && details.status.toLowerCase() !== 'unknown' ? details.status : ''
 
   return (
     <PushedScreen onClose={onClose} shareTitle={title} onMenu={() => setSheet('menu')}>
-      {/* Header: poster + title block (mock .dh) */}
-      <div className="flex gap-3.5 px-4 pb-0 pt-14">
-        <div className="h-[156px] w-[104px] shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-surface)] shadow-lg">
+      {/* Zine detail head (zine-manga-detail.html, phone): poster + serif title on paper. */}
+      <div className="flex gap-4 border-b border-rule px-4 pb-4 pt-14">
+        <div data-theme="night" className="h-[156px] w-[112px] shrink-0 overflow-hidden bg-raised">
           {coverSrc && <img src={coverSrc} alt="" className="h-full w-full object-cover" />}
         </div>
         <div className="min-w-0">
-          <h1 className="mb-1.5 line-clamp-3 font-['Space_Grotesk',sans-serif] text-[21px] leading-[1.15] text-white">{title}</h1>
+          <h1 className="mb-1.5 line-clamp-4 font-display text-[28px] font-bold leading-[0.98] tracking-[-0.02em] text-ink">{title}</h1>
           {details.authors && details.authors.length > 0 && (
-            <p className="mb-2 text-[12.5px] text-[var(--color-text-muted)]">{details.authors.join(', ')}</p>
+            <p className="mb-2 font-display text-sm italic text-ink-3">{details.authors.join(', ')}</p>
           )}
           <div className="flex flex-wrap gap-1.5">
             {statusCh && (
@@ -595,7 +595,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
           {progress ? (
             <button
               onClick={() => readChapter(progress.chapterId)}
-              className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] px-[18px] text-[15px] font-semibold text-white active:bg-[var(--color-accent-hover)]"
+              className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 bg-cobalt px-[18px] text-[15px] font-semibold text-on-accent active:bg-cobalt-hover"
             >
               <BookOpen size={18} aria-hidden="true" />
               <span className="truncate">Continue Ch. {progress.chapterNumber} (p.{progress.page})</span>
@@ -604,7 +604,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
             <button
               onClick={() => readChapter()}
               disabled={chaptersLoading || chapters.length === 0}
-              className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] px-[18px] text-[15px] font-semibold text-white disabled:opacity-40"
+              className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 bg-cobalt px-[18px] text-[15px] font-semibold text-on-accent disabled:opacity-40"
             >
               <BookOpen size={18} aria-hidden="true" />
               {chaptersLoading ? 'Loading...' : 'Start Reading'}
@@ -613,7 +613,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
           <button
             onClick={() => setSheet('library')}
             disabled={libraryLoading}
-            className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-glass-border-hover)] px-3 text-[15px] font-semibold text-[var(--color-text-primary)]"
+            className="flex min-h-11 shrink-0 items-center justify-center gap-2 border border-ink px-3 text-[15px] font-semibold text-ink"
           >
             {libraryLoading ? (
               <Loader2 size={16} className="animate-spin" aria-hidden="true" />
@@ -681,7 +681,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
       </div>
 
       {!isOnline && (
-        <div className="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-400">
+        <div className="mx-4 mt-3 flex items-center gap-2 border border-rule bg-sheet px-3 py-2.5 text-sm text-ink-2">
           <WifiOff size={16} aria-hidden="true" />
           You’re offline. Only downloaded chapters are available.
         </div>
@@ -719,7 +719,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
               </div>
             )}
             <h3 className={`${label} mb-2`}>Details</h3>
-            <dl className="mb-5 divide-y divide-[var(--color-glass-border)] rounded-xl border border-[var(--color-glass-border)] bg-[var(--color-bg-secondary)] text-sm">
+            <dl className="mb-5 divide-y divide-[var(--color-glass-border)]  border border-[var(--color-glass-border)] bg-[var(--color-bg-secondary)] text-sm">
               {(
                 [
                   ['Status', statusCh],
@@ -780,19 +780,19 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                   </h2>
                   <button
                     onClick={() => setNewestFirst((v) => !v)}
-                    className="glass flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm"
+                    className="border border-rule flex min-h-11 items-center gap-1.5  px-3 text-sm"
                   >
                     <ArrowDownUp size={14} aria-hidden="true" />
                     {newestFirst ? 'Newest' : 'Oldest'}
                   </button>
                   {isOnline && (
-                    <button onClick={() => setSheet('range')} className="glass min-h-11 rounded-xl px-3 text-sm">
+                    <button onClick={() => setSheet('range')} className="border border-rule min-h-11  px-3 text-sm">
                       Range
                     </button>
                   )}
                   <button
                     onClick={() => (selecting ? exitSelect() : setSelecting(true))}
-                    className="glass min-h-11 rounded-xl px-3 text-sm"
+                    className="border border-rule min-h-11  px-3 text-sm"
                   >
                     {selecting ? 'Done' : 'Select'}
                   </button>
@@ -801,7 +801,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                   <button
                     onClick={() => downloadMany(chapters.filter((c) => !downloaded.has(c.id)))}
                     disabled={downloadingAll || allDownloaded}
-                    className={`mb-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-medium text-white ${
+                    className={`mb-3 flex min-h-11 w-full items-center justify-center gap-2  text-sm font-medium text-white ${
                       allDownloaded
                         ? 'bg-green-600'
                         : downloadingAll
@@ -852,7 +852,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                       <li
                         key={c.id}
                         className={`relative mx-4 mb-2 flex min-h-16 items-center gap-2.5 rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)] py-2 pl-3.5 pr-1 ${
-                          sel ? 'bg-[rgba(229,9,20,0.12)] outline outline-1 outline-[rgba(229,9,20,0.45)]' : ''
+                          sel ? 'bg-[var(--color-current)] outline outline-1 outline-cobalt' : ''
                         } ${locked ? 'opacity-40' : ''} ${isCurrent ? 'shadow-[inset_3px_0_0_var(--color-accent-primary)]' : ''}`}
                       >
                         {selecting && (
@@ -895,7 +895,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                             </b>
                             <small
                               className={`mt-0.5 block text-xs ${
-                                dl?.status === 'failed' ? 'text-red-400' : 'text-[var(--color-text-muted)]'
+                                dl?.status === 'failed' ? 'text-flag' : 'text-[var(--color-text-muted)]'
                               }`}
                             >
                               {sub}
@@ -968,7 +968,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                 {isOnline && totalPages > 1 && (
                   <div className="mt-4 flex items-center justify-between">
                     <button
-                      className="glass min-h-11 rounded-xl px-4 text-sm disabled:opacity-30"
+                      className="border border-rule min-h-11  px-4 text-sm disabled:opacity-30"
                       disabled={page === 0}
                       onClick={() => setPage((p) => Math.max(0, p - 1))}
                     >
@@ -978,7 +978,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                       Page {page + 1} / {totalPages}
                     </span>
                     <button
-                      className="glass min-h-11 rounded-xl px-4 text-sm disabled:opacity-30"
+                      className="border border-rule min-h-11  px-4 text-sm disabled:opacity-30"
                       disabled={page >= totalPages - 1}
                       onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                     >
@@ -1001,7 +1001,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
           <b className="flex-1 text-sm leading-tight text-white">{selected.size} selected</b>
           <button
             disabled={selected.size === 0 || !isOnline}
-            className="flex min-h-10 items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] px-3 text-sm font-semibold text-white disabled:opacity-40"
+            className="flex min-h-10 items-center gap-2  bg-[var(--color-accent-primary)] px-3 text-sm font-semibold text-white disabled:opacity-40"
             onClick={() => {
               const list = chapters.filter((c) => selected.has(c.id) && !downloaded.has(c.id))
               exitSelect()
