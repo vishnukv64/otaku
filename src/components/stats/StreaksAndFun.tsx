@@ -35,13 +35,13 @@ interface TileProps {
 
 function Tile({ icon, label, value, subtitle }: TileProps) {
   return (
-    <div className="p-5 border border-rule bg-sheet transition-colors hover:bg-[var(--color-hover)]">
+    <div className="p-5 border border-rule bg-sheet transition-colors hover:bg-hover">
       <div className="flex items-center gap-2 mb-3">
-        <div className="text-[var(--color-ink-3)]">{icon}</div>
-        <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+        <div className="text-ink-3">{icon}</div>
+        <span className="text-sm text-ink-2">{label}</span>
       </div>
-      <p className="text-xl font-bold text-[var(--color-text-primary)]">{value}</p>
-      {subtitle && <p className="text-xs text-[var(--color-ink-3)] mt-1">{subtitle}</p>}
+      <p className="text-xl font-bold text-ink">{value}</p>
+      {subtitle && <p className="text-xs text-ink-3 mt-1">{subtitle}</p>}
     </div>
   )
 }

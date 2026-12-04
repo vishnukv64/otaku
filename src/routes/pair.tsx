@@ -59,22 +59,22 @@ const ERRORS: Record<string, { title: string; body: string }> = {
   unauthorized: { title: 'Code not valid', body: 'This pairing code was not accepted. Show a new QR on your Mac and scan again.' },
 }
 
-const card = 'overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)]'
+const card = 'overflow-hidden  bg-sheet'
 const primaryBtn =
-  'flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-accent-primary)] px-4 text-[15px] font-semibold text-white active:opacity-80 disabled:opacity-40'
+  'flex min-h-[48px] w-full items-center justify-center  bg-cobalt px-4 text-[15px] font-semibold text-on-accent active:opacity-80 disabled:opacity-40'
 const ghostBtn =
-  'flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-surface)] px-4 text-[15px] font-medium text-white active:opacity-80'
+  'flex min-h-[48px] w-full items-center justify-center  bg-raised px-4 text-[15px] font-medium text-ink active:opacity-80'
 const input =
-  'min-h-[48px] w-full rounded-[var(--radius-lg)] border border-[var(--color-glass-border)] bg-[var(--color-bg-secondary)] px-3.5 text-[16px] text-white outline-none focus:border-[var(--color-accent-primary)]'
+  'min-h-[48px] w-full  border border-rule bg-sheet px-3.5 text-[16px] text-ink outline-none focus:border-cobalt'
 
 function Dot({ state }: { state: string }) {
   const c =
     state === 'synced'
       ? 'bg-[var(--color-green)]'
       : state === 'error'
-        ? 'bg-[var(--color-accent-primary)]'
+        ? 'bg-cobalt'
         : state === 'idle'
-          ? 'bg-[var(--color-text-muted)]'
+          ? 'bg-ink-3'
           : 'bg-[var(--color-warn)]'
   return <span className={`inline-block h-2 w-2 rounded-full ${c}`} aria-hidden="true" />
 }
@@ -83,12 +83,12 @@ function Screen({ title, sub, children, onBack }: { title: string; sub?: string;
   return (
     <div className="px-4 pb-10 pt-2">
       {onBack && (
-        <button type="button" onClick={onBack} className="mb-2 min-h-[44px] text-[15px] text-[var(--color-accent-light)]">
+        <button type="button" onClick={onBack} className="mb-2 min-h-[44px] text-[15px] text-cobalt">
           ‹ Back
         </button>
       )}
-      <h1 className="font-display text-[22px] font-bold text-white">{title}</h1>
-      {sub && <p className="mt-1 mb-4 text-[14px] text-[var(--color-text-secondary)]">{sub}</p>}
+      <h1 className="font-display text-[22px] font-bold text-ink">{title}</h1>
+      {sub && <p className="mt-1 mb-4 text-[14px] text-ink-2">{sub}</p>}
       <div className="mt-4 flex flex-col gap-3">{children}</div>
     </div>
   )
@@ -125,8 +125,8 @@ function PairPage() {
       return (
         <Screen title="Scan to pair" sub="Otaku needs your camera once, to read the QR code on your Mac." onBack={() => setStep({ s: 'list' })}>
           <div className={`${card} flex flex-col items-center gap-3 p-6 text-center`}>
-            <Camera size={36} className="text-[var(--color-accent-primary)]" aria-hidden="true" />
-            <p className="text-[14px] text-[var(--color-text-secondary)]">
+            <Camera size={36} className="text-cobalt" aria-hidden="true" />
+            <p className="text-[14px] text-ink-2">
               The camera is used only to scan this code. Nothing is recorded or uploaded.
             </p>
           </div>
@@ -198,7 +198,7 @@ function PairPage() {
           sub={step.waiting ? 'Approve this phone on your Mac to finish pairing.' : `Trying ${step.via === 'lan' ? 'your Wi-Fi network' : 'the relay'}…`}
         >
           <div className="flex justify-center py-8" role="status" aria-label="Connecting">
-            <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-[var(--color-surface)] border-t-[var(--color-accent-primary)]" />
+            <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-rule border-t-cobalt" />
           </div>
           <button className={ghostBtn} onClick={() => setStep({ s: 'list' })}>
             Cancel
@@ -240,10 +240,10 @@ function PairPage() {
         <div className="pb-10">
           <section className="px-4 pt-2">
             <div className={`${card} flex items-center gap-3 p-4`}>
-              <PairMac size={28} className="shrink-0 text-[var(--color-accent-primary)]" aria-hidden="true" />
+              <PairMac size={28} className="shrink-0 text-cobalt" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <div className="text-[15px] font-semibold text-white">{status?.devices.length ? 'Pair & sync' : 'Pair with your Mac'}</div>
-                <div className="flex items-center gap-1.5 text-[12.5px] text-[var(--color-text-muted)]">
+                <div className="text-[15px] font-semibold text-ink">{status?.devices.length ? 'Pair & sync' : 'Pair with your Mac'}</div>
+                <div className="flex items-center gap-1.5 text-[12.5px] text-ink-3">
                   {status && <Dot state={status.state} />}
                   {status ? syncLabel(status) : error ? 'Couldn’t load your devices.' : 'Loading…'}
                 </div>
@@ -260,7 +260,7 @@ function PairPage() {
           )}
 
           {status && status.state === 'error' && (
-            <p className="mx-4 mt-3 rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)] p-3.5 text-[13.5px] text-[var(--color-text-secondary)]">
+            <p className="mx-4 mt-3  bg-sheet p-3.5 text-[13.5px] text-ink-2">
               {ERRORS[status.error ?? '']?.body ?? 'Can’t reach your Mac. Changes are queued and send when it is back.'}
             </p>
           )}
@@ -270,15 +270,15 @@ function PairPage() {
               className={`${card} mx-4 mt-3 w-[calc(100%-2rem)] p-3.5 text-left`}
               onClick={() => void syncMarkConflictsSeen().then(refresh)}
             >
-              <div className="text-[15px] font-semibold text-white">Synced, {status.conflicts.unseen} conflicts resolved</div>
-              <div className="text-[12.5px] text-[var(--color-text-muted)]">
+              <div className="text-[15px] font-semibold text-ink">Synced, {status.conflicts.unseen} conflicts resolved</div>
+              <div className="text-[12.5px] text-ink-3">
                 Latest change wins per item; the overwritten value is kept 30 days. Tap to dismiss.
                 {status.conflicts.byDevice.map((c) => ` ${c.device} kept ${c.count}.`)}
               </div>
             </button>
           )}
 
-          <h2 className="px-[30px] pb-2 pt-[22px] text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+          <h2 className="px-[30px] pb-2 pt-[22px] text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-3">
             Paired devices
           </h2>
           <nav className={`${card} mx-4`} aria-label="Paired devices">
@@ -286,20 +286,20 @@ function PairPage() {
               <button
                 key={d.id}
                 onClick={() => setStep({ s: 'detail', id: d.id })}
-                className="flex min-h-[56px] w-full items-center gap-3 border-b border-[var(--color-glass-border)] px-3.5 py-2.5 text-left last:border-b-0 active:bg-[var(--color-bg-hover)]"
+                className="flex min-h-[56px] w-full items-center gap-3 border-b border-rule px-3.5 py-2.5 text-left last:border-b-0 active:bg-hover"
               >
-                {d.role === 'mac' ? <PairMac size={20} aria-hidden="true" className="text-white" /> : <Smartphone size={20} className="text-white" aria-hidden="true" />}
+                {d.role === 'mac' ? <PairMac size={20} aria-hidden="true" className="text-ink" /> : <Smartphone size={20} className="text-ink" aria-hidden="true" />}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-medium text-white">{d.name}</span>
-                  <span className="block truncate text-[12.5px] text-[var(--color-text-muted)]">
+                  <span className="block truncate text-[15px] font-medium text-ink">{d.name}</span>
+                  <span className="block truncate text-[12.5px] text-ink-3">
                     {d.connected ? 'Online' : 'Offline'} · synced {formatSynced(d.lastSynced)}
                     {d.queued > 0 && ` · ${d.queued} queued`}
                   </span>
                 </span>
-                <ChevronRight size={18} className="text-[var(--color-text-muted)]" aria-hidden="true" />
+                <ChevronRight size={18} className="text-ink-3" aria-hidden="true" />
               </button>
             ))}
-            {!status?.devices.length && <p className="px-3.5 py-4 text-[14px] text-[var(--color-text-secondary)]">No devices yet.</p>}
+            {!status?.devices.length && <p className="px-3.5 py-4 text-[14px] text-ink-2">No devices yet.</p>}
           </nav>
 
           <div className="mx-4 mt-4 flex flex-col gap-3">
@@ -316,7 +316,7 @@ function PairPage() {
             {status && status.devices.length > 0 && (
               <StatsSplit />
             )}
-            <Link to="/you" className="py-2 text-center text-[14px] text-[var(--color-text-muted)]">
+            <Link to="/you" className="py-2 text-center text-[14px] text-ink-3">
               Back to You
             </Link>
           </div>
@@ -329,7 +329,7 @@ function Words({ words }: { words: string[] }) {
   return (
     <div className={`${card} grid grid-cols-2 gap-3 p-5 text-center`} aria-label="Verification words">
       {words.map((w, i) => (
-        <span key={`${w}-${i}`} className="font-display text-[20px] font-bold text-white">
+        <span key={`${w}-${i}`} className="font-display text-[20px] font-bold text-ink">
           {w}
         </span>
       ))}
@@ -477,10 +477,10 @@ function Scanner({
 
   return (
     <Screen title="Scan the QR" sub="On your Mac open Settings → Devices and show the code." onBack={onBack}>
-      <div className="relative aspect-square overflow-hidden rounded-[var(--radius-lg)] bg-black">
+      <div className="relative aspect-square overflow-hidden  bg-black">
         <video ref={video} className="h-full w-full object-cover" playsInline muted aria-label="Camera preview" />
         <canvas ref={canvas} className="hidden" />
-        <div className="pointer-events-none absolute inset-8 rounded-[var(--radius-lg)] border-2 border-white/70" />
+        <div className="pointer-events-none absolute inset-8  border-2 border-white/70" />
       </div>
       <button className={ghostBtn} onClick={onCode}>
         Enter code instead
@@ -491,10 +491,10 @@ function Scanner({
 
 function Row({ label, sub, children }: { label: string; sub?: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-[52px] items-center justify-between gap-3 border-b border-[var(--color-glass-border)] px-4 py-2.5 last:border-b-0">
+    <div className="flex min-h-[52px] items-center justify-between gap-3 border-b border-rule px-4 py-2.5 last:border-b-0">
       <div className="min-w-0">
-        <div className="text-[15px] text-white">{label}</div>
-        {sub && <div className="text-[12.5px] text-[var(--color-text-muted)]">{sub}</div>}
+        <div className="text-[15px] text-ink">{label}</div>
+        {sub && <div className="text-[12.5px] text-ink-3">{sub}</div>}
       </div>
       {children}
     </div>
@@ -535,7 +535,7 @@ function Detail({ d, onBack, onRemote }: { d: SyncDevice; onBack: () => void; on
         </button>
       )}
       <button
-        className={`${ghostBtn} !text-[var(--color-accent-light)]`}
+        className={`${ghostBtn} !text-cobalt`}
         onClick={() => setConfirm(true)}
       >
         Unpair {d.role === 'mac' ? 'this Mac' : 'this phone'}
@@ -566,7 +566,7 @@ function Detail({ d, onBack, onRemote }: { d: SyncDevice; onBack: () => void; on
           </>
         }
       >
-        <p className="px-4 pb-4 text-[14px] text-[var(--color-text-secondary)]">
+        <p className="px-4 pb-4 text-[14px] text-ink-2">
           Syncing with {d.name} stops and the room key is deleted. Your library and history stay on both devices.
           {d.queued > 0 && ` ${d.queued} queued changes will not be sent.`}
         </p>
@@ -600,10 +600,10 @@ function Remote({ d, onBack }: { d?: SyncDevice; onBack: () => void }) {
         <button className="h-14 w-14 rounded-full bg-ink text-paper" aria-label={playing ? 'Pause' : 'Play'} onClick={() => send(playing ? 'pause' : 'play')}>
           {playing ? <Pause className="mx-auto" /> : <Play className="mx-auto" />}
         </button>
-        <button className="h-12 w-12 rounded-full bg-[var(--color-surface)] text-white" aria-label="Next episode" onClick={() => send('next')}>
+        <button className="h-12 w-12 rounded-full bg-raised text-ink" aria-label="Next episode" onClick={() => send('next')}>
           <SkipForward className="mx-auto" size={20} />
         </button>
-        <button className="h-12 w-12 rounded-full bg-[var(--color-surface)] text-white" aria-label="Skip intro" onClick={() => send('skip-intro')}>
+        <button className="h-12 w-12 rounded-full bg-raised text-ink" aria-label="Skip intro" onClick={() => send('skip-intro')}>
           <FastForward className="mx-auto" size={20} />
         </button>
       </div>
@@ -626,16 +626,16 @@ function StatsSplit() {
   if (!devices.length) return null
   return (
     <section className={`${card} p-4`} aria-label="Combined stats">
-      <div className="font-display text-[26px] font-bold text-white">{fmt(total)}</div>
-      <div className="mb-3 text-[12.5px] text-[var(--color-text-muted)]">This week, all devices</div>
+      <div className="font-display text-[26px] font-bold text-ink">{fmt(total)}</div>
+      <div className="mb-3 text-[12.5px] text-ink-3">This week, all devices</div>
       {secs.map(({ d, s }) => (
         <div key={d.id} className="py-1.5">
-          <div className="flex justify-between text-[14px] text-white">
+          <div className="flex justify-between text-[14px] text-ink">
             <span>{d.self ? `This phone` : d.name}</span>
             <span>{fmt(s)}</span>
           </div>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--color-surface)]">
-            <div className="h-full bg-[var(--color-accent-primary)]" style={{ width: `${total ? (s / total) * 100 : 0}%` }} />
+          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised">
+            <div className="h-full bg-cobalt" style={{ width: `${total ? (s / total) * 100 : 0}%` }} />
           </div>
         </div>
       ))}

@@ -26,22 +26,22 @@ function FunnelBar({
 
   return (
     <div className="flex-1 min-w-0">
-      <h3 className="text-sm font-medium text-[var(--color-text-secondary)] mb-3">{label}</h3>
+      <h3 className="text-sm font-medium text-ink-2 mb-3">{label}</h3>
 
       {isEmpty ? (
-        <p className="text-sm text-[var(--color-ink-3)]">
+        <p className="text-sm text-ink-3">
           {label === 'Anime' ? 'Start watching to track!' : 'Start reading to track!'}
         </p>
       ) : (
         <>
           <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-3xl font-bold text-[var(--color-text-primary)]">
+            <span className="text-3xl font-bold text-ink">
               {Math.round(rate)}%
             </span>
-            <span className="text-sm text-[var(--color-ink-3)]">finish rate</span>
+            <span className="text-sm text-ink-3">finish rate</span>
           </div>
 
-          <div className="h-3 rounded-full bg-[var(--color-hover)] overflow-hidden mb-2">
+          <div className="h-3 rounded-full bg-hover overflow-hidden mb-2">
             <div
               className="h-full rounded-full transition-all duration-700 ease-out"
               style={{
@@ -51,7 +51,7 @@ function FunnelBar({
             />
           </div>
 
-          <p className="text-xs text-[var(--color-ink-3)]">
+          <p className="text-xs text-ink-3">
             {started} started → {completed} completed
           </p>
         </>

@@ -120,7 +120,7 @@ export function PeakHoursHeatmap() {
     return (
       <div ref={containerRef} className="border border-rule bg-sheet p-8">
         <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Activity</h2>
-        <div className="h-32 flex items-center justify-center text-[var(--color-ink-3)] text-sm">
+        <div className="h-32 flex items-center justify-center text-ink-3 text-sm">
           Loading...
         </div>
       </div>
@@ -154,10 +154,10 @@ export function PeakHoursHeatmap() {
       <div className="flex items-baseline justify-between mb-2">
         <div>
           <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Activity</h2>
-          <p className="text-sm text-[var(--color-ink-3)] mt-1">
+          <p className="text-sm text-ink-3 mt-1">
             {totalDays} active days in the last {narrow ? '6 months' : 'year'}
             {totalMinutes > 0 && (
-              <span className="ml-2 text-[var(--color-text-muted)]">
+              <span className="ml-2 text-ink-3">
                 ({formatMinutes(totalMinutes)} total)
               </span>
             )}
@@ -174,7 +174,7 @@ export function PeakHoursHeatmap() {
             return (
               <div
                 key={`${m.label}-${m.weekIdx}`}
-                className="text-xs text-[var(--color-ink-3)]"
+                className="text-xs text-ink-3"
                 style={{ width: spanWeeks * step, flexShrink: 0 }}
               >
                 {spanWeeks >= 2 ? m.label : ''}
@@ -189,7 +189,7 @@ export function PeakHoursHeatmap() {
             {DAY_LABELS.map((label, i) => (
               <div
                 key={label}
-                className="text-xs text-[var(--color-ink-3)] flex items-center"
+                className="text-xs text-ink-3 flex items-center"
                 style={{ height: cell }}
               >
                 {i % 2 === 0 ? label : ''}
@@ -230,17 +230,17 @@ export function PeakHoursHeatmap() {
         {/* Tooltip */}
         {tooltip && (
           <div
-            className="absolute z-10 pointer-events-none rounded-lg bg-[var(--color-hover)] border border-[var(--color-border,color-mix(in srgb, var(--color-ink) 8%, transparent))] px-3 py-2 shadow-lg text-sm"
+            className="absolute z-10 pointer-events-none  bg-hover border border-[var(--color-border,color-mix(in srgb, var(--color-ink) 8%, transparent))] px-3 py-2 text-sm"
             style={{ left: tooltip.x, top: tooltip.y, transform: 'translate(-50%, -100%)' }}
           >
-            <p className="text-[var(--color-text-primary)] font-medium">{formatMinutes(tooltip.minutes)}</p>
-            <p className="text-[var(--color-ink-3)] text-xs">{formatDate(tooltip.date)}</p>
+            <p className="text-ink font-medium">{formatMinutes(tooltip.minutes)}</p>
+            <p className="text-ink-3 text-xs">{formatDate(tooltip.date)}</p>
           </div>
         )}
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-end gap-2 mt-5 text-xs text-[var(--color-ink-3)]">
+      <div className="flex items-center justify-end gap-2 mt-5 text-xs text-ink-3">
         <span>Less</span>
         <div className="flex gap-[3px]">
           {['var(--color-raised)', 'color-mix(in srgb, var(--color-cobalt) 20%, transparent)', 'color-mix(in srgb, var(--color-cobalt) 40%, transparent)', 'color-mix(in srgb, var(--color-cobalt) 65%, transparent)', 'color-mix(in srgb, var(--color-cobalt) 90%, transparent)'].map((color) => (

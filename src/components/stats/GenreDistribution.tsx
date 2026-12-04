@@ -51,15 +51,15 @@ export function GenreDistribution() {
         <h2 className="font-display text-[22px] leading-tight font-bold text-ink">
           Genre Distribution
         </h2>
-        <div className="flex gap-1 rounded-lg bg-[var(--color-hover)] p-1">
+        <div className="flex gap-1  bg-hover p-1">
           {tabs.map((tab) => (
             <button
               key={tab}
               onClick={() => setSelectedTab(tab)}
-              className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
+              className={`px-3 py-1  text-sm font-medium transition-colors ${
                 selectedTab === tab
                   ? 'bg-ink text-paper shadow-sm'
-                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               {tab}
@@ -70,7 +70,7 @@ export function GenreDistribution() {
 
       {loading ? (
         <div className="h-48 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-[var(--color-accent-primary)] border-t-transparent rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-cobalt border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
         <div className="space-y-3">
@@ -80,10 +80,10 @@ export function GenreDistribution() {
             const opacity = 1 - i * 0.07
             return (
               <div key={genre.genre} className="flex items-center gap-3">
-                <span className="w-24 text-sm text-[var(--color-text-secondary)] text-right shrink-0 truncate">
+                <span className="w-24 text-sm text-ink-2 text-right shrink-0 truncate">
                   {genre.genre}
                 </span>
-                <div className="flex-1 h-6 rounded-full bg-[var(--color-hover)] overflow-hidden">
+                <div className="flex-1 h-6 rounded-full bg-hover overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-500"
                     style={{
@@ -95,7 +95,7 @@ export function GenreDistribution() {
                     }}
                   />
                 </div>
-                <span className="w-16 text-sm text-[var(--color-ink-3)] shrink-0">
+                <span className="w-16 text-sm text-ink-3 shrink-0">
                   {formatTime(genre.time_seconds)}
                 </span>
               </div>

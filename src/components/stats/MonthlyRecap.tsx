@@ -40,12 +40,12 @@ interface StatTileProps {
 
 function StatTile({ icon, value, label, iconColor }: StatTileProps) {
   return (
-    <div className="p-3 rounded-lg bg-[var(--color-hover)] transition-colors">
+    <div className="p-3  bg-hover transition-colors">
       <div className="flex items-center gap-2 mb-2">
-        <div className={iconColor || 'text-[var(--color-ink-3)]'}>{icon}</div>
-        <span className="text-xs text-[var(--color-text-muted)]">{label}</span>
+        <div className={iconColor || 'text-ink-3'}>{icon}</div>
+        <span className="text-xs text-ink-3">{label}</span>
       </div>
-      <span className="text-lg font-bold text-[var(--color-text-primary)]">{value}</span>
+      <span className="text-lg font-bold text-ink">{value}</span>
     </div>
   )
 }
@@ -55,7 +55,7 @@ export function MonthlyRecap({ data }: MonthlyRecapProps) {
     return (
       <div className="border border-rule bg-sheet p-6">
         <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Monthly Recap</h2>
-        <p className="text-sm text-[var(--color-text-muted)] mt-2">No recap data available yet.</p>
+        <p className="text-sm text-ink-3 mt-2">No recap data available yet.</p>
       </div>
     )
   }
@@ -78,13 +78,13 @@ export function MonthlyRecap({ data }: MonthlyRecapProps) {
           <h2 className="font-display text-[22px] leading-tight font-bold text-ink">
             {formatMonthTitle(data.month)}
           </h2>
-          <p className="text-xs text-[var(--color-text-muted)]">This month&apos;s activity</p>
+          <p className="text-xs text-ink-3">This month&apos;s activity</p>
         </div>
       </div>
 
       {/* Content */}
       {isEmpty ? (
-        <p className="text-sm text-[var(--color-text-muted)]">
+        <p className="text-sm text-ink-3">
           No activity this month yet — start watching!
         </p>
       ) : (
@@ -93,7 +93,7 @@ export function MonthlyRecap({ data }: MonthlyRecapProps) {
             icon={<Tv size={15} />}
             value={data.episodes_watched.toLocaleString()}
             label="Episodes"
-            iconColor="text-[var(--color-accent-primary)]"
+            iconColor="text-cobalt"
           />
           <StatTile
             icon={<BookOpen size={15} />}

@@ -15,7 +15,7 @@ export function ScoreDistribution({ data }: ScoreDistributionProps) {
         <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">
           Your Ratings
         </h2>
-        <p className="text-sm text-[var(--color-text-muted)]">No rating data available yet.</p>
+        <p className="text-sm text-ink-3">No rating data available yet.</p>
       </div>
     )
   }
@@ -43,7 +43,7 @@ export function ScoreDistribution({ data }: ScoreDistributionProps) {
           return (
             <div key={score} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
               {/* Count label above bar */}
-              <span className="text-xs font-medium text-[var(--color-ink-3)]">
+              <span className="text-xs font-medium text-ink-3">
                 {count > 0 ? count : ''}
               </span>
 
@@ -58,7 +58,7 @@ export function ScoreDistribution({ data }: ScoreDistributionProps) {
               />
 
               {/* Score label below bar */}
-              <span className="text-xs font-medium text-[var(--color-text-secondary)] mt-1">
+              <span className="text-xs font-medium text-ink-2 mt-1">
                 {score}
               </span>
             </div>
@@ -67,16 +67,16 @@ export function ScoreDistribution({ data }: ScoreDistributionProps) {
       </div>
 
       {/* Summary row */}
-      <div className="flex items-center justify-between mt-5 pt-4 border-t border-[var(--color-hover)]">
-        <span className="text-sm text-[var(--color-text-secondary)]">
+      <div className="flex items-center justify-between mt-5 pt-4 border-t border-hover">
+        <span className="text-sm text-ink-2">
           Average:{' '}
-          <span className="font-semibold text-[var(--color-text-primary)]">
+          <span className="font-semibold text-ink">
             {data.average_score.toFixed(1)}
           </span>
         </span>
-        <span className="text-sm text-[var(--color-text-secondary)]">
+        <span className="text-sm text-ink-2">
           Total Rated:{' '}
-          <span className="font-semibold text-[var(--color-text-primary)]">
+          <span className="font-semibold text-ink">
             {data.total_rated.toLocaleString()}
           </span>
         </span>

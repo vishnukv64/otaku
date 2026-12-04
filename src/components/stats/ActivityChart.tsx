@@ -28,15 +28,15 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload || !label) return null
   return (
-    <div className="rounded-lg bg-[var(--color-hover)] p-3 shadow-lg text-sm">
-      <p className="text-[var(--color-text-secondary)] mb-1">{formatDateLabel(label)}</p>
+    <div className="bg-hover p-3 text-sm">
+      <p className="text-ink-2 mb-1">{formatDateLabel(label)}</p>
       {payload.map((entry) => (
-        <p key={entry.dataKey} className="text-[var(--color-text-primary)]">
+        <p key={entry.dataKey} className="text-ink">
           <span
             className="inline-block w-2.5 h-2.5 rounded-full mr-2"
             style={{
               backgroundColor:
-                entry.dataKey === 'watch_minutes' ? 'var(--color-accent-primary)' : 'var(--color-ink-2)',
+                entry.dataKey === 'watch_minutes' ? 'var(--color-cobalt)' : 'var(--color-ink-2)',
             }}
           />
           {entry.dataKey === 'watch_minutes' ? 'Anime' : 'Manga'}: {Math.round(entry.value)} min
@@ -80,15 +80,15 @@ export function ActivityChart() {
     <div className="border border-rule bg-sheet p-6 max-sm:p-4">
       <div className="flex items-center justify-between mb-6">
         <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Activity</h2>
-        <div className="flex gap-1 rounded-lg bg-[var(--color-hover)] p-1">
+        <div className="flex gap-1  bg-hover p-1">
           {periods.map((p, i) => (
             <button
               key={p.label}
               onClick={() => { setSelectedPeriod(i); setLoading(true) }}
-              className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
+              className={`px-3 py-1  text-sm font-medium transition-colors ${
                 selectedPeriod === i
                   ? 'bg-ink text-paper shadow-sm'
-                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               {p.label}
@@ -99,10 +99,10 @@ export function ActivityChart() {
 
       {loading ? (
         <div className="h-64 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-[var(--color-accent-primary)] border-t-transparent rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-cobalt border-t-transparent rounded-full animate-spin" />
         </div>
       ) : isEmpty ? (
-        <div className="h-64 flex items-center justify-center text-[var(--color-ink-3)]">
+        <div className="h-64 flex items-center justify-center text-ink-3">
           Start watching or reading to see your activity trend
         </div>
       ) : (
@@ -162,9 +162,9 @@ export function ActivityChart() {
 
       {/* Legend */}
       {!isEmpty && !loading && (
-        <div className="flex items-center gap-6 mt-4 text-sm text-[var(--color-text-secondary)]">
+        <div className="flex items-center gap-6 mt-4 text-sm text-ink-2">
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-[var(--color-accent-primary)]" />
+            <span className="w-3 h-3 rounded-full bg-cobalt" />
             Anime
           </div>
           <div className="flex items-center gap-2">

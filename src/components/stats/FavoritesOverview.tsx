@@ -18,7 +18,7 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
       <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">Favorites</h2>
 
       {isEmpty ? (
-        <p className="text-center text-sm text-[var(--color-ink-3)]">
+        <p className="text-center text-sm text-ink-3">
           Add favorites from your library to see them here
         </p>
       ) : (
@@ -26,43 +26,43 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
           {/* Stats grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Total favorites */}
-            <div className="flex flex-col items-center gap-2 p-4 rounded-lg bg-[rgba(245,197,24,0.06)]">
+            <div className="flex flex-col items-center gap-2 p-4  bg-[rgba(245,197,24,0.06)]">
               <div className="text-[rgba(245,197,24,0.9)]">
                 <Heart size={22} fill="currentColor" />
               </div>
-              <span className="text-2xl font-bold text-[var(--color-text-primary)]">
+              <span className="text-2xl font-bold text-ink">
                 {data!.total_favorites}
               </span>
-              <span className="text-xs text-[var(--color-ink-3)]">Total</span>
+              <span className="text-xs text-ink-3">Total</span>
             </div>
 
             {/* Anime favorites */}
-            <div className="flex flex-col items-center gap-2 p-4 rounded-lg bg-cobalt/6">
-              <div className="text-[var(--color-accent-primary)]">
+            <div className="flex flex-col items-center gap-2 p-4  bg-cobalt/6">
+              <div className="text-cobalt">
                 <Tv size={22} />
               </div>
-              <span className="text-2xl font-bold text-[var(--color-text-primary)]">
+              <span className="text-2xl font-bold text-ink">
                 {data!.anime_favorites}
               </span>
-              <span className="text-xs text-[var(--color-ink-3)]">Anime</span>
+              <span className="text-xs text-ink-3">Anime</span>
             </div>
 
             {/* Manga favorites */}
-            <div className="flex flex-col items-center gap-2 p-4 rounded-lg bg-ink-2">
+            <div className="flex flex-col items-center gap-2 p-4  bg-ink-2">
               <div className="text-[var(--color-info)]">
                 <BookOpen size={22} />
               </div>
-              <span className="text-2xl font-bold text-[var(--color-text-primary)]">
+              <span className="text-2xl font-bold text-ink">
                 {data!.manga_favorites}
               </span>
-              <span className="text-xs text-[var(--color-ink-3)]">Manga</span>
+              <span className="text-xs text-ink-3">Manga</span>
             </div>
           </div>
 
           {/* Top genres */}
           {data!.top_genres.length > 0 && (
             <div>
-              <h3 className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">
+              <h3 className="text-sm font-medium text-ink-2 mb-2">
                 Top Genres
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -81,10 +81,10 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
           {/* Most recent favorite */}
           {data!.recent_favorite_title && (
             <div>
-              <h3 className="text-sm font-medium text-[var(--color-text-secondary)] mb-1">
+              <h3 className="text-sm font-medium text-ink-2 mb-1">
                 Most Recent
               </h3>
-              <p className="text-sm text-[var(--color-text-primary)] truncate">
+              <p className="text-sm text-ink truncate">
                 {data!.recent_favorite_title}
               </p>
             </div>

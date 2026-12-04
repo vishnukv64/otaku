@@ -96,7 +96,7 @@ export function YourType({ topGenres, scores }: YourTypeProps) {
     return (
       <div className="border border-rule bg-sheet p-6">
         <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Your Otaku Type</h2>
-        <p className="text-sm text-[var(--color-text-muted)] mt-2">
+        <p className="text-sm text-ink-3 mt-2">
           Watch or read more to discover your type!
         </p>
       </div>

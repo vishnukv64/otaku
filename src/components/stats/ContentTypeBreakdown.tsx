@@ -48,7 +48,7 @@ export function ContentTypeBreakdown({ data }: ContentTypeBreakdownProps) {
       </h2>
 
       {isEmpty ? (
-        <p className="text-center text-sm text-[var(--color-ink-3)]">
+        <p className="text-center text-sm text-ink-3">
           Add anime to your library to see content type breakdown
         </p>
       ) : (
@@ -84,8 +84,8 @@ export function ContentTypeBreakdown({ data }: ContentTypeBreakdownProps) {
             </svg>
             {/* Center total */}
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-bold text-[var(--color-text-primary)]">{total}</span>
-              <span className="text-xs text-[var(--color-ink-3)]">total</span>
+              <span className="text-2xl font-bold text-ink">{total}</span>
+              <span className="text-xs text-ink-3">total</span>
             </div>
           </div>
 
@@ -97,7 +97,7 @@ export function ContentTypeBreakdown({ data }: ContentTypeBreakdownProps) {
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: getColor(entry.content_type) }}
                 />
-                <span className="text-[var(--color-text-secondary)]">
+                <span className="text-ink-2">
                   {entry.content_type}: {entry.count}
                 </span>
               </div>

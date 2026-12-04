@@ -52,12 +52,12 @@ function Tile({ to, icon, title, meta }: { to: string; icon: ReactNode; title: s
   return (
     <Link
       to={to}
-      className="flex min-h-[92px] flex-col gap-2 rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)] p-3.5 active:bg-[var(--color-bg-hover)]"
+      className="flex min-h-[92px] flex-col gap-2  bg-sheet p-3.5 active:bg-hover"
     >
-      <span className="text-[var(--color-accent-primary)]">{icon}</span>
+      <span className="text-cobalt">{icon}</span>
       <span>
-        <span className="block text-[15px] font-semibold text-white">{title}</span>
-        <span className="block text-[12.5px] text-[var(--color-text-muted)]">{meta}</span>
+        <span className="block text-[15px] font-semibold text-ink">{title}</span>
+        <span className="block text-[12.5px] text-ink-3">{meta}</span>
       </span>
     </Link>
   )
@@ -67,17 +67,17 @@ function Row({ to, icon, title, sub, end }: { to: string; icon: ReactNode; title
   return (
     <Link
       to={to}
-      className="flex min-h-[56px] items-center gap-3 border-b border-[var(--color-glass-border)] px-3.5 py-2.5 last:border-b-0 active:bg-[var(--color-bg-hover)]"
+      className="flex min-h-[56px] items-center gap-3 border-b border-rule px-3.5 py-2.5 last:border-b-0 active:bg-hover"
     >
-      <span className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface)] text-white">
+      <span className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center  bg-raised text-ink">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium text-white">{title}</span>
-        <span className="block truncate text-[12.5px] text-[var(--color-text-muted)]">{sub}</span>
+        <span className="block text-[15px] font-medium text-ink">{title}</span>
+        <span className="block truncate text-[12.5px] text-ink-3">{sub}</span>
       </span>
       {end}
-      <ChevronRight size={18} className="shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />
+      <ChevronRight size={18} className="shrink-0 text-ink-3" aria-hidden="true" />
     </Link>
   )
 }
@@ -85,15 +85,15 @@ function Row({ to, icon, title, sub, end }: { to: string; icon: ReactNode; title
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex-1 text-center">
-      <div className="font-display text-xl font-bold text-white">{value}</div>
-      <div className="text-xs text-[var(--color-text-muted)]">{label}</div>
+      <div className="font-display text-xl font-bold text-ink">{value}</div>
+      <div className="text-xs text-ink-3">{label}</div>
     </div>
   )
 }
 
 function SectionHead({ children }: { children: ReactNode }) {
   return (
-    <h2 className="px-[30px] pb-2 pt-[22px] text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+    <h2 className="px-[30px] pb-2 pt-[22px] text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-3">
       {children}
     </h2>
   )
@@ -126,13 +126,13 @@ function YouHub() {
       <section className="flex items-center gap-3 px-4 pt-2" aria-label="Profile">
         <KanaMark label="Otaku logo" className="h-14 w-14 shrink-0" />
         <div>
-          <div className="font-display text-[22px] font-bold text-white">Otaku</div>
-          <div className="text-[13px] text-[var(--color-text-muted)]">{version ? `v${version}` : '\u00a0'}</div>
+          <div className="font-display text-[22px] font-bold text-ink">Otaku</div>
+          <div className="text-[13px] text-ink-3">{version ? `v${version}` : '\u00a0'}</div>
         </div>
       </section>
 
       <section
-        className="mx-4 mt-4 flex rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)] py-3.5"
+        className="mx-4 mt-4 flex  bg-sheet py-3.5"
         aria-label="Your totals"
       >
         <Stat value={hours === null ? '–' : `${numberFormat.format(hours)}h`} label="Watched" />
@@ -166,7 +166,7 @@ function YouHub() {
       </div>
 
       <SectionHead>Sync</SectionHead>
-      <nav className="mx-4 overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)]" aria-label="Sync">
+      <nav className="mx-4 overflow-hidden  bg-sheet" aria-label="Sync">
         <Row
           to="/pair"
           icon={<PairMac size={18} />}
@@ -179,10 +179,10 @@ function YouHub() {
                 sync?.state === 'synced'
                   ? 'bg-[var(--color-green)]'
                   : sync?.state === 'error'
-                    ? 'bg-[var(--color-accent-primary)]'
+                    ? 'bg-cobalt'
                     : sync && sync.state !== 'idle'
                       ? 'bg-[var(--color-warn)]'
-                      : 'bg-[var(--color-text-muted)]'
+                      : 'bg-ink-3'
               }`}
             />
           }
@@ -190,7 +190,7 @@ function YouHub() {
       </nav>
 
       <SectionHead>App</SectionHead>
-      <nav className="mx-4 overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)]" aria-label="App">
+      <nav className="mx-4 overflow-hidden  bg-sheet" aria-label="App">
         <Row to="/settings" icon={<Settings size={18} />} title="Settings" sub="Appearance, playback, reader, privacy" />
         <Row to="/logs" icon={<Terminal size={18} />} title="Logs" sub="View error logs and debug information" />
         <Row to="/settings" icon={<Info size={18} />} title="About" sub={version ? `Version ${version}, licences, links` : 'Version, licences, links'} />
@@ -198,12 +198,12 @@ function YouHub() {
 
       <SectionHead>Connectivity</SectionHead>
       {/* Stacked: the inline status is a multi-row block, so it can't share a row with the title. */}
-      <div className="mx-4 rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)] px-3.5 py-3">
+      <div className="mx-4  bg-sheet px-3.5 py-3">
         <div className="mb-3 flex items-center gap-3">
-          <span className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface)] text-white">
+          <span className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center  bg-raised text-ink">
             <Activity size={18} />
           </span>
-          <span className="text-[15px] font-medium text-white">API status</span>
+          <span className="text-[15px] font-medium text-ink">API status</span>
         </div>
         <ApiStatusIndicator inline />
       </div>

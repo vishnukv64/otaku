@@ -32,7 +32,7 @@ const SEASON_CONFIG = {
   fall: {
     icon: Leaf,
     label: 'Fall',
-    accent: 'var(--color-accent-primary)',
+    accent: 'var(--color-cobalt)',
     bg: 'rgba(239, 68, 68, 0.08)',
   },
 } as const
@@ -55,7 +55,7 @@ export function SeasonalTrends({ data }: SeasonalTrendsProps) {
         <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-4">
           Seasonal Trends
         </h2>
-        <p className="text-sm text-[var(--color-text-muted)]">
+        <p className="text-sm text-ink-3">
           No seasonal data available yet. Start tracking anime to see your seasonal trends.
         </p>
       </div>
@@ -94,17 +94,17 @@ export function SeasonalTrends({ data }: SeasonalTrendsProps) {
           return (
             <div
               key={key}
-              className="rounded-xl p-4 transition-colors"
+              className="p-4 transition-colors"
               style={{ backgroundColor: cfg.bg }}
             >
               <div className="flex items-center gap-2 mb-2">
                 <Icon size={18} style={{ color: cfg.accent }} />
-                <span className="text-sm font-medium text-[var(--color-text-secondary)]">
+                <span className="text-sm font-medium text-ink-2">
                   {cfg.label}
                 </span>
               </div>
-              <p className="text-2xl font-bold text-[var(--color-text-primary)]">{total}</p>
-              <p className="text-xs text-[var(--color-ink-3)] mt-0.5">
+              <p className="text-2xl font-bold text-ink">{total}</p>
+              <p className="text-xs text-ink-3 mt-0.5">
                 anime
               </p>
             </div>
@@ -115,7 +115,7 @@ export function SeasonalTrends({ data }: SeasonalTrendsProps) {
       {/* Recent Seasons list */}
       {sorted.length > 0 && (
         <div>
-          <h3 className="text-sm font-medium text-[var(--color-text-secondary)] mb-3">
+          <h3 className="text-sm font-medium text-ink-2 mb-3">
             Recent Seasons
           </h3>
           <div className="max-h-60 overflow-y-auto space-y-1 pr-1">
@@ -126,15 +126,15 @@ export function SeasonalTrends({ data }: SeasonalTrendsProps) {
               return (
                 <div
                   key={`${entry.season}-${entry.year}`}
-                  className="flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-[var(--color-hover)]"
+                  className="flex items-center justify-between  px-3 py-2 transition-colors hover:bg-hover"
                 >
                   <div className="flex items-center gap-2">
                     <Icon size={14} style={{ color: cfg.accent }} />
-                    <span className="text-sm text-[var(--color-text-primary)]">
+                    <span className="text-sm text-ink">
                       {cfg.label} {entry.year}
                     </span>
                   </div>
-                  <span className="text-sm text-[var(--color-text-secondary)]">
+                  <span className="text-sm text-ink-2">
                     {entry.count} anime
                   </span>
                 </div>
