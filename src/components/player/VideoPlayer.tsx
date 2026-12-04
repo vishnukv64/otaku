@@ -56,7 +56,7 @@ interface ParsedSubtitleCue {
 const subtitleFontFamilies: Record<SubtitleFontFamily, string> = {
   system: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   inter: "'Inter', system-ui, sans-serif",
-  display: "'Space Grotesk', 'Inter', system-ui, sans-serif",
+  display: 'var(--font-display)',
   mono: "'JetBrains Mono', ui-monospace, monospace",
   serif: "Georgia, 'Times New Roman', serif",
 }
@@ -2181,8 +2181,8 @@ export function VideoPlayer({
           }`}
           style={{
             transform: `translate(-50%, -50%)${isPlaying ? ' scale(0.8)' : ''}`,
-            background: 'rgba(229, 9, 20, 0.85)',
-            boxShadow: '0 0 60px rgba(229, 9, 20, 0.4), 0 0 120px rgba(229, 9, 20, 0.15)',
+            background: 'var(--color-cobalt)',
+            boxShadow: 'none',
           }}
           onClick={(e) => {
             e.stopPropagation()
@@ -2190,13 +2190,13 @@ export function VideoPlayer({
           }}
           onMouseEnter={(e) => {
             const el = e.currentTarget
-            el.style.background = '#e50914'
-            el.style.boxShadow = '0 0 80px rgba(229, 9, 20, 0.5), 0 0 140px rgba(229, 9, 20, 0.2)'
+            el.style.background = 'var(--color-cobalt)'
+            el.style.boxShadow = 'none'
           }}
           onMouseLeave={(e) => {
             const el = e.currentTarget
-            el.style.background = 'rgba(229, 9, 20, 0.85)'
-            el.style.boxShadow = '0 0 60px rgba(229, 9, 20, 0.4), 0 0 120px rgba(229, 9, 20, 0.15)'
+            el.style.background = 'var(--color-cobalt)'
+            el.style.boxShadow = 'none'
           }}
         >
           <svg
@@ -2220,13 +2220,13 @@ export function VideoPlayer({
             style={{
               background: 'rgba(255, 255, 255, 0.08)',
               border: '1px solid rgba(255, 255, 255, 0.25)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-              fontFamily: "'Inter', sans-serif",
+              backdropFilter: 'none',
+              WebkitBackdropFilter: 'none',
+              fontFamily: 'var(--font-sans)',
               fontSize: '0.875rem',
               fontWeight: 600,
               letterSpacing: '0.02em',
-              color: 'white',
+              color: 'var(--color-ink)',
             }}
             onClick={(e) => {
               e.stopPropagation()
@@ -2271,10 +2271,10 @@ export function VideoPlayer({
               className="flex-shrink-0 flex items-center justify-center w-[38px] h-[38px] rounded-full transition-all duration-150"
               style={{
                 background: 'rgba(255, 255, 255, 0.1)',
-                backdropFilter: 'blur(8px)',
-                WebkitBackdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                color: 'white',
+                backdropFilter: 'none',
+                WebkitBackdropFilter: 'none',
+                border: '1px solid var(--color-rule)',
+                color: 'var(--color-ink)',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)'
@@ -2307,7 +2307,7 @@ export function VideoPlayer({
               </div>
             )}
             {currentEpisode && (
-              <div className="text-xs text-white/50" style={{ fontFamily: "'Inter', sans-serif" }}>
+              <div className="text-xs text-white/50" style={{ fontFamily: 'var(--font-sans)' }}>
                 E{currentEpisode}
                 {episodeTitle && !episodeTitle.toLowerCase().startsWith('episode')
                   ? ` \u00B7 ${episodeTitle}`
@@ -2360,7 +2360,7 @@ export function VideoPlayer({
             {/* Played */}
             <div
               className="absolute left-0 top-[8px] h-[3px] group-hover/progress:h-[5px] rounded-sm transition-[height] duration-[120ms] pointer-events-none"
-              style={{ width: `${progressPercent}%`, background: '#e50914' }}
+              style={{ width: `${progressPercent}%`, background: 'var(--color-cobalt)' }}
             />
             {/* Thumb */}
             <div
@@ -2371,8 +2371,8 @@ export function VideoPlayer({
                 width: '14px',
                 height: '14px',
                 borderRadius: '50%',
-                background: '#e50914',
-                boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
+                background: 'var(--color-cobalt)',
+                boxShadow: 'none',
                 cursor: isDragging ? 'grabbing' : 'grab',
               }}
             />
@@ -2409,9 +2409,9 @@ export function VideoPlayer({
                   transform: 'translateX(-50%)',
                   padding: '3px 8px',
                   borderRadius: '4px',
-                  background: 'rgba(0, 0, 0, 0.92)',
-                  color: 'white',
-                  fontFamily: "'JetBrains Mono', monospace",
+                  background: 'var(--color-sheet)',
+                  color: 'var(--color-ink)',
+                  fontFamily: 'var(--font-mono)',
                   fontSize: '0.7rem',
                   whiteSpace: 'nowrap',
                 }}
@@ -2566,7 +2566,7 @@ export function VideoPlayer({
                       }
                     }}
                     className="w-0 opacity-0 group-hover/volume:w-[72px] group-hover/volume:opacity-100 transition-all duration-200 h-1 cursor-pointer"
-                    style={{ accentColor: '#e50914' }}
+                    style={{ accentColor: 'var(--color-cobalt)' }}
                   />
                 </div>
               )}
@@ -2581,9 +2581,9 @@ export function VideoPlayer({
               <span
                 className="whitespace-nowrap ml-1"
                 style={{
-                  fontFamily: "'JetBrains Mono', monospace",
+                  fontFamily: 'var(--font-mono)',
                   fontSize: '0.75rem',
-                  color: 'rgba(255, 255, 255, 0.6)',
+                  color: 'var(--color-ink-2)',
                 }}
               >
                 {formatTime(currentTime)} <span style={{ opacity: 0.4 }}>/</span>{' '}
@@ -2599,9 +2599,9 @@ export function VideoPlayer({
                   className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
                   style={{
                     background: 'rgba(255, 255, 255, 0.08)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: 'rgba(255, 255, 255, 0.85)',
-                    fontFamily: "'JetBrains Mono', monospace",
+                    border: '1px solid var(--color-rule)',
+                    color: 'var(--color-ink)',
+                    fontFamily: 'var(--font-mono)',
                     fontSize: '0.7rem',
                     fontWeight: 600,
                   }}
@@ -2614,11 +2614,11 @@ export function VideoPlayer({
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                    e.currentTarget.style.color = 'white'
+                    e.currentTarget.style.color = 'var(--color-ink)'
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                    e.currentTarget.style.color = 'rgba(255, 255, 255, 0.85)'
+                    e.currentTarget.style.color = 'var(--color-ink)'
                   }}
                 >
                   {selectedQuality}
@@ -2639,11 +2639,11 @@ export function VideoPlayer({
                   <div
                     className="absolute bottom-[calc(100%+8px)] right-0 min-w-[120px] rounded-lg overflow-hidden z-50"
                     style={{
-                      background: 'rgba(0, 0, 0, 0.92)',
-                      backdropFilter: 'blur(16px)',
-                      WebkitBackdropFilter: 'blur(16px)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
+                      background: 'var(--color-sheet)',
+                      backdropFilter: 'none',
+                      WebkitBackdropFilter: 'none',
+                      border: '1px solid var(--color-rule)',
+                      boxShadow: 'var(--shadow-lg)',
                     }}
                   >
                     {availableQualities.map((quality) => (
@@ -2652,19 +2652,19 @@ export function VideoPlayer({
                         className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
                         style={{
                           padding: '9px 14px',
-                          fontFamily: "'Inter', sans-serif",
+                          fontFamily: 'var(--font-sans)',
                           fontSize: '0.8125rem',
                           color:
-                            selectedQuality === quality ? '#e50914' : 'rgba(255, 255, 255, 0.65)',
+                            selectedQuality === quality ? 'var(--color-cobalt)' : 'rgba(255, 255, 255, 0.65)',
                           cursor: 'pointer',
                         }}
                         onClick={() => changeQuality(quality)}
                         onMouseEnter={(e) => {
-                          if (selectedQuality !== quality) e.currentTarget.style.color = 'white'
+                          if (selectedQuality !== quality) e.currentTarget.style.color = 'var(--color-ink)'
                         }}
                         onMouseLeave={(e) => {
                           if (selectedQuality !== quality)
-                            e.currentTarget.style.color = 'rgba(255, 255, 255, 0.65)'
+                            e.currentTarget.style.color = 'var(--color-ink-2)'
                         }}
                       >
                         {quality}
@@ -2672,8 +2672,8 @@ export function VideoPlayer({
                           <span
                             className="w-[6px] h-[6px] rounded-full"
                             style={{
-                              background: '#e50914',
-                              boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
+                              background: 'var(--color-cobalt)',
+                              boxShadow: 'none',
                             }}
                           />
                         )}
@@ -2689,9 +2689,9 @@ export function VideoPlayer({
                   className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
                   style={{
                     background: 'rgba(255, 255, 255, 0.08)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: 'rgba(255, 255, 255, 0.85)',
-                    fontFamily: "'JetBrains Mono', monospace",
+                    border: '1px solid var(--color-rule)',
+                    color: 'var(--color-ink)',
+                    fontFamily: 'var(--font-mono)',
                     fontSize: '0.7rem',
                     fontWeight: 600,
                   }}
@@ -2704,11 +2704,11 @@ export function VideoPlayer({
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                    e.currentTarget.style.color = 'white'
+                    e.currentTarget.style.color = 'var(--color-ink)'
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                    e.currentTarget.style.color = 'rgba(255, 255, 255, 0.85)'
+                    e.currentTarget.style.color = 'var(--color-ink)'
                   }}
                   title="Playback Speed ([ / ])"
                 >
@@ -2730,11 +2730,11 @@ export function VideoPlayer({
                   <div
                     className="absolute bottom-[calc(100%+8px)] right-0 min-w-[120px] rounded-lg overflow-hidden z-50"
                     style={{
-                      background: 'rgba(0, 0, 0, 0.92)',
-                      backdropFilter: 'blur(16px)',
-                      WebkitBackdropFilter: 'blur(16px)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
+                      background: 'var(--color-sheet)',
+                      backdropFilter: 'none',
+                      WebkitBackdropFilter: 'none',
+                      border: '1px solid var(--color-rule)',
+                      boxShadow: 'var(--shadow-lg)',
                     }}
                   >
                     {playbackSpeedOptions.map((speed) => {
@@ -2746,22 +2746,22 @@ export function VideoPlayer({
                           className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
                           style={{
                             padding: '9px 14px',
-                            fontFamily: "'Inter', sans-serif",
+                            fontFamily: 'var(--font-sans)',
                             fontSize: '0.8125rem',
                             color:
                               playerSettings.playbackSpeed === speed
-                                ? '#e50914'
+                                ? 'var(--color-cobalt)'
                                 : 'rgba(255, 255, 255, 0.65)',
                             cursor: 'pointer',
                           }}
                           onClick={() => changePlaybackSpeed(speed)}
                           onMouseEnter={(e) => {
                             if (playerSettings.playbackSpeed !== speed)
-                              e.currentTarget.style.color = 'white'
+                              e.currentTarget.style.color = 'var(--color-ink)'
                           }}
                           onMouseLeave={(e) => {
                             if (playerSettings.playbackSpeed !== speed) {
-                              e.currentTarget.style.color = 'rgba(255, 255, 255, 0.65)'
+                              e.currentTarget.style.color = 'var(--color-ink-2)'
                             }
                           }}
                         >
@@ -2770,8 +2770,8 @@ export function VideoPlayer({
                             <span
                               className="w-[6px] h-[6px] rounded-full"
                               style={{
-                                background: '#e50914',
-                                boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
+                                background: 'var(--color-cobalt)',
+                                boxShadow: 'none',
                               }}
                             />
                           )}
@@ -2789,9 +2789,9 @@ export function VideoPlayer({
                     className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
                     style={{
                       background: 'rgba(255, 255, 255, 0.08)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: 'rgba(255, 255, 255, 0.85)',
-                      fontFamily: "'JetBrains Mono', monospace",
+                      border: '1px solid var(--color-rule)',
+                      color: 'var(--color-ink)',
+                      fontFamily: 'var(--font-mono)',
                       fontSize: '0.7rem',
                       fontWeight: 600,
                     }}
@@ -2804,11 +2804,11 @@ export function VideoPlayer({
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                      e.currentTarget.style.color = 'white'
+                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                      e.currentTarget.style.color = 'rgba(255, 255, 255, 0.85)'
+                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                   >
                     {selectedSubtitleLabel}
@@ -2829,11 +2829,11 @@ export function VideoPlayer({
                     <div
                       className="absolute bottom-[calc(100%+8px)] right-0 min-w-[150px] max-w-[240px] rounded-lg overflow-hidden z-50"
                       style={{
-                        background: 'rgba(0, 0, 0, 0.92)',
-                        backdropFilter: 'blur(16px)',
-                        WebkitBackdropFilter: 'blur(16px)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
+                        background: 'var(--color-sheet)',
+                        backdropFilter: 'none',
+                        WebkitBackdropFilter: 'none',
+                        border: '1px solid var(--color-rule)',
+                        boxShadow: 'var(--shadow-lg)',
                         maxHeight: 'min(360px, calc(100vh - 180px))',
                         overflowY: 'auto',
                       }}
@@ -2851,9 +2851,9 @@ export function VideoPlayer({
                               className="w-full text-left flex items-center justify-between gap-3 transition-all duration-[120ms] hover:bg-white/[0.08]"
                               style={{
                                 padding: '9px 14px',
-                                fontFamily: "'Inter', sans-serif",
+                                fontFamily: 'var(--font-sans)',
                                 fontSize: '0.8125rem',
-                                color: selected ? '#e50914' : 'rgba(255, 255, 255, 0.65)',
+                                color: selected ? 'var(--color-cobalt)' : 'rgba(255, 255, 255, 0.65)',
                                 cursor: 'pointer',
                               }}
                               onClick={() => {
@@ -2861,11 +2861,11 @@ export function VideoPlayer({
                                 setSubtitleMenuOpen(false)
                               }}
                               onMouseEnter={(e) => {
-                                if (!selected) e.currentTarget.style.color = 'white'
+                                if (!selected) e.currentTarget.style.color = 'var(--color-ink)'
                               }}
                               onMouseLeave={(e) => {
                                 if (!selected) {
-                                  e.currentTarget.style.color = 'rgba(255, 255, 255, 0.65)'
+                                  e.currentTarget.style.color = 'var(--color-ink-2)'
                                 }
                               }}
                             >
@@ -2874,8 +2874,8 @@ export function VideoPlayer({
                                 <span
                                   className="w-[6px] h-[6px] rounded-full flex-shrink-0"
                                   style={{
-                                    background: '#e50914',
-                                    boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
+                                    background: 'var(--color-cobalt)',
+                                    boxShadow: 'none',
                                   }}
                                 />
                               )}
@@ -2895,9 +2895,9 @@ export function VideoPlayer({
                     className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
                     style={{
                       background: 'rgba(255, 255, 255, 0.08)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: 'rgba(255, 255, 255, 0.85)',
-                      fontFamily: "'JetBrains Mono', monospace",
+                      border: '1px solid var(--color-rule)',
+                      color: 'var(--color-ink)',
+                      fontFamily: 'var(--font-mono)',
                       fontSize: '0.7rem',
                       fontWeight: 600,
                     }}
@@ -2910,11 +2910,11 @@ export function VideoPlayer({
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                      e.currentTarget.style.color = 'white'
+                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                      e.currentTarget.style.color = 'rgba(255, 255, 255, 0.85)'
+                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                   >
                     {audioModeLabel(selectedAudioMode)}
@@ -2935,11 +2935,11 @@ export function VideoPlayer({
                     <div
                       className="absolute bottom-[calc(100%+8px)] right-0 min-w-[96px] rounded-lg overflow-hidden z-50"
                       style={{
-                        background: 'rgba(0, 0, 0, 0.92)',
-                        backdropFilter: 'blur(16px)',
-                        WebkitBackdropFilter: 'blur(16px)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
+                        background: 'var(--color-sheet)',
+                        backdropFilter: 'none',
+                        WebkitBackdropFilter: 'none',
+                        border: '1px solid var(--color-rule)',
+                        boxShadow: 'var(--shadow-lg)',
                       }}
                     >
                       {audioModes.map((mode) => (
@@ -2948,19 +2948,19 @@ export function VideoPlayer({
                           className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
                           style={{
                             padding: '9px 14px',
-                            fontFamily: "'Inter', sans-serif",
+                            fontFamily: 'var(--font-sans)',
                             fontSize: '0.8125rem',
                             color:
-                              selectedAudioMode === mode ? '#e50914' : 'rgba(255, 255, 255, 0.65)',
+                              selectedAudioMode === mode ? 'var(--color-cobalt)' : 'rgba(255, 255, 255, 0.65)',
                             cursor: 'pointer',
                           }}
                           onClick={() => changeAudioMode(mode)}
                           onMouseEnter={(e) => {
-                            if (selectedAudioMode !== mode) e.currentTarget.style.color = 'white'
+                            if (selectedAudioMode !== mode) e.currentTarget.style.color = 'var(--color-ink)'
                           }}
                           onMouseLeave={(e) => {
                             if (selectedAudioMode !== mode) {
-                              e.currentTarget.style.color = 'rgba(255, 255, 255, 0.65)'
+                              e.currentTarget.style.color = 'var(--color-ink-2)'
                             }
                           }}
                         >
@@ -2969,8 +2969,8 @@ export function VideoPlayer({
                             <span
                               className="w-[6px] h-[6px] rounded-full"
                               style={{
-                                background: '#e50914',
-                                boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
+                                background: 'var(--color-cobalt)',
+                                boxShadow: 'none',
                               }}
                             />
                           )}
@@ -2988,9 +2988,9 @@ export function VideoPlayer({
                     className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
                     style={{
                       background: 'rgba(255, 255, 255, 0.08)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: 'rgba(255, 255, 255, 0.85)',
-                      fontFamily: "'JetBrains Mono', monospace",
+                      border: '1px solid var(--color-rule)',
+                      color: 'var(--color-ink)',
+                      fontFamily: 'var(--font-mono)',
                       fontSize: '0.7rem',
                       fontWeight: 600,
                     }}
@@ -3003,11 +3003,11 @@ export function VideoPlayer({
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                      e.currentTarget.style.color = 'white'
+                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                      e.currentTarget.style.color = 'rgba(255, 255, 255, 0.85)'
+                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                   >
                     {servers[selectedServer]}
@@ -3028,11 +3028,11 @@ export function VideoPlayer({
                     <div
                       className="absolute bottom-[calc(100%+8px)] right-0 min-w-[120px] rounded-lg overflow-hidden z-50"
                       style={{
-                        background: 'rgba(0, 0, 0, 0.92)',
-                        backdropFilter: 'blur(16px)',
-                        WebkitBackdropFilter: 'blur(16px)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
+                        background: 'var(--color-sheet)',
+                        backdropFilter: 'none',
+                        WebkitBackdropFilter: 'none',
+                        border: '1px solid var(--color-rule)',
+                        boxShadow: 'var(--shadow-lg)',
                       }}
                     >
                       {servers.map((server, index) => (
@@ -3041,19 +3041,19 @@ export function VideoPlayer({
                           className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
                           style={{
                             padding: '9px 14px',
-                            fontFamily: "'Inter', sans-serif",
+                            fontFamily: 'var(--font-sans)',
                             fontSize: '0.8125rem',
                             color:
-                              selectedServer === index ? '#e50914' : 'rgba(255, 255, 255, 0.65)',
+                              selectedServer === index ? 'var(--color-cobalt)' : 'rgba(255, 255, 255, 0.65)',
                             cursor: 'pointer',
                           }}
                           onClick={() => changeServer(index)}
                           onMouseEnter={(e) => {
-                            if (selectedServer !== index) e.currentTarget.style.color = 'white'
+                            if (selectedServer !== index) e.currentTarget.style.color = 'var(--color-ink)'
                           }}
                           onMouseLeave={(e) => {
                             if (selectedServer !== index)
-                              e.currentTarget.style.color = 'rgba(255, 255, 255, 0.65)'
+                              e.currentTarget.style.color = 'var(--color-ink-2)'
                           }}
                         >
                           {server}
@@ -3061,8 +3061,8 @@ export function VideoPlayer({
                             <span
                               className="w-[6px] h-[6px] rounded-full"
                               style={{
-                                background: '#e50914',
-                                boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
+                                background: 'var(--color-cobalt)',
+                                boxShadow: 'none',
                               }}
                             />
                           )}
@@ -3233,9 +3233,9 @@ export function VideoPlayer({
             style={{
               transform: 'translateX(-50%)',
               background: 'rgba(0, 0, 0, 0.7)',
-              backdropFilter: 'blur(8px)',
-              WebkitBackdropFilter: 'blur(8px)',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              backdropFilter: 'none',
+              WebkitBackdropFilter: 'none',
+              border: '1px solid var(--color-rule)',
             }}
           >
             {[
@@ -3258,8 +3258,8 @@ export function VideoPlayer({
                       className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-[3px] text-[0.6rem] text-white/50"
                       style={{
                         background: 'rgba(255,255,255,0.08)',
-                        border: '1px solid rgba(255,255,255,0.1)',
-                        fontFamily: "'JetBrains Mono', monospace",
+                        border: '1px solid var(--color-rule)',
+                        fontFamily: 'var(--font-mono)',
                       }}
                     >
                       {k}
@@ -3270,8 +3270,8 @@ export function VideoPlayer({
                     className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-[3px] text-[0.6rem] text-white/50"
                     style={{
                       background: 'rgba(255,255,255,0.08)',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      fontFamily: "'JetBrains Mono', monospace",
+                      border: '1px solid var(--color-rule)',
+                      fontFamily: 'var(--font-mono)',
                     }}
                   >
                     {item.key}
@@ -3289,7 +3289,7 @@ export function VideoPlayer({
             <div
               className={`flex flex-col items-center ${skipAmount.direction === 'forward' ? 'translate-x-24' : '-translate-x-24'}`}
             >
-              <div className="bg-black/60 backdrop-blur-sm rounded-full p-6">
+              <div className="bg-black/60 rounded-full p-6">
                 <svg className="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
                   {skipAmount.direction === 'backward' ? (
                     <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z" />
@@ -3298,7 +3298,7 @@ export function VideoPlayer({
                   )}
                 </svg>
               </div>
-              <span className="mt-2 text-lg font-bold text-white drop-shadow-lg">
+              <span className="mt-2 text-lg font-bold text-white">
                 {skipAmount.amount}s
               </span>
             </div>
@@ -3309,7 +3309,7 @@ export function VideoPlayer({
         {volumeIndicator && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
             <div className="flex flex-col items-center">
-              <div className="bg-black/60 backdrop-blur-sm rounded-full p-6">
+              <div className="bg-black/60 rounded-full p-6">
                 <div className="flex items-center gap-3">
                   <svg
                     width="32"
@@ -3343,7 +3343,7 @@ export function VideoPlayer({
                   </div>
                 </div>
               </div>
-              <span className="mt-2 text-lg font-bold text-white drop-shadow-lg">
+              <span className="mt-2 text-lg font-bold text-white">
                 {Math.round(volumeIndicator.level * 100)}%
               </span>
             </div>
@@ -3353,7 +3353,7 @@ export function VideoPlayer({
         {/* ── Loading/Buffering/Seeking Overlay ─────────────────── */}
         {(loading || buffering || isSeeking) && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 pointer-events-none z-[15]">
-            <Loader2 className="w-16 h-16 animate-spin text-[#e50914]" />
+            <Loader2 className="w-16 h-16 animate-spin text-cobalt" />
             <p className="mt-4 text-sm text-white/80">
               {loading ? 'Loading video...' : isSeeking ? 'Seeking...' : 'Buffering...'}
             </p>
@@ -3364,7 +3364,7 @@ export function VideoPlayer({
         {error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 text-white p-8 z-[15]">
             <svg
-              className="w-16 h-16 mb-4 text-red-500"
+              className="w-16 h-16 mb-4 text-flag"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -3376,13 +3376,13 @@ export function VideoPlayer({
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
-            <h3 className="text-xl font-bold mb-2">Playback Error</h3>
-            <p className="text-white/60">{error}</p>
+            <h3 className="font-display text-2xl font-bold mb-2">Playback Error</h3>
+            <p className="text-ink-2">{error}</p>
             {mobile && (
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
-                  className="min-h-[44px] rounded-lg bg-[#e50914] px-5 text-sm font-semibold"
+                  className="min-h-[44px] rounded-[var(--radius-sm)] bg-cobalt px-5 text-sm font-semibold text-on-accent"
                   onClick={() => {
                     setError(null)
                     setRetryKey((k) => k + 1)
@@ -3393,7 +3393,7 @@ export function VideoPlayer({
                 {servers.length > 1 && (
                   <button
                     type="button"
-                    className="min-h-[44px] rounded-lg bg-white/10 px-5 text-sm font-semibold"
+                    className="min-h-[44px] rounded-[var(--radius-sm)] border border-white/40 px-5 text-sm font-semibold"
                     onClick={() => changeServer((selectedServer + 1) % servers.length)}
                   >
                     Try another server
@@ -3407,17 +3407,17 @@ export function VideoPlayer({
         {/* ── Episode End Overlay ─────────────────────────────── */}
         {showNextEpisodeOverlay && (
           <div
-            className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xl"
+            className="absolute inset-0 z-50 flex items-center justify-center bg-black/70"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col items-center gap-6">
               {/* Play Again button */}
               <button
                 onClick={handlePlayAgain}
-                className="flex items-center gap-3 text-white font-medium py-3 px-6 rounded-full transition-all duration-150 hover:bg-white/[0.12]"
+                className="flex items-center gap-3 text-white font-medium py-3 px-6 rounded-[var(--radius-sm)] transition-all duration-150 hover:bg-white/[0.12]"
                 style={{
                   background: 'rgba(255,255,255,0.08)',
-                  border: '1px solid rgba(255,255,255,0.15)',
+                  border: '1px solid var(--color-rule)',
                 }}
               >
                 <RotateCcw size={20} />
@@ -3439,10 +3439,10 @@ export function VideoPlayer({
                         setShowNextEpisodeOverlay(false)
                         onNextEpisode?.()
                       }}
-                      className="flex items-center gap-2 text-white font-semibold py-3 px-6 rounded-full transition-all duration-150"
+                      className="flex items-center gap-2 text-white font-semibold py-3 px-6 rounded-[var(--radius-sm)] transition-all duration-150"
                       style={{
-                        background: 'linear-gradient(135deg, #e50914, #b20710)',
-                        boxShadow: '0 0 20px rgba(229,9,20,0.3)',
+                        background: 'var(--color-cobalt)',
+                        boxShadow: 'none',
                       }}
                     >
                       <SkipForward size={20} />
@@ -3450,10 +3450,10 @@ export function VideoPlayer({
                     </button>
                     <button
                       onClick={() => setShowNextEpisodeOverlay(false)}
-                      className="py-3 px-4 text-white rounded-full transition-all duration-150 hover:bg-white/[0.12] text-sm"
+                      className="py-3 px-4 text-white rounded-[var(--radius-sm)] transition-all duration-150 hover:bg-white/[0.12] text-sm"
                       style={{
                         background: 'rgba(255,255,255,0.08)',
-                        border: '1px solid rgba(255,255,255,0.15)',
+                        border: '1px solid var(--color-rule)',
                       }}
                     >
                       Cancel
@@ -3481,10 +3481,10 @@ export function VideoPlayer({
           className="flex-shrink-0 flex flex-col overflow-hidden transition-[width] duration-300"
           style={{
             width: showSidebar ? '320px' : '0px',
-            background: 'rgba(12, 12, 12, 0.97)',
-            borderLeft: '1px solid rgba(255, 255, 255, 0.08)',
-            backdropFilter: 'blur(24px)',
-            WebkitBackdropFilter: 'blur(24px)',
+            background: 'var(--color-sheet)',
+            borderLeft: '1px solid var(--color-rule)',
+            backdropFilter: 'none',
+            WebkitBackdropFilter: 'none',
             transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
           }}
         >
@@ -3493,16 +3493,16 @@ export function VideoPlayer({
             className="flex items-center justify-between flex-shrink-0 min-w-[320px]"
             style={{
               padding: '18px 16px 14px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              borderBottom: '1px solid var(--color-rule)',
             }}
           >
-            <span className="font-display font-bold text-base text-white/95">Episodes</span>
+            <span className="font-display font-bold text-[22px] text-ink">Episodes</span>
             <button
               className="flex items-center justify-center w-[30px] h-[30px] rounded-full transition-all duration-[120ms] hover:bg-white/[0.12]"
               style={{
                 background: 'rgba(255, 255, 255, 0.06)',
                 border: 'none',
-                color: 'rgba(255, 255, 255, 0.5)',
+                color: 'var(--color-ink-2)',
               }}
               onClick={() => setShowSidebar(false)}
             >
@@ -3528,29 +3528,29 @@ export function VideoPlayer({
               className="flex gap-1 flex-shrink-0 min-w-[320px] overflow-x-auto"
               style={{
                 padding: '12px 16px',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                borderBottom: '1px solid var(--color-rule)',
                 scrollbarWidth: 'none',
               }}
             >
               {Array.from({ length: seasonCount }, (_, i) => (
                 <button
                   key={i}
-                  className={`py-[5px] px-[14px] rounded-full whitespace-nowrap transition-all duration-[120ms] text-xs font-semibold ${
-                    activeSeason === i ? '' : 'hover:text-white hover:bg-white/[0.08]'
+                  className={`py-[5px] px-[14px] whitespace-nowrap transition-all duration-[120ms] text-xs font-semibold ${
+                    activeSeason === i ? '' : 'hover:text-ink hover:bg-hover'
                   }`}
                   style={
                     activeSeason === i
                       ? {
-                          background: '#e50914',
-                          borderColor: '#e50914',
-                          color: 'white',
-                          border: '1px solid #e50914',
-                          boxShadow: '0 0 12px rgba(229, 9, 20, 0.3)',
+                          background: 'var(--color-cobalt)',
+                          borderColor: 'var(--color-cobalt)',
+                          color: 'var(--color-on-accent)',
+                          border: '1px solid var(--color-cobalt)',
+                          boxShadow: 'none',
                         }
                       : {
-                          background: 'rgba(255, 255, 255, 0.05)',
-                          border: '1px solid rgba(255, 255, 255, 0.08)',
-                          color: 'rgba(255, 255, 255, 0.5)',
+                          background: 'transparent',
+                          border: '1px solid var(--color-rule)',
+                          color: 'var(--color-ink-2)',
                         }
                   }
                   onClick={() => setActiveSeason(i)}
@@ -3564,7 +3564,7 @@ export function VideoPlayer({
           {/* Episode list */}
           <div
             className="flex-1 overflow-y-auto p-2 min-w-[320px]"
-            style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.1) transparent' }}
+            style={{ scrollbarWidth: 'thin', scrollbarColor: 'var(--color-rule) transparent' }}
           >
             {seasonEpisodes.map((ep) => {
               const isActive = currentEpisode === ep.number
@@ -3572,20 +3572,20 @@ export function VideoPlayer({
                 <div
                   key={ep.id}
                   ref={isActive ? sidebarEpisodeRef : null}
-                  className={`flex items-center gap-[10px] rounded-lg cursor-pointer transition-all duration-[120ms] mb-[2px] ${
-                    isActive ? '' : 'hover:bg-white/[0.04]'
+                  className={`flex items-center gap-[10px] cursor-pointer transition-all duration-[120ms] border-t border-rule ${
+                    isActive ? '' : 'hover:bg-hover'
                   }`}
                   style={{
                     padding: '8px',
-                    border: isActive ? '1px solid rgba(229, 9, 20, 0.25)' : '1px solid transparent',
-                    background: isActive ? 'rgba(229, 9, 20, 0.1)' : undefined,
+                    boxShadow: isActive ? 'inset 3px 0 0 var(--color-cobalt)' : undefined,
+                    background: isActive ? 'var(--color-current)' : undefined,
                   }}
                   onClick={() => onEpisodeSelect?.(ep.id)}
                 >
                   {/* Thumbnail */}
                   <div
-                    className="w-[110px] h-[62px] rounded-md overflow-hidden flex-shrink-0 relative"
-                    style={{ background: '#1a1a1a' }}
+                    className="w-[110px] h-[62px] overflow-hidden flex-shrink-0 relative"
+                    style={{ background: 'var(--color-raised)' }}
                   >
                     {ep.thumbnail || posterUrl ? (
                       <img
@@ -3594,7 +3594,7 @@ export function VideoPlayer({
                         className="w-full h-full object-cover block"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-white/20 text-xs">
+                      <div className="w-full h-full flex items-center justify-center text-ink-2 font-mono text-xs">
                         EP {ep.number}
                       </div>
                     )}
@@ -3610,7 +3610,7 @@ export function VideoPlayer({
                               key={i}
                               className="block w-[3px] rounded-[1px]"
                               style={{
-                                background: '#e50914',
+                                background: 'var(--color-cobalt)',
                                 height: `${h}px`,
                                 animation: `barBounce 0.8s ease-in-out infinite`,
                                 animationDelay: `${i * 0.15}s`,
@@ -3627,25 +3627,25 @@ export function VideoPlayer({
                     <div
                       className="mb-[2px] uppercase tracking-[0.05em]"
                       style={{
-                        fontFamily: "'JetBrains Mono', monospace",
+                        fontFamily: 'var(--font-mono)',
                         fontSize: '0.65rem',
-                        color: isActive ? '#e50914' : 'rgba(255, 255, 255, 0.35)',
+                        color: isActive ? 'var(--color-cobalt)' : 'var(--color-ink-2)',
                       }}
                     >
                       Episode {ep.number}
                     </div>
                     <div
-                      className="font-semibold leading-[1.3] line-clamp-2"
+                      className="font-bold leading-[1.25] line-clamp-2"
                       style={{
-                        fontFamily: "'Inter', sans-serif",
-                        fontSize: '0.8125rem',
-                        color: 'rgba(255, 255, 255, 0.85)',
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '0.9375rem',
+                        color: 'var(--color-ink)',
                       }}
                     >
                       {ep.title || `Episode ${ep.number}`}
                     </div>
                     {isActive && sources[0]?.episode_synopsis && (
-                      <p className="mt-1 text-[0.7rem] leading-snug line-clamp-4 text-white/50">
+                      <p className="mt-1 text-[0.7rem] leading-snug line-clamp-4 text-ink-2">
                         {sources[0].episode_synopsis}
                       </p>
                     )}

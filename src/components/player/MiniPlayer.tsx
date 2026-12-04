@@ -500,7 +500,7 @@ export function MiniPlayer() {
         right: position.right,
         bottom: position.bottom,
         width: 340,
-        boxShadow: '0 8px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08)',
+        boxShadow: 'var(--shadow-lg)',
         transform: entered ? 'translateY(0) scale(1)' : 'translateY(20px) scale(0.95)',
         opacity: isNativePip ? 0 : entered ? 1 : 0,
         pointerEvents: isNativePip ? 'none' : undefined,
@@ -529,7 +529,7 @@ export function MiniPlayer() {
         {/* Loading spinner */}
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-            <div className="w-8 h-8 border-2 border-white/20 border-t-[#e50914] rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-white/20 border-t-cobalt rounded-full animate-spin" />
           </div>
         )}
 
@@ -661,7 +661,7 @@ export function MiniPlayer() {
         >
           <div
             className="h-full transition-[width] duration-100"
-            style={{ width: `${progressPercent}%`, background: '#e50914' }}
+            style={{ width: `${progressPercent}%`, background: 'var(--color-cobalt)' }}
           />
         </div>
       </div>
@@ -670,8 +670,8 @@ export function MiniPlayer() {
       <div
         className="flex items-center justify-between gap-2 px-3 py-2 select-none"
         style={{
-          background: 'rgba(18, 18, 18, 0.98)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--color-sheet)',
+          borderTop: '1px solid var(--color-rule)',
           cursor: 'grab',
         }}
         onMouseDown={handleDragStart}
@@ -682,7 +682,7 @@ export function MiniPlayer() {
           </div>
           <div
             className="text-[0.65rem] text-white/40 leading-tight mt-0.5"
-            style={{ fontFamily: "'JetBrains Mono', monospace" }}
+            style={{ fontFamily: 'var(--font-mono)' }}
           >
             Episode {data.episodeNumber}
           </div>

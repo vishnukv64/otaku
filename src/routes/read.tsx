@@ -423,8 +423,8 @@ function ReadPage() {
         {/* NSFW Content Blocked */}
         {isNsfwBlocked && (
           <div className="w-full h-full flex flex-col items-center justify-center bg-black text-white">
-            <div className="w-20 h-20 mb-6 rounded-full bg-red-500/20 flex items-center justify-center">
-              <X className="w-10 h-10 text-red-500" />
+            <div className="w-20 h-20 mb-6 rounded-full bg-flag/10 flex items-center justify-center">
+              <X className="w-10 h-10 text-flag" />
             </div>
             <h2 className="text-2xl font-bold mb-3">Content Blocked</h2>
             <p className="text-[var(--color-text-secondary)] max-w-md text-center mb-6">
