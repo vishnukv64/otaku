@@ -44,7 +44,7 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
             </div>
 
             {/* Manga favorites */}
-            <div className="flex flex-col items-center gap-2 p-4  bg-ink-2">
+            <div className="flex flex-col items-center gap-2 p-4 bg-[rgba(59,130,246,0.06)]">
               <div className="text-[var(--color-info)]">
                 <BookOpen size={22} />
               </div>
