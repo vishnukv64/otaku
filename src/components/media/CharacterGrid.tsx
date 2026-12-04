@@ -67,7 +67,7 @@ export function CharacterGrid({ characters, loading }: CharacterGridProps) {
                   </div>
                 )}
               </div>
-              <p className="mt-2 text-[0.8125rem] font-semibold text-white truncate sm:whitespace-normal sm:line-clamp-2">
+              <p className="mt-2 text-[0.8125rem] font-semibold text-ink truncate sm:whitespace-normal sm:line-clamp-2">
                 {entry.character.name}
               </p>
               {entry.role && (
@@ -83,7 +83,7 @@ export function CharacterGrid({ characters, loading }: CharacterGridProps) {
         <div className="flex justify-center mt-6">
           <button
             onClick={() => setPage(p => p + 1)}
-            className="px-5 py-2 rounded-full text-sm font-medium bg-[var(--color-raised)] border border-[var(--color-rule)] text-[var(--color-text-secondary)] hover:text-white hover:border-[var(--color-accent-primary)] transition-all"
+            className="px-5 py-2 rounded-full text-sm font-medium bg-[var(--color-raised)] border border-[var(--color-rule)] text-[var(--color-text-secondary)] hover:text-ink hover:border-[var(--color-accent-primary)] transition-all"
           >
             Load More Characters
           </button>

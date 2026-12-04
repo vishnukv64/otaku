@@ -198,7 +198,7 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
 
           {/* Circular Play Button Overlay (on hover) */}
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 bg-black/35">
-            <div className="w-[42px] h-[42px] rounded-full bg-[var(--color-accent-primary)] text-white flex items-center justify-center">
+            <div className="w-[42px] h-[42px] rounded-full bg-[var(--color-accent-primary)] text-on-accent flex items-center justify-center">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>

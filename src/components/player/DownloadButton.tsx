@@ -203,7 +203,7 @@ export function DownloadButton({
                       aria-pressed={activeAudioTab === tab}
                       className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                         activeAudioTab === tab
-                          ? 'bg-[var(--color-accent-primary)] text-white'
+                          ? 'bg-[var(--color-accent-primary)] text-on-accent'
                           : 'text-[var(--color-text-muted)] hover:text-white hover:bg-white/10'
                       }`}
                     >
@@ -321,7 +321,7 @@ export function DownloadButton({
                         aria-pressed={activeAudioTab === tab}
                         className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                           activeAudioTab === tab
-                            ? 'bg-[var(--color-accent-primary)] text-white'
+                            ? 'bg-[var(--color-accent-primary)] text-on-accent'
                             : 'text-[var(--color-text-muted)] hover:text-white hover:bg-white/10'
                         }`}
                       >

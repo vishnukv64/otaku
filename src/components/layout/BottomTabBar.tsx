@@ -55,7 +55,7 @@ export function BottomTabBar() {
                   aria-hidden="true"
                 />
                 {badge > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-flag text-white [--color-white:#fff] text-[10px] font-bold leading-4 text-center border-2 border-paper box-content">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-flag text-white text-[10px] font-bold leading-4 text-center border-2 border-paper box-content">
                     {badge > 99 ? '99+' : badge}
                   </span>
                 )}

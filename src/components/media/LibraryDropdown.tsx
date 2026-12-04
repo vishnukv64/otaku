@@ -109,7 +109,7 @@ export function LibraryDropdown({
           className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-[var(--radius-md)] transition-all duration-150 border disabled:opacity-50 disabled:cursor-not-allowed ${
             isOnTrack
               ? 'bg-[rgba(34,197,94,0.15)] border-[var(--color-green)] text-[var(--color-green)]'
-              : 'bg-[var(--color-current)] border-[var(--color-accent-mid)] text-white'
+              : 'bg-[var(--color-current)] border-[var(--color-accent-mid)] text-ink'
           }`}
         >
           {loading ? (
@@ -137,8 +137,8 @@ export function LibraryDropdown({
                   }}
                   className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors ${
                     isActive
-                      ? 'bg-[var(--color-current)] text-white'
-                      : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)] hover:text-white'
+                      ? 'bg-[var(--color-current)] text-ink'
+                      : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)] hover:text-ink'
                   }`}
                 >
                   <Icon size={15} />
@@ -172,7 +172,7 @@ export function LibraryDropdown({
       <button
         onClick={() => setOpen(!open)}
         disabled={loading}
-        className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-[var(--radius-md)] transition-all duration-150 border glass text-white hover:bg-[var(--color-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+        className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-[var(--radius-md)] transition-all duration-150 border glass text-ink hover:bg-[var(--color-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? (
           <Loader2 size={16} className="animate-spin" />
@@ -194,7 +194,7 @@ export function LibraryDropdown({
                   onAdd(item.status)
                   setOpen(false)
                 }}
-                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)] hover:text-white transition-colors"
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-hover)] hover:text-ink transition-colors"
               >
                 <Icon size={15} />
                 <span>{item.label}</span>

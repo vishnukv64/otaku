@@ -31,7 +31,7 @@ export function ActiveFilterChips({ filters, onRemove, onClearAll }: ActiveFilte
           {filter.label}
           <button
             onClick={() => onRemove(filter.key, filter.group)}
-            className="hover:text-white transition-colors text-base leading-none"
+            className="hover:text-ink transition-colors text-base leading-none"
             aria-label={`Remove ${filter.label} filter`}
           >
             &times;

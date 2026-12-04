@@ -118,12 +118,6 @@
     --color-cyan: #0e6f86;
     --color-info: #2747d6;
     --color-warn: #a34f06;
-    /*
-     * ponytail: bridge for the pages not yet restyled — their `text-white` / `bg-white/10`
-     * would vanish on paper, so in light theme "white" means ink. Drop this once every
-     * page uses role tokens (text-ink, bg-sheet …) instead of white.
-     */
-    --color-white: var(--color-ink);
   }
 
   [data-theme='night'] {
@@ -133,18 +127,6 @@
     --color-cyan: #22d3ee;
     --color-info: #8ea2ff;
     --color-warn: #f59e0b;
-    --color-white: #ffffff;
-  }
-
-  /* Text on a solid accent fill uses the on-accent colour (white on cobalt, night on periwinkle). */
-  [class~='bg-[var(--color-accent-primary)]'],
-  [class~='bg-[var(--color-accent)]'],
-  [class~='bg-[var(--color-accent-mid)]'],
-  [class~='bg-[var(--color-cta)]'],
-  [class~='bg-cobalt'],
-  [class~='bg-[var(--accent-gradient)]'],
-  [style*='var(--accent-gradient)'] {
-    --color-white: var(--color-on-accent);
   }
 
   :root {

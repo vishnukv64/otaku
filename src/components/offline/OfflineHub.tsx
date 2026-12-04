@@ -117,7 +117,7 @@ export function OfflineHub() {
                       {/* Play overlay on hover */}
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
                         <div className="w-12 h-12 rounded-full bg-[var(--color-accent-primary)] flex items-center justify-center">
-                          <Play size={20} className="fill-white text-white ml-0.5" />
+                          <Play size={20} className="fill-on-accent text-on-accent ml-0.5" />
                         </div>
                       </div>
                     </div>
@@ -166,7 +166,7 @@ export function OfflineHub() {
                       {/* Read overlay on hover */}
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
                         <div className="w-12 h-12 rounded-full bg-[var(--color-accent-primary)] flex items-center justify-center">
-                          <BookOpen size={20} className="text-white" />
+                          <BookOpen size={20} className="text-on-accent" />
                         </div>
                       </div>
                     </div>

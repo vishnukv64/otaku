@@ -1218,7 +1218,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
               </button>
             </div>
             {isOnline && pickedTitle && (
-              <div className="mb-3 flex min-h-11 items-center gap-2  bg-white/5 px-3 text-sm">
+              <div className="mb-3 flex min-h-11 items-center gap-2  bg-ink/5 px-3 text-sm">
                 <span className="min-w-0 flex-1 truncate">
                   Playing from <b>{pickedTitle}</b> (your pick)
                 </span>
@@ -1231,7 +1231,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
               <button
                 onClick={() => openPicker(episodes)}
                 disabled={providerResolving}
-                className="mb-3 flex min-h-11 w-full items-center justify-center gap-2  bg-[var(--color-accent-primary)] text-sm font-medium text-white disabled:opacity-50"
+                className="mb-3 flex min-h-11 w-full items-center justify-center gap-2  bg-[var(--color-accent-primary)] text-sm font-medium text-on-accent disabled:opacity-50"
               >
                 {providerResolving ? (
                   <Loader2 size={16} className="animate-spin" aria-hidden="true" />
@@ -1449,7 +1449,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
           </button>
           <button
             disabled={selected.size === 0 || !isOnline}
-            className="flex min-h-11 items-center gap-2  bg-[var(--color-accent-primary)] px-5 text-sm font-semibold text-white disabled:opacity-40"
+            className="flex min-h-11 items-center gap-2  bg-[var(--color-accent-primary)] px-5 text-sm font-semibold text-on-accent disabled:opacity-40"
             onClick={() => openPicker(episodes.filter((e) => selected.has(e.id)))}
           >
             <Download size={16} aria-hidden="true" /> Download
@@ -1592,7 +1592,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
               Cancel
             </button>
             <button
-              className="btn min-h-11 flex-1 bg-[var(--color-accent-primary)] text-white"
+              className="btn min-h-11 flex-1 bg-[var(--color-accent-primary)] text-on-accent"
               onClick={() => {
                 setSheet(null)
                 if (rowEp) void deleteEpisode(rowEp.number)
@@ -1648,7 +1648,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
                       }
                     }}
                     className={`min-h-11 flex-1  text-sm font-medium ${
-                      activeAudio === t ? 'bg-[var(--color-accent-primary)] text-white' : 'glass'
+                      activeAudio === t ? 'bg-[var(--color-accent-primary)] text-on-accent' : 'glass'
                     }`}
                   >
                     {t === 'sub' ? 'Sub' : 'Dub'}

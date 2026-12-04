@@ -72,7 +72,7 @@ function Row({ r, checked, onSelect }: { r: SearchResult; checked: boolean; onSe
           checked ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]' : 'border-[var(--color-ink-3)]'
         }`}
       >
-        {checked && <span className="h-2 w-2 rounded-full bg-white" />}
+        {checked && <span className="h-2 w-2 rounded-full bg-ink" />}
       </span>
     </button>
   )
@@ -83,11 +83,11 @@ function Skeleton() {
     <div aria-busy="true" aria-label="Searching">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex animate-pulse items-center gap-3 px-4 py-2.5">
-          <div className="h-[74px] w-[52px] rounded-lg bg-white/10" />
+          <div className="h-[74px] w-[52px] rounded-lg bg-ink/10" />
           <div className="flex-1 space-y-2">
-            <div className="h-3.5 w-3/4 rounded bg-white/10" />
-            <div className="h-3 w-1/2 rounded bg-white/10" />
-            <div className="h-4 w-1/3 rounded bg-white/10" />
+            <div className="h-3.5 w-3/4 rounded bg-ink/10" />
+            <div className="h-3 w-1/2 rounded bg-ink/10" />
+            <div className="h-4 w-1/3 rounded bg-ink/10" />
           </div>
         </div>
       ))}
@@ -213,7 +213,7 @@ export function ProviderMatchPicker({
               }}
               aria-pressed={query === t}
               className={`min-h-9 max-w-full truncate rounded-full border px-3.5 text-[13px] ${
-                query === t ? 'border-white bg-white font-semibold text-paper' : 'border-[var(--color-ink-3)]'
+                query === t ? 'border-ink bg-ink font-semibold text-paper' : 'border-[var(--color-ink-3)]'
               }`}
             >
               {t}

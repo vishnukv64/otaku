@@ -324,7 +324,7 @@ export function MobilePlayerControls(p: MobilePlayerControlsProps) {
             onClick={() => p.onSubtitleStyle({ subtitleFontFamily: f })}
             className={`min-h-[40px] rounded-full px-4 text-sm ${
               f === p.subtitleFontFamily
-                ? 'bg-[var(--color-accent-primary)] text-white'
+                ? 'bg-[var(--color-accent-primary)] text-on-accent'
                 : 'bg-white/10 text-white/80'
             }`}
           >
