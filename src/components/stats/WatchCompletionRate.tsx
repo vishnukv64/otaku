@@ -26,7 +26,7 @@ function ProgressRing({ percent }: { percent: number }) {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--color-surface-hover)"
+          stroke="var(--color-hover)"
           strokeWidth={strokeWidth}
         />
         {/* Filled arc */}
@@ -58,8 +58,8 @@ export function WatchCompletionRate({ data }: WatchCompletionRateProps) {
   const totalEpisodes = data?.total_episodes ?? null
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-      <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-6">
+    <div className="border border-rule bg-sheet p-6">
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">
         Episode Completion
       </h2>
 
@@ -70,7 +70,7 @@ export function WatchCompletionRate({ data }: WatchCompletionRateProps) {
           <p className="text-sm font-medium text-[var(--color-text-secondary)]">
             Avg Episode Completion
           </p>
-          <p className="text-sm text-[var(--color-text-tertiary)]">
+          <p className="text-sm text-[var(--color-ink-3)]">
             {fullyWatched !== null ? `${Math.round(fullyWatched)}%` : '--'} of episodes fully
             watched
           </p>

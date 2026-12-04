@@ -177,11 +177,11 @@ function YouHub() {
               aria-hidden="true"
               className={`h-2 w-2 shrink-0 rounded-full ${
                 sync?.state === 'synced'
-                  ? 'bg-[var(--color-success)]'
+                  ? 'bg-[var(--color-green)]'
                   : sync?.state === 'error'
                     ? 'bg-[var(--color-accent-primary)]'
                     : sync && sync.state !== 'idle'
-                      ? 'bg-[var(--color-warning)]'
+                      ? 'bg-[var(--color-warn)]'
                       : 'bg-[var(--color-text-muted)]'
               }`}
             />

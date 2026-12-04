@@ -29,14 +29,14 @@ export function SummaryCards({ watchStats, readingStats }: SummaryCardsProps) {
       label: 'Time Watched',
       value: watchStats ? formatDuration(watchStats.total_time_seconds) : '--',
       iconColor: 'text-[var(--color-info)]',
-      bgClass: 'bg-[rgba(59,130,246,0.06)] hover:bg-[rgba(59,130,246,0.1)]',
+      bgClass: 'bg-ink-2 hover:bg-ink-2',
     },
     {
       icon: <Tv size={20} />,
       label: 'Episodes Completed',
       value: watchStats ? watchStats.episodes_completed.toLocaleString() : '--',
       iconColor: 'text-[var(--color-accent-primary)]',
-      bgClass: 'bg-[rgba(229,9,20,0.06)] hover:bg-[rgba(229,9,20,0.1)]',
+      bgClass: 'bg-cobalt/6 hover:bg-cobalt/10',
     },
     {
       icon: <BookOpen size={20} />,

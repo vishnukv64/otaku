@@ -203,7 +203,7 @@ export function HistoryPage() {
             onClick={() => setViewMode('timeline')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-md)] text-sm font-medium transition-all ${
               viewMode === 'timeline'
-                ? 'bg-[var(--color-accent-primary)] text-white shadow-[0_0_16px_var(--color-accent-glow)]'
+                ? 'bg-ink text-paper'
                 : 'bg-transparent text-[var(--color-text-secondary)]'
             }`}
           >
@@ -214,7 +214,7 @@ export function HistoryPage() {
             onClick={() => setViewMode('series')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-md)] text-sm font-medium transition-all ${
               viewMode === 'series'
-                ? 'bg-[var(--color-accent-primary)] text-white shadow-[0_0_16px_var(--color-accent-glow)]'
+                ? 'bg-ink text-paper'
                 : 'bg-transparent text-[var(--color-text-secondary)]'
             }`}
           >
@@ -231,7 +231,7 @@ export function HistoryPage() {
               onClick={() => setTypeFilter(type)}
               className={`px-3 py-1.5 rounded-[var(--radius-md)] text-sm font-medium transition-all capitalize ${
                 typeFilter === type
-                  ? 'bg-[var(--color-accent-primary)] text-white shadow-[0_0_16px_var(--color-accent-glow)]'
+                  ? 'bg-ink text-paper'
                   : 'bg-transparent text-[var(--color-text-secondary)]'
               }`}
             >

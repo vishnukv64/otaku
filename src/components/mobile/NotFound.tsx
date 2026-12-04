@@ -24,7 +24,7 @@ export function NotFound() {
         </button>
         <Link
           to="/"
-          className="min-h-[44px] px-5 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] text-white font-semibold flex items-center gap-2"
+          className="min-h-[44px] px-5 rounded-[var(--radius-md)] bg-ink text-paper font-semibold flex items-center gap-2"
         >
           <Home size={20} /> Home
         </Link>

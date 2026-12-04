@@ -141,7 +141,7 @@ export function ReleaseRadarGroupCard({
     <div
       className={`group relative mb-2 rounded-[var(--radius-md)] border bg-white/[0.02] p-3 transition-all ${
         group.unreadCount > 0
-          ? 'border-[rgba(229,9,20,0.35)] shadow-[0_0_0_1px_rgba(229,9,20,0.12)]'
+          ? 'border-cobalt/35'
           : 'border-white/8'
       }`}
     >
@@ -161,7 +161,7 @@ export function ReleaseRadarGroupCard({
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <span className="mb-1 inline-flex items-center gap-[3px] rounded-full border border-[rgba(229,9,20,0.2)] bg-[rgba(229,9,20,0.15)] px-[7px] py-[1px] text-[0.6rem] font-bold uppercase tracking-wider text-[var(--color-accent-light)]">
+              <span className="mb-1 inline-flex items-center gap-[3px] rounded-full border border-cobalt/20 bg-cobalt/15 px-[7px] py-[1px] text-[0.6rem] font-bold uppercase tracking-wider text-[var(--color-accent-light)]">
                 {badgeLabel}
               </span>
               <div className="truncate text-[0.875rem] font-semibold text-[var(--color-text-primary)]">

@@ -48,7 +48,7 @@ export function TagDropdown({
         onClick={() => setIsOpen(!isOpen)}
         className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
           selectedTagId
-            ? 'bg-[var(--color-accent-primary)] text-white'
+            ? 'bg-ink text-paper'
             : 'bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)]'
         }`}
       >

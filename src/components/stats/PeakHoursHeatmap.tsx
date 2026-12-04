@@ -35,13 +35,13 @@ function formatDate(dateStr: string): string {
 }
 
 function getCellColor(minutes: number, maxMinutes: number): string {
-  if (minutes === 0 || maxMinutes === 0) return 'rgba(255, 255, 255, 0.04)'
+  if (minutes === 0 || maxMinutes === 0) return 'var(--color-raised)'
   // 4-level quantized scale like GitHub
   const ratio = minutes / maxMinutes
-  if (ratio < 0.25) return 'rgba(229, 9, 20, 0.2)'
-  if (ratio < 0.5) return 'rgba(229, 9, 20, 0.4)'
-  if (ratio < 0.75) return 'rgba(229, 9, 20, 0.65)'
-  return 'rgba(229, 9, 20, 0.9)'
+  if (ratio < 0.25) return 'color-mix(in srgb, var(--color-cobalt) 20%, transparent)'
+  if (ratio < 0.5) return 'color-mix(in srgb, var(--color-cobalt) 40%, transparent)'
+  if (ratio < 0.75) return 'color-mix(in srgb, var(--color-cobalt) 65%, transparent)'
+  return 'color-mix(in srgb, var(--color-cobalt) 90%, transparent)'
 }
 
 function buildYearGrid(activityMap: Map<string, number>): { cells: DayCell[]; weeks: number; monthLabels: { label: string; weekIdx: number }[] } {
@@ -118,9 +118,9 @@ export function PeakHoursHeatmap() {
 
   if (!activityMap) {
     return (
-      <div ref={containerRef} className="rounded-xl bg-[var(--color-surface-subtle)] p-8">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Activity</h2>
-        <div className="h-32 flex items-center justify-center text-[var(--color-text-tertiary)] text-sm">
+      <div ref={containerRef} className="border border-rule bg-sheet p-8">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Activity</h2>
+        <div className="h-32 flex items-center justify-center text-[var(--color-ink-3)] text-sm">
           Loading...
         </div>
       </div>
@@ -150,11 +150,11 @@ export function PeakHoursHeatmap() {
   const gridHeight = 7 * step - GAP
 
   return (
-    <div ref={containerRef} className="rounded-xl bg-[var(--color-surface-subtle)] p-8">
+    <div ref={containerRef} className="border border-rule bg-sheet p-8">
       <div className="flex items-baseline justify-between mb-2">
         <div>
-          <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Activity</h2>
-          <p className="text-sm text-[var(--color-text-tertiary)] mt-1">
+          <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Activity</h2>
+          <p className="text-sm text-[var(--color-ink-3)] mt-1">
             {totalDays} active days in the last {narrow ? '6 months' : 'year'}
             {totalMinutes > 0 && (
               <span className="ml-2 text-[var(--color-text-muted)]">
@@ -174,7 +174,7 @@ export function PeakHoursHeatmap() {
             return (
               <div
                 key={`${m.label}-${m.weekIdx}`}
-                className="text-xs text-[var(--color-text-tertiary)]"
+                className="text-xs text-[var(--color-ink-3)]"
                 style={{ width: spanWeeks * step, flexShrink: 0 }}
               >
                 {spanWeeks >= 2 ? m.label : ''}
@@ -189,7 +189,7 @@ export function PeakHoursHeatmap() {
             {DAY_LABELS.map((label, i) => (
               <div
                 key={label}
-                className="text-xs text-[var(--color-text-tertiary)] flex items-center"
+                className="text-xs text-[var(--color-ink-3)] flex items-center"
                 style={{ height: cell }}
               >
                 {i % 2 === 0 ? label : ''}
@@ -230,20 +230,20 @@ export function PeakHoursHeatmap() {
         {/* Tooltip */}
         {tooltip && (
           <div
-            className="absolute z-10 pointer-events-none rounded-lg bg-[var(--color-surface-hover)] border border-[var(--color-border,rgba(255,255,255,0.08))] px-3 py-2 shadow-lg text-sm"
+            className="absolute z-10 pointer-events-none rounded-lg bg-[var(--color-hover)] border border-[var(--color-border,color-mix(in srgb, var(--color-ink) 8%, transparent))] px-3 py-2 shadow-lg text-sm"
             style={{ left: tooltip.x, top: tooltip.y, transform: 'translate(-50%, -100%)' }}
           >
             <p className="text-[var(--color-text-primary)] font-medium">{formatMinutes(tooltip.minutes)}</p>
-            <p className="text-[var(--color-text-tertiary)] text-xs">{formatDate(tooltip.date)}</p>
+            <p className="text-[var(--color-ink-3)] text-xs">{formatDate(tooltip.date)}</p>
           </div>
         )}
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-end gap-2 mt-5 text-xs text-[var(--color-text-tertiary)]">
+      <div className="flex items-center justify-end gap-2 mt-5 text-xs text-[var(--color-ink-3)]">
         <span>Less</span>
         <div className="flex gap-[3px]">
-          {['rgba(255,255,255,0.04)', 'rgba(229,9,20,0.2)', 'rgba(229,9,20,0.4)', 'rgba(229,9,20,0.65)', 'rgba(229,9,20,0.9)'].map((color) => (
+          {['var(--color-raised)', 'color-mix(in srgb, var(--color-cobalt) 20%, transparent)', 'color-mix(in srgb, var(--color-cobalt) 40%, transparent)', 'color-mix(in srgb, var(--color-cobalt) 65%, transparent)', 'color-mix(in srgb, var(--color-cobalt) 90%, transparent)'].map((color) => (
             <div key={color} className="rounded-[3px]" style={{ width: cell, height: cell, backgroundColor: color }} />
           ))}
         </div>

@@ -29,7 +29,7 @@ export function Segmented<T extends string>({
           role="tab"
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`flex min-h-[40px] flex-1 items-center justify-center gap-1.5 border-r border-ink px-3 text-sm font-medium last:border-r-0 ${
+          className={`flex min-h-[44px] flex-1 items-center justify-center gap-1.5 border-r border-ink px-3 text-sm font-semibold last:border-r-0 ${
             value === o.id ? 'bg-ink text-paper' : 'text-ink-2'
           }`}
         >
@@ -40,7 +40,7 @@ export function Segmented<T extends string>({
   )
 }
 
-/** Horizontally scrolling chip row (status tabs, filters). */
+/** Horizontally scrolling underline tabs (status tabs, filters): cobalt rule under the current one. */
 export function ChipRow<T extends string>({
   value,
   options,
@@ -51,7 +51,7 @@ export function ChipRow<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div className="scrollbar-hide -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist">
+    <div className="scrollbar-hide -mx-4 flex gap-1 overflow-x-auto border-b border-rule px-4" role="tablist">
       {options.map((o) => (
         <button
           key={o.id}
@@ -59,12 +59,12 @@ export function ChipRow<T extends string>({
           role="tab"
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-sm border px-3.5 text-sm font-medium whitespace-nowrap ${
-            value === o.id ? 'border-ink bg-ink text-paper' : 'border-rule text-ink-2'
+          className={`inline-flex min-h-[46px] shrink-0 items-center gap-1.5 px-3.5 text-[15px] font-semibold whitespace-nowrap ${
+            value === o.id ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]' : 'text-ink-2'
           }`}
         >
           {o.label}
-          {!!o.count && <span className="text-xs opacity-80">{o.count}</span>}
+          {!!o.count && <span className="text-xs text-ink-3">{o.count}</span>}
         </button>
       ))}
     </div>

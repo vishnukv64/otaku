@@ -364,7 +364,7 @@ export function NotificationCenter() {
       >
         <Bell size={20} />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 bg-[var(--color-accent-primary)] text-white text-xs font-bold rounded-full flex items-center justify-center">
+          <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 bg-ink text-paper text-xs font-bold rounded-full flex items-center justify-center">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -428,7 +428,7 @@ export function NotificationCenter() {
                   onClick={() => setActiveTab(tab.key)}
                   className={`px-3 py-1.5 rounded-full text-[0.8rem] font-medium whitespace-nowrap transition-all ${
                     activeTab === tab.key
-                      ? 'bg-[var(--color-accent-primary)] text-white'
+                      ? 'bg-ink text-paper'
                       : 'text-[var(--color-text-secondary)] hover:text-white hover:bg-white/5'
                   }`}
                 >
@@ -497,7 +497,7 @@ export function NotificationCenter() {
                                 onClick={() => handleIntervalChange(option.value)}
                                 className={`w-full px-3 py-1.5 text-sm text-left transition-colors ${
                                   releaseSettings.interval_minutes === option.value
-                                    ? 'bg-[var(--color-accent-primary)] text-white'
+                                    ? 'bg-ink text-paper'
                                     : 'text-[var(--color-text-secondary)] hover:bg-white/5'
                                 }`}
                               >

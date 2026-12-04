@@ -37,9 +37,9 @@ export function SettingFileInput({
         placeholder="Default location"
         className="
           flex-1
-          bg-[var(--color-surface-subtle)]
+          bg-[var(--color-sheet)]
           text-[var(--color-text-secondary)]
-          border border-[var(--color-border)]
+          border border-[var(--color-rule)]
           rounded-lg
           px-3
           py-1.5
@@ -51,9 +51,7 @@ export function SettingFileInput({
         onClick={handleBrowse}
         className="
           flex items-center gap-2
-          bg-[var(--color-accent-primary)]
-          hover:bg-[var(--color-accent-hover)]
-          text-white
+          bg-cobalt hover:bg-cobalt-hover text-on-accent
           rounded-lg
           px-3
           py-1.5

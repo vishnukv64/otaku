@@ -70,12 +70,12 @@ const input =
 function Dot({ state }: { state: string }) {
   const c =
     state === 'synced'
-      ? 'bg-[var(--color-success)]'
+      ? 'bg-[var(--color-green)]'
       : state === 'error'
         ? 'bg-[var(--color-accent-primary)]'
         : state === 'idle'
           ? 'bg-[var(--color-text-muted)]'
-          : 'bg-[var(--color-warning)]'
+          : 'bg-[var(--color-warn)]'
   return <span className={`inline-block h-2 w-2 rounded-full ${c}`} aria-hidden="true" />
 }
 
@@ -597,7 +597,7 @@ function Remote({ d, onBack }: { d?: SyncDevice; onBack: () => void }) {
         className="w-full"
       />
       <div className="flex items-center justify-center gap-6">
-        <button className="h-14 w-14 rounded-full bg-[var(--color-accent-primary)] text-white" aria-label={playing ? 'Pause' : 'Play'} onClick={() => send(playing ? 'pause' : 'play')}>
+        <button className="h-14 w-14 rounded-full bg-ink text-paper" aria-label={playing ? 'Pause' : 'Play'} onClick={() => send(playing ? 'pause' : 'play')}>
           {playing ? <Pause className="mx-auto" /> : <Play className="mx-auto" />}
         </button>
         <button className="h-12 w-12 rounded-full bg-[var(--color-surface)] text-white" aria-label="Next episode" onClick={() => send('next')}>

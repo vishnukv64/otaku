@@ -230,7 +230,7 @@ function LogsScreen() {
                 <div key={index} className={`rounded-md px-2.5 py-1.5 ${getLevelBg(log.level)}`}>
                   <div className="flex gap-2">
                     <span className={`font-semibold uppercase ${getLevelColor(log.level)}`}>{log.level}</span>
-                    <span className="text-[var(--color-text-tertiary)]">{log.timestamp}</span>
+                    <span className="text-[var(--color-ink-3)]">{log.timestamp}</span>
                   </div>
                   <div className="mt-0.5 break-all text-[var(--color-text-primary)]">{log.message}</div>
                 </div>
@@ -247,13 +247,13 @@ function LogsScreen() {
   return (
     <div className="min-h-screen bg-[var(--color-background)] flex flex-col">
       {/* Header */}
-      <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+      <div className="border-b border-[var(--color-rule)] bg-[var(--color-surface)]">
         <div className="max-w-4k mx-auto px-4 3xl:px-12 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Link
                 to="/settings"
-                className="p-2 rounded-lg hover:bg-[var(--color-surface-hover)] transition-colors"
+                className="p-2 rounded-lg hover:bg-[var(--color-hover)] transition-colors"
               >
                 <ArrowLeft size={20} className="text-[var(--color-text-secondary)]" />
               </Link>
@@ -261,7 +261,7 @@ function LogsScreen() {
                 <h1 className="text-xl font-bold text-[var(--color-text-primary)]">
                   Application Logs
                 </h1>
-                <p className="text-sm text-[var(--color-text-tertiary)]">
+                <p className="text-sm text-[var(--color-ink-3)]">
                   {logFilePath || 'Loading...'} {autoRefresh && '(SSE enabled)'}
                 </p>
               </div>
@@ -275,14 +275,14 @@ function LogsScreen() {
                   onChange={(e) => setFilter(e.target.value as LogLevel)}
                   className="
                     appearance-none
-                    bg-[var(--color-surface-subtle)]
-                    border border-[var(--color-border)]
+                    bg-[var(--color-sheet)]
+                    border border-[var(--color-rule)]
                     text-[var(--color-text-primary)]
                     rounded-lg
                     pl-8 pr-4 py-2
                     text-sm
                     cursor-pointer
-                    hover:bg-[var(--color-surface-hover)]
+                    hover:bg-[var(--color-hover)]
                     transition-colors
                   "
                 >
@@ -294,7 +294,7 @@ function LogsScreen() {
                 </select>
                 <Filter
                   size={14}
-                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-tertiary)] pointer-events-none"
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-3)] pointer-events-none"
                 />
               </div>
 
@@ -309,8 +309,8 @@ function LogsScreen() {
                   transition-colors
                   ${
                     autoRefresh
-                      ? 'bg-[var(--color-primary)] text-white'
-                      : 'bg-[var(--color-surface-subtle)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]'
+                      ? 'bg-[var(--color-cobalt)] text-white'
+                      : 'bg-[var(--color-sheet)] text-[var(--color-text-primary)] hover:bg-[var(--color-hover)]'
                   }
                 `}
               >
@@ -325,8 +325,8 @@ function LogsScreen() {
                 className="
                   p-2
                   rounded-lg
-                  bg-[var(--color-surface-subtle)]
-                  hover:bg-[var(--color-surface-hover)]
+                  bg-[var(--color-sheet)]
+                  hover:bg-[var(--color-hover)]
                   text-[var(--color-text-primary)]
                   transition-colors
                   disabled:opacity-50
@@ -343,8 +343,8 @@ function LogsScreen() {
                 className="
                   p-2
                   rounded-lg
-                  bg-[var(--color-surface-subtle)]
-                  hover:bg-[var(--color-surface-hover)]
+                  bg-[var(--color-sheet)]
+                  hover:bg-[var(--color-hover)]
                   text-[var(--color-text-primary)]
                   transition-colors
                   disabled:opacity-50
@@ -361,8 +361,8 @@ function LogsScreen() {
                 className="
                   p-2
                   rounded-lg
-                  bg-[var(--color-surface-subtle)]
-                  hover:bg-[var(--color-surface-hover)]
+                  bg-[var(--color-sheet)]
+                  hover:bg-[var(--color-hover)]
                   text-[var(--color-text-primary)]
                   transition-colors
                   disabled:opacity-50
@@ -395,13 +395,13 @@ function LogsScreen() {
       </div>
 
       {/* Log Stats */}
-      <div className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)]">
+      <div className="border-b border-[var(--color-rule)] bg-[var(--color-sheet)]">
         <div className="max-w-4k mx-auto px-4 3xl:px-12 py-2">
           <div className="flex items-center gap-4 text-sm">
-            <span className="text-[var(--color-text-tertiary)]">
+            <span className="text-[var(--color-ink-3)]">
               {filteredLogs.length} {filter === 'all' ? 'entries' : `${filter} entries`}
             </span>
-            <span className="text-[var(--color-text-tertiary)]">|</span>
+            <span className="text-[var(--color-ink-3)]">|</span>
             <span className="text-red-400">
               {logs.filter((l) => l.level.toLowerCase() === 'error').length} errors
             </span>
@@ -417,11 +417,11 @@ function LogsScreen() {
         <div className="max-w-4k mx-auto p-4 3xl:px-12">
           {loading && logs.length === 0 ? (
             <div className="flex items-center justify-center py-20">
-              <RefreshCw size={24} className="animate-spin text-[var(--color-text-tertiary)]" />
+              <RefreshCw size={24} className="animate-spin text-[var(--color-ink-3)]" />
             </div>
           ) : filteredLogs.length === 0 ? (
             <div className="text-center py-20">
-              <p className="text-[var(--color-text-tertiary)]">
+              <p className="text-[var(--color-ink-3)]">
                 {filter === 'all' ? 'No logs yet' : `No ${filter} logs`}
               </p>
             </div>
@@ -434,11 +434,11 @@ function LogsScreen() {
                     flex gap-3
                     px-3 py-1.5
                     rounded
-                    hover:bg-[var(--color-surface-subtle)]
+                    hover:bg-[var(--color-sheet)]
                     ${getLevelBg(log.level)}
                   `}
                 >
-                  <span className="text-[var(--color-text-tertiary)] whitespace-nowrap shrink-0">
+                  <span className="text-[var(--color-ink-3)] whitespace-nowrap shrink-0">
                     {log.timestamp}
                   </span>
                   <span

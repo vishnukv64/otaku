@@ -24,7 +24,7 @@ interface PairRequest {
 }
 
 const btn =
-  'rounded-lg bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--color-surface-hover)] disabled:opacity-50'
+  'rounded-lg bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--color-hover)] disabled:opacity-50'
 
 /** Mac (desktop) side of Pair & sync: QR + code, approve words, linked phones with revoke. */
 export function DevicesSection() {
@@ -127,7 +127,7 @@ export function DevicesSection() {
             <div>
               Expires in {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} · single use
             </div>
-            {!pairing.signedIn && <div className="text-[var(--color-warning)]">Not signed in to the relay, so this works on your Wi-Fi only.</div>}
+            {!pairing.signedIn && <div className="text-[var(--color-warn)]">Not signed in to the relay, so this works on your Wi-Fi only.</div>}
           </div>
         </div>
       )}

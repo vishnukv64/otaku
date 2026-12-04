@@ -20,7 +20,7 @@ import {
 import { notifyError } from '@/utils/notify'
 
 // Default color for quick-created tags
-const DEFAULT_TAG_COLOR = '#6366f1'
+const DEFAULT_TAG_COLOR = 'var(--color-ink-2)'
 
 interface TagSelectorProps {
   mediaId: string
@@ -227,7 +227,7 @@ export function TagSelector({
             </p>
             <button
               onClick={() => setShowCreate(true)}
-              className="px-4 py-2 text-sm bg-[var(--color-accent-primary)] text-white rounded-lg hover:bg-[var(--color-accent-primary)]/90 transition-colors"
+              className="px-4 py-2 text-sm bg-ink text-paper rounded-lg hover:bg-[var(--color-accent-primary)]/90 transition-colors"
             >
               Create your first tag
             </button>
@@ -302,7 +302,7 @@ export function TagSelector({
               <button
                 onClick={handleCreateTag}
                 disabled={!newTagName.trim() || creating}
-                className="flex-1 py-1.5 rounded-lg text-sm bg-[var(--color-accent-primary)] text-white hover:bg-[var(--color-accent-primary)]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="flex-1 py-1.5 rounded-lg text-sm bg-ink text-paper hover:bg-[var(--color-accent-primary)]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {creating ? (
                   <Loader2 className="w-4 h-4 animate-spin mx-auto" />

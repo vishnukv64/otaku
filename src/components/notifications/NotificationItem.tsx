@@ -34,9 +34,9 @@ function formatRelativeTime(timestamp: number): string {
 function getBadgeConfig(category: ReturnType<typeof getNotifCategory>) {
   switch (category) {
     case 'episode':
-      return { label: 'New Episode', className: 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)] border-[rgba(229,9,20,0.2)]' }
+      return { label: 'New Episode', className: 'bg-cobalt/15 text-[var(--color-accent-light)] border-cobalt/20' }
     case 'chapter':
-      return { label: 'New Chapter', className: 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)] border-[rgba(229,9,20,0.2)]' }
+      return { label: 'New Chapter', className: 'bg-cobalt/15 text-[var(--color-accent-light)] border-cobalt/20' }
     case 'download':
       return { label: 'Download', className: 'bg-[rgba(70,211,105,0.12)] text-green-400 border-[rgba(70,211,105,0.2)]' }
     case 'system':

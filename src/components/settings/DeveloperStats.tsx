@@ -120,13 +120,13 @@ export function DeveloperStats() {
       {/* Toggle header */}
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-[var(--color-surface-subtle)] hover:bg-[var(--color-surface-hover)] transition-colors"
+        className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-[var(--color-sheet)] hover:bg-[var(--color-hover)] transition-colors"
       >
         <div className="flex items-center gap-3">
           <Activity size={16} className="text-[var(--color-text-secondary)]" />
           <div className="text-left">
             <span className="text-sm font-medium text-[var(--color-text-primary)]">System Stats</span>
-            <p className="text-xs text-[var(--color-text-tertiary)]">Real-time CPU, memory, and storage metrics</p>
+            <p className="text-xs text-[var(--color-ink-3)]">Real-time CPU, memory, and storage metrics</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -135,7 +135,7 @@ export function DeveloperStats() {
           )}
           <ChevronDown
             size={16}
-            className={`text-[var(--color-text-tertiary)] transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+            className={`text-[var(--color-ink-3)] transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
           />
         </div>
       </button>
@@ -315,7 +315,7 @@ function StatCard({
   showChart = true,
 }: StatCardProps) {
   return (
-    <div className="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] transition-all hover:border-[var(--color-border-hover)]">
+    <div className="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-rule)] transition-all hover:border-[var(--color-rule-strong)]">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2">
           <div
@@ -342,7 +342,7 @@ function StatCard({
       )}
 
       {subtitle && (
-        <p className="text-[0.65rem] text-[var(--color-text-tertiary)]">{subtitle}</p>
+        <p className="text-[0.65rem] text-[var(--color-ink-3)]">{subtitle}</p>
       )}
     </div>
   )
