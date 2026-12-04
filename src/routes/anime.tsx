@@ -701,7 +701,7 @@ function AnimeScreen() {
   })()
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex">
+    <div className="min-h-[calc(100vh-4rem)] flex bg-paper text-ink lg:px-14 max-w-4k mx-auto">
       {/* Sidebar */}
       {!mobile && <BrowseSidebar
         collapsed={sidebarCollapsed}
@@ -718,10 +718,10 @@ function AnimeScreen() {
       />}
 
       {/* Main Content */}
-      <main className={`flex-1 min-w-0 pb-3 ${mobile ? 'px-4' : 'px-7'}`}>
+      <main className={`flex-1 min-w-0 pb-3 ${mobile ? 'px-4' : 'pl-8 pt-6'}`}>
         {mobile && <div className="-mx-4 pt-2"><AnimeSegment active="discover" /></div>}
         {mobile && !isOnline && (
-          <div className="mb-3 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] px-3 py-2 text-xs text-[var(--color-text-secondary)]">
+          <div className="mb-3 flex items-center gap-2 border border-rule bg-sheet px-3 py-2 text-xs text-[var(--color-text-secondary)]">
             <WifiOff size={14} /> You’re offline. Browsing needs a connection — showing what was loaded.
           </div>
         )}
@@ -749,7 +749,7 @@ function AnimeScreen() {
         )}
 
         {/* Search Bar */}
-        <div className="relative mt-3 mb-3">
+        <div className="relative mt-4 mb-3 max-w-[520px]">
           {searchLoading ? (
             <Loader2
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-accent-primary)] animate-spin"
@@ -768,7 +768,7 @@ function AnimeScreen() {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search for anime..."
             aria-label="Search anime"
-            className="w-full pl-10 pr-10 py-2.5 bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-md)] text-sm text-white placeholder-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-accent-primary)] transition-colors"
+            className="w-full min-h-[44px] pl-10 pr-10 bg-sheet border border-rule text-[15px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink"
           />
           {searchInput && (
             <button
@@ -864,7 +864,7 @@ function AnimeScreen() {
                   ) : filteredBrowseError ? (
                     <div className="text-center py-12">
                       <p className="text-[var(--color-text-secondary)]">Couldn’t load anime.</p>
-                      <button onClick={() => setFilteredRetry((n) => n + 1)} className="mt-4 min-h-[44px] rounded-full bg-[var(--color-accent-primary)] px-6 text-sm font-semibold text-white">Retry</button>
+                      <button onClick={() => setFilteredRetry((n) => n + 1)} className="mt-4 min-h-[44px] border border-ink px-5 text-sm font-semibold text-ink hover:bg-hover">Retry</button>
                     </div>
                   ) : (
                     <div className="text-center py-12">
@@ -912,7 +912,7 @@ function AnimeScreen() {
                         {browseAnime.error ? 'Couldn’t load anime.' : 'No anime found'}
                       </p>
                       {browseAnime.error && (
-                        <button onClick={() => void browseAnime.refetch()} className="mt-4 min-h-[44px] rounded-full bg-[var(--color-accent-primary)] px-6 text-sm font-semibold text-white">Retry</button>
+                        <button onClick={() => void browseAnime.refetch()} className="mt-4 min-h-[44px] border border-ink px-5 text-sm font-semibold text-ink hover:bg-hover">Retry</button>
                       )}
                     </div>
                   )}
@@ -930,10 +930,11 @@ function AnimeScreen() {
                       <button
                         key={s}
                         onClick={() => setSelectedSeason(s)}
-                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
+                        aria-pressed={selectedSeason === s}
+                        className={`min-h-[36px] px-3 text-sm font-semibold border ${
                           selectedSeason === s
-                            ? 'bg-[var(--color-accent-primary)] text-white'
-                            : 'text-[var(--color-text-secondary)] border border-[var(--color-glass-border)] hover:text-white hover:border-[var(--color-glass-border-hover)]'
+                            ? 'bg-ink text-paper border-ink'
+                            : 'border-rule text-ink hover:border-ink'
                         }`}
                       >
                         {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -945,7 +946,7 @@ function AnimeScreen() {
                   <select
                     value={selectedYear}
                     onChange={(e) => setSelectedYear(Number(e.target.value))}
-                    className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-md)] px-3 py-1.5 text-sm text-white focus:outline-none focus:border-[var(--color-accent-primary)] transition-colors"
+                    className="min-h-[36px] bg-sheet border border-rule px-3 text-sm text-ink focus:outline-none focus:border-ink"
                   >
                     {yearOptions.map(y => (
                       <option key={y} value={y}>{y}</option>
