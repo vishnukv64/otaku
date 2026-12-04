@@ -9,14 +9,14 @@ interface ContentTypeBreakdownProps {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  TV: 'rgba(229, 9, 20, 0.9)',
-  Movie: 'rgba(59, 130, 246, 0.9)',
+  TV: 'color-mix(in srgb, var(--color-cobalt) 90%, transparent)',
+  Movie: 'var(--color-ink-2)',
   OVA: 'rgba(245, 197, 24, 0.9)',
   Special: 'rgba(70, 211, 105, 0.9)',
   ONA: 'rgba(168, 85, 247, 0.9)',
 }
 
-const FALLBACK_COLOR = 'rgba(255, 255, 255, 0.25)'
+const FALLBACK_COLOR = 'color-mix(in srgb, var(--color-ink) 25%, transparent)'
 
 function getColor(type: string): string {
   return TYPE_COLORS[type] ?? FALLBACK_COLOR
@@ -42,13 +42,13 @@ export function ContentTypeBreakdown({ data }: ContentTypeBreakdownProps) {
   }))
 
   return (
-    <div className="self-start rounded-xl bg-[var(--color-surface-subtle)] p-6">
-      <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-6">
+    <div className="self-start border border-rule bg-sheet p-6">
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">
         Content Types
       </h2>
 
       {isEmpty ? (
-        <p className="text-center text-sm text-[var(--color-text-tertiary)]">
+        <p className="text-center text-sm text-ink-3">
           Add anime to your library to see content type breakdown
         </p>
       ) : (
@@ -62,7 +62,7 @@ export function ContentTypeBreakdown({ data }: ContentTypeBreakdownProps) {
                 cy={size / 2}
                 r={radius}
                 fill="none"
-                stroke="var(--color-surface-hover)"
+                stroke="var(--color-hover)"
                 strokeWidth={strokeWidth}
               />
               {/* Segments */}
@@ -84,8 +84,8 @@ export function ContentTypeBreakdown({ data }: ContentTypeBreakdownProps) {
             </svg>
             {/* Center total */}
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-bold text-[var(--color-text-primary)]">{total}</span>
-              <span className="text-xs text-[var(--color-text-tertiary)]">total</span>
+              <span className="text-2xl font-bold text-ink">{total}</span>
+              <span className="text-xs text-ink-3">total</span>
             </div>
           </div>
 
@@ -97,7 +97,7 @@ export function ContentTypeBreakdown({ data }: ContentTypeBreakdownProps) {
                   className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: getColor(entry.content_type) }}
                 />
-                <span className="text-[var(--color-text-secondary)]">
+                <span className="text-ink-2">
                   {entry.content_type}: {entry.count}
                 </span>
               </div>

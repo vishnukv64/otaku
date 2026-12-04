@@ -142,10 +142,10 @@ export function BulkActionBar({
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 animate-in slide-in-from-bottom-4 duration-300">
-      <div className="flex items-center gap-2 px-4 py-3 bg-[var(--color-bg-secondary)] rounded-xl shadow-2xl border border-[var(--color-bg-hover)]">
+      <div className="flex items-center gap-2 px-4 py-3 bg-sheet  border border-rule">
         {/* Selection count */}
-        <div className="flex items-center gap-2 pr-4 border-r border-[var(--color-bg-hover)]">
-          <CheckSquare className="w-5 h-5 text-[var(--color-accent-primary)]" />
+        <div className="flex items-center gap-2 pr-4 border-r border-rule">
+          <CheckSquare className="w-5 h-5 text-cobalt" />
           <span className="font-medium">{selectedCount} selected</span>
         </div>
 
@@ -157,7 +157,7 @@ export function BulkActionBar({
               setShowTagMenu(false)
             }}
             disabled={loading}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-[var(--color-bg-hover)] transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-3 py-2  hover:bg-hover transition-colors disabled:opacity-50"
           >
             {loading && actionType === 'status' ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -168,12 +168,12 @@ export function BulkActionBar({
           </button>
 
           {showStatusMenu && (
-            <div className="absolute bottom-full left-0 mb-2 w-48 bg-[var(--color-bg-primary)] rounded-lg shadow-xl border border-[var(--color-bg-hover)] overflow-hidden">
+            <div className="absolute bottom-full left-0 mb-2 w-48 bg-paper  border border-rule overflow-hidden">
               {statuses.map((status) => (
                 <button
                   key={status.id}
                   onClick={() => handleStatusChange(status.id)}
-                  className="w-full px-4 py-2.5 text-left hover:bg-[var(--color-bg-hover)] transition-colors text-sm"
+                  className="w-full px-4 py-2.5 text-left hover:bg-hover transition-colors text-sm"
                 >
                   {status.label}
                 </button>
@@ -191,7 +191,7 @@ export function BulkActionBar({
               setShowStatusMenu(false)
             }}
             disabled={loading}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-[var(--color-bg-hover)] transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-3 py-2  hover:bg-hover transition-colors disabled:opacity-50"
           >
             {loading && actionType === 'tag' ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -202,14 +202,14 @@ export function BulkActionBar({
           </button>
 
           {showTagMenu && (
-            <div className="absolute bottom-full left-0 mb-2 w-56 bg-[var(--color-bg-primary)] rounded-lg shadow-xl border border-[var(--color-bg-hover)] overflow-hidden">
+            <div className="absolute bottom-full left-0 mb-2 w-56 bg-paper  border border-rule overflow-hidden">
               {tags.length === 0 ? (
-                <div className="px-4 py-3 text-sm text-[var(--color-text-muted)]">
+                <div className="px-4 py-3 text-sm text-ink-3">
                   No tags created yet
                 </div>
               ) : (
                 <>
-                  <div className="px-3 py-2 text-xs font-medium text-[var(--color-text-muted)] border-b border-[var(--color-bg-hover)]">
+                  <div className="px-3 py-2 text-xs font-medium text-ink-3 border-b border-rule">
                     Add Tag
                   </div>
                   <div className="max-h-40 overflow-y-auto">
@@ -217,7 +217,7 @@ export function BulkActionBar({
                       <button
                         key={`add-${tag.id}`}
                         onClick={() => handleAddTag(tag.id, tag.name)}
-                        className="w-full flex items-center gap-2 px-4 py-2 text-left hover:bg-[var(--color-bg-hover)] transition-colors text-sm"
+                        className="w-full flex items-center gap-2 px-4 py-2 text-left hover:bg-hover transition-colors text-sm"
                       >
                         <span
                           className="w-3 h-3 rounded-full flex-shrink-0"
@@ -227,7 +227,7 @@ export function BulkActionBar({
                       </button>
                     ))}
                   </div>
-                  <div className="px-3 py-2 text-xs font-medium text-[var(--color-text-muted)] border-y border-[var(--color-bg-hover)]">
+                  <div className="px-3 py-2 text-xs font-medium text-ink-3 border-y border-rule">
                     Remove Tag
                   </div>
                   <div className="max-h-40 overflow-y-auto">
@@ -235,7 +235,7 @@ export function BulkActionBar({
                       <button
                         key={`remove-${tag.id}`}
                         onClick={() => handleRemoveTag(tag.id, tag.name)}
-                        className="w-full flex items-center gap-2 px-4 py-2 text-left hover:bg-[var(--color-bg-hover)] transition-colors text-sm text-red-400"
+                        className="w-full flex items-center gap-2 px-4 py-2 text-left hover:bg-hover transition-colors text-sm text-flag"
                       >
                         <span
                           className="w-3 h-3 rounded-full flex-shrink-0"
@@ -255,7 +255,7 @@ export function BulkActionBar({
         <button
           onClick={handleRemoveFromLibrary}
           disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2  text-flag hover:bg-flag/10 transition-colors disabled:opacity-50"
         >
           {loading && actionType === 'remove' ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -269,7 +269,7 @@ export function BulkActionBar({
         <button
           onClick={onClearSelection}
           disabled={loading}
-          className="p-2 rounded-lg hover:bg-[var(--color-bg-hover)] transition-colors disabled:opacity-50 ml-2"
+          className="p-2  hover:bg-hover transition-colors disabled:opacity-50 ml-2"
           title="Clear selection"
         >
           <X className="w-5 h-5" />

@@ -17,15 +17,15 @@ interface RingSegment {
 function getSegments(cat: CompletionStatsCategory, hue: 'red' | 'indigo' = 'red'): RingSegment[] {
   const colors =
     hue === 'indigo'
-      ? { completed: 'rgba(99, 102, 241, 0.9)', watching: 'rgba(99, 102, 241, 0.55)' }
-      : { completed: 'rgba(229, 9, 20, 0.9)', watching: 'rgba(229, 9, 20, 0.55)' }
+      ? { completed: 'var(--color-ink-2)', watching: 'var(--color-ink-2)' }
+      : { completed: 'color-mix(in srgb, var(--color-cobalt) 90%, transparent)', watching: 'color-mix(in srgb, var(--color-cobalt) 55%, transparent)' }
 
   return [
     { label: 'Completed', value: cat.completed, color: colors.completed },
     { label: 'Watching', value: cat.watching, color: colors.watching },
-    { label: 'On Hold', value: cat.on_hold, color: 'rgba(255, 255, 255, 0.25)' },
-    { label: 'Dropped', value: cat.dropped, color: 'rgba(255, 255, 255, 0.12)' },
-    { label: 'Plan to Watch', value: cat.plan_to_watch, color: 'rgba(255, 255, 255, 0.06)' },
+    { label: 'On Hold', value: cat.on_hold, color: 'color-mix(in srgb, var(--color-ink) 25%, transparent)' },
+    { label: 'Dropped', value: cat.dropped, color: 'color-mix(in srgb, var(--color-ink) 12%, transparent)' },
+    { label: 'Plan to Watch', value: cat.plan_to_watch, color: 'var(--color-raised)' },
   ]
 }
 
@@ -47,7 +47,7 @@ function DonutRing({
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <h3 className="text-sm font-medium text-[var(--color-text-secondary)]">{title}</h3>
+      <h3 className="text-sm font-medium text-ink-2">{title}</h3>
       <div className="relative" style={{ width: size, height: size }}>
         <svg width={size} height={size} className="-rotate-90">
           {/* Background ring */}
@@ -56,7 +56,7 @@ function DonutRing({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="var(--color-surface-hover)"
+            stroke="var(--color-hover)"
             strokeWidth={strokeWidth}
           />
           {/* Segments */}
@@ -84,8 +84,8 @@ function DonutRing({
             })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-bold text-[var(--color-text-primary)]">{total}</span>
-          <span className="text-xs text-[var(--color-text-tertiary)]">total</span>
+          <span className="text-2xl font-bold text-ink">{total}</span>
+          <span className="text-xs text-ink-3">total</span>
         </div>
       </div>
       {/* Legend */}
@@ -96,7 +96,7 @@ function DonutRing({
               className="w-2.5 h-2.5 rounded-full shrink-0"
               style={{ backgroundColor: seg.color }}
             />
-            <span className="text-[var(--color-text-secondary)]">
+            <span className="text-ink-2">
               {seg.label}: {seg.value}
             </span>
           </div>
@@ -136,8 +136,8 @@ export function CompletionRings({ data }: CompletionRingsProps) {
   const isEmpty = animeTotal === 0 && mangaTotal === 0
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-      <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-6">
+    <div className="border border-rule bg-sheet p-6">
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">
         Library Status
       </h2>
 
@@ -147,7 +147,7 @@ export function CompletionRings({ data }: CompletionRingsProps) {
       </div>
 
       {isEmpty && (
-        <p className="text-center text-sm text-[var(--color-text-tertiary)] mt-4">
+        <p className="text-center text-sm text-ink-3 mt-4">
           Add anime or manga to your library to track progress
         </p>
       )}

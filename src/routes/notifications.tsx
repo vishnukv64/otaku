@@ -15,7 +15,7 @@ export const Route = createFileRoute('/notifications')({
 
 function NotificationsPage() {
   return (
-    <div className="min-h-screen bg-[var(--color-bg-primary)]">
+    <div className="min-h-screen bg-paper">
       <NotificationPageContent />
     </div>
   )

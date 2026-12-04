@@ -26,7 +26,7 @@ function ProgressRing({ percent }: { percent: number }) {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--color-surface-hover)"
+          stroke="var(--color-hover)"
           strokeWidth={strokeWidth}
         />
         {/* Filled arc */}
@@ -44,7 +44,7 @@ function ProgressRing({ percent }: { percent: number }) {
       </svg>
       {/* Center text */}
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-bold text-[var(--color-text-primary)]">
+        <span className="text-3xl font-bold text-ink">
           {Math.round(percent)}%
         </span>
       </div>
@@ -58,8 +58,8 @@ export function WatchCompletionRate({ data }: WatchCompletionRateProps) {
   const totalEpisodes = data?.total_episodes ?? null
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-      <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-6">
+    <div className="border border-rule bg-sheet p-6">
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">
         Episode Completion
       </h2>
 
@@ -67,14 +67,14 @@ export function WatchCompletionRate({ data }: WatchCompletionRateProps) {
         <ProgressRing percent={avgCompletion ?? 0} />
 
         <div className="text-center space-y-1.5">
-          <p className="text-sm font-medium text-[var(--color-text-secondary)]">
+          <p className="text-sm font-medium text-ink-2">
             Avg Episode Completion
           </p>
-          <p className="text-sm text-[var(--color-text-tertiary)]">
+          <p className="text-sm text-ink-3">
             {fullyWatched !== null ? `${Math.round(fullyWatched)}%` : '--'} of episodes fully
             watched
           </p>
-          <p className="text-xs text-[var(--color-text-muted)]">
+          <p className="text-xs text-ink-3">
             Based on {totalEpisodes !== null ? totalEpisodes.toLocaleString() : '--'} episodes
           </p>
         </div>
