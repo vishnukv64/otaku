@@ -52,12 +52,12 @@ function Tile({ to, icon, title, meta }: { to: string; icon: ReactNode; title: s
   return (
     <Link
       to={to}
-      className="flex min-h-[92px] flex-col gap-2  bg-sheet p-3.5 active:bg-hover"
+      className="flex min-h-[104px] flex-col gap-2 border-r border-b border-rule p-3.5 active:bg-hover"
     >
-      <span className="text-cobalt">{icon}</span>
+      <span className="text-cobalt" aria-hidden="true">{icon}</span>
       <span>
-        <span className="block text-[15px] font-semibold text-ink">{title}</span>
-        <span className="block text-[12.5px] text-ink-3">{meta}</span>
+        <span className="block font-display text-[20px] leading-tight font-semibold text-ink">{title}</span>
+        <span className="mt-1 block text-[13px] text-ink-2">{meta}</span>
       </span>
     </Link>
   )
@@ -67,14 +67,14 @@ function Row({ to, icon, title, sub, end }: { to: string; icon: ReactNode; title
   return (
     <Link
       to={to}
-      className="flex min-h-[56px] items-center gap-3 border-b border-rule px-3.5 py-2.5 last:border-b-0 active:bg-hover"
+      className="flex min-h-[56px] items-center gap-3 border-b border-rule py-2.5 active:bg-hover"
     >
-      <span className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center  bg-raised text-ink">
+      <span className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center text-ink" aria-hidden="true">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium text-ink">{title}</span>
-        <span className="block truncate text-[12.5px] text-ink-3">{sub}</span>
+        <span className="block text-[15px] font-semibold text-ink">{title}</span>
+        <span className="block truncate text-[13px] text-ink-2">{sub}</span>
       </span>
       {end}
       <ChevronRight size={18} className="shrink-0 text-ink-3" aria-hidden="true" />
@@ -84,16 +84,16 @@ function Row({ to, icon, title, sub, end }: { to: string; icon: ReactNode; title
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex-1 text-center">
-      <div className="font-display text-xl font-bold text-ink">{value}</div>
-      <div className="text-xs text-ink-3">{label}</div>
+    <div className="flex-1 border-r border-rule py-3 text-center last:border-r-0">
+      <div className="font-display text-[28px] leading-none font-bold text-ink">{value}</div>
+      <div className="mt-1.5 text-[13px] text-ink-2">{label}</div>
     </div>
   )
 }
 
 function SectionHead({ children }: { children: ReactNode }) {
   return (
-    <h2 className="px-[30px] pb-2 pt-[22px] text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+    <h2 className="mx-4 mt-6 mb-2 font-display text-[19px] text-ink-2 italic">
       {children}
     </h2>
   )
@@ -123,16 +123,19 @@ function YouHub() {
 
   return (
     <div className="pb-8">
-      <section className="flex items-center gap-3 px-4 pt-2" aria-label="Profile">
+      <p className="mx-4 border-b-2 border-rule-strong pt-3 pb-3 font-display text-[17px] leading-snug text-ink-2 italic">
+        Everything that isn't a tab: activity, sync and the app itself
+      </p>
+      <section className="mx-4 flex items-center gap-3 border-b-2 border-rule-strong py-4" aria-label="Profile">
         <KanaMark label="Otaku logo" className="h-14 w-14 shrink-0" />
         <div>
-          <div className="font-display text-[22px] font-bold text-ink">Otaku</div>
-          <div className="text-[13px] text-ink-3">{version ? `v${version}` : '\u00a0'}</div>
+          <div className="font-display text-[34px] leading-none font-bold text-ink">Otaku</div>
+          <div className="mt-1 font-mono-code text-[13px] text-ink-3">{version ? `v${version}` : '\u00a0'}</div>
         </div>
       </section>
 
       <section
-        className="mx-4 mt-4 flex  bg-sheet py-3.5"
+        className="mx-4 flex border-b border-rule"
         aria-label="Your totals"
       >
         <Stat value={hours === null ? '–' : `${numberFormat.format(hours)}h`} label="Watched" />
@@ -141,7 +144,7 @@ function YouHub() {
       </section>
 
       <SectionHead>Activity</SectionHead>
-      <div className="mx-4 grid grid-cols-2 gap-2.5">
+      <div className="mx-4 grid grid-cols-2 border-t border-l border-rule">
         <Tile to="/history" icon={<History size={22} />} title="History" meta="Watched and read" />
         <Tile to="/stats" icon={<ChartColumn size={22} />} title="Stats" meta="Your watch and read stats" />
         <Tile
@@ -166,7 +169,7 @@ function YouHub() {
       </div>
 
       <SectionHead>Sync</SectionHead>
-      <nav className="mx-4 overflow-hidden  bg-sheet" aria-label="Sync">
+      <nav className="mx-4 border-t border-rule" aria-label="Sync">
         <Row
           to="/pair"
           icon={<PairMac size={18} />}
@@ -179,7 +182,7 @@ function YouHub() {
                 sync?.state === 'synced'
                   ? 'bg-[var(--color-green)]'
                   : sync?.state === 'error'
-                    ? 'bg-cobalt'
+                    ? 'bg-flag'
                     : sync && sync.state !== 'idle'
                       ? 'bg-[var(--color-warn)]'
                       : 'bg-ink-3'
@@ -190,7 +193,7 @@ function YouHub() {
       </nav>
 
       <SectionHead>App</SectionHead>
-      <nav className="mx-4 overflow-hidden  bg-sheet" aria-label="App">
+      <nav className="mx-4 border-t border-rule" aria-label="App">
         <Row to="/settings" icon={<Settings size={18} />} title="Settings" sub="Appearance, playback, reader, privacy" />
         <Row to="/logs" icon={<Terminal size={18} />} title="Logs" sub="View error logs and debug information" />
         <Row to="/settings" icon={<Info size={18} />} title="About" sub={version ? `Version ${version}, licences, links` : 'Version, licences, links'} />
@@ -198,12 +201,12 @@ function YouHub() {
 
       <SectionHead>Connectivity</SectionHead>
       {/* Stacked: the inline status is a multi-row block, so it can't share a row with the title. */}
-      <div className="mx-4  bg-sheet px-3.5 py-3">
+      <div className="mx-4 border-y border-rule py-3">
         <div className="mb-3 flex items-center gap-3">
-          <span className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center  bg-raised text-ink">
+          <span className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center text-ink" aria-hidden="true">
             <Activity size={18} />
           </span>
-          <span className="text-[15px] font-medium text-ink">API status</span>
+          <span className="text-[15px] font-semibold text-ink">API status</span>
         </div>
         <ApiStatusIndicator inline />
       </div>

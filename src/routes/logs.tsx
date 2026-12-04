@@ -9,7 +9,8 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { getAppLogs, clearAppLogs, getLogFilePath, startLogsStream, stopLogsStream, APP_LOGS_EVENT, type LogEntry } from '../utils/tauri-commands'
-import { ArrowLeft, RefreshCw, Trash2, FolderOpen, Download, Filter, Copy, Pause, Play, Search, ScrollText } from 'lucide-react'
+import { PageHead, toolBtn } from '@/components/you/PageHead'
+import { RefreshCw, Trash2, FolderOpen, Download, Filter, Copy, Pause, Play, Search, ScrollText } from 'lucide-react'
 import { isMobile } from '@/utils/platform'
 import { ChipRow, ConfirmSheet, EmptyState, Spinner } from '@/components/mobile/you/ui'
 import { notifySuccess, notifyError } from '@/utils/notify'
@@ -164,7 +165,7 @@ function LogsScreen() {
       case 'info':
         return 'text-cobalt'
       case 'debug':
-        return 'text-gray-400'
+        return 'text-ink-3'
       default:
         return 'text-ink-2'
     }
@@ -182,9 +183,9 @@ function LogsScreen() {
   }
 
   if (isMobile()) {
-    const icon = 'flex h-11 w-11 items-center justify-center rounded-full text-ink disabled:opacity-40'
+    const icon = 'flex h-11 w-11 items-center justify-center text-ink disabled:opacity-40'
     return (
-      <div className="flex min-h-screen flex-col bg-[var(--color-background)] px-4 pb-24 pt-2">
+      <div className="flex min-h-screen flex-col bg-paper px-4 pb-24 pt-2">
         <div className="mb-3 flex items-center gap-1">
           <div className="relative flex-1">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
@@ -201,7 +202,7 @@ function LogsScreen() {
           </button>
           <button aria-label="Copy logs" onClick={handleCopyLogs} disabled={filteredLogs.length === 0} className={icon}><Copy size={18} /></button>
           <button aria-label="Export logs" onClick={handleExportLogs} disabled={logs.length === 0} className={icon}><Download size={18} /></button>
-          <button aria-label="Clear logs" onClick={() => setConfirmClear(true)} disabled={logs.length === 0} className={`${icon} !text-cobalt`}><Trash2 size={18} /></button>
+          <button aria-label="Clear logs" onClick={() => setConfirmClear(true)} disabled={logs.length === 0} className={`${icon} !text-flag`}><Trash2 size={18} /></button>
         </div>
         <ChipRow
           value={filter}
@@ -214,7 +215,7 @@ function LogsScreen() {
             { id: 'debug', label: 'Debug' },
           ]}
         />
-        {autoRefresh && <p className="mt-2 text-xs text-cobalt">Live · auto-scrolling</p>}
+        {autoRefresh && <p className="mt-2 font-display text-[13px] text-cobalt italic">Live · auto-scrolling</p>}
         <div className="mt-3 flex-1">
           {loading && logs.length === 0 ? (
             <Spinner label="Loading logs…" />
@@ -225,9 +226,9 @@ function LogsScreen() {
               text={q || filter !== 'all' ? 'Try another level or search term.' : 'App activity will show up here.'}
             />
           ) : (
-            <div className="space-y-1 font-mono text-xs">
+            <div className="border-y border-rule font-mono-code text-xs">
               {filteredLogs.map((log, index) => (
-                <div key={index} className={` px-2.5 py-1.5 ${getLevelBg(log.level)}`}>
+                <div key={index} className={`border-b border-rule px-2.5 py-1.5 last:border-b-0 ${getLevelBg(log.level)}`}>
                   <div className="flex gap-2">
                     <span className={`font-semibold uppercase ${getLevelColor(log.level)}`}>{log.level}</span>
                     <span className="text-ink-3">{log.timestamp}</span>
@@ -244,192 +245,80 @@ function LogsScreen() {
     )
   }
 
+  const iconBtn = 'grid h-11 w-11 place-items-center border border-rule-strong text-ink hover:bg-hover disabled:opacity-40'
   return (
-    <div className="min-h-screen bg-[var(--color-background)] flex flex-col">
-      {/* Header */}
-      <div className="border-b border-rule bg-raised">
-        <div className="max-w-4k mx-auto px-4 3xl:px-12 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Link
-                to="/settings"
-                className="p-2  hover:bg-hover transition-colors"
-              >
-                <ArrowLeft size={20} className="text-ink-2" />
-              </Link>
-              <div>
-                <h1 className="text-xl font-bold text-ink">
-                  Application Logs
-                </h1>
-                <p className="text-sm text-ink-3">
-                  {logFilePath || 'Loading...'} {autoRefresh && '(SSE enabled)'}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {/* Filter Dropdown */}
-              <div className="relative">
-                <select
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value as LogLevel)}
-                  className="appearance-none
-                    bg-sheet
-                    border border-rule
-                    text-ink
-                    
-                    pl-8 pr-4 py-2
-                    text-sm
-                    cursor-pointer
-                    hover:bg-hover
-                    transition-colors
-                  "
-                >
-                  <option value="all">All Levels</option>
-                  <option value="error">Errors</option>
-                  <option value="warn">Warnings</option>
-                  <option value="info">Info</option>
-                  <option value="debug">Debug</option>
-                </select>
-                <Filter
-                  size={14}
-                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3 pointer-events-none"
-                />
-              </div>
-
-              {/* Auto Refresh Toggle */}
-              <button
-                onClick={() => setAutoRefresh(!autoRefresh)}
-                className={`
-                  flex items-center gap-2
-                  px-3 py-2
-                  
-                  text-sm font-medium
-                  transition-colors
-                  ${
-                    autoRefresh
-                      ? 'bg-cobalt text-on-accent'
-                      : 'bg-sheet text-ink hover:bg-hover'
-                  }
-                `}
-              >
-                <RefreshCw size={14} className={autoRefresh ? 'animate-spin' : ''} />
-                Auto
-              </button>
-
-              {/* Refresh Button */}
-              <button
-                onClick={loadLogs}
-                disabled={loading}
-                className="p-2
-                  
-                  bg-sheet
-                  hover:bg-hover
-                  text-ink
-                  transition-colors
-                  disabled:opacity-50
-                "
-                title="Refresh logs"
-              >
-                <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-              </button>
-
-              {/* Export Button */}
-              <button
-                onClick={handleExportLogs}
-                disabled={logs.length === 0}
-                className="p-2
-                  
-                  bg-sheet
-                  hover:bg-hover
-                  text-ink
-                  transition-colors
-                  disabled:opacity-50
-                "
-                title="Export logs"
-              >
-                <Download size={16} />
-              </button>
-
-              {/* Open Folder Button */}
-              <button
-                onClick={handleOpenLogFolder}
-                disabled={!logFilePath}
-                className="p-2
-                  
-                  bg-sheet
-                  hover:bg-hover
-                  text-ink
-                  transition-colors
-                  disabled:opacity-50
-                "
-                title="Open log folder"
-              >
-                <FolderOpen size={16} />
-              </button>
-
-              {/* Clear Button */}
-              <button
-                onClick={handleClearLogs}
-                disabled={logs.length === 0}
-                className="p-2
-                  
-                  bg-flag/10
-                  hover:bg-flag/20
-                  text-flag
-                  transition-colors
-                  disabled:opacity-50
-                "
-                title="Clear logs"
-              >
-                <Trash2 size={16} />
-              </button>
-            </div>
-          </div>
+    <div className="mx-auto flex min-h-screen max-w-4k flex-col px-6 lg:px-14">
+      <PageHead
+        title="Logs"
+        dek={
+          <>
+            <Link to="/settings" className="not-italic text-cobalt hover:underline">Settings</Link> · 
+            <span className="font-mono-code text-[13px] not-italic">{logFilePath || 'Loading…'}</span>
+          </>
+        }
+      >
+        <div className="relative">
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value as LogLevel)}
+            aria-label="Level"
+            className="min-h-[44px] cursor-pointer appearance-none border border-rule bg-sheet pr-9 pl-3.5 text-[15px] text-ink focus:border-cobalt focus:outline-none"
+          >
+            <option value="all">All Levels</option>
+            <option value="error">Errors</option>
+            <option value="warn">Warnings</option>
+            <option value="info">Info</option>
+            <option value="debug">Debug</option>
+          </select>
+          <Filter size={14} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-2" aria-hidden="true" />
         </div>
-      </div>
+        <button type="button" aria-pressed={autoRefresh} onClick={() => setAutoRefresh(!autoRefresh)} className={autoRefresh ? 'inline-flex min-h-[44px] items-center gap-2 bg-ink px-4 text-[15px] font-semibold text-paper' : toolBtn()}>
+          <RefreshCw size={14} className={autoRefresh ? 'animate-spin' : ''} aria-hidden="true" />
+          Live
+        </button>
+        <button type="button" onClick={loadLogs} disabled={loading} className={iconBtn} title="Refresh logs" aria-label="Refresh logs">
+          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+        </button>
+        <button type="button" onClick={handleExportLogs} disabled={logs.length === 0} className={iconBtn} title="Export logs" aria-label="Export logs">
+          <Download size={16} />
+        </button>
+        <button type="button" onClick={handleOpenLogFolder} disabled={!logFilePath} className={iconBtn} title="Open log folder" aria-label="Open log folder">
+          <FolderOpen size={16} />
+        </button>
+        <button type="button" onClick={handleClearLogs} disabled={logs.length === 0} className={toolBtn(true)}>
+          <Trash2 size={16} aria-hidden="true" />
+          Clear
+        </button>
+      </PageHead>
 
-      {/* Log Stats */}
-      <div className="border-b border-rule bg-sheet">
-        <div className="max-w-4k mx-auto px-4 3xl:px-12 py-2">
-          <div className="flex items-center gap-4 text-sm">
-            <span className="text-ink-3">
-              {filteredLogs.length} {filter === 'all' ? 'entries' : `${filter} entries`}
-            </span>
-            <span className="text-ink-3">|</span>
-            <span className="text-flag">
-              {logs.filter((l) => l.level.toLowerCase() === 'error').length} errors
-            </span>
-            <span className="text-[var(--color-warn)]">
-              {logs.filter((l) => l.level.toLowerCase() === 'warn').length} warnings
-            </span>
-          </div>
-        </div>
-      </div>
+      <p className="mb-3 flex flex-wrap items-center gap-x-4 text-[13px] text-ink-3">
+        <span>{filteredLogs.length} {filter === 'all' ? 'entries' : `${filter} entries`}</span>
+        <span className="text-flag">{logs.filter((l) => l.level.toLowerCase() === 'error').length} errors</span>
+        <span className="text-[var(--color-warn)]">{logs.filter((l) => l.level.toLowerCase() === 'warn').length} warnings</span>
+      </p>
 
       {/* Logs Container */}
       <div className="flex-1 overflow-auto">
-        <div className="max-w-4k mx-auto p-4 3xl:px-12">
+        <div className="border-y border-rule">
           {loading && logs.length === 0 ? (
             <div className="flex items-center justify-center py-20">
               <RefreshCw size={24} className="animate-spin text-ink-3" />
             </div>
           ) : filteredLogs.length === 0 ? (
             <div className="text-center py-20">
-              <p className="text-ink-3">
+              <p className="font-display text-[22px] font-bold text-ink">
                 {filter === 'all' ? 'No logs yet' : `No ${filter} logs`}
               </p>
             </div>
           ) : (
-            <div className="space-y-1 font-mono text-sm">
+            <div className="font-mono-code text-[13px]">
               {filteredLogs.map((log, index) => (
                 <div
                   key={index}
                   className={`
-                    flex gap-3
-                    px-3 py-1.5
-                    rounded
-                    hover:bg-sheet
+                    flex gap-3 border-b border-rule
+                    px-3 py-1.5 last:border-b-0
+                    hover:bg-hover
                     ${getLevelBg(log.level)}
                   `}
                 >
