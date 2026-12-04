@@ -913,7 +913,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
       <PushedScreen onClose={onClose}>
         <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-8 text-center">
           {isOnline ? (
-            <AlertCircle className="h-12 w-12 -flag" aria-hidden="true" />
+            <AlertCircle className="h-12 w-12 text-flag" aria-hidden="true" />
           ) : (
             <WifiOff className="h-12 w-12 text-amber-400" aria-hidden="true" />
           )}
@@ -1094,7 +1094,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
               <button
                 onClick={() => sendFeedback('disliked')}
                 aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this anime'}
-                className={iconBtn(feedback === 'disliked', '-flag text-white -flag')}
+                className={iconBtn(feedback === 'disliked', 'bg-flag text-white border-flag')}
               >
                 <ThumbsDown size={20} className={feedback === 'disliked' ? 'fill-current' : ''} aria-hidden="true" />
               </button>
@@ -1316,7 +1316,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
                           <span className="block truncate text-sm">{e.title || `Episode ${e.number}`}</span>
                           <span
                             className={`block truncate text-xs ${
-                              dl?.status === 'failed' ? '-flag' : 'text-[var(--color-text-muted)]'
+                              dl?.status === 'failed' ? 'text-flag' : 'text-[var(--color-text-muted)]'
                             }`}
                           >
                             {unavailable

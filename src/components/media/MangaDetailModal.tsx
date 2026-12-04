@@ -803,7 +803,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
               <X className="w-5 h-5 text-white" />
             </button>
           )}
-          <Info className="w-12 h-12 -flag mx-auto mb-4" />
+          <Info className="w-12 h-12 text-flag mx-auto mb-4" />
           <p className="text-[var(--color-text-secondary)]">{error}</p>
         </div>
       )}
@@ -819,8 +819,8 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
               <X className="w-5 h-5 text-white" />
             </button>
           )}
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full -flag/20 flex items-center justify-center">
-            <X className="w-8 h-8 -flag" />
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-flag/20 flex items-center justify-center">
+            <X className="w-8 h-8 text-flag" />
           </div>
           <h3 className="text-xl font-bold text-white mb-2">Content Blocked</h3>
           <p className="text-[var(--color-text-secondary)] max-w-md mx-auto mb-4">
@@ -978,7 +978,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                   }}
                   className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
                     feedback === 'disliked'
-                      ? '-flag text-white -flag'
+                      ? 'bg-flag text-white border-flag'
                       : 'glass text-[var(--color-text-muted)] hover:text-white'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this manga'}
@@ -1329,7 +1329,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                                 disabled={isDownloading}
                                 className={`absolute top-2 right-2 p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-all ${
                                   isDownloaded
-                                    ? 'bg-green-600 -flag text-white'
+                                    ? 'bg-green-600 hover:bg-flag text-white'
                                     : 'bg-[var(--color-bg-hover)] hover:bg-[var(--color-accent-primary)] text-[var(--color-text-secondary)] hover:text-white'
                                 }`}
                                 title={isDownloaded ? 'Delete download' : 'Download chapter'}
@@ -1347,7 +1347,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                               {chapterReadSet.has(chapter.id) ? (
                                 <button
                                   onClick={(e) => handleToggleChapterRead(e, chapter)}
-                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-blue-600/90 -flag/90 rounded text-[10px] font-bold flex items-center gap-1 transition-colors z-10"
+                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-blue-600/90 hover:bg-flag/90 rounded text-[10px] font-bold flex items-center gap-1 transition-colors z-10"
                                   title="Click to mark as unread"
                                 >
                                   <Check className="w-3 h-3" />
