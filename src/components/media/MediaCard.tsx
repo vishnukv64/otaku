@@ -123,7 +123,7 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
           <div className="absolute top-1.5 right-1.5 pointer-events-auto">
             {rightBadge === 'favorite' && (
               <div
-                className="p-1.5 -flag/90 rounded-md shadow-lg backdrop-blur-sm"
+                className="p-1.5 bg-flag/90 rounded-md shadow-lg backdrop-blur-sm"
                 title="Favorite"
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}

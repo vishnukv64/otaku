@@ -1575,8 +1575,8 @@ function MediaDetailModalDesktop({
         <div className="py-20 px-8">
           <div className="max-w-md mx-auto text-center">
             {/* Error Icon */}
-            <div className="w-24 h-24 mx-auto mb-6 rounded-full -flag/10 flex items-center justify-center">
-              <WifiOff className="w-12 h-12 -flag" />
+            <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-flag/10 flex items-center justify-center">
+              <WifiOff className="w-12 h-12 text-flag" />
             </div>
 
             {/* Title */}
@@ -1843,7 +1843,7 @@ function MediaDetailModalDesktop({
                   }}
                   className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 cursor-pointer ${
                     feedback === 'disliked'
-                      ? '-flag text-white border -flag'
+                      ? 'bg-flag text-white border border-flag'
                       : 'bg-[var(--color-glass-bg)] text-[var(--color-text-muted)] border border-[var(--color-glass-border)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this anime'}
@@ -2493,7 +2493,7 @@ function MediaDetailModalDesktop({
                                             e.stopPropagation()
                                             handleDeleteEpisode(episode.number)
                                           }}
-                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 -flag backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
+                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 hover:bg-flag backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
                                           title="Delete downloaded episode"
                                         >
                                           <Trash2 size={14} />
@@ -2606,7 +2606,7 @@ function MediaDetailModalDesktop({
                                                 episode.number
                                               )
                                             }
-                                            className="absolute bottom-2 right-2 px-2 py-1 bg-blue-600/90 -flag/90 backdrop-blur-sm rounded-md text-xs font-bold flex items-center gap-1 transition-colors z-10"
+                                            className="absolute bottom-2 right-2 px-2 py-1 bg-blue-600/90 hover:bg-flag/90 backdrop-blur-sm rounded-md text-xs font-bold flex items-center gap-1 transition-colors z-10"
                                             title="Click to mark as unwatched"
                                           >
                                             <Check className="w-3 h-3" />
