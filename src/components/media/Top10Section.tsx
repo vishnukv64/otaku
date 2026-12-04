@@ -134,7 +134,7 @@ export function Top10Section({ items, onItemClick }: Top10SectionProps) {
                   {/* Large Rank Number Overlay */}
                   <span
                     className={`absolute -bottom-1 -left-2 z-[2] text-[3.5rem] font-display font-extrabold leading-none select-none pointer-events-none transition-transform duration-300 group-hover/rank:-translate-x-1 group-hover/rank:-translate-y-1 ${
-                      isTop3 ? 'drop-shadow-[0_0_10px_rgba(229,9,20,0.25)]' : ''
+                      isTop3 ? '' : ''
                     }`}
                     style={{
                       color: 'transparent',

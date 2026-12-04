@@ -803,7 +803,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
               <X className="w-5 h-5 text-white" />
             </button>
           )}
-          <Info className="w-12 h-12 text-red-500 mx-auto mb-4" />
+          <Info className="w-12 h-12 -flag mx-auto mb-4" />
           <p className="text-[var(--color-text-secondary)]">{error}</p>
         </div>
       )}
@@ -819,8 +819,8 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
               <X className="w-5 h-5 text-white" />
             </button>
           )}
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-500/20 flex items-center justify-center">
-            <X className="w-8 h-8 text-red-500" />
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full -flag/20 flex items-center justify-center">
+            <X className="w-8 h-8 -flag" />
           </div>
           <h3 className="text-xl font-bold text-white mb-2">Content Blocked</h3>
           <p className="text-[var(--color-text-secondary)] max-w-md mx-auto mb-4">
@@ -909,7 +909,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
             {readingProgress ? (
               <button
                 onClick={handleContinueReading}
-                className="flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-[var(--radius-md)] transition-all duration-150 bg-[var(--color-accent-gradient)] shadow-[0_0_20px_rgba(229,9,20,0.3)] hover:shadow-[0_0_30px_rgba(229,9,20,0.45)] whitespace-nowrap text-sm"
+                className="flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-[var(--radius-md)] transition-all duration-150 bg-cobalt whitespace-nowrap text-sm"
               >
                 <BookOpen size={16} />
                 <span>
@@ -923,7 +923,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                 className={`flex items-center gap-2 px-5 py-2.5 font-semibold rounded-[var(--radius-md)] transition-all duration-150 whitespace-nowrap text-sm ${
                   chaptersLoading || effectiveChapters.length === 0
                     ? 'bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] cursor-not-allowed'
-                    : 'text-white bg-[var(--color-accent-gradient)] shadow-[0_0_20px_rgba(229,9,20,0.3)] hover:shadow-[0_0_30px_rgba(229,9,20,0.45)]'
+                    : 'text-white bg-cobalt'
                 }`}
               >
                 <BookOpen size={16} />
@@ -958,7 +958,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
               onClick={handleToggleFavorite}
               className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
                 isFavorite
-                  ? 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
+                  ? 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
                   : 'glass text-[var(--color-text-muted)] hover:text-white'
               }`}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
@@ -989,7 +989,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                   }}
                   className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
                     feedback === 'disliked'
-                      ? 'bg-red-500 text-white border-red-400'
+                      ? '-flag text-white -flag'
                       : 'glass text-[var(--color-text-muted)] hover:text-white'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this manga'}
@@ -1340,7 +1340,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                                 disabled={isDownloading}
                                 className={`absolute top-2 right-2 p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-all ${
                                   isDownloaded
-                                    ? 'bg-green-600 hover:bg-red-600 text-white'
+                                    ? 'bg-green-600 -flag text-white'
                                     : 'bg-[var(--color-bg-hover)] hover:bg-[var(--color-accent-primary)] text-[var(--color-text-secondary)] hover:text-white'
                                 }`}
                                 title={isDownloaded ? 'Delete download' : 'Download chapter'}
@@ -1358,7 +1358,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                               {chapterReadSet.has(chapter.id) ? (
                                 <button
                                   onClick={(e) => handleToggleChapterRead(e, chapter)}
-                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-blue-600/90 hover:bg-red-600/90 rounded text-[10px] font-bold flex items-center gap-1 transition-colors z-10"
+                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-blue-600/90 -flag/90 rounded text-[10px] font-bold flex items-center gap-1 transition-colors z-10"
                                   title="Click to mark as unread"
                                 >
                                   <Check className="w-3 h-3" />

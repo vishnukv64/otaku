@@ -36,7 +36,7 @@ interface Props {
 const pill = (on: boolean) =>
   `min-h-[40px] rounded-full border px-4 text-sm ${
     on
-      ? 'border-[var(--color-accent-mid)] bg-[rgba(229,9,20,0.15)] text-white'
+      ? 'border-[var(--color-accent-mid)] bg-[var(--color-current)] text-white'
       : 'border-[var(--color-glass-border)] text-[var(--color-text-secondary)]'
   }`
 

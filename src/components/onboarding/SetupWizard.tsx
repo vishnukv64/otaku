@@ -36,21 +36,21 @@ const allSteps: StepConfig[] = [
   {
     id: 'nsfw',
     icon: Shield,
-    iconColor: '#e50914',
+    iconColor: 'var(--color-cobalt)',
     title: 'Content Filter',
     description: 'Enable to show adult content in search results and recommendations.',
   },
   {
     id: 'quality',
     icon: Download,
-    iconColor: '#e50914',
+    iconColor: 'var(--color-cobalt)',
     title: 'Download Quality',
     description: 'Choose the default quality for downloaded episodes.',
   },
   {
     id: 'grid',
     icon: LayoutGrid,
-    iconColor: '#e50914',
+    iconColor: 'var(--color-cobalt)',
     title: 'Grid Density',
     description: 'Choose how many items to show per row in your library.',
   },
@@ -179,7 +179,7 @@ export function SetupWizard({ onComplete, onBack }: SetupWizardProps) {
                   }
                   className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
                     gridDensity === opt.value
-                      ? 'border-[#e50914] bg-[#e50914]/10'
+                      ? 'border-cobalt bg-cobalt/10'
                       : 'border-white/20 bg-white/5 hover:border-white/40'
                   }`}
                 >
@@ -196,7 +196,7 @@ export function SetupWizard({ onComplete, onBack }: SetupWizardProps) {
                         key={i}
                         className={`aspect-[2/3] rounded-sm ${
                           gridDensity === opt.value
-                            ? 'bg-[#e50914]/40'
+                            ? 'bg-cobalt/40'
                             : 'bg-white/20'
                         }`}
                       />
@@ -205,7 +205,7 @@ export function SetupWizard({ onComplete, onBack }: SetupWizardProps) {
                   <span
                     className={`text-xs ${
                       gridDensity === opt.value
-                        ? 'text-[#e50914] font-medium'
+                        ? 'text-cobalt font-medium'
                         : 'text-[var(--color-text-secondary)]'
                     }`}
                   >
@@ -225,7 +225,7 @@ export function SetupWizard({ onComplete, onBack }: SetupWizardProps) {
         {/* Next / Finish button */}
         <button
           onClick={handleNext}
-          className="px-8 py-3 min-h-[48px] max-sm:w-full rounded-xl bg-[#e50914] text-white font-semibold text-base hover:bg-[#ff1a25] transition-all active:scale-95"
+          className="px-8 py-3 min-h-[48px] max-sm:w-full rounded-xl bg-cobalt text-white font-semibold text-base hover:bg-cobalt-hover transition-all active:scale-95"
         >
           {isLast ? 'Finish' : 'Next'}
         </button>

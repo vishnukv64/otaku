@@ -8,37 +8,37 @@ const features = [
     icon: Play,
     title: 'Anime Streaming',
     description: 'Stream anime with quality selection and multiple servers',
-    accentColor: '#e50914',
+    accentColor: 'var(--color-cobalt)',
   },
   {
     icon: BookOpen,
     title: 'Manga Reader',
     description: 'Read manga in single, double, or vertical scroll mode',
-    accentColor: '#e50914',
+    accentColor: 'var(--color-cobalt)',
   },
   {
     icon: Library,
     title: 'Library & Tracking',
     description: 'Track progress and organize your watchlist',
-    accentColor: '#e50914',
+    accentColor: 'var(--color-cobalt)',
   },
   {
     icon: Download,
     title: 'Offline Downloads',
     description: 'Download episodes and chapters for offline viewing',
-    accentColor: '#e50914',
+    accentColor: 'var(--color-cobalt)',
   },
   {
     icon: Search,
     title: 'Smart Search',
     description: 'Find any anime or manga with spotlight search',
-    accentColor: '#e50914',
+    accentColor: 'var(--color-cobalt)',
   },
   {
     icon: FastForward,
     title: 'Continue Watching',
     description: 'Resume right where you left off',
-    accentColor: '#e50914',
+    accentColor: 'var(--color-cobalt)',
   },
 ]
 
@@ -56,7 +56,7 @@ export function WelcomePage({ onGetStarted }: WelcomePageProps) {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse at top, rgba(229, 9, 20, 0.1), transparent 60%)',
+            'none',
         }}
       />
 
@@ -72,7 +72,7 @@ export function WelcomePage({ onGetStarted }: WelcomePageProps) {
 
         {/* Title */}
         <h1
-          className="animate-onboarding-fade-up text-4xl font-bold bg-gradient-to-r from-red-500 via-red-600 to-red-700 bg-clip-text text-transparent mb-2"
+          className="animate-onboarding-fade-up text-4xl font-bold text-ink mb-2"
           style={{ animationDelay: '100ms' }}
         >
           OTAKU
@@ -110,7 +110,7 @@ export function WelcomePage({ onGetStarted }: WelcomePageProps) {
         {/* CTA Button */}
         <button
           onClick={onGetStarted}
-          className={`animate-onboarding-fade-up px-8 py-3 min-h-[48px] rounded-xl ${mobile ? 'w-full' : ''} bg-[#e50914] text-white font-semibold text-base hover:bg-[#ff1a25] transition-all active:scale-95`}
+          className={`animate-onboarding-fade-up px-8 py-3 min-h-[48px] rounded-xl ${mobile ? 'w-full' : ''} bg-cobalt text-white font-semibold text-base hover:bg-cobalt-hover transition-all active:scale-95`}
           style={{ animationDelay: `${300 + features.length * 80 + 100}ms` }}
         >
           Get Started

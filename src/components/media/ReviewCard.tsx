@@ -34,7 +34,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
     <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-md)] p-4">
       {/* Header */}
       <div className="flex items-center gap-2.5 mb-3">
-        <div className="w-9 h-9 rounded-full shrink-0 bg-[var(--color-accent-gradient)] flex items-center justify-center text-white text-sm font-bold">
+        <div className="w-9 h-9 rounded-full shrink-0 bg-cobalt flex items-center justify-center text-white text-sm font-bold">
           {avatarUrl ? (
             <img
               src={avatarUrl}

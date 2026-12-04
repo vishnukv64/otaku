@@ -11,9 +11,9 @@ export function StepIndicator({ totalSteps, currentStep }: StepIndicatorProps) {
           key={i}
           className={`rounded-full transition-all duration-300 ${
             i === currentStep
-              ? 'w-2.5 h-2.5 bg-[#e50914]'
+              ? 'w-2.5 h-2.5 bg-cobalt'
               : i < currentStep
-                ? 'w-2 h-2 bg-[#e50914]/60'
+                ? 'w-2 h-2 bg-cobalt/60'
                 : 'w-2 h-2 bg-white/30'
           }`}
           aria-current={i === currentStep ? 'step' : undefined}
