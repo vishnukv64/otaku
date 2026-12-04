@@ -1,7 +1,7 @@
 import { Play, BookOpen, Library, Download, Search, FastForward } from 'lucide-react'
 import { FeatureCard } from './FeatureCard'
 import { isMobile } from '@/utils/platform'
-import logoUrl from '@/assets/logo.png'
+import { KanaMark } from '@/components/ui/Logo'
 
 const features = [
   {
@@ -66,15 +66,9 @@ export function WelcomePage({ onGetStarted }: WelcomePageProps) {
         }`}
       >
         {/* Logo */}
-        <img
-          src={logoUrl}
-          alt="Otaku"
-          className="animate-onboarding-fade-up w-20 h-20 mb-4"
-          style={{
-            animationDelay: '0ms',
-            filter: 'drop-shadow(0 0 20px rgba(229, 9, 20, 0.4))',
-          }}
-        />
+        <span className="animate-onboarding-fade-up mb-4" style={{ animationDelay: '0ms' }}>
+          <KanaMark label="Otaku" className="h-20 w-20" />
+        </span>
 
         {/* Title */}
         <h1

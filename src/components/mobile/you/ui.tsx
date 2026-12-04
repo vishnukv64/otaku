@@ -20,7 +20,7 @@ export function Segmented<T extends string>({
   return (
     <div
       role="tablist"
-      className={`flex gap-1 rounded-[var(--radius-lg)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] p-1 ${className}`}
+      className={`flex border border-ink ${className}`}
     >
       {options.map((o) => (
         <button
@@ -29,10 +29,8 @@ export function Segmented<T extends string>({
           role="tab"
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-md)] px-3 text-sm font-medium ${
-            value === o.id
-              ? 'bg-[var(--color-accent-primary)] text-white'
-              : 'text-[var(--color-text-secondary)]'
+          className={`flex min-h-[40px] flex-1 items-center justify-center gap-1.5 border-r border-ink px-3 text-sm font-medium last:border-r-0 ${
+            value === o.id ? 'bg-ink text-paper' : 'text-ink-2'
           }`}
         >
           {o.label}
@@ -61,10 +59,8 @@ export function ChipRow<T extends string>({
           role="tab"
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap ${
-            value === o.id
-              ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)] text-white'
-              : 'border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] text-[var(--color-text-secondary)]'
+          className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-sm border px-3.5 text-sm font-medium whitespace-nowrap ${
+            value === o.id ? 'border-ink bg-ink text-paper' : 'border-rule text-ink-2'
           }`}
         >
           {o.label}
@@ -77,9 +73,9 @@ export function ChipRow<T extends string>({
 
 export function Spinner({ label }: { label: string }) {
   return (
-    <div role="status" className="flex flex-col items-center justify-center gap-3 py-20 text-[var(--color-text-secondary)]">
-      <Loader2 className="h-9 w-9 animate-spin text-[var(--color-accent-primary)]" aria-hidden="true" />
-      <p className="text-sm">{label}</p>
+    <div role="status" className="flex flex-col items-center justify-center gap-3 py-20 text-ink-2">
+      <Loader2 className="h-8 w-8 animate-spin text-cobalt" aria-hidden="true" />
+      <p className="font-display text-[15px] italic">{label}</p>
     </div>
   )
 }
@@ -97,14 +93,14 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center px-6 py-16 text-center">
-      {icon && <div className="mb-4 text-[var(--color-text-muted)]">{icon}</div>}
-      <h2 className="mb-2 font-display text-xl font-semibold text-white">{title}</h2>
-      {text && <p className="max-w-xs text-sm text-[var(--color-text-secondary)]">{text}</p>}
+      {icon && <div className="mb-4 text-ink-3">{icon}</div>}
+      <h2 className="mb-2 font-display text-2xl font-bold text-ink">{title}</h2>
+      {text && <p className="max-w-xs font-display text-[15px] text-ink-2">{text}</p>}
       {action && (
         <button
           type="button"
           onClick={action.onClick}
-          className="mt-5 min-h-[44px] rounded-full bg-[var(--color-accent-primary)] px-6 text-sm font-semibold text-white"
+          className="mt-5 min-h-[44px] rounded-sm border border-ink px-6 text-sm font-semibold text-ink active:bg-hover"
         >
           {action.label}
         </button>
@@ -116,7 +112,7 @@ export function EmptyState({
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <EmptyState
-      icon={<AlertCircle size={44} className="text-[var(--color-accent-primary)]" aria-hidden="true" />}
+      icon={<AlertCircle size={40} className="text-flag" aria-hidden="true" />}
       title="Error"
       text={message}
       action={onRetry ? { label: 'Retry', onClick: onRetry } : undefined}
@@ -124,7 +120,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   )
 }
 
-/** Destructive confirm in a sheet: red primary, Cancel beside it. */
+/** Destructive confirm in a sheet: flag-red primary, Cancel beside it. */
 export function ConfirmSheet({
   isOpen,
   onClose,
@@ -150,7 +146,7 @@ export function ConfirmSheet({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[48px] flex-1 rounded-[var(--radius-lg)] border border-[var(--color-glass-border)] text-[15px] font-semibold text-white"
+            className="min-h-[48px] flex-1 rounded-sm border border-ink text-[15px] font-semibold text-ink"
           >
             Cancel
           </button>
@@ -160,14 +156,14 @@ export function ConfirmSheet({
               onConfirm()
               onClose()
             }}
-            className="min-h-[48px] flex-[1.4] rounded-[var(--radius-lg)] bg-[var(--color-accent-primary)] text-[15px] font-semibold text-white"
+            className="min-h-[48px] flex-[1.4] rounded-sm bg-flag text-[15px] font-semibold text-[#fff]"
           >
             {confirmLabel}
           </button>
         </>
       }
     >
-      {text && <p className="px-[18px] pb-4 text-[14.5px] text-[var(--color-text-secondary)]">{text}</p>}
+      {text && <p className="px-[18px] pb-4 text-[14.5px] text-ink-2">{text}</p>}
     </BottomSheet>
   )
 }
@@ -204,12 +200,12 @@ export function Group({ title, children, footer }: { title?: string; children: R
   return (
     <section className="mb-5">
       {title && (
-        <h3 className="px-4 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">{title}</h3>
+        <h3 className="px-4 pb-1.5 font-display text-[15px] italic text-ink-3">{title}</h3>
       )}
-      <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)]">
+      <div className="overflow-hidden border-y border-rule bg-sheet">
         {children}
       </div>
-      {footer && <p className="px-4 pt-1.5 text-xs text-[var(--color-text-muted)]">{footer}</p>}
+      {footer && <p className="px-4 pt-1.5 text-xs text-ink-3">{footer}</p>}
     </section>
   )
 }

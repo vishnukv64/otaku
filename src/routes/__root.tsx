@@ -6,6 +6,7 @@ import { MediaStatusProvider } from '@/contexts/MediaStatusContext'
 import { useNotificationEvents } from '@/hooks/useNotificationEvents'
 import { useAutoUpdateCheck } from '@/hooks/useAutoUpdateCheck'
 import { useDeeplinkListener } from '@/hooks/useDeeplinkListener'
+import { useThemeSync } from '@/hooks/useTheme'
 import { useSettingsStore } from '@/store/settingsStore'
 import { useReaderStore } from '@/store/readerStore'
 import { usePlayerStore } from '@/store/playerStore'
@@ -157,6 +158,9 @@ function RootComponent() {
   // Listen for backend deeplink events (e.g. from tray icon clicks)
   useDeeplinkListener()
 
+  // <html data-theme> follows Settings > Appearance > Theme
+  useThemeSync()
+
   // Show migration screen while migration is needed (blocks all routes)
   if (migrationNeeded) {
     return <MigrationScreen onComplete={() => setMigrationNeeded(false)} />
@@ -191,10 +195,10 @@ function RootComponent() {
         toastOptions={{
           // Default styling for all toasts
           style: {
-            background: 'var(--color-bg-secondary)',
-            color: 'var(--color-text-primary)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: '0.5rem',
+            background: 'var(--color-sheet)',
+            color: 'var(--color-ink)',
+            border: '1px solid var(--color-ink)',
+            borderRadius: 'var(--radius-sm)',
             padding: '1rem',
           },
           // Success toasts

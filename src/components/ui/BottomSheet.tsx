@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useRef, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, X } from 'lucide-react'
+import { isImmersivePath } from '@/hooks/useTheme'
 
 interface BottomSheetProps {
   isOpen: boolean
@@ -80,13 +81,16 @@ export function BottomSheet({ isOpen, onClose, children, maxHeight = '88vh', tit
 
   if (!isOpen && !closing) return null
 
+  // Portaled out of the player/reader's night island, so re-enter it on those routes.
+  const night = isImmersivePath(window.location.pathname)
+
   // Portal: a transformed/contained ancestor (e.g. the video player) would otherwise
   // make `fixed` relative to itself and clip the sheet to that box.
   return createPortal(
-    <div className="fixed inset-0 z-[200]">
+    <div className="fixed inset-0 z-[200]" data-theme={night ? 'night' : undefined}>
       {/* Backdrop */}
       <div
-        className={`absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-200 ${
+        className={`absolute inset-0 bg-black/50 transition-opacity duration-200 ${
           closing ? 'opacity-0' : 'opacity-100'
         }`}
         onClick={handleClose}
@@ -98,7 +102,7 @@ export function BottomSheet({ isOpen, onClose, children, maxHeight = '88vh', tit
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
-        className={`absolute bottom-0 left-0 right-0 flex flex-col bg-[var(--color-panel)] rounded-t-[18px] shadow-[0_-8px_40px_rgba(0,0,0,0.6)] ${
+        className={`absolute bottom-0 left-0 right-0 flex flex-col border-t border-rule-strong bg-sheet text-ink shadow-lg ${
           !isDragging && !closing ? 'animate-bottom-sheet-up' : ''
         } ${closing ? 'animate-bottom-sheet-down' : ''}`}
         style={{
@@ -113,17 +117,17 @@ export function BottomSheet({ isOpen, onClose, children, maxHeight = '88vh', tit
       >
         {/* Drag handle */}
         <div className="flex shrink-0 justify-center pt-2 pb-1.5 cursor-grab">
-          <div className="h-[5px] w-[38px] rounded-full bg-white/30" />
+          <div className="h-1 w-9 rounded-full bg-rule" />
         </div>
 
         {title && (
           <div className="flex shrink-0 items-center justify-between pb-1.5 pl-[18px] pr-2">
-            <h3 className="font-display text-lg font-bold text-white">{title}</h3>
+            <h3 className="font-display text-xl font-bold text-ink">{title}</h3>
             <button
               type="button"
               onClick={handleClose}
               aria-label="Close"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white active:bg-[var(--color-glass-bg-hover)]"
+              className="inline-flex h-11 w-11 items-center justify-center text-ink active:bg-hover"
             >
               <X size={20} aria-hidden="true" />
             </button>
@@ -140,7 +144,7 @@ export function BottomSheet({ isOpen, onClose, children, maxHeight = '88vh', tit
         </div>
 
         {footer && (
-          <div className="flex shrink-0 gap-2.5 border-t border-[var(--color-glass-border)] px-4 pt-3 pb-4">{footer}</div>
+          <div className="flex shrink-0 gap-2.5 border-t border-rule px-4 pt-3 pb-4">{footer}</div>
         )}
       </div>
     </div>,
@@ -150,7 +154,7 @@ export function BottomSheet({ isOpen, onClose, children, maxHeight = '88vh', tit
 
 /**
  * One selectable row in a sheet (picker options, menus). `checked` marks the current value;
- * `destructive` uses the accent-light text colour the mocks use for destructive actions.
+ * `destructive` uses the flag red the mocks use for destructive actions.
  */
 export function SheetOption({
   children,
@@ -176,24 +180,24 @@ export function SheetOption({
       aria-checked={checked}
       onClick={onClick}
       disabled={disabled}
-      className={`flex min-h-[52px] w-full items-center gap-3 border-b border-[var(--color-glass-border)] px-[18px] text-left text-[15px] last:border-b-0 active:bg-[var(--color-glass-bg-hover)] disabled:opacity-40 ${
+      className={`flex min-h-[52px] w-full items-center gap-3 border-b border-rule px-[18px] text-left text-[15px] last:border-b-0 active:bg-hover disabled:opacity-40 ${
         destructive
-          ? 'text-[var(--color-accent-light)]'
+          ? 'text-flag'
           : checked
-            ? 'font-semibold text-white'
-            : 'text-[var(--color-text)]'
+            ? 'font-semibold text-ink'
+            : 'text-ink'
       }`}
     >
       {checked !== undefined && (
         <Check
           size={20}
           aria-hidden="true"
-          className={checked ? 'text-[var(--color-accent-primary)]' : 'text-transparent'}
+          className={checked ? 'text-cobalt' : 'text-transparent'}
         />
       )}
-      {icon && <span className={destructive ? undefined : 'text-[var(--color-text-secondary)]'}>{icon}</span>}
+      {icon && <span className={destructive ? undefined : 'text-ink-2'}>{icon}</span>}
       <span className="min-w-0 flex-1">{children}</span>
-      {detail && <span className="text-[13.5px] text-[var(--color-text-muted)]">{detail}</span>}
+      {detail && <span className="text-[13.5px] text-ink-3">{detail}</span>}
     </button>
   )
 }

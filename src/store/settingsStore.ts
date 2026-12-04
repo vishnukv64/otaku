@@ -32,6 +32,8 @@ const PROVIDER_DEFAULT_VERSION = 2
 
 interface SettingsData {
   // Appearance
+  /** App theme. The player and reader stay night regardless. */
+  theme: 'light' | 'night' | 'system'
   gridDensity: 'compact' | 'comfortable' | 'spacious'
   showContinueWatching: boolean
 
@@ -73,6 +75,7 @@ interface SettingsState extends SettingsData {
 
 const defaultSettings: SettingsData = {
   // Appearance
+  theme: 'system',
   gridDensity: isMobile() ? 'compact' : 'comfortable',
   showContinueWatching: true,
 
@@ -114,6 +117,7 @@ const saveToDatabase = async (settings: SettingsData) => {
 
 // Extract only the data fields (not internal state or actions)
 const extractSettingsData = (state: SettingsState): SettingsData => ({
+  theme: state.theme,
   gridDensity: state.gridDensity,
   showContinueWatching: state.showContinueWatching,
   nsfwFilter: state.nsfwFilter,

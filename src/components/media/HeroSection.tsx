@@ -52,7 +52,8 @@ export function HeroSection({
   const isAiring = statusLower.includes('airing') || statusLower.includes('ongoing') || statusLower.includes('releasing')
 
   return (
-    <div className="relative w-full aspect-[16/9] max-h-[70vh] mb-10 rounded-[var(--radius-xl)] overflow-hidden group">
+    // Text sits on cover art, so the hero stays night in both themes.
+    <div data-theme="night" className="relative w-full aspect-[16/9] max-h-[70vh] mb-10 rounded-[var(--radius-xl)] overflow-hidden group">
       {/* Background Image */}
       {media.cover_url ? (
         <img
@@ -186,7 +187,7 @@ export function HeroSection({
           <div className="flex items-center gap-3.5">
             <button
               onClick={onWatch}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-[var(--radius-md)] font-semibold text-white transition-all duration-200 shadow-[0_0_30px_rgba(229,9,20,0.35)] hover:shadow-[0_0_50px_rgba(229,9,20,0.45)] hover:brightness-110"
+              className="flex items-center gap-2 px-6 py-2.5 rounded-[var(--radius-md)] font-semibold text-white transition-all duration-200 hover:brightness-110"
               style={{ background: 'var(--accent-gradient)' }}
             >
               <Play size={18} fill="currentColor" />

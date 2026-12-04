@@ -92,15 +92,15 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
   return (
     <div className="relative w-full group/card">
       <button
-        className="w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] rounded-[var(--radius-md)] transition-all duration-300 hover:-translate-y-1.5 hover:scale-[1.02]"
+        className="w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
         onClick={onClick}
         {...press.handlers}
-        style={{
-          filter: 'drop-shadow(0 4px 24px rgba(0,0,0,0.5))',
-        }}
       >
+        {/* Zine card (zine-home.html): square poster, caption below it. The poster is a night
+            island so its badges and hover overlay keep white text on art in both themes. */}
         <div
-          className="relative w-full aspect-[2/3] rounded-[var(--radius-md)] overflow-hidden bg-[var(--color-card)] transition-shadow duration-300 group-hover/card:shadow-[0_16px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(229,9,20,0.25),0_0_0_1px_rgba(255,255,255,0.16)]"
+          data-theme="night"
+          className="relative w-full aspect-[2/3] overflow-hidden bg-[var(--color-card)]"
         >
           {/* Cover Image */}
           {coverSrc ? (
@@ -170,11 +170,10 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
           {/* NEW Episode Badge */}
           {showNewBadge && (
             <div
-              className="absolute top-1.5 left-1.5 px-2 py-1 bg-emerald-500/20 border border-emerald-500/60 text-emerald-300 text-[10px] font-semibold rounded-md backdrop-blur-sm flex items-center gap-1"
+              className="absolute top-0 left-0 px-[7px] py-[5px] bg-flag text-white text-[12px] font-bold leading-none"
               title={`New Episode ${media.latest_episode} Available!`}
             >
-              <span className="w-1 h-1 bg-emerald-400 rounded-full" />
-              <span>NEW</span>
+              NEW
             </div>
           )}
 
@@ -198,33 +197,11 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
           )}
 
           {/* Circular Play Button Overlay (on hover) */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 bg-[rgba(20,20,20,0.5)]">
-            <div className="w-[42px] h-[42px] rounded-full bg-[var(--color-accent-primary)] flex items-center justify-center shadow-[0_0_30px_rgba(229,9,20,0.45)] transition-transform duration-200 hover:scale-110">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 bg-black/35">
+            <div className="w-[42px] h-[42px] rounded-full bg-[var(--color-accent-primary)] text-white flex items-center justify-center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
-            </div>
-          </div>
-
-          {/* Bottom Gradient Overlay with Title & Score */}
-          <div className="absolute bottom-0 left-0 right-0 p-3 pt-10 bg-gradient-to-t from-[rgba(20,20,20,0.98)] via-[rgba(20,20,20,0.7)] to-transparent pointer-events-none">
-            <h3 className="text-sm font-semibold font-display text-white line-clamp-2 leading-tight mb-1.5">
-              {media.title}
-            </h3>
-            <div className="flex items-center gap-2">
-              {media.rating != null && media.rating > 0 && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.65rem] font-semibold font-mono text-[var(--color-gold)] bg-[rgba(245,197,24,0.08)] border border-[rgba(245,197,24,0.2)]">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="var(--color-gold)" stroke="none">
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                  </svg>
-                  {media.rating.toFixed(1)}
-                </span>
-              )}
-              {media.media_type && (
-                <span className="text-[0.7rem] text-[var(--color-text-muted)] uppercase">
-                  {media.media_type === 'anime' ? 'TV' : media.media_type}
-                </span>
-              )}
             </div>
           </div>
 
@@ -254,6 +231,21 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
             </div>
           )}
         </div>
+
+        {/* Caption */}
+        <div className="pt-2">
+          <h3 className="font-display text-[15px] font-bold leading-tight text-ink line-clamp-2">
+            {media.title}
+          </h3>
+          <div className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-ink-3">
+            {media.rating != null && media.rating > 0 && (
+              <span className="font-semibold text-ink">★ {media.rating.toFixed(1)}</span>
+            )}
+            {media.media_type && (
+              <span className="uppercase">{media.media_type === 'anime' ? 'TV' : media.media_type}</span>
+            )}
+          </div>
+        </div>
       </button>
       {press.open && (
         <PosterQuickActions media={media} isOpen onClose={() => press.setOpen(false)} onDetails={onClick} />
@@ -268,13 +260,13 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
 export function MediaCardSkeleton() {
   return (
     <div className="relative w-full">
-      <div className="aspect-[2/3] rounded-[var(--radius-md)] bg-[var(--color-card)] overflow-hidden">
+      <div className="aspect-[2/3] overflow-hidden">
         <div className="w-full h-full shimmer-bg" />
-        {/* Title skeleton in overlay position */}
-        <div className="absolute bottom-0 left-0 right-0 p-3 pt-10 bg-gradient-to-t from-[rgba(20,20,20,0.98)] to-transparent">
-          <div className="h-3.5 bg-[var(--color-surface)] rounded w-3/4 mb-2" />
-          <div className="h-3 bg-[var(--color-surface)] rounded w-1/3" />
-        </div>
+      </div>
+      {/* Caption skeleton */}
+      <div className="pt-2">
+        <div className="h-3.5 bg-raised w-3/4 mb-2" />
+        <div className="h-3 bg-raised w-1/3" />
       </div>
     </div>
   )
