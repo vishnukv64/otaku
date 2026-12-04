@@ -382,11 +382,11 @@ function ReadPage() {
   }
 
   return (
-    <div className="fixed inset-0 bg-black z-50" style={{ paddingTop: '64px' }}>
+    <div className="fixed inset-0 bg-paper text-ink z-50" style={{ paddingTop: '64px' }}>
       {/* Reader Container */}
       <div className="w-full h-full">
         {loading && !isNsfwBlocked && (
-          <div className="w-full h-full flex items-center justify-center bg-black">
+          <div className="w-full h-full flex items-center justify-center bg-paper">
             {isMobile() ? (
               <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[var(--color-surface)] border-t-[var(--color-accent-primary)]" />
             ) : (
@@ -396,7 +396,7 @@ function ReadPage() {
         )}
 
         {error && (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-black text-white px-8 text-center">
+          <div className="w-full h-full flex flex-col items-center justify-center bg-paper text-ink px-8 text-center">
             {isMobile() && <CircleAlert size={48} strokeWidth={1.5} className="mb-3 text-[var(--color-text-muted)]" aria-hidden="true" />}
             <p className={isMobile() ? 'mb-1.5 font-display text-xl' : 'text-lg font-semibold mb-2'}>Error Loading Chapter</p>
             <p className="text-[var(--color-text-secondary)]">{error}</p>
@@ -422,7 +422,7 @@ function ReadPage() {
 
         {/* NSFW Content Blocked */}
         {isNsfwBlocked && (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-black text-white">
+          <div className="w-full h-full flex flex-col items-center justify-center bg-paper text-ink">
             <div className="w-20 h-20 mb-6 rounded-full bg-flag/10 flex items-center justify-center">
               <X className="w-10 h-10 text-flag" />
             </div>
@@ -435,7 +435,7 @@ function ReadPage() {
             </p>
             <button
               onClick={handleGoBack}
-              className="flex items-center gap-2 px-6 py-3 bg-[var(--color-bg-secondary)] text-white rounded-lg hover:bg-[var(--color-bg-hover)] transition-colors"
+              className="flex items-center gap-2 px-6 py-3 border border-rule-strong text-ink rounded-[var(--radius-sm)] hover:bg-hover transition-colors"
             >
               <Home className="w-5 h-5" />
               Go Back
@@ -465,8 +465,8 @@ function ReadPage() {
         )}
 
         {!loading && !error && !isNsfwBlocked && chapterImages && chapterImages.images.length === 0 && (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-black text-white px-6 text-center">
-            {isMobile() && <FileText size={40} className="mb-3 text-white/50" aria-hidden="true" />}
+          <div className="w-full h-full flex flex-col items-center justify-center bg-paper text-ink px-6 text-center">
+            {isMobile() && <FileText size={40} className="mb-3 text-ink-2" aria-hidden="true" />}
             <p className="text-lg font-semibold mb-2">No Pages Available</p>
             <p className="text-[var(--color-text-secondary)]">
               This chapter does not have any available pages.
