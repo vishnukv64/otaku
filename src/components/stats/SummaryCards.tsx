@@ -29,7 +29,7 @@ export function SummaryCards({ watchStats, readingStats }: SummaryCardsProps) {
       label: 'Time Watched',
       value: watchStats ? formatDuration(watchStats.total_time_seconds) : '--',
       iconColor: 'text-[var(--color-info)]',
-      bgClass: 'bg-ink-2 hover:bg-ink-2',
+      bgClass: 'bg-[rgba(59,130,246,0.06)] hover:bg-[rgba(59,130,246,0.1)]',
     },
     {
       icon: <Tv size={20} />,

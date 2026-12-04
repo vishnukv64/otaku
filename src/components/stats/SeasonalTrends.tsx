@@ -15,7 +15,7 @@ const SEASON_CONFIG = {
     icon: Snowflake,
     label: 'Winter',
     accent: 'var(--color-info)',
-    bg: 'var(--color-ink-2)',
+    bg: 'rgba(59, 130, 246, 0.08)',
   },
   spring: {
     icon: Flower2,
