@@ -120,22 +120,22 @@ export function DeveloperStats() {
       {/* Toggle header */}
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-[var(--color-sheet)] hover:bg-[var(--color-hover)] transition-colors"
+        className="w-full flex items-center justify-between px-4 py-3  bg-sheet hover:bg-hover transition-colors"
       >
         <div className="flex items-center gap-3">
-          <Activity size={16} className="text-[var(--color-text-secondary)]" />
+          <Activity size={16} className="text-ink-2" />
           <div className="text-left">
-            <span className="text-sm font-medium text-[var(--color-text-primary)]">System Stats</span>
-            <p className="text-xs text-[var(--color-ink-3)]">Real-time CPU, memory, and storage metrics</p>
+            <span className="text-sm font-medium text-ink">System Stats</span>
+            <p className="text-xs text-ink-3">Real-time CPU, memory, and storage metrics</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {expanded && stats && (
-            <RefreshCw size={14} className="animate-spin text-green-400" />
+            <RefreshCw size={14} className="animate-spin text-[var(--color-green)]" />
           )}
           <ChevronDown
             size={16}
-            className={`text-[var(--color-ink-3)] transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+            className={`text-ink-3 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
           />
         </div>
       </button>
@@ -144,7 +144,7 @@ export function DeveloperStats() {
       {expanded && (
         <div className="mt-3 space-y-3">
           {error && (
-            <div className="p-3 rounded-lg bg-red-500/20 text-red-400 border border-red-500/30 text-sm">
+            <div className="p-3  bg-flag/20 text-flag border border-flag/30 text-sm">
               {error}
             </div>
           )}
@@ -315,20 +315,20 @@ function StatCard({
   showChart = true,
 }: StatCardProps) {
   return (
-    <div className="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-rule)] transition-all hover:border-[var(--color-rule-strong)]">
+    <div className="p-4  bg-raised border border-rule transition-all hover:border-rule-strong">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2">
           <div
-            className="p-1.5 rounded-lg"
+            className="p-1.5 "
             style={{ backgroundColor: `${color}20` }}
           >
             <div style={{ color }}>{icon}</div>
           </div>
           <div>
-            <h3 className="text-xs font-medium text-[var(--color-text-secondary)]">
+            <h3 className="text-xs font-medium text-ink-2">
               {title}
             </h3>
-            <p className="text-lg font-bold text-[var(--color-text-primary)]">
+            <p className="text-lg font-bold text-ink">
               {value}
             </p>
           </div>
@@ -342,7 +342,7 @@ function StatCard({
       )}
 
       {subtitle && (
-        <p className="text-[0.65rem] text-[var(--color-ink-3)]">{subtitle}</p>
+        <p className="text-[0.65rem] text-ink-3">{subtitle}</p>
       )}
     </div>
   )

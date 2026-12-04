@@ -158,42 +158,42 @@ function LogsScreen() {
   const getLevelColor = (level: string): string => {
     switch (level.toLowerCase()) {
       case 'error':
-        return 'text-red-400'
+        return 'text-flag'
       case 'warn':
-        return 'text-yellow-400'
+        return 'text-[var(--color-warn)]'
       case 'info':
-        return 'text-blue-400'
+        return 'text-cobalt'
       case 'debug':
         return 'text-gray-400'
       default:
-        return 'text-[var(--color-text-secondary)]'
+        return 'text-ink-2'
     }
   }
 
   const getLevelBg = (level: string): string => {
     switch (level.toLowerCase()) {
       case 'error':
-        return 'bg-red-500/10'
+        return 'bg-flag/10'
       case 'warn':
-        return 'bg-yellow-500/10'
+        return 'bg-[var(--color-warn)]/10'
       default:
         return ''
     }
   }
 
   if (isMobile()) {
-    const icon = 'flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-text-primary)] disabled:opacity-40'
+    const icon = 'flex h-11 w-11 items-center justify-center rounded-full text-ink disabled:opacity-40'
     return (
       <div className="flex min-h-screen flex-col bg-[var(--color-background)] px-4 pb-24 pt-2">
         <div className="mb-3 flex items-center gap-1">
           <div className="relative flex-1">
-            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" aria-hidden="true" />
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search logs"
               aria-label="Search logs"
-              className="min-h-[44px] w-full rounded-[var(--radius-lg)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] pl-9 pr-3 text-[15px] text-white"
+              className="min-h-[44px] w-full  border border-rule bg-sheet pl-9 pr-3 text-[15px] text-ink"
             />
           </div>
           <button aria-label={autoRefresh ? 'Pause live logs' : 'Resume live logs'} aria-pressed={autoRefresh} onClick={() => setAutoRefresh(!autoRefresh)} className={icon}>
@@ -201,7 +201,7 @@ function LogsScreen() {
           </button>
           <button aria-label="Copy logs" onClick={handleCopyLogs} disabled={filteredLogs.length === 0} className={icon}><Copy size={18} /></button>
           <button aria-label="Export logs" onClick={handleExportLogs} disabled={logs.length === 0} className={icon}><Download size={18} /></button>
-          <button aria-label="Clear logs" onClick={() => setConfirmClear(true)} disabled={logs.length === 0} className={`${icon} !text-[var(--color-accent-light)]`}><Trash2 size={18} /></button>
+          <button aria-label="Clear logs" onClick={() => setConfirmClear(true)} disabled={logs.length === 0} className={`${icon} !text-cobalt`}><Trash2 size={18} /></button>
         </div>
         <ChipRow
           value={filter}
@@ -214,7 +214,7 @@ function LogsScreen() {
             { id: 'debug', label: 'Debug' },
           ]}
         />
-        {autoRefresh && <p className="mt-2 text-xs text-[var(--color-accent-light)]">Live · auto-scrolling</p>}
+        {autoRefresh && <p className="mt-2 text-xs text-cobalt">Live · auto-scrolling</p>}
         <div className="mt-3 flex-1">
           {loading && logs.length === 0 ? (
             <Spinner label="Loading logs…" />
@@ -227,12 +227,12 @@ function LogsScreen() {
           ) : (
             <div className="space-y-1 font-mono text-xs">
               {filteredLogs.map((log, index) => (
-                <div key={index} className={`rounded-md px-2.5 py-1.5 ${getLevelBg(log.level)}`}>
+                <div key={index} className={` px-2.5 py-1.5 ${getLevelBg(log.level)}`}>
                   <div className="flex gap-2">
                     <span className={`font-semibold uppercase ${getLevelColor(log.level)}`}>{log.level}</span>
-                    <span className="text-[var(--color-ink-3)]">{log.timestamp}</span>
+                    <span className="text-ink-3">{log.timestamp}</span>
                   </div>
-                  <div className="mt-0.5 break-all text-[var(--color-text-primary)]">{log.message}</div>
+                  <div className="mt-0.5 break-all text-ink">{log.message}</div>
                 </div>
               ))}
               <div ref={logsEndRef} />
@@ -247,21 +247,21 @@ function LogsScreen() {
   return (
     <div className="min-h-screen bg-[var(--color-background)] flex flex-col">
       {/* Header */}
-      <div className="border-b border-[var(--color-rule)] bg-[var(--color-surface)]">
+      <div className="border-b border-rule bg-raised">
         <div className="max-w-4k mx-auto px-4 3xl:px-12 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Link
                 to="/settings"
-                className="p-2 rounded-lg hover:bg-[var(--color-hover)] transition-colors"
+                className="p-2  hover:bg-hover transition-colors"
               >
-                <ArrowLeft size={20} className="text-[var(--color-text-secondary)]" />
+                <ArrowLeft size={20} className="text-ink-2" />
               </Link>
               <div>
-                <h1 className="text-xl font-bold text-[var(--color-text-primary)]">
+                <h1 className="text-xl font-bold text-ink">
                   Application Logs
                 </h1>
-                <p className="text-sm text-[var(--color-ink-3)]">
+                <p className="text-sm text-ink-3">
                   {logFilePath || 'Loading...'} {autoRefresh && '(SSE enabled)'}
                 </p>
               </div>
@@ -273,16 +273,15 @@ function LogsScreen() {
                 <select
                   value={filter}
                   onChange={(e) => setFilter(e.target.value as LogLevel)}
-                  className="
-                    appearance-none
-                    bg-[var(--color-sheet)]
-                    border border-[var(--color-rule)]
-                    text-[var(--color-text-primary)]
-                    rounded-lg
+                  className="appearance-none
+                    bg-sheet
+                    border border-rule
+                    text-ink
+                    
                     pl-8 pr-4 py-2
                     text-sm
                     cursor-pointer
-                    hover:bg-[var(--color-hover)]
+                    hover:bg-hover
                     transition-colors
                   "
                 >
@@ -294,7 +293,7 @@ function LogsScreen() {
                 </select>
                 <Filter
                   size={14}
-                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-3)] pointer-events-none"
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3 pointer-events-none"
                 />
               </div>
 
@@ -304,13 +303,13 @@ function LogsScreen() {
                 className={`
                   flex items-center gap-2
                   px-3 py-2
-                  rounded-lg
+                  
                   text-sm font-medium
                   transition-colors
                   ${
                     autoRefresh
-                      ? 'bg-[var(--color-cobalt)] text-white'
-                      : 'bg-[var(--color-sheet)] text-[var(--color-text-primary)] hover:bg-[var(--color-hover)]'
+                      ? 'bg-cobalt text-on-accent'
+                      : 'bg-sheet text-ink hover:bg-hover'
                   }
                 `}
               >
@@ -322,12 +321,11 @@ function LogsScreen() {
               <button
                 onClick={loadLogs}
                 disabled={loading}
-                className="
-                  p-2
-                  rounded-lg
-                  bg-[var(--color-sheet)]
-                  hover:bg-[var(--color-hover)]
-                  text-[var(--color-text-primary)]
+                className="p-2
+                  
+                  bg-sheet
+                  hover:bg-hover
+                  text-ink
                   transition-colors
                   disabled:opacity-50
                 "
@@ -340,12 +338,11 @@ function LogsScreen() {
               <button
                 onClick={handleExportLogs}
                 disabled={logs.length === 0}
-                className="
-                  p-2
-                  rounded-lg
-                  bg-[var(--color-sheet)]
-                  hover:bg-[var(--color-hover)]
-                  text-[var(--color-text-primary)]
+                className="p-2
+                  
+                  bg-sheet
+                  hover:bg-hover
+                  text-ink
                   transition-colors
                   disabled:opacity-50
                 "
@@ -358,12 +355,11 @@ function LogsScreen() {
               <button
                 onClick={handleOpenLogFolder}
                 disabled={!logFilePath}
-                className="
-                  p-2
-                  rounded-lg
-                  bg-[var(--color-sheet)]
-                  hover:bg-[var(--color-hover)]
-                  text-[var(--color-text-primary)]
+                className="p-2
+                  
+                  bg-sheet
+                  hover:bg-hover
+                  text-ink
                   transition-colors
                   disabled:opacity-50
                 "
@@ -376,12 +372,11 @@ function LogsScreen() {
               <button
                 onClick={handleClearLogs}
                 disabled={logs.length === 0}
-                className="
-                  p-2
-                  rounded-lg
-                  bg-red-500/10
-                  hover:bg-red-500/20
-                  text-red-400
+                className="p-2
+                  
+                  bg-flag/10
+                  hover:bg-flag/20
+                  text-flag
                   transition-colors
                   disabled:opacity-50
                 "
@@ -395,17 +390,17 @@ function LogsScreen() {
       </div>
 
       {/* Log Stats */}
-      <div className="border-b border-[var(--color-rule)] bg-[var(--color-sheet)]">
+      <div className="border-b border-rule bg-sheet">
         <div className="max-w-4k mx-auto px-4 3xl:px-12 py-2">
           <div className="flex items-center gap-4 text-sm">
-            <span className="text-[var(--color-ink-3)]">
+            <span className="text-ink-3">
               {filteredLogs.length} {filter === 'all' ? 'entries' : `${filter} entries`}
             </span>
-            <span className="text-[var(--color-ink-3)]">|</span>
-            <span className="text-red-400">
+            <span className="text-ink-3">|</span>
+            <span className="text-flag">
               {logs.filter((l) => l.level.toLowerCase() === 'error').length} errors
             </span>
-            <span className="text-yellow-400">
+            <span className="text-[var(--color-warn)]">
               {logs.filter((l) => l.level.toLowerCase() === 'warn').length} warnings
             </span>
           </div>
@@ -417,11 +412,11 @@ function LogsScreen() {
         <div className="max-w-4k mx-auto p-4 3xl:px-12">
           {loading && logs.length === 0 ? (
             <div className="flex items-center justify-center py-20">
-              <RefreshCw size={24} className="animate-spin text-[var(--color-ink-3)]" />
+              <RefreshCw size={24} className="animate-spin text-ink-3" />
             </div>
           ) : filteredLogs.length === 0 ? (
             <div className="text-center py-20">
-              <p className="text-[var(--color-ink-3)]">
+              <p className="text-ink-3">
                 {filter === 'all' ? 'No logs yet' : `No ${filter} logs`}
               </p>
             </div>
@@ -434,11 +429,11 @@ function LogsScreen() {
                     flex gap-3
                     px-3 py-1.5
                     rounded
-                    hover:bg-[var(--color-sheet)]
+                    hover:bg-sheet
                     ${getLevelBg(log.level)}
                   `}
                 >
-                  <span className="text-[var(--color-ink-3)] whitespace-nowrap shrink-0">
+                  <span className="text-ink-3 whitespace-nowrap shrink-0">
                     {log.timestamp}
                   </span>
                   <span
@@ -446,7 +441,7 @@ function LogsScreen() {
                   >
                     {log.level}
                   </span>
-                  <span className="text-[var(--color-text-primary)] break-all">{log.message}</span>
+                  <span className="text-ink break-all">{log.message}</span>
                 </div>
               ))}
               <div ref={logsEndRef} />

@@ -35,7 +35,7 @@ export function SummaryCards({ watchStats, readingStats }: SummaryCardsProps) {
       icon: <Tv size={20} />,
       label: 'Episodes Completed',
       value: watchStats ? watchStats.episodes_completed.toLocaleString() : '--',
-      iconColor: 'text-[var(--color-accent-primary)]',
+      iconColor: 'text-cobalt',
       bgClass: 'bg-cobalt/6 hover:bg-cobalt/10',
     },
     {
@@ -64,14 +64,14 @@ export function SummaryCards({ watchStats, readingStats }: SummaryCardsProps) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {cards.map((card) => (
-        <div key={card.label} className={`p-5 rounded-xl transition-colors ${card.bgClass}`}>
+        <div key={card.label} className={`p-5  transition-colors ${card.bgClass}`}>
           <div className="flex items-center gap-2 mb-3">
             <div className={card.iconColor}>{card.icon}</div>
-            <span className="text-sm font-medium text-[var(--color-text-secondary)]">
+            <span className="text-sm font-medium text-ink-2">
               {card.label}
             </span>
           </div>
-          <p className="text-3xl font-bold text-[var(--color-text-primary)]">{card.value}</p>
+          <p className="text-3xl font-bold text-ink">{card.value}</p>
         </div>
       ))}
     </div>

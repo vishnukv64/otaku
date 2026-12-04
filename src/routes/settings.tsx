@@ -718,7 +718,7 @@ function SettingsScreen() {
                   >
                     <FileText size={16} />
                     View Logs
-                    <ChevronRight size={16} className="text-[var(--color-ink-3)]" />
+                    <ChevronRight size={16} className="text-ink-3" />
                   </Link>
                 </SettingRow>
               </SettingSection>

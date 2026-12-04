@@ -83,10 +83,10 @@ export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRem
             <polyline points="12 6 12 12 16 14" />
           </svg>
         </div>
-        <h3 className="text-lg font-semibold text-[var(--color-text-secondary)] mb-1">
+        <h3 className="text-lg font-semibold text-ink-2 mb-1">
           No history yet
         </h3>
-        <p className="text-sm text-[var(--color-text-muted)] text-center max-w-xs">
+        <p className="text-sm text-ink-3 text-center max-w-xs">
           Start watching or reading to see your activity here
         </p>
       </div>
@@ -99,7 +99,7 @@ export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRem
     <div className="space-y-6">
       {Array.from(dateGroups.entries()).map(([label, groupEntries]) => (
         <div key={label}>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2 px-3">
+          <h3 className="mb-1 border-b border-rule-strong pb-1.5 font-display text-[22px] leading-tight font-bold text-ink">
             {label}
           </h3>
           <div className="space-y-0.5">
@@ -124,7 +124,7 @@ export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRem
 
       {loading && (
         <div className="flex justify-center py-6">
-          <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent-primary)]" />
+          <Loader2 className="w-6 h-6 animate-spin text-cobalt" />
         </div>
       )}
     </div>

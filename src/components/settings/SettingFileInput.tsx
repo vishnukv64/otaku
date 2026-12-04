@@ -35,12 +35,11 @@ export function SettingFileInput({
         value={value || 'Default location'}
         readOnly
         placeholder="Default location"
-        className="
-          flex-1
-          bg-[var(--color-sheet)]
-          text-[var(--color-text-secondary)]
-          border border-[var(--color-rule)]
-          rounded-lg
+        className="flex-1
+          bg-sheet
+          text-ink-2
+          border border-rule
+          
           px-3
           py-1.5
           text-sm
@@ -49,10 +48,9 @@ export function SettingFileInput({
       />
       <button
         onClick={handleBrowse}
-        className="
-          flex items-center gap-2
+        className="flex items-center gap-2
           bg-cobalt hover:bg-cobalt-hover text-on-accent
-          rounded-lg
+          
           px-3
           py-1.5
           font-medium

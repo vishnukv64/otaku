@@ -39,7 +39,7 @@ export function TimeToCompletion({ data }: TimeToCompletionProps) {
         <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-4">
           Time to Complete
         </h2>
-        <p className="text-sm text-[var(--color-text-muted)]">
+        <p className="text-sm text-ink-3">
           No completion data yet. Finish a series to see how fast you go.
         </p>
       </div>
@@ -54,57 +54,57 @@ export function TimeToCompletion({ data }: TimeToCompletionProps) {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Average */}
-        <div className="p-5 border border-rule bg-sheet transition-colors hover:bg-[var(--color-hover)]">
+        <div className="p-5 border border-rule bg-sheet transition-colors hover:bg-hover">
           <div className="flex items-center gap-2 mb-3">
-            <div className="text-[var(--color-ink-3)]">
+            <div className="text-ink-3">
               <Clock size={18} />
             </div>
-            <span className="text-sm text-[var(--color-text-secondary)]">Average</span>
+            <span className="text-sm text-ink-2">Average</span>
           </div>
-          <p className="text-xl font-bold text-[var(--color-text-primary)]">
+          <p className="text-xl font-bold text-ink">
             {formatDays(data.avg_days)}
           </p>
-          <p className="text-xs text-[var(--color-ink-3)] mt-1">per series</p>
+          <p className="text-xs text-ink-3 mt-1">per series</p>
         </div>
 
         {/* Fastest */}
-        <div className="p-5 border border-rule bg-sheet transition-colors hover:bg-[var(--color-hover)]">
+        <div className="p-5 border border-rule bg-sheet transition-colors hover:bg-hover">
           <div className="flex items-center gap-2 mb-3">
             <div style={{ color: 'var(--color-green)' }}>
               <Zap size={18} />
             </div>
-            <span className="text-sm text-[var(--color-text-secondary)]">Fastest</span>
+            <span className="text-sm text-ink-2">Fastest</span>
           </div>
-          <p className="text-xl font-bold text-[var(--color-text-primary)]">
+          <p className="text-xl font-bold text-ink">
             {formatDays(data.fastest_days)}
           </p>
           {data.fastest_title && (
-            <p className="text-xs text-[var(--color-ink-3)] mt-1" title={data.fastest_title}>
+            <p className="text-xs text-ink-3 mt-1" title={data.fastest_title}>
               {truncateTitle(data.fastest_title)}
             </p>
           )}
         </div>
 
         {/* Slowest */}
-        <div className="p-5 border border-rule bg-sheet transition-colors hover:bg-[var(--color-hover)]">
+        <div className="p-5 border border-rule bg-sheet transition-colors hover:bg-hover">
           <div className="flex items-center gap-2 mb-3">
-            <div className="text-[var(--color-text-muted)]">
+            <div className="text-ink-3">
               <Timer size={18} />
             </div>
-            <span className="text-sm text-[var(--color-text-secondary)]">Slowest</span>
+            <span className="text-sm text-ink-2">Slowest</span>
           </div>
-          <p className="text-xl font-bold text-[var(--color-text-primary)]">
+          <p className="text-xl font-bold text-ink">
             {formatDays(data.slowest_days)}
           </p>
           {data.slowest_title && (
-            <p className="text-xs text-[var(--color-ink-3)] mt-1" title={data.slowest_title}>
+            <p className="text-xs text-ink-3 mt-1" title={data.slowest_title}>
               {truncateTitle(data.slowest_title)}
             </p>
           )}
         </div>
       </div>
 
-      <p className="text-xs text-[var(--color-text-muted)] mt-4">
+      <p className="text-xs text-ink-3 mt-4">
         Based on {data.total_completed} completed series
       </p>
     </div>

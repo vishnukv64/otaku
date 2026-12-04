@@ -236,11 +236,11 @@ export function StatsPage() {
   if (mobileState) {
     return (
       <div className="flex flex-col items-center text-center px-8 pt-24 gap-3">
-        <BarChart3 size={40} className="text-[var(--color-text-muted)]" />
-        <h2 className="font-display text-lg font-bold text-[var(--color-text-primary)]">
+        <BarChart3 size={40} className="text-ink-3" />
+        <h2 className="font-display text-lg font-bold text-ink">
           {mobileState === 'error' ? 'Could not load stats' : 'No history yet'}
         </h2>
-        <p className="text-sm text-[var(--color-text-secondary)]">
+        <p className="text-sm text-ink-2">
           {mobileState === 'error'
             ? 'Something went wrong reading your local data.'
             : 'Stats appear once you have watched or read something.'}

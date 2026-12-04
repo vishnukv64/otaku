@@ -47,7 +47,7 @@ function DonutRing({
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <h3 className="text-sm font-medium text-[var(--color-text-secondary)]">{title}</h3>
+      <h3 className="text-sm font-medium text-ink-2">{title}</h3>
       <div className="relative" style={{ width: size, height: size }}>
         <svg width={size} height={size} className="-rotate-90">
           {/* Background ring */}
@@ -84,8 +84,8 @@ function DonutRing({
             })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-bold text-[var(--color-text-primary)]">{total}</span>
-          <span className="text-xs text-[var(--color-ink-3)]">total</span>
+          <span className="text-2xl font-bold text-ink">{total}</span>
+          <span className="text-xs text-ink-3">total</span>
         </div>
       </div>
       {/* Legend */}
@@ -96,7 +96,7 @@ function DonutRing({
               className="w-2.5 h-2.5 rounded-full shrink-0"
               style={{ backgroundColor: seg.color }}
             />
-            <span className="text-[var(--color-text-secondary)]">
+            <span className="text-ink-2">
               {seg.label}: {seg.value}
             </span>
           </div>
@@ -147,7 +147,7 @@ export function CompletionRings({ data }: CompletionRingsProps) {
       </div>
 
       {isEmpty && (
-        <p className="text-center text-sm text-[var(--color-ink-3)] mt-4">
+        <p className="text-center text-sm text-ink-3 mt-4">
           Add anime or manga to your library to track progress
         </p>
       )}
