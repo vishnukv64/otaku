@@ -16,15 +16,34 @@ interface ResumeRowProps {
   actions: ReactNode
 }
 
-export function ResumeRow({ cover, title, detail, progress, resumeLabel, onResume, actions }: ResumeRowProps) {
+export function ResumeRow({
+  cover,
+  title,
+  detail,
+  progress,
+  resumeLabel,
+  onResume,
+  actions,
+}: ResumeRowProps) {
   const { src } = useProxiedImage(cover || '')
   return (
     <article className="relative grid grid-cols-[72px_minmax(0,1fr)_auto] md:grid-cols-[96px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-rule py-3">
-      <button onClick={onResume} aria-label={resumeLabel} className="block h-11 md:h-14 overflow-hidden bg-raised">
+      <button
+        onClick={onResume}
+        aria-label={resumeLabel}
+        className="block h-11 md:h-14 overflow-hidden bg-raised"
+      >
         {src && <img src={src} alt="" loading="lazy" className="w-full h-full object-cover" />}
       </button>
-      <button onClick={onResume} className="min-w-0 text-left pb-2.5" tabIndex={-1} aria-hidden="true">
-        <b className="block font-display text-[17px] font-bold leading-tight text-ink truncate">{title}</b>
+      <button
+        onClick={onResume}
+        className="min-w-0 text-left pb-2.5"
+        tabIndex={-1}
+        aria-hidden="true"
+      >
+        <b className="block font-display text-[17px] font-bold leading-tight text-ink truncate">
+          {title}
+        </b>
         <span className="text-xs text-ink-3">{detail}</span>
       </button>
       <div className="flex items-center">{actions}</div>

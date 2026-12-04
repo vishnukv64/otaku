@@ -15,16 +15,27 @@ interface RowHeaderProps {
   children?: ReactNode
 }
 
-export function RowHeader({ title, sub, moreHref, moreText = 'See all', children }: RowHeaderProps) {
+export function RowHeader({
+  title,
+  sub,
+  moreHref,
+  moreText = 'See all',
+  children,
+}: RowHeaderProps) {
   return (
     <div className="flex flex-wrap items-center gap-3 mb-3.5">
-      <h2 className="font-display font-bold text-ink text-[26px] sm:text-[30px] leading-tight tracking-[-0.01em]">{title}</h2>
+      <h2 className="font-display font-bold text-ink text-[26px] sm:text-[30px] leading-tight tracking-[-0.01em]">
+        {title}
+      </h2>
       {sub && <span className="font-display italic text-base text-ink-3">{sub}</span>}
       {(moreHref || children) && (
         <div className="ml-auto flex items-center gap-1">
           {children}
           {moreHref && (
-            <Link to={moreHref} className="inline-flex min-h-[44px] items-center gap-1 text-sm font-bold text-cobalt hover:underline">
+            <Link
+              to={moreHref}
+              className="inline-flex min-h-[44px] items-center gap-1 text-sm font-bold text-cobalt hover:underline"
+            >
               {moreText}
               <ChevronRight size={16} />
             </Link>
@@ -36,6 +47,14 @@ export function RowHeader({ title, sub, moreHref, moreText = 'See all', children
 }
 
 /** The rule-topped section every home row sits in. */
-export function RowSection({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`mt-9 border-t-2 border-rule-strong pt-3 ${className}`}>{children}</section>
+export function RowSection({
+  children,
+  className = '',
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <section className={`mt-9 border-t-2 border-rule-strong pt-3 ${className}`}>{children}</section>
+  )
 }

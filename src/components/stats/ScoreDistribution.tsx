@@ -31,7 +31,9 @@ export function ScoreDistribution({ data }: ScoreDistributionProps) {
 
   return (
     <div className="border border-rule bg-sheet p-6">
-      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">Your Ratings</h2>
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">
+        Your Ratings
+      </h2>
 
       {/* Bar chart */}
       <div className="flex items-end justify-between gap-2" style={{ height: 180 }}>
@@ -43,9 +45,7 @@ export function ScoreDistribution({ data }: ScoreDistributionProps) {
           return (
             <div key={score} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
               {/* Count label above bar */}
-              <span className="text-xs font-medium text-ink-3">
-                {count > 0 ? count : ''}
-              </span>
+              <span className="text-xs font-medium text-ink-3">{count > 0 ? count : ''}</span>
 
               {/* Bar */}
               <div
@@ -58,9 +58,7 @@ export function ScoreDistribution({ data }: ScoreDistributionProps) {
               />
 
               {/* Score label below bar */}
-              <span className="text-xs font-medium text-ink-2 mt-1">
-                {score}
-              </span>
+              <span className="text-xs font-medium text-ink-2 mt-1">{score}</span>
             </div>
           )
         })}
@@ -69,16 +67,11 @@ export function ScoreDistribution({ data }: ScoreDistributionProps) {
       {/* Summary row */}
       <div className="flex items-center justify-between mt-5 pt-4 border-t border-hover">
         <span className="text-sm text-ink-2">
-          Average:{' '}
-          <span className="font-semibold text-ink">
-            {data.average_score.toFixed(1)}
-          </span>
+          Average: <span className="font-semibold text-ink">{data.average_score.toFixed(1)}</span>
         </span>
         <span className="text-sm text-ink-2">
           Total Rated:{' '}
-          <span className="font-semibold text-ink">
-            {data.total_rated.toLocaleString()}
-          </span>
+          <span className="font-semibold text-ink">{data.total_rated.toLocaleString()}</span>
         </span>
       </div>
     </div>

@@ -57,9 +57,7 @@ export function GenreDistribution() {
               key={tab}
               onClick={() => setSelectedTab(tab)}
               className={`px-3 py-1  text-sm font-medium transition-colors ${
-                selectedTab === tab
-                  ? 'bg-ink text-paper shadow-sm'
-                  : 'text-ink-2 hover:text-ink'
+                selectedTab === tab ? 'bg-ink text-paper shadow-sm' : 'text-ink-2 hover:text-ink'
               }`}
             >
               {tab}

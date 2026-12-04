@@ -18,13 +18,24 @@ function getSegments(cat: CompletionStatsCategory, hue: 'red' | 'indigo' = 'red'
   const colors =
     hue === 'indigo'
       ? { completed: 'var(--color-ink-2)', watching: 'var(--color-ink-2)' }
-      : { completed: 'color-mix(in srgb, var(--color-cobalt) 90%, transparent)', watching: 'color-mix(in srgb, var(--color-cobalt) 55%, transparent)' }
+      : {
+          completed: 'color-mix(in srgb, var(--color-cobalt) 90%, transparent)',
+          watching: 'color-mix(in srgb, var(--color-cobalt) 55%, transparent)',
+        }
 
   return [
     { label: 'Completed', value: cat.completed, color: colors.completed },
     { label: 'Watching', value: cat.watching, color: colors.watching },
-    { label: 'On Hold', value: cat.on_hold, color: 'color-mix(in srgb, var(--color-ink) 25%, transparent)' },
-    { label: 'Dropped', value: cat.dropped, color: 'color-mix(in srgb, var(--color-ink) 12%, transparent)' },
+    {
+      label: 'On Hold',
+      value: cat.on_hold,
+      color: 'color-mix(in srgb, var(--color-ink) 25%, transparent)',
+    },
+    {
+      label: 'Dropped',
+      value: cat.dropped,
+      color: 'color-mix(in srgb, var(--color-ink) 12%, transparent)',
+    },
     { label: 'Plan to Watch', value: cat.plan_to_watch, color: 'var(--color-raised)' },
   ]
 }
