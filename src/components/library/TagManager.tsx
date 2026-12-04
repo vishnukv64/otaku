@@ -18,7 +18,7 @@ import { notifySuccess, notifyError } from '@/utils/notify'
 
 // Predefined color palette
 const TAG_COLORS = [
-  'var(--color-ink-2)', // Indigo (default)
+  '#6366f1', // Indigo (default)
   '#ef4444', // Red
   '#f97316', // Orange
   '#eab308', // Yellow

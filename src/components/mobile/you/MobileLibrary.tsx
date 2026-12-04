@@ -36,7 +36,7 @@ const SORTS: { id: LibrarySort; label: string }[] = [
   { id: 'score', label: 'Score' },
 ]
 const DENSITIES = ['compact', 'comfortable', 'spacious'] as const
-const TAG_COLORS = ['var(--color-ink-2)', '#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#64748b']
+const TAG_COLORS = ['#6366f1', '#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#64748b']
 
 /** Pure sort so it can be unit tested. */
 export function sortLibrary(items: LibraryEntryWithMedia[], sort: LibrarySort): LibraryEntryWithMedia[] {
