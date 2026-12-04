@@ -843,7 +843,7 @@ export function MobilePlayerControls(p: MobilePlayerControlsProps) {
 
       {/* Menus: right side panel in landscape, bottom sheet in portrait */}
       {menu && p.landscape && (
-        <div className="pointer-events-auto absolute inset-y-0 right-0 z-30 flex w-[min(340px,60%)] flex-col bg-[rgba(20,20,20,0.96)] backdrop-blur-xl">
+        <div className="pointer-events-auto absolute inset-y-0 right-0 z-30 flex w-[min(340px,60%)] flex-col bg-[rgba(20,20,20,0.96)]">
           <div className="flex items-center justify-between border-b border-white/10 px-[18px] py-3">
             <span className="text-base font-semibold text-white">{menuTitle[menu]}</span>
             <button

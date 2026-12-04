@@ -136,7 +136,7 @@ export function EpisodeList({
 
                         {/* Watched indicator */}
                         {isWatched && !isCurrentEpisode && (
-                          <div className="absolute top-1 right-1 w-2 h-2 bg-green-500 rounded-full" />
+                          <div className="absolute top-1 right-1 w-2 h-2 bg-cobalt rounded-full" />
                         )}
 
                         {/* Currently playing indicator */}

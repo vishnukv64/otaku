@@ -85,7 +85,7 @@ const MODES: { mode: ReadingMode; label: string; sub?: string; Icon: typeof Read
   { mode: 'webtoon', label: 'Webtoon', Icon: ReaderWebtoon },
 ]
 const BACKGROUNDS = [
-  { c: '#1a1a1a', label: 'Default' },
+  { c: 'var(--color-sheet)', label: 'Default' },
   { c: '#000000', label: 'Black' },
   { c: '#808080', label: 'Grey' },
   { c: '#ffffff', label: 'White' },
