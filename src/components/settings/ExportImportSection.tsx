@@ -219,7 +219,7 @@ export function ExportImportSection() {
                   ? 'bg-green-600 text-white'
                   : exportState === 'error'
                     ? 'bg-red-600 text-white'
-                    : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white'
+                    : 'bg-[var(--color-cobalt)] hover:bg-[var(--color-cobalt-hover)] text-white'
               }
               disabled:opacity-50 disabled:cursor-not-allowed
             `}
@@ -256,8 +256,8 @@ export function ExportImportSection() {
                 flex items-center gap-2
                 px-4 py-2 rounded-lg
                 font-medium
-                bg-[var(--color-surface-subtle)]
-                hover:bg-[var(--color-surface-hover)]
+                bg-[var(--color-sheet)]
+                hover:bg-[var(--color-hover)]
                 text-[var(--color-text-primary)]
                 transition-colors
               "
@@ -275,7 +275,7 @@ export function ExportImportSection() {
           )}
 
           {importState === 'preview' && importData && (
-            <div className="bg-[var(--color-surface-subtle)] rounded-lg p-4 space-y-4">
+            <div className="bg-[var(--color-sheet)] rounded-lg p-4 space-y-4">
               {/* File info */}
               <div className="space-y-1">
                 <h4 className="font-medium text-[var(--color-text-primary)]">
@@ -333,7 +333,7 @@ export function ExportImportSection() {
                   className="
                     w-full px-3 py-2 rounded-lg
                     bg-[var(--color-surface)]
-                    border border-[var(--color-border)]
+                    border border-[var(--color-rule)]
                     text-[var(--color-text-primary)]
                     text-sm
                   "
@@ -348,7 +348,7 @@ export function ExportImportSection() {
                     Replace all - Clear and import fresh
                   </option>
                 </select>
-                <p className="text-xs text-[var(--color-text-tertiary)]">
+                <p className="text-xs text-[var(--color-ink-3)]">
                   {importOptions.strategy === 'merge_keep_existing'
                     ? 'Only imports items that do not already exist locally.'
                     : importOptions.strategy === 'merge_prefer_import'
@@ -376,7 +376,7 @@ export function ExportImportSection() {
                     flex-1 flex items-center justify-center gap-2
                     px-4 py-2 rounded-lg
                     font-medium
-                    bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)]
+                    bg-[var(--color-cobalt)] hover:bg-[var(--color-cobalt-hover)]
                     text-white
                     transition-colors
                   "
@@ -390,7 +390,7 @@ export function ExportImportSection() {
                     px-4 py-2 rounded-lg
                     font-medium
                     bg-[var(--color-surface)]
-                    hover:bg-[var(--color-surface-hover)]
+                    hover:bg-[var(--color-hover)]
                     text-[var(--color-text-primary)]
                     transition-colors
                   "
@@ -451,7 +451,7 @@ export function ExportImportSection() {
                   w-full px-4 py-2 rounded-lg
                   font-medium
                   bg-[var(--color-surface)]
-                  hover:bg-[var(--color-surface-hover)]
+                  hover:bg-[var(--color-hover)]
                   text-[var(--color-text-primary)]
                   transition-colors
                 "

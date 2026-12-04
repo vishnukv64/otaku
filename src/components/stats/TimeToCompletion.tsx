@@ -35,8 +35,8 @@ function truncateTitle(title: string, max: number = 28): string {
 export function TimeToCompletion({ data }: TimeToCompletionProps) {
   if (!data || data.total_completed === 0) {
     return (
-      <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-4">
+      <div className="border border-rule bg-sheet p-6">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-4">
           Time to Complete
         </h2>
         <p className="text-sm text-[var(--color-text-muted)]">
@@ -47,16 +47,16 @@ export function TimeToCompletion({ data }: TimeToCompletionProps) {
   }
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-      <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-4">
+    <div className="border border-rule bg-sheet p-6">
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-4">
         Time to Complete
       </h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Average */}
-        <div className="p-5 rounded-xl bg-[var(--color-surface-subtle)] transition-colors hover:bg-[var(--color-surface-hover)]">
+        <div className="p-5 border border-rule bg-sheet transition-colors hover:bg-[var(--color-hover)]">
           <div className="flex items-center gap-2 mb-3">
-            <div className="text-[var(--color-text-tertiary)]">
+            <div className="text-[var(--color-ink-3)]">
               <Clock size={18} />
             </div>
             <span className="text-sm text-[var(--color-text-secondary)]">Average</span>
@@ -64,11 +64,11 @@ export function TimeToCompletion({ data }: TimeToCompletionProps) {
           <p className="text-xl font-bold text-[var(--color-text-primary)]">
             {formatDays(data.avg_days)}
           </p>
-          <p className="text-xs text-[var(--color-text-tertiary)] mt-1">per series</p>
+          <p className="text-xs text-[var(--color-ink-3)] mt-1">per series</p>
         </div>
 
         {/* Fastest */}
-        <div className="p-5 rounded-xl bg-[var(--color-surface-subtle)] transition-colors hover:bg-[var(--color-surface-hover)]">
+        <div className="p-5 border border-rule bg-sheet transition-colors hover:bg-[var(--color-hover)]">
           <div className="flex items-center gap-2 mb-3">
             <div style={{ color: 'var(--color-green)' }}>
               <Zap size={18} />
@@ -79,14 +79,14 @@ export function TimeToCompletion({ data }: TimeToCompletionProps) {
             {formatDays(data.fastest_days)}
           </p>
           {data.fastest_title && (
-            <p className="text-xs text-[var(--color-text-tertiary)] mt-1" title={data.fastest_title}>
+            <p className="text-xs text-[var(--color-ink-3)] mt-1" title={data.fastest_title}>
               {truncateTitle(data.fastest_title)}
             </p>
           )}
         </div>
 
         {/* Slowest */}
-        <div className="p-5 rounded-xl bg-[var(--color-surface-subtle)] transition-colors hover:bg-[var(--color-surface-hover)]">
+        <div className="p-5 border border-rule bg-sheet transition-colors hover:bg-[var(--color-hover)]">
           <div className="flex items-center gap-2 mb-3">
             <div className="text-[var(--color-text-muted)]">
               <Timer size={18} />
@@ -97,7 +97,7 @@ export function TimeToCompletion({ data }: TimeToCompletionProps) {
             {formatDays(data.slowest_days)}
           </p>
           {data.slowest_title && (
-            <p className="text-xs text-[var(--color-text-tertiary)] mt-1" title={data.slowest_title}>
+            <p className="text-xs text-[var(--color-ink-3)] mt-1" title={data.slowest_title}>
               {truncateTitle(data.slowest_title)}
             </p>
           )}

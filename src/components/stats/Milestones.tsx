@@ -27,9 +27,9 @@ function MilestoneCard({ milestone }: { milestone: Milestone }) {
       className="relative rounded-xl p-5 transition-all duration-300"
       style={{
         backgroundColor: achieved
-          ? 'color-mix(in srgb, var(--color-gold) 8%, var(--color-surface-subtle))'
-          : 'var(--color-surface-subtle)',
-        boxShadow: achieved ? '0 0 20px rgba(255, 193, 7, 0.08)' : 'none',
+          ? 'color-mix(in srgb, var(--color-gold) 8%, var(--color-sheet))'
+          : 'var(--color-sheet)',
+        boxShadow: 'none',
       }}
     >
       {/* Achieved checkmark overlay */}
@@ -46,8 +46,8 @@ function MilestoneCard({ milestone }: { milestone: Milestone }) {
           style={{
             backgroundColor: achieved
               ? 'color-mix(in srgb, var(--color-gold) 18%, transparent)'
-              : 'var(--color-surface-hover)',
-            color: achieved ? 'var(--color-gold)' : 'var(--color-text-tertiary)',
+              : 'var(--color-hover)',
+            color: achieved ? 'var(--color-gold)' : 'var(--color-ink-3)',
           }}
         >
           {iconForMilestone(milestone.id)}
@@ -65,12 +65,12 @@ function MilestoneCard({ milestone }: { milestone: Milestone }) {
       </div>
 
       {/* Description */}
-      <p className="text-xs text-[var(--color-text-tertiary)] mb-3 line-clamp-2">
+      <p className="text-xs text-[var(--color-ink-3)] mb-3 line-clamp-2">
         {milestone.description}
       </p>
 
       {/* Progress bar */}
-      <div className="w-full h-1.5 rounded-full bg-[var(--color-surface-hover)] overflow-hidden">
+      <div className="w-full h-1.5 rounded-full bg-[var(--color-hover)] overflow-hidden">
         <div
           className="h-full rounded-full transition-all duration-500"
           style={{
@@ -96,8 +96,8 @@ function MilestoneCard({ milestone }: { milestone: Milestone }) {
 export function Milestones({ data }: MilestonesProps) {
   if (!data) {
     return (
-      <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Achievements</h2>
+      <div className="border border-rule bg-sheet p-6">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Achievements</h2>
         <p className="text-sm text-[var(--color-text-muted)] mt-2">No milestone data available yet.</p>
       </div>
     )
@@ -114,7 +114,7 @@ export function Milestones({ data }: MilestonesProps) {
     <div className="space-y-4">
       {/* Header */}
       <div>
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Achievements</h2>
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Achievements</h2>
         <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
           {data.total_achieved} of {data.milestones.length} unlocked
         </p>

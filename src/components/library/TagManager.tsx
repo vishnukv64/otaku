@@ -18,7 +18,7 @@ import { notifySuccess, notifyError } from '@/utils/notify'
 
 // Predefined color palette
 const TAG_COLORS = [
-  '#6366f1', // Indigo (default)
+  'var(--color-ink-2)', // Indigo (default)
   '#ef4444', // Red
   '#f97316', // Orange
   '#eab308', // Yellow
@@ -168,7 +168,7 @@ export function TagManager({ isOpen, onClose, onTagsChange }: TagManagerProps) {
               <button
                 onClick={handleCreateTag}
                 disabled={!newTagName.trim() || creating}
-                className="px-3 py-2 rounded-lg bg-[var(--color-accent-primary)] text-white font-medium hover:bg-[var(--color-accent-primary)]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-3 py-2 rounded-lg bg-ink text-paper font-medium hover:bg-[var(--color-accent-primary)]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {creating ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

@@ -30,7 +30,7 @@ export function DayTabs({ activeDay, onDayChange, counts }: DayTabsProps): JSX.E
   }, [activeDay])
 
   return (
-    <div ref={scrollRef} className="flex gap-1 overflow-x-auto scrollbar-hide px-1 py-2">
+    <div ref={scrollRef} role="tablist" aria-label="Day" className="scrollbar-hide mb-[18px] flex gap-1 overflow-x-auto border-b border-rule">
       {DAYS.map((day, i) => {
         const isActive = day === activeDay
         const isToday = day === todayKey
@@ -40,26 +40,17 @@ export function DayTabs({ activeDay, onDayChange, counts }: DayTabsProps): JSX.E
           <button
             key={day}
             ref={isActive ? activeRef : undefined}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
             onClick={() => onDayChange(day)}
-            className={`
-              relative flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium transition-all
-              ${isActive
-                ? 'bg-[#e50914] text-white'
-                : 'bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.6)] hover:bg-[rgba(255,255,255,0.1)] hover:text-white'
-              }
-            `}
+            className={`inline-flex min-h-[46px] shrink-0 items-center gap-1.5 px-3.5 text-[15px] font-semibold whitespace-nowrap ${
+              isActive ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]' : 'text-ink-2 hover:text-ink'
+            }`}
           >
-            <span className="flex items-center gap-1.5">
-              {DAY_LABELS[i]}
-              {isToday && !isActive && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#e50914]" />
-              )}
-              {count !== undefined && (
-                <span className={`text-xs ${isActive ? 'text-white/70' : 'text-[rgba(255,255,255,0.4)]'}`}>
-                  {count}
-                </span>
-              )}
-            </span>
+            {DAY_LABELS[i]}
+            {isToday && <em className="font-display text-[13px] font-normal text-cobalt">Today</em>}
+            {count !== undefined && <small className="text-xs text-ink-3">{count}</small>}
           </button>
         )
       })}

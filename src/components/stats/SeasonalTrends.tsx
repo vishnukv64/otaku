@@ -15,7 +15,7 @@ const SEASON_CONFIG = {
     icon: Snowflake,
     label: 'Winter',
     accent: 'var(--color-info)',
-    bg: 'rgba(59, 130, 246, 0.08)',
+    bg: 'var(--color-ink-2)',
   },
   spring: {
     icon: Flower2,
@@ -51,8 +51,8 @@ function normalizeSeason(raw: string): SeasonKey | null {
 export function SeasonalTrends({ data }: SeasonalTrendsProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-4">
+      <div className="border border-rule bg-sheet p-6">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-4">
           Seasonal Trends
         </h2>
         <p className="text-sm text-[var(--color-text-muted)]">
@@ -80,8 +80,8 @@ export function SeasonalTrends({ data }: SeasonalTrendsProps) {
     .slice(0, 10)
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-      <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-4">
+    <div className="border border-rule bg-sheet p-6">
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-4">
         Seasonal Trends
       </h2>
 
@@ -104,7 +104,7 @@ export function SeasonalTrends({ data }: SeasonalTrendsProps) {
                 </span>
               </div>
               <p className="text-2xl font-bold text-[var(--color-text-primary)]">{total}</p>
-              <p className="text-xs text-[var(--color-text-tertiary)] mt-0.5">
+              <p className="text-xs text-[var(--color-ink-3)] mt-0.5">
                 anime
               </p>
             </div>
@@ -126,7 +126,7 @@ export function SeasonalTrends({ data }: SeasonalTrendsProps) {
               return (
                 <div
                   key={`${entry.season}-${entry.year}`}
-                  className="flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-[var(--color-surface-hover)]"
+                  className="flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-[var(--color-hover)]"
                 >
                   <div className="flex items-center gap-2">
                     <Icon size={14} style={{ color: cfg.accent }} />

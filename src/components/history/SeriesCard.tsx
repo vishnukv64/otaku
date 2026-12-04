@@ -165,7 +165,7 @@ export function SeriesCard({ summary, onEntryRemoved }: SeriesCardProps) {
 
       {/* Expanded entries */}
       {expanded && (
-        <div className="border-t border-[var(--color-glass-border)] bg-[var(--color-surface-subtle)] px-2 py-1">
+        <div className="border-t border-[var(--color-glass-border)] bg-[var(--color-sheet)] px-2 py-1">
           {loadingEntries ? (
             <div className="flex justify-center py-4">
               <div className="w-5 h-5 border-2 border-[var(--color-accent-primary)] border-t-transparent rounded-full animate-spin" />

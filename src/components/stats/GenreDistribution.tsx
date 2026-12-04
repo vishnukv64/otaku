@@ -46,19 +46,19 @@ export function GenreDistribution() {
   const maxTime = data ? Math.max(...data.map((g) => g.time_seconds), 1) : 1
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
+    <div className="border border-rule bg-sheet p-6">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">
           Genre Distribution
         </h2>
-        <div className="flex gap-1 rounded-lg bg-[var(--color-surface-hover)] p-1">
+        <div className="flex gap-1 rounded-lg bg-[var(--color-hover)] p-1">
           {tabs.map((tab) => (
             <button
               key={tab}
               onClick={() => setSelectedTab(tab)}
               className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
                 selectedTab === tab
-                  ? 'bg-[var(--color-accent-primary)] text-white shadow-sm'
+                  ? 'bg-ink text-paper shadow-sm'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >
@@ -83,19 +83,19 @@ export function GenreDistribution() {
                 <span className="w-24 text-sm text-[var(--color-text-secondary)] text-right shrink-0 truncate">
                   {genre.genre}
                 </span>
-                <div className="flex-1 h-6 rounded-full bg-[var(--color-surface-hover)] overflow-hidden">
+                <div className="flex-1 h-6 rounded-full bg-[var(--color-hover)] overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${Math.max(pct, 2)}%`,
                       backgroundColor:
                         selectedTab === 'Manga'
-                          ? `rgba(99, 102, 241, ${opacity})`
-                          : `rgba(229, 9, 20, ${opacity})`,
+                          ? `color-mix(in srgb, var(--color-ink-2) ${Math.round(opacity * 100)}%, transparent)`
+                          : `color-mix(in srgb, var(--color-cobalt) ${Math.round(opacity * 100)}%, transparent)`,
                     }}
                   />
                 </div>
-                <span className="w-16 text-sm text-[var(--color-text-tertiary)] shrink-0">
+                <span className="w-16 text-sm text-[var(--color-ink-3)] shrink-0">
                   {formatTime(genre.time_seconds)}
                 </span>
               </div>

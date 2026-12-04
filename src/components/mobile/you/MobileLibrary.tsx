@@ -36,7 +36,7 @@ const SORTS: { id: LibrarySort; label: string }[] = [
   { id: 'score', label: 'Score' },
 ]
 const DENSITIES = ['compact', 'comfortable', 'spacious'] as const
-const TAG_COLORS = ['#6366f1', '#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#64748b']
+const TAG_COLORS = ['var(--color-ink-2)', '#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#64748b']
 
 /** Pure sort so it can be unit tested. */
 export function sortLibrary(items: LibraryEntryWithMedia[], sort: LibrarySort): LibraryEntryWithMedia[] {
@@ -85,7 +85,7 @@ function Cover({ url, title, className = '' }: { url?: string | null; title: str
   return src ? (
     <img src={src} alt={title} loading="lazy" className={`h-full w-full object-cover ${className}`} />
   ) : (
-    <div className="flex h-full w-full items-center justify-center bg-[var(--color-bg-secondary)] p-1 text-center text-[10px] text-[var(--color-text-muted)]">{title}</div>
+    <div className="flex h-full w-full items-center justify-center bg-raised p-1 text-center text-[10px] text-ink-3">{title}</div>
   )
 }
 
@@ -114,34 +114,34 @@ function Item({
 }) {
   const lp = useLongPress(() => onLong?.())
   const check = selecting && (
-    <span className={`absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 ${selected ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]' : 'border-white/70 bg-black/50'}`}>
-      {selected && <Check size={14} className="text-white" aria-hidden="true" />}
+    <span className={`absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center border-2 ${selected ? 'border-cobalt bg-cobalt' : 'border-[#fff] bg-[rgba(21,21,26,0.45)]'}`}>
+      {selected && <Check size={14} className="text-on-accent" aria-hidden="true" />}
     </span>
   )
-  const ring = selected ? 'ring-2 ring-[var(--color-accent-primary)]' : ''
+  const ring = selected ? 'outline-2 outline-offset-2 outline-cobalt' : ''
   if (list)
     return (
-      <button type="button" onClick={onClick} {...(onLong ? lp : {})} aria-pressed={selecting ? selected : undefined} className={`flex min-h-[72px] w-full items-center gap-3 rounded-[var(--radius-lg)] p-2 text-left active:bg-[var(--color-glass-bg-hover)] ${selected ? 'bg-[var(--color-glass-bg)]' : ''}`}>
-        <span className={`relative h-[68px] w-12 shrink-0 overflow-hidden rounded-md ${ring}`}>
+      <button type="button" onClick={onClick} {...(onLong ? lp : {})} aria-pressed={selecting ? selected : undefined} className={`flex min-h-[72px] w-full items-center gap-3 border-b border-rule py-2 text-left active:bg-hover ${selected ? 'bg-raised' : ''}`}>
+        <span className={`relative h-[68px] w-12 shrink-0 overflow-hidden ${ring}`}>
           <Cover url={cover} title={title} />
           {check}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-[15px] font-medium text-white">{title}</span>
-          {sub && <span className="mt-0.5 block truncate text-xs text-[var(--color-text-muted)]">{sub}</span>}
+          <span className="line-clamp-2 font-display text-[16px] font-semibold text-ink">{title}</span>
+          {sub && <span className="mt-0.5 block truncate text-xs text-ink-3">{sub}</span>}
         </span>
-        {(badge || right) && <span className="shrink-0 text-xs text-[var(--color-text-secondary)]">{badge ?? right}</span>}
+        {(badge || right) && <span className="shrink-0 text-xs text-ink-2">{badge ?? right}</span>}
       </button>
     )
   return (
     <button type="button" onClick={onClick} {...(onLong ? lp : {})} aria-pressed={selecting ? selected : undefined} className="min-w-0 text-left">
-      <span className={`relative block aspect-[2/3] overflow-hidden rounded-[var(--radius-md)] ${ring}`}>
+      <span className={`relative block aspect-[2/3] overflow-hidden bg-raised ${ring}`}>
         <Cover url={cover} title={title} />
-        {badge && <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-white">{badge}</span>}
-        {right && <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-white">{right}</span>}
+        {badge && <span className="absolute top-0 left-0 bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">{badge}</span>}
+        {right && <span className="absolute top-0 right-0 bg-paper px-[7px] py-[5px] text-[11px] leading-none font-semibold text-ink">{right}</span>}
         {check}
       </span>
-      <span className="mt-1 line-clamp-2 text-[12.5px] leading-tight text-[var(--color-text-secondary)]">{title}</span>
+      <span className="mt-2 line-clamp-2 font-display text-[15px] leading-tight font-semibold text-ink">{title}</span>
     </button>
   )
 }
@@ -156,9 +156,10 @@ export function MobileLibrary(p: MobileLibraryProps) {
 
   const downloaded = p.activeTab === 'downloaded'
   const items = useMemo(() => sortLibrary(p.library, sort), [p.library, sort])
-  const cols = { compact: 'grid-cols-3 gap-2', comfortable: 'grid-cols-2 gap-3', spacious: 'grid-cols-2 gap-4' }[density]
+  const cols = { compact: 'grid-cols-3 gap-x-2.5 gap-y-4', comfortable: 'grid-cols-3 gap-x-3 gap-y-5', spacious: 'grid-cols-2 gap-x-4 gap-y-6' }[density]
+  // Only the open tab's list is loaded, so only it can show a count.
   const tabCount = (id: Tab) =>
-    id === 'downloaded' ? (p.mediaFilter === 'manga' ? p.downloadedManga.length : p.downloadedAnime.length) : id === 'all' ? p.library.length : p.library.filter((e) => e.library_entry.status === id).length
+    id !== p.activeTab ? 0 : id === 'downloaded' ? (p.mediaFilter === 'manga' ? p.downloadedManga.length : p.downloadedAnime.length) : p.library.length
   const tabLabel = p.tabs.find((t) => t.id === p.activeTab)?.label ?? ''
   const selectedTag = p.tags.find((t) => t.tag.id === p.selectedTagId)
 
@@ -215,7 +216,7 @@ export function MobileLibrary(p: MobileLibraryProps) {
             key={e.library_entry.media_id}
             title={displayTitle(e.media)}
             cover={e.media.cover_url}
-            badge={statusLabel(e.library_entry.status)}
+            badge={p.activeTab === 'all' || p.selectedTagId !== null ? statusLabel(e.library_entry.status) : undefined}
             right={e.library_entry.favorite ? '★' : undefined}
             sub={[e.library_entry.score ? `★ ${e.library_entry.score}` : '', e.media.status ?? ''].filter(Boolean).join(' · ')}
             list={view === 'list'}
@@ -235,12 +236,12 @@ export function MobileLibrary(p: MobileLibraryProps) {
   }
 
   return (
-    <div className="px-4 pb-28 pt-2">
+    <div className="px-4 pb-28 pt-3">
       {p.selectionMode ? (
         <div className="mb-3 flex items-center gap-3">
-          <button type="button" aria-label="Cancel selection" onClick={p.clearSelection} className="flex h-11 w-11 items-center justify-center rounded-full text-white"><X size={22} /></button>
-          <span className="flex-1 font-display text-lg font-semibold text-white">{p.selectedItems.size} selected</span>
-          <button type="button" onClick={p.selectAll} className="min-h-[44px] px-2 text-sm font-semibold text-[var(--color-accent-light)]">Select all</button>
+          <button type="button" aria-label="Cancel selection" onClick={p.clearSelection} className="flex h-11 w-11 items-center justify-center text-ink"><X size={22} /></button>
+          <span className="flex-1 font-display text-lg font-semibold text-ink">{p.selectedItems.size} selected</span>
+          <button type="button" onClick={p.selectAll} className="min-h-[44px] px-2 text-sm font-semibold text-cobalt">Select all</button>
         </div>
       ) : (
         <>
@@ -248,44 +249,44 @@ export function MobileLibrary(p: MobileLibraryProps) {
           <ChipRow value={p.activeTab} onChange={p.setActiveTab} options={p.tabs.map((t) => ({ id: t.id, label: t.label, count: p.loading ? 0 : tabCount(t.id) }))} />
           <div className="mt-3 flex items-center gap-2">
             <div className="scrollbar-hide -mr-1 flex flex-1 gap-2 overflow-x-auto">
-              <button type="button" onClick={() => setSheet('tagFilter')} className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm ${selectedTag ? 'border-[var(--color-accent-primary)] text-white' : 'border-[var(--color-glass-border)] text-[var(--color-text-secondary)]'}`}>
+              <button type="button" onClick={() => setSheet('tagFilter')} className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border px-3 text-sm font-semibold ${selectedTag ? 'border-cobalt text-cobalt' : 'border-rule-strong text-ink'}`}>
                 <Tags size={15} aria-hidden="true" />{selectedTag ? selectedTag.tag.name : 'Tags'}
               </button>
-              {selectedTag && <button type="button" onClick={() => p.onSelectTag(null)} className="min-h-[40px] shrink-0 px-2 text-sm text-[var(--color-text-muted)]">Clear</button>}
+              {selectedTag && <button type="button" onClick={() => p.onSelectTag(null)} className="min-h-[44px] shrink-0 px-2 text-sm text-ink-2">Clear</button>}
             </div>
-            <button type="button" aria-label="Sort and view" onClick={() => setSheet('sort')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--color-glass-border)] text-white"><SlidersHorizontal size={18} /></button>
+            <button type="button" aria-label="Sort and view" onClick={() => setSheet('sort')} className="flex h-11 w-11 shrink-0 items-center justify-center border border-rule-strong text-ink"><SlidersHorizontal size={18} /></button>
           </div>
-          {!p.loading && !p.error && !downloaded && p.library.length > 0 && <p className="mt-2 text-xs text-[var(--color-text-muted)]">{p.library.length} {p.library.length === 1 ? 'item' : 'items'} · long-press to select</p>}
+          {!p.loading && !p.error && !downloaded && p.library.length > 0 && <p className="mt-3 text-[13px] text-ink-3">{p.library.length} {p.library.length === 1 ? 'item' : 'items'} · long-press to select</p>}
         </>
       )}
       <div className="mt-3">{body()}</div>
 
       {p.selectionMode && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-[var(--color-glass-border)] bg-[var(--color-bg-secondary)] px-3 pt-2" style={{ paddingBottom: 'calc(var(--sab, 0px) + 8px)' }}>
+        <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t-2 border-rule-strong bg-paper px-3 pt-2" style={{ paddingBottom: 'calc(var(--sab, 0px) + 8px)' }}>
           {[
             { label: 'Status', icon: <Check size={18} />, on: () => setSheet('status') },
             { label: 'Tags', icon: <Tags size={18} />, on: () => setSheet('bulkTags') },
             { label: 'Remove', icon: <Trash2 size={18} />, on: () => setSheet('confirmRemove') },
           ].map((a) => (
-            <button key={a.label} type="button" disabled={!ids.length} onClick={a.on} className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] text-xs text-white disabled:opacity-40">{a.icon}{a.label}</button>
+            <button key={a.label} type="button" disabled={!ids.length} onClick={a.on} className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink disabled:opacity-40">{a.icon}{a.label}</button>
           ))}
         </div>
       )}
 
       <BottomSheet isOpen={sheet === 'sort'} onClose={() => setSheet(null)} title="Sort & view">
-        <p className="px-[18px] pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Sort by</p>
+        <p className="px-[18px] pb-1 font-display text-[15px] italic text-ink-3">Sort by</p>
         {SORTS.map((s) => <SheetOption key={s.id} checked={sort === s.id} onClick={() => setSort(s.id)}>{s.label}</SheetOption>)}
-        <p className="px-[18px] pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">View</p>
+        <p className="px-[18px] pb-1 pt-3 font-display text-[15px] italic text-ink-3">View</p>
         <SheetOption checked={view === 'grid'} onClick={() => setView('grid')}>Grid</SheetOption>
         <SheetOption checked={view === 'list'} onClick={() => setView('list')}>List</SheetOption>
-        <p className="px-[18px] pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Density</p>
+        <p className="px-[18px] pb-1 pt-3 font-display text-[15px] italic text-ink-3">Density</p>
         {DENSITIES.map((d) => <SheetOption key={d} checked={density === d} onClick={() => updateSettings({ gridDensity: d })}>{d[0].toUpperCase() + d.slice(1)}</SheetOption>)}
       </BottomSheet>
 
       <BottomSheet isOpen={sheet === 'tagFilter'} onClose={() => setSheet(null)} title="Filter by tag">
         <SheetOption checked={p.selectedTagId === null} onClick={() => { p.onSelectTag(null); setSheet(null) }}>All tags</SheetOption>
         {p.tags.map((t) => (
-          <SheetOption key={t.tag.id} checked={p.selectedTagId === t.tag.id} detail={t.item_count} icon={<span className="h-3 w-3 rounded-full" style={{ background: t.tag.color }} />} onClick={() => { p.onSelectTag(t.tag.id); setSheet(null) }}>{t.tag.name}</SheetOption>
+          <SheetOption key={t.tag.id} checked={p.selectedTagId === t.tag.id} detail={t.item_count} icon={<span className="h-3 w-3" style={{ background: t.tag.color }} />} onClick={() => { p.onSelectTag(t.tag.id); setSheet(null) }}>{t.tag.name}</SheetOption>
         ))}
         <SheetOption icon={<Pencil size={18} />} onClick={() => setSheet('tagManager')}>Manage tags</SheetOption>
       </BottomSheet>
@@ -299,13 +300,13 @@ export function MobileLibrary(p: MobileLibraryProps) {
       </BottomSheet>
 
       <BottomSheet isOpen={sheet === 'bulkTags'} onClose={() => setSheet(null)} title={`Tag ${ids.length} items`}>
-        {p.tags.length === 0 && <p className="px-[18px] pb-4 text-sm text-[var(--color-text-secondary)]">No tags yet.</p>}
+        {p.tags.length === 0 && <p className="px-[18px] pb-4 text-sm text-ink-2">No tags yet.</p>}
         {p.tags.map((t) => (
-          <div key={t.tag.id} className="flex items-center gap-2 border-b border-[var(--color-glass-border)] px-[18px] py-2 last:border-b-0">
-            <span className="h-3 w-3 rounded-full" style={{ background: t.tag.color }} />
-            <span className="flex-1 text-[15px] text-white">{t.tag.name}</span>
-            <button type="button" onClick={() => void run(() => Promise.all(ids.map((i) => assignLibraryTag(i, t.tag.id))).then(() => undefined), `Added “${t.tag.name}”`)} className="min-h-[44px] px-3 text-sm font-semibold text-[var(--color-accent-light)]">Add</button>
-            <button type="button" onClick={() => void run(() => Promise.all(ids.map((i) => unassignLibraryTag(i, t.tag.id))).then(() => undefined), `Removed “${t.tag.name}”`)} className="min-h-[44px] px-3 text-sm text-[var(--color-text-secondary)]">Remove</button>
+          <div key={t.tag.id} className="flex items-center gap-2 border-b border-rule px-[18px] py-2 last:border-b-0">
+            <span className="h-3 w-3" style={{ background: t.tag.color }} />
+            <span className="flex-1 text-[15px] text-ink">{t.tag.name}</span>
+            <button type="button" onClick={() => void run(() => Promise.all(ids.map((i) => assignLibraryTag(i, t.tag.id))).then(() => undefined), `Added “${t.tag.name}”`)} className="min-h-[44px] px-3 text-sm font-semibold text-cobalt">Add</button>
+            <button type="button" onClick={() => void run(() => Promise.all(ids.map((i) => unassignLibraryTag(i, t.tag.id))).then(() => undefined), `Removed “${t.tag.name}”`)} className="min-h-[44px] px-3 text-sm text-ink-2">Remove</button>
           </div>
         ))}
         <SheetOption icon={<Plus size={18} />} onClick={() => setSheet('tagManager')}>New tag</SheetOption>
@@ -341,21 +342,21 @@ function TagManagerSheet({ isOpen, onClose, tags, onChange }: { isOpen: boolean;
     <>
       <BottomSheet isOpen={isOpen} onClose={onClose} title="Manage tags">
         {tags.map((t) => (
-          <div key={t.tag.id} className="flex items-center gap-1 border-b border-[var(--color-glass-border)] pl-[18px] pr-2 last:border-b-0">
-            <span className="mr-2 h-3 w-3 rounded-full" style={{ background: t.tag.color }} />
-            <span className="min-h-[52px] flex-1 content-center text-[15px] text-white">{t.tag.name} <span className="text-xs text-[var(--color-text-muted)]">{t.item_count}</span></span>
-            <button type="button" aria-label={`Edit ${t.tag.name}`} onClick={() => { setEditing(t.tag.id); setName(t.tag.name); setColor(t.tag.color) }} className="flex h-11 w-11 items-center justify-center text-[var(--color-text-secondary)]"><Pencil size={17} /></button>
-            <button type="button" aria-label={`Delete ${t.tag.name}`} onClick={() => setDeleting(t)} className="flex h-11 w-11 items-center justify-center text-[var(--color-accent-light)]"><Trash2 size={17} /></button>
+          <div key={t.tag.id} className="flex items-center gap-1 border-b border-rule pl-[18px] pr-2 last:border-b-0">
+            <span className="mr-2 h-3 w-3" style={{ background: t.tag.color }} />
+            <span className="min-h-[52px] flex-1 content-center text-[15px] text-ink">{t.tag.name} <span className="text-xs text-ink-3">{t.item_count}</span></span>
+            <button type="button" aria-label={`Edit ${t.tag.name}`} onClick={() => { setEditing(t.tag.id); setName(t.tag.name); setColor(t.tag.color) }} className="flex h-11 w-11 items-center justify-center text-ink-2"><Pencil size={17} /></button>
+            <button type="button" aria-label={`Delete ${t.tag.name}`} onClick={() => setDeleting(t)} className="flex h-11 w-11 items-center justify-center text-flag"><Trash2 size={17} /></button>
           </div>
         ))}
         <div className="px-[18px] pb-3 pt-3">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={editing === null ? 'New tag name' : 'Rename tag'} maxLength={30} className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] px-3 text-[15px] text-white" />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={editing === null ? 'New tag name' : 'Rename tag'} maxLength={30} className="min-h-[44px] w-full border border-rule-strong bg-sheet px-3 text-[15px] text-ink" />
           <div className="mt-3 flex flex-wrap gap-2">
             {TAG_COLORS.map((c) => (
-              <button key={c} type="button" aria-label={`Colour ${c}`} aria-pressed={color === c} onClick={() => setColor(c)} className={`h-9 w-9 rounded-full ${color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-[var(--color-bg-secondary)]' : ''}`} style={{ background: c }} />
+              <button key={c} type="button" aria-label={`Colour ${c}`} aria-pressed={color === c} onClick={() => setColor(c)} className={`h-9 w-9 ${color === c ? 'outline-2 outline-offset-2 outline-ink' : ''}`} style={{ background: c }} />
             ))}
           </div>
-          <button type="button" disabled={!name.trim()} onClick={() => void save()} className="mt-3 min-h-[48px] w-full rounded-[var(--radius-lg)] bg-[var(--color-accent-primary)] text-[15px] font-semibold text-white disabled:opacity-40">{editing === null ? 'Create tag' : 'Save tag'}</button>
+          <button type="button" disabled={!name.trim()} onClick={() => void save()} className="mt-3 min-h-[48px] w-full bg-cobalt text-[15px] font-semibold text-on-accent disabled:opacity-40">{editing === null ? 'Create tag' : 'Save tag'}</button>
         </div>
       </BottomSheet>
       <ConfirmSheet isOpen={!!deleting} onClose={() => setDeleting(null)} title={`Delete “${deleting?.tag.name ?? ''}”?`} text="It's removed from every title it's on." confirmLabel="Delete tag" onConfirm={() => deleting && void guard(() => deleteLibraryTag(deleting.tag.id))} />

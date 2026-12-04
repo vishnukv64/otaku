@@ -339,7 +339,7 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
             <Bell className="w-5 h-5 text-[var(--color-accent-primary)] max-sm:hidden" />
             <h2 className="text-lg font-bold max-sm:hidden">Notifications</h2>
             {unreadCount > 0 && (
-              <span className="px-1.5 py-0.5 text-xs bg-[var(--color-accent-primary)] text-white rounded-full">
+              <span className="px-1.5 py-0.5 text-xs bg-ink text-paper rounded-full">
                 {unreadCount}
               </span>
             )}
@@ -389,7 +389,7 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
           >
             Releases
             {releaseCount > 0 && (
-              <span className="px-1.5 py-0.5 text-xs bg-[var(--color-accent-primary)] text-white rounded-full">
+              <span className="px-1.5 py-0.5 text-xs bg-ink text-paper rounded-full">
                 {releaseCount}
               </span>
             )}
@@ -442,7 +442,7 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
                           onClick={() => handleIntervalChange(option.value)}
                           className={`w-full px-3 py-2 text-sm text-left transition-colors ${
                             releaseSettings.interval_minutes === option.value
-                              ? 'bg-[var(--color-accent-primary)] text-white'
+                              ? 'bg-ink text-paper'
                               : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)]'
                           }`}
                         >

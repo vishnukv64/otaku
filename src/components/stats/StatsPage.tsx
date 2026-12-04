@@ -73,6 +73,7 @@ import { Milestones } from './Milestones'
 import { MonthlyRecap } from './MonthlyRecap'
 import { RatingComparison } from './RatingComparison'
 import { YourType } from './YourType'
+import { PageHead } from '@/components/you/PageHead'
 
 // ── Nav sections ──────────────────────────────────────────
 
@@ -116,9 +117,9 @@ function SectionGroup({
 }) {
   return (
     <section id={id} ref={sectionRef} className="scroll-mt-24">
-      <div className="pt-8 pb-2 border-t border-[var(--color-border,rgba(255,255,255,0.06))]">
-        <h2 className="text-xl font-bold text-[var(--color-text-primary)]">{title}</h2>
-        <p className="text-sm text-[var(--color-text-muted)] mt-0.5">{subtitle}</p>
+      <div className="mt-9 flex flex-wrap items-baseline gap-x-3.5 border-b-2 border-rule-strong pb-2">
+        <h2 className="font-display text-[30px] leading-tight font-bold text-ink md:text-[34px]">{title}</h2>
+        <p className="font-display text-base text-ink-2 italic">{subtitle}</p>
       </div>
       <div className="space-y-6 mt-4">{children}</div>
     </section>
@@ -247,14 +248,14 @@ export function StatsPage() {
         {mobileState === 'error' ? (
           <button
             onClick={() => setReloadKey((k) => k + 1)}
-            className="mt-2 min-h-[44px] px-5 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] text-white font-semibold flex items-center gap-2"
+            className="mt-2 min-h-[44px] px-5 bg-cobalt text-on-accent font-semibold flex items-center gap-2"
           >
             <RefreshCw size={16} /> Retry
           </button>
         ) : (
           <Link
             to="/anime"
-            className="mt-2 min-h-[44px] px-5 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] text-white font-semibold flex items-center"
+            className="mt-2 min-h-[44px] px-5 bg-cobalt text-on-accent font-semibold flex items-center"
           >
             Browse anime
           </Link>
@@ -264,31 +265,24 @@ export function StatsPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 max-sm:py-2 max-w-4k mx-auto">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-[calc(100vh-4rem)] px-4 sm:px-6 lg:px-14 pb-8 max-w-4k mx-auto">
+      <div>
         {/* ── Page Header ── */}
-        <div className="mb-6 max-sm:hidden">
-          <h1 className="text-[2.5rem] font-extrabold font-display mb-1.5 bg-gradient-to-br from-[var(--color-text-primary)] to-[var(--color-text-secondary)] bg-clip-text text-transparent">
-            Activity Statistics
-          </h1>
-          <p className="text-[var(--color-text-muted)] text-[0.9375rem]">
-            Your anime and manga activity at a glance
-          </p>
-        </div>
+        <PageHead title="Activity Statistics" dek="Your anime and manga activity at a glance" />
 
         {/* ── Sticky Nav ── */}
-        <nav className="sticky top-0 max-sm:top-[var(--app-bar-h,0px)] z-30 -mx-4 sm:-mx-6 lg:-mx-8 3xl:-mx-12 px-4 sm:px-6 lg:px-8 3xl:px-12 py-3 mb-4 backdrop-blur-xl bg-[var(--color-bg-primary,rgb(10,10,10))]/80 border-b border-[var(--color-border,rgba(255,255,255,0.06))]">
-          <div className="max-w-6xl mx-auto flex gap-1 overflow-x-auto scrollbar-none">
+        <nav className="sticky top-0 max-sm:top-[var(--app-bar-h,0px)] z-30  mb-2 bg-paper border-b border-rule">
+          <div className="flex gap-1 overflow-x-auto scrollbar-none">
             {NAV_SECTIONS.map((sec) => (
               <button
                 key={sec.id}
                 onClick={() => scrollTo(sec.id)}
                 className={`
-                  px-4 py-1.5 max-sm:min-h-[40px] rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200
+                  min-h-[46px] px-3 text-[15px] font-semibold whitespace-nowrap
                   ${
                     activeSection === sec.id
-                      ? 'bg-[var(--color-accent-primary)] text-white shadow-sm shadow-[var(--color-accent-primary)]/25'
-                      : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]'
+                      ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]'
+                      : 'text-ink-2 hover:text-ink'
                   }
                 `}
               >

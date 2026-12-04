@@ -28,7 +28,7 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload || !label) return null
   return (
-    <div className="rounded-lg bg-[var(--color-surface-hover)] p-3 shadow-lg text-sm">
+    <div className="rounded-lg bg-[var(--color-hover)] p-3 shadow-lg text-sm">
       <p className="text-[var(--color-text-secondary)] mb-1">{formatDateLabel(label)}</p>
       {payload.map((entry) => (
         <p key={entry.dataKey} className="text-[var(--color-text-primary)]">
@@ -36,7 +36,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
             className="inline-block w-2.5 h-2.5 rounded-full mr-2"
             style={{
               backgroundColor:
-                entry.dataKey === 'watch_minutes' ? 'var(--color-accent-primary)' : '#6366F1',
+                entry.dataKey === 'watch_minutes' ? 'var(--color-accent-primary)' : 'var(--color-ink-2)',
             }}
           />
           {entry.dataKey === 'watch_minutes' ? 'Anime' : 'Manga'}: {Math.round(entry.value)} min
@@ -77,17 +77,17 @@ export function ActivityChart() {
     !data || data.length === 0 || data.every((d) => d.watch_minutes === 0 && d.read_minutes === 0)
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6 max-sm:p-4">
+    <div className="border border-rule bg-sheet p-6 max-sm:p-4">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Activity</h2>
-        <div className="flex gap-1 rounded-lg bg-[var(--color-surface-hover)] p-1">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Activity</h2>
+        <div className="flex gap-1 rounded-lg bg-[var(--color-hover)] p-1">
           {periods.map((p, i) => (
             <button
               key={p.label}
               onClick={() => { setSelectedPeriod(i); setLoading(true) }}
               className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
                 selectedPeriod === i
-                  ? 'bg-[var(--color-accent-primary)] text-white shadow-sm'
+                  ? 'bg-ink text-paper shadow-sm'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >
@@ -102,7 +102,7 @@ export function ActivityChart() {
           <div className="w-6 h-6 border-2 border-[var(--color-accent-primary)] border-t-transparent rounded-full animate-spin" />
         </div>
       ) : isEmpty ? (
-        <div className="h-64 flex items-center justify-center text-[var(--color-text-tertiary)]">
+        <div className="h-64 flex items-center justify-center text-[var(--color-ink-3)]">
           Start watching or reading to see your activity trend
         </div>
       ) : (
@@ -111,24 +111,24 @@ export function ActivityChart() {
             <AreaChart data={data!} margin={{ top: 5, right: 5, bottom: 5, left: 0 }}>
               <defs>
                 <linearGradient id="colorAnime" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="rgba(229,9,20,0.8)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="rgba(229,9,20,0.8)" stopOpacity={0} />
+                  <stop offset="5%" stopColor="color-mix(in srgb, var(--color-cobalt) 80%, transparent)" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="color-mix(in srgb, var(--color-cobalt) 80%, transparent)" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="colorManga" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="rgba(99, 102, 241, 0.8)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="rgba(99, 102, 241, 0.8)" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--color-ink-2)" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="var(--color-ink-2)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <XAxis
                 dataKey="date"
                 tickFormatter={formatDateLabel}
-                tick={{ fontSize: 12, fill: 'var(--color-text-tertiary)' }}
+                tick={{ fontSize: 12, fill: 'var(--color-ink-3)' }}
                 axisLine={false}
                 tickLine={false}
                 interval="preserveStartEnd"
               />
               <YAxis
-                tick={{ fontSize: 12, fill: 'var(--color-text-tertiary)' }}
+                tick={{ fontSize: 12, fill: 'var(--color-ink-3)' }}
                 axisLine={false}
                 tickLine={false}
                 width={40}
@@ -138,7 +138,7 @@ export function ActivityChart() {
               <Area
                 type="monotone"
                 dataKey="watch_minutes"
-                stroke="rgba(229,9,20,0.9)"
+                stroke="color-mix(in srgb, var(--color-cobalt) 90%, transparent)"
                 fill="url(#colorAnime)"
                 strokeWidth={2}
                 animationDuration={800}
@@ -148,7 +148,7 @@ export function ActivityChart() {
               <Area
                 type="monotone"
                 dataKey="read_minutes"
-                stroke="rgba(99, 102, 241, 0.9)"
+                stroke="var(--color-ink-2)"
                 fill="url(#colorManga)"
                 strokeWidth={2}
                 animationDuration={800}
@@ -168,7 +168,7 @@ export function ActivityChart() {
             Anime
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-[#6366F1]" />
+            <span className="w-3 h-3 rounded-full bg-ink-2" />
             Manga (estimated)
           </div>
         </div>

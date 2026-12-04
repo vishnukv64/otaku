@@ -35,6 +35,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 import { clearCompletedDownloads, clearCompletedChapterDownloads } from '@/utils/tauri-commands'
 import { isMobile } from '@/utils/platform'
+import { PageHead } from '@/components/you/PageHead'
 import { ApiStatusIndicator } from '@/components/layout/ApiStatusIndicator'
 import { streamingProviders } from '@/utils/streamingProviders'
 
@@ -198,49 +199,57 @@ function SettingsScreen() {
     }
   }
 
-    return (
-    <div className="flex min-h-screen bg-[var(--color-background)]">
+  return (
+    <div className={mobile ? '' : 'mx-auto max-w-4k px-6 pb-16 lg:px-14'}>
+      {!mobile && <PageHead title="Settings" dek="Appearance, playback, reader, privacy" />}
+      <div className={mobile ? '' : 'flex items-start gap-10'}>
       {/* Settings Sidebar Navigation */}
-      {!mobile && <aside className="w-[220px] flex-shrink-0 border-r border-[var(--color-glass-border)] bg-[rgba(26,26,26,0.6)] sticky top-[var(--nav-height)] h-[calc(100vh-var(--nav-height))] overflow-y-auto px-3 py-5">
-        <div className="px-3 pb-4 font-display font-bold text-base">Settings</div>
-        {settingsNavItems.map((item) => {
-          const Icon = item.icon
-          return (
-            <button
-              key={item.key}
-              onClick={() => setActivePage(item.key)}
-              className={`flex items-center gap-2.5 w-full px-3 py-2.5 rounded-[var(--radius-md)] text-sm mb-0.5 transition-all border ${
-                activePage === item.key
-                  ? 'bg-[rgba(229,9,20,0.12)] border-[rgba(229,9,20,0.2)] text-[var(--color-accent-light)] border-l-[3px] border-l-[var(--color-accent-mid)] pl-[9px]'
-                  : 'border-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-glass-bg)] hover:text-white'
-              }`}
-            >
-              <Icon size={16} className="flex-shrink-0" />
-              {item.label}
-            </button>
-          )
-        })}
-      </aside>}
+      {!mobile && (
+        <nav aria-label="Settings sections" className="sticky top-[calc(var(--nav-height)+16px)] w-[220px] shrink-0">
+          {(['Preferences', 'Data'] as const).map((group) => (
+            <div key={group} className="mb-5">
+              <p className="mb-1.5 font-display text-[15px] text-ink-3 italic">{group}</p>
+              {settingsNavItems.filter((i) => i.group === group).map((item) => {
+                const Icon = item.icon
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    aria-current={activePage === item.key ? 'page' : undefined}
+                    onClick={() => setActivePage(item.key)}
+                    className={`flex min-h-[42px] w-full items-center gap-3 border-l-2 px-3 text-left text-[15px] font-semibold ${
+                      activePage === item.key ? 'border-cobalt bg-raised text-ink' : 'border-transparent text-ink-2 hover:bg-hover hover:text-ink'
+                    }`}
+                  >
+                    <Icon size={17} className="shrink-0" aria-hidden="true" />
+                    {item.label}
+                  </button>
+                )
+              })}
+            </div>
+          ))}
+        </nav>
+      )}
 
       {/* Settings Content */}
-      <main className={mobile ? 'flex-1 min-w-0 px-4 pt-2 pb-24' : 'flex-1 px-6 sm:px-9 py-7 max-w-[680px]'}>
+      <main className={mobile ? 'min-w-0 flex-1 px-4 pt-2 pb-24' : 'min-w-0 max-w-[680px] flex-1'}>
         {/* Phone: master list of sections; each pushes its page */}
         {mobile && activePage === null && (
           <div>
             {(['Preferences', 'Data'] as const).map((group) => (
               <section key={group} className="mb-5">
-                <h3 className="px-4 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">{group}</h3>
-                <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] [&>*+*]:border-t [&>*+*]:border-[var(--color-glass-border)]">
+                <h3 className="px-1 pb-1.5 font-display text-[15px] italic text-ink-3">{group}</h3>
+                <div className="border-y border-rule [&>*+*]:border-t [&>*+*]:border-rule">
                   {settingsNavItems.filter((i) => i.group === group).map((item) => {
                     const Icon = item.icon
                     return (
-                      <button key={item.key} onClick={() => setActivePage(item.key)} className="flex min-h-[56px] w-full items-center gap-3 px-4 py-2 text-left active:bg-[var(--color-glass-bg-hover)]">
-                        <Icon size={20} className="shrink-0 text-[var(--color-accent-light)]" aria-hidden="true" />
+                      <button key={item.key} onClick={() => setActivePage(item.key)} className="flex min-h-[56px] w-full items-center gap-3 px-1 py-2 text-left active:bg-hover">
+                        <Icon size={20} className="shrink-0 text-ink" aria-hidden="true" />
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[15px] font-medium text-white">{item.label}</span>
-                          <span className="block truncate text-xs text-[var(--color-text-muted)]">{item.sub}</span>
+                          <span className="block text-[15px] font-semibold text-ink">{item.label}</span>
+                          <span className="block truncate text-xs text-ink-3">{item.sub}</span>
                         </span>
-                        <ChevronRight size={18} className="shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />
+                        <ChevronRight size={18} className="shrink-0 text-ink-3" aria-hidden="true" />
                       </button>
                     )
                   })}
@@ -250,7 +259,7 @@ function SettingsScreen() {
           </div>
         )}
         {mobile && activePage !== null && (
-          <button onClick={() => setActivePage(null)} className="-ml-2 mb-2 flex min-h-[44px] items-center gap-1 px-2 text-[15px] text-[var(--color-accent-light)]">
+          <button onClick={() => setActivePage(null)} className="-ml-2 mb-2 flex min-h-[44px] items-center gap-1 px-2 text-[15px] text-cobalt">
             <ChevronLeft size={20} aria-hidden="true" />
             Settings
           </button>
@@ -259,10 +268,7 @@ function SettingsScreen() {
         {/* Appearance Page */}
         {activePage === 'appearance' && (
           <div>
-            <h2 className="font-display font-bold text-xl mb-1.5 max-sm:px-1">Appearance</h2>
-            <p className="text-sm text-[var(--color-text-muted)] mb-6 max-sm:mb-4">
-              Customize how Otaku looks and feels
-            </p>
+            <SubHead title="Appearance" dek="Customize how Otaku looks and feels" />
 
             <SettingSection title="General" description="App-wide preferences">
               <SettingRow label="Theme" description="The player and reader always stay dark">
@@ -323,10 +329,7 @@ function SettingsScreen() {
         {/* Playback Page */}
         {activePage === 'playback' && (
           <div>
-            <h2 className="font-display font-bold text-xl mb-1.5 max-sm:px-1">Playback</h2>
-            <p className="text-sm text-[var(--color-text-muted)] mb-6 max-sm:mb-4">
-              Control how videos are played
-            </p>
+            <SubHead title="Playback" dek="Control how videos are played" />
 
             <SettingSection title="Player" description="Video playback preferences">
               <SettingRow
@@ -450,7 +453,7 @@ function SettingsScreen() {
                   onChange={(event) =>
                     settings.updateSettings({ anikotoApiBaseUrl: event.target.value })
                   }
-                  className="w-[240px] max-sm:w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3 py-1.5 text-sm text-[var(--color-text-primary)] outline-none focus:ring-2 focus:ring-[var(--color-accent-primary)] focus:ring-opacity-50"
+                  className="w-[240px] max-sm:w-full min-h-[44px] border border-rule bg-sheet px-3 text-sm text-ink outline-none focus:border-cobalt"
                   placeholder="https://your-app.vercel.app/api"
                 />
               </SettingRow>
@@ -464,7 +467,7 @@ function SettingsScreen() {
                   onChange={(event) =>
                     settings.updateSettings({ anikotoSiteBaseUrl: event.target.value })
                   }
-                  className="w-[240px] rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3 py-1.5 text-sm text-[var(--color-text-primary)] outline-none focus:ring-2 focus:ring-[var(--color-accent-primary)] focus:ring-opacity-50"
+                  className="w-[240px] min-h-[44px] border border-rule bg-sheet px-3 text-sm text-ink outline-none focus:border-cobalt"
                   placeholder="https://anikoto.cz"
                 />
               </SettingRow>
@@ -478,7 +481,7 @@ function SettingsScreen() {
                   onChange={(event) =>
                     settings.updateSettings({ anikotoYotochanBaseUrl: event.target.value })
                   }
-                  className="w-[240px] rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3 py-1.5 text-sm text-[var(--color-text-primary)] outline-none focus:ring-2 focus:ring-[var(--color-accent-primary)] focus:ring-opacity-50"
+                  className="w-[240px] min-h-[44px] border border-rule bg-sheet px-3 text-sm text-ink outline-none focus:border-cobalt"
                   placeholder="https://yotuchan.com"
                 />
               </SettingRow>
@@ -489,10 +492,7 @@ function SettingsScreen() {
         {/* Reader Page */}
         {activePage === 'reader' && (
           <div>
-            <h2 className="font-display font-bold text-xl mb-1.5 max-sm:px-1">Reader</h2>
-            <p className="text-sm text-[var(--color-text-muted)] mb-6 max-sm:mb-4">
-              Manga and light novel reading preferences
-            </p>
+            <SubHead title="Reader" dek="Manga and light novel reading preferences" />
 
             <SettingSection
               title="Reading Mode"
@@ -547,10 +547,7 @@ function SettingsScreen() {
         {/* Downloads Page */}
         {activePage === 'downloads' && (
           <div>
-            <h2 className="font-display font-bold text-xl mb-1.5 max-sm:px-1">Downloads</h2>
-            <p className="text-sm text-[var(--color-text-muted)] mb-6 max-sm:mb-4">
-              Configure download behavior and storage
-            </p>
+            <SubHead title="Downloads" dek="Configure download behavior and storage" />
 
             <SettingSection title="Downloads" description="Download settings">
               {!isMobile() && (
@@ -591,7 +588,7 @@ function SettingsScreen() {
                   label="Storage Used"
                   description="Total space used by app data and downloads"
                 >
-                  <div className="flex items-center gap-2 text-[var(--color-text-secondary)]">
+                  <div className="flex items-center gap-2 text-ink-2">
                     <HardDrive size={16} />
                     <span className="font-mono text-sm">
                       {formatBytes(storageUsage.total_size)}
@@ -619,10 +616,7 @@ function SettingsScreen() {
         {/* Notifications Page */}
         {activePage === 'notifications' && (
           <div>
-            <h2 className="font-display font-bold text-xl mb-1.5 max-sm:px-1">Notifications</h2>
-            <p className="text-sm text-[var(--color-text-muted)] mb-6 max-sm:mb-4">
-              Manage notification preferences
-            </p>
+            <SubHead title="Notifications" dek="Manage notification preferences" />
 
             <SettingSection title="App" description="App launch and background behavior">
               <SettingRow
@@ -662,10 +656,7 @@ function SettingsScreen() {
         {/* Privacy Page */}
         {activePage === 'privacy' && (
           <div>
-            <h2 className="font-display font-bold text-xl mb-1.5 max-sm:px-1">Privacy</h2>
-            <p className="text-sm text-[var(--color-text-muted)] mb-6 max-sm:mb-4">
-              Control your data and privacy settings
-            </p>
+            <SubHead title="Privacy" dek="Control your data and privacy settings" />
 
             <SettingSection
               title="Data & Privacy"
@@ -723,11 +714,11 @@ function SettingsScreen() {
                 >
                   <Link
                     to="/logs"
-                    className="flex items-center gap-2 max-sm:min-h-[44px] bg-[var(--color-surface-subtle)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-primary)] rounded-lg px-4 py-2 font-medium transition-colors"
+                    className="inline-flex min-h-[44px] items-center gap-2 border border-rule-strong px-4 font-semibold text-ink hover:bg-hover"
                   >
                     <FileText size={16} />
                     View Logs
-                    <ChevronRight size={16} className="text-[var(--color-text-tertiary)]" />
+                    <ChevronRight size={16} className="text-[var(--color-ink-3)]" />
                   </Link>
                 </SettingRow>
               </SettingSection>
@@ -741,10 +732,7 @@ function SettingsScreen() {
         {/* Devices (Mac): pair a phone by QR, approve, revoke */}
         {activePage === 'devices' && (
           <div>
-            <h2 className="font-display font-bold text-xl mb-1.5">Devices</h2>
-            <p className="text-sm text-[var(--color-text-muted)] mb-6">
-              Pair Otaku on your iPhone to sync watch and reading progress
-            </p>
+            <SubHead title="Devices" dek="Pair Otaku on your iPhone to sync watch and reading progress" />
             <DevicesSection />
           </div>
         )}
@@ -752,14 +740,11 @@ function SettingsScreen() {
         {/* About Page */}
         {activePage === 'about' && (
           <div>
-            <h2 className="font-display font-bold text-xl mb-1.5 max-sm:px-1">About</h2>
-            <p className="text-sm text-[var(--color-text-muted)] mb-6 max-sm:mb-4">
-              App information and credits
-            </p>
+            <SubHead title="About" dek="App information and credits" />
 
             <SettingSection title="Version" description="Application information">
               <SettingRow label="App Version" description="Current application version">
-                <div className="flex items-center gap-2 text-[var(--color-text-secondary)]">
+                <div className="flex items-center gap-2 text-ink-2">
                   <Info size={16} />
                   <span className="font-mono text-sm">
                     {appVersion ? `v${appVersion}` : 'Loading...'}
@@ -767,7 +752,7 @@ function SettingsScreen() {
                 </div>
               </SettingRow>
               <SettingRow label="Tauri Version" description="Underlying Tauri framework version">
-                <span className="font-mono text-sm text-[var(--color-text-secondary)]">
+                <span className="font-mono text-sm text-ink-2">
                   {tauriVersion ? `v${tauriVersion}` : 'Loading...'}
                 </span>
               </SettingRow>
@@ -781,6 +766,16 @@ function SettingsScreen() {
           </div>
         )}
       </main>
+      </div>
+    </div>
+  )
+}
+
+function SubHead({ title, dek }: { title: string; dek: string }) {
+  return (
+    <div className="mb-2 border-b-2 border-rule-strong pb-2.5 max-sm:px-1">
+      <h2 className="font-display text-[30px] leading-tight font-bold text-ink md:text-[40px]">{title}</h2>
+      <p className="font-display text-base text-ink-2 italic">{dek}</p>
     </div>
   )
 }

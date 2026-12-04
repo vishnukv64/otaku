@@ -54,8 +54,8 @@ function groupByYear(entries: YearDistEntry[]): DecadeBucket[] {
 export function YearDistribution({ data }: YearDistributionProps) {
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-4">
+      <div className="border border-rule bg-sheet p-6">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-4">
           Release Year Distribution
         </h2>
         <p className="text-sm text-[var(--color-text-muted)]">
@@ -71,8 +71,8 @@ export function YearDistribution({ data }: YearDistributionProps) {
   const maxTotal = Math.max(...buckets.map((b) => b.total), 1)
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-      <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1">
+    <div className="border border-rule bg-sheet p-6">
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1">
         Release Year Distribution
       </h2>
       <p className="text-xs text-[var(--color-text-muted)] mb-5">
@@ -135,7 +135,7 @@ export function YearDistribution({ data }: YearDistributionProps) {
                     />
                   )}
                 </div>
-                <span className="text-xs text-[var(--color-text-tertiary)] shrink-0 tabular-nums">
+                <span className="text-xs text-[var(--color-ink-3)] shrink-0 tabular-nums">
                   {bucket.total}
                 </span>
               </div>

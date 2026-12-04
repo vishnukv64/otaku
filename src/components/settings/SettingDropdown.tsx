@@ -85,15 +85,15 @@ export function SettingDropdown({ value, options, onChange, title }: SettingDrop
         onClick={() => setIsOpen(!isOpen)}
         className="
           flex items-center justify-between gap-2
-          bg-[var(--color-surface-subtle)]
+          bg-[var(--color-sheet)]
           text-[var(--color-text-primary)]
-          border border-[var(--color-border)]
+          border border-[var(--color-rule)]
           rounded-lg
           px-3
           py-1.5
           min-w-[120px] sm:min-w-[150px]
           cursor-pointer
-          hover:bg-[var(--color-surface-hover)]
+          hover:bg-[var(--color-hover)]
           focus:outline-none
           focus:ring-2
           focus:ring-[var(--color-accent-primary)]

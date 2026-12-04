@@ -94,9 +94,7 @@ export function UpdateSection() {
             onClick={handleCheckForUpdates}
             className="
               flex items-center gap-2
-              bg-[var(--color-accent)]
-              hover:bg-[var(--color-accent-hover)]
-              text-white
+              bg-cobalt hover:bg-cobalt-hover text-on-accent
               rounded-lg
               px-4
               py-2
@@ -128,8 +126,8 @@ export function UpdateSection() {
               onClick={handleCheckForUpdates}
               className="
                 flex items-center gap-2
-                bg-[var(--color-surface-subtle)]
-                hover:bg-[var(--color-surface-hover)]
+                bg-[var(--color-sheet)]
+                hover:bg-[var(--color-hover)]
                 text-[var(--color-text-primary)]
                 rounded-lg
                 px-3
@@ -149,7 +147,7 @@ export function UpdateSection() {
         return (
           <div className="space-y-4">
             {/* Version info */}
-            <div className="bg-[var(--color-surface-subtle)] rounded-lg p-4">
+            <div className="bg-[var(--color-sheet)] rounded-lg p-4">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[var(--color-text-primary)] font-medium">
                   v{updateInfo?.version} available
@@ -197,9 +195,7 @@ export function UpdateSection() {
               onClick={handleDownloadAndInstall}
               className="
                 flex items-center gap-2
-                bg-[var(--color-accent)]
-                hover:bg-[var(--color-accent-hover)]
-                text-white
+                bg-cobalt hover:bg-cobalt-hover text-on-accent
                 rounded-lg
                 px-4
                 py-2
@@ -228,7 +224,7 @@ export function UpdateSection() {
             </div>
 
             {/* Progress bar */}
-            <div className="w-full bg-[var(--color-surface-subtle)] rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-[var(--color-sheet)] rounded-full h-2 overflow-hidden">
               <div
                 className="bg-[var(--color-accent)] h-full transition-all duration-300"
                 style={{ width: `${progress.percentage}%` }}
@@ -288,8 +284,8 @@ export function UpdateSection() {
               }}
               className="
                 flex items-center gap-2
-                bg-[var(--color-surface-subtle)]
-                hover:bg-[var(--color-surface-hover)]
+                bg-[var(--color-sheet)]
+                hover:bg-[var(--color-hover)]
                 text-[var(--color-text-primary)]
                 rounded-lg
                 px-3

@@ -17,8 +17,8 @@ function normalizeRating(value: number): number {
 export function RatingComparison({ data }: RatingComparisonProps) {
   if (!data) {
     return (
-      <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1">
+      <div className="border border-rule bg-sheet p-6">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1">
           You vs The Crowd
         </h2>
         <p className="text-sm text-[var(--color-text-muted)]">No comparison data available yet.</p>
@@ -30,8 +30,8 @@ export function RatingComparison({ data }: RatingComparisonProps) {
 
   if (entries.length === 0) {
     return (
-      <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1">
+      <div className="border border-rule bg-sheet p-6">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1">
           You vs The Crowd
         </h2>
         <p className="text-sm text-[var(--color-text-secondary)] mt-2">
@@ -42,9 +42,9 @@ export function RatingComparison({ data }: RatingComparisonProps) {
   }
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
+    <div className="border border-rule bg-sheet p-6">
       <div className="mb-5">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">
           You vs The Crowd
         </h2>
         <p className="text-sm text-[var(--color-text-secondary)] mt-0.5">
@@ -61,7 +61,7 @@ export function RatingComparison({ data }: RatingComparisonProps) {
           return (
             <div
               key={entry.title}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-[var(--color-surface-hover)]"
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-[var(--color-hover)]"
             >
               {/* Cover image */}
               {entry.cover_url ? (
@@ -71,7 +71,7 @@ export function RatingComparison({ data }: RatingComparisonProps) {
                   className="w-8 h-11 rounded object-cover shrink-0"
                 />
               ) : (
-                <div className="w-8 h-11 rounded bg-[var(--color-surface-hover)] shrink-0" />
+                <div className="w-8 h-11 rounded bg-[var(--color-hover)] shrink-0" />
               )}
 
               {/* Title */}

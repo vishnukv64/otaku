@@ -14,11 +14,11 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
   const isEmpty = !data || data.total_favorites === 0
 
   return (
-    <div className="self-start rounded-xl bg-[var(--color-surface-subtle)] p-6">
-      <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-6">Favorites</h2>
+    <div className="self-start border border-rule bg-sheet p-6">
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">Favorites</h2>
 
       {isEmpty ? (
-        <p className="text-center text-sm text-[var(--color-text-tertiary)]">
+        <p className="text-center text-sm text-[var(--color-ink-3)]">
           Add favorites from your library to see them here
         </p>
       ) : (
@@ -33,29 +33,29 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
               <span className="text-2xl font-bold text-[var(--color-text-primary)]">
                 {data!.total_favorites}
               </span>
-              <span className="text-xs text-[var(--color-text-tertiary)]">Total</span>
+              <span className="text-xs text-[var(--color-ink-3)]">Total</span>
             </div>
 
             {/* Anime favorites */}
-            <div className="flex flex-col items-center gap-2 p-4 rounded-lg bg-[rgba(229,9,20,0.06)]">
+            <div className="flex flex-col items-center gap-2 p-4 rounded-lg bg-cobalt/6">
               <div className="text-[var(--color-accent-primary)]">
                 <Tv size={22} />
               </div>
               <span className="text-2xl font-bold text-[var(--color-text-primary)]">
                 {data!.anime_favorites}
               </span>
-              <span className="text-xs text-[var(--color-text-tertiary)]">Anime</span>
+              <span className="text-xs text-[var(--color-ink-3)]">Anime</span>
             </div>
 
             {/* Manga favorites */}
-            <div className="flex flex-col items-center gap-2 p-4 rounded-lg bg-[rgba(59,130,246,0.06)]">
+            <div className="flex flex-col items-center gap-2 p-4 rounded-lg bg-ink-2">
               <div className="text-[var(--color-info)]">
                 <BookOpen size={22} />
               </div>
               <span className="text-2xl font-bold text-[var(--color-text-primary)]">
                 {data!.manga_favorites}
               </span>
-              <span className="text-xs text-[var(--color-text-tertiary)]">Manga</span>
+              <span className="text-xs text-[var(--color-ink-3)]">Manga</span>
             </div>
           </div>
 
