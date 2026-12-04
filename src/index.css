@@ -198,7 +198,6 @@
   }
 }
 
-
 @layer utilities {
   /* Performance-optimized animations (opacity and transform only) */
   .animate-scale-hover {

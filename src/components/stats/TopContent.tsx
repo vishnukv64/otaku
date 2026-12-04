@@ -104,9 +104,7 @@ export function TopContent({ topAnime, topManga }: TopContentProps) {
                   <p className="text-sm font-medium text-ink truncate">
                     {displayTitle(entry.media)}
                   </p>
-                  <p className="text-xs text-ink-3">
-                    {entry.chapters_read} chapters read
-                  </p>
+                  <p className="text-xs text-ink-3">{entry.chapters_read} chapters read</p>
                 </div>
               </div>
             ))}

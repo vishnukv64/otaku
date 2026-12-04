@@ -19,11 +19,26 @@ const navItems = [
   { name: 'Stats', path: '/stats' },
 ]
 
-const SEASONS = ['Winter', 'Winter', 'Winter', 'Spring', 'Spring', 'Spring', 'Summer', 'Summer', 'Summer', 'Fall', 'Fall', 'Fall']
+const SEASONS = [
+  'Winter',
+  'Winter',
+  'Winter',
+  'Spring',
+  'Spring',
+  'Spring',
+  'Summer',
+  'Summer',
+  'Summer',
+  'Fall',
+  'Fall',
+  'Fall',
+]
 
 /** "Friday 4 December · Fall 2026 season", the masthead dateline. */
 function dateline(d = new Date()): string {
-  const day = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')
+  const day = d
+    .toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+    .replace(',', '')
   return `${day} · ${SEASONS[d.getMonth()]} ${d.getFullYear()} season`
 }
 
@@ -116,7 +131,9 @@ export function TopNav({ onSearchClick }: TopNavProps) {
     <>
       {/* Masthead */}
       <header className="grid grid-cols-[auto_1fr] items-center gap-4 border-b border-rule bg-paper px-6 pt-3.5 pb-2.5 min-[1100px]:grid-cols-[1fr_auto_1fr] min-[1100px]:px-14">
-        <p className="hidden font-display text-[15px] italic text-ink-2 min-[1100px]:block">{dateline()}</p>
+        <p className="hidden font-display text-[15px] italic text-ink-2 min-[1100px]:block">
+          {dateline()}
+        </p>
         <Link
           to="/"
           aria-label="Otaku home"
@@ -155,7 +172,12 @@ export function TopNav({ onSearchClick }: TopNavProps) {
             <NotificationCenter />
           )}
 
-          <button type="button" onClick={handleDownloadClick} className={toolButton} aria-label="Downloads">
+          <button
+            type="button"
+            onClick={handleDownloadClick}
+            className={toolButton}
+            aria-label="Downloads"
+          >
             <Download size={20} />
             {activeCount > 0 && <span className={badge}>{activeCount}</span>}
           </button>

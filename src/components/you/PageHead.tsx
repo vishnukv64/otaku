@@ -5,16 +5,30 @@
  */
 import type { ReactNode } from 'react'
 
-export function PageHead({ title, dek, children }: { title: string; dek?: ReactNode; children?: ReactNode }) {
+export function PageHead({
+  title,
+  dek,
+  children,
+}: {
+  title: string
+  dek?: ReactNode
+  children?: ReactNode
+}) {
   return (
     <header className="mb-[22px] flex flex-wrap items-end gap-x-6 gap-y-4 border-b-2 border-rule-strong pt-4 pb-[18px] md:pt-9">
       <div className="min-w-0 flex-[1_1_320px]">
         <h1 className="font-display text-[64px] leading-[0.95] font-bold tracking-[-0.025em] text-ink max-md:sr-only">
           {title}
         </h1>
-        {dek && <p className="font-display text-[17px] leading-snug text-ink-2 italic md:mt-2 md:text-[19px]">{dek}</p>}
+        {dek && (
+          <p className="font-display text-[17px] leading-snug text-ink-2 italic md:mt-2 md:text-[19px]">
+            {dek}
+          </p>
+        )}
       </div>
-      {children && <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">{children}</div>}
+      {children && (
+        <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">{children}</div>
+      )}
     </header>
   )
 }

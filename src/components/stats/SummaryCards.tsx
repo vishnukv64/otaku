@@ -67,9 +67,7 @@ export function SummaryCards({ watchStats, readingStats }: SummaryCardsProps) {
         <div key={card.label} className={`p-5  transition-colors ${card.bgClass}`}>
           <div className="flex items-center gap-2 mb-3">
             <div className={card.iconColor}>{card.icon}</div>
-            <span className="text-sm font-medium text-ink-2">
-              {card.label}
-            </span>
+            <span className="text-sm font-medium text-ink-2">{card.label}</span>
           </div>
           <p className="text-3xl font-bold text-ink">{card.value}</p>
         </div>

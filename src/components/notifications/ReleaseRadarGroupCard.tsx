@@ -159,15 +159,11 @@ export function ReleaseRadarGroupCard({
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <span className="font-display text-[13px] text-cobalt italic">
-                {badgeLabel}
-              </span>
+              <span className="font-display text-[13px] text-cobalt italic">{badgeLabel}</span>
               <div className="truncate font-display text-[17px] font-semibold text-ink">
                 {group.mediaTitle}
               </div>
-              <p className="mt-0.5 text-[13px] leading-snug text-ink-2">
-                {summary}
-              </p>
+              <p className="mt-0.5 text-[13px] leading-snug text-ink-2">{summary}</p>
             </div>
 
             <div className="flex flex-col items-end gap-1">
@@ -214,13 +210,8 @@ export function ReleaseRadarGroupCard({
           {expanded && (
             <div className="mt-3 space-y-2 border-t border-rule pt-3">
               {group.notifications.map((notification) => (
-                <div
-                  key={notification.id}
-                  className="px-1 py-1.5 text-[13px] text-ink-2"
-                >
-                  <div className="font-medium text-ink">
-                    {notification.title}
-                  </div>
+                <div key={notification.id} className="px-1 py-1.5 text-[13px] text-ink-2">
+                  <div className="font-medium text-ink">{notification.title}</div>
                   {notification.message && <div className="mt-0.5">{notification.message}</div>}
                 </div>
               ))}

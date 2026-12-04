@@ -44,9 +44,7 @@ function ProgressRing({ percent }: { percent: number }) {
       </svg>
       {/* Center text */}
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-bold text-ink">
-          {Math.round(percent)}%
-        </span>
+        <span className="text-3xl font-bold text-ink">{Math.round(percent)}%</span>
       </div>
     </div>
   )
@@ -67,9 +65,7 @@ export function WatchCompletionRate({ data }: WatchCompletionRateProps) {
         <ProgressRing percent={avgCompletion ?? 0} />
 
         <div className="text-center space-y-1.5">
-          <p className="text-sm font-medium text-ink-2">
-            Avg Episode Completion
-          </p>
+          <p className="text-sm font-medium text-ink-2">Avg Episode Completion</p>
           <p className="text-sm text-ink-3">
             {fullyWatched !== null ? `${Math.round(fullyWatched)}%` : '--'} of episodes fully
             watched

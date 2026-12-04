@@ -35,9 +35,7 @@ function FunnelBar({
       ) : (
         <>
           <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-3xl font-bold text-ink">
-              {Math.round(rate)}%
-            </span>
+            <span className="text-3xl font-bold text-ink">{Math.round(rate)}%</span>
             <span className="text-sm text-ink-3">finish rate</span>
           </div>
 

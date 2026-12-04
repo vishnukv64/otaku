@@ -30,9 +30,7 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
               <div className="text-[rgba(245,197,24,0.9)]">
                 <Heart size={22} fill="currentColor" />
               </div>
-              <span className="text-2xl font-bold text-ink">
-                {data!.total_favorites}
-              </span>
+              <span className="text-2xl font-bold text-ink">{data!.total_favorites}</span>
               <span className="text-xs text-ink-3">Total</span>
             </div>
 
@@ -41,9 +39,7 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
               <div className="text-cobalt">
                 <Tv size={22} />
               </div>
-              <span className="text-2xl font-bold text-ink">
-                {data!.anime_favorites}
-              </span>
+              <span className="text-2xl font-bold text-ink">{data!.anime_favorites}</span>
               <span className="text-xs text-ink-3">Anime</span>
             </div>
 
@@ -52,9 +48,7 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
               <div className="text-[var(--color-info)]">
                 <BookOpen size={22} />
               </div>
-              <span className="text-2xl font-bold text-ink">
-                {data!.manga_favorites}
-              </span>
+              <span className="text-2xl font-bold text-ink">{data!.manga_favorites}</span>
               <span className="text-xs text-ink-3">Manga</span>
             </div>
           </div>
@@ -62,9 +56,7 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
           {/* Top genres */}
           {data!.top_genres.length > 0 && (
             <div>
-              <h3 className="text-sm font-medium text-ink-2 mb-2">
-                Top Genres
-              </h3>
+              <h3 className="text-sm font-medium text-ink-2 mb-2">Top Genres</h3>
               <div className="flex flex-wrap gap-2">
                 {data!.top_genres.map((genre) => (
                   <span
@@ -81,12 +73,8 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
           {/* Most recent favorite */}
           {data!.recent_favorite_title && (
             <div>
-              <h3 className="text-sm font-medium text-ink-2 mb-1">
-                Most Recent
-              </h3>
-              <p className="text-sm text-ink truncate">
-                {data!.recent_favorite_title}
-              </p>
+              <h3 className="text-sm font-medium text-ink-2 mb-1">Most Recent</h3>
+              <p className="text-sm text-ink truncate">{data!.recent_favorite_title}</p>
             </div>
           )}
         </div>

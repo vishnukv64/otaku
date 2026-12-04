@@ -394,9 +394,16 @@ export function NotificationCenter() {
           >
             {/* Header */}
             <div className="flex shrink-0 items-center gap-2 border-b-2 border-rule-strong px-5 pt-5 pb-3">
-              <h3 className="flex-1 font-display text-[26px] leading-tight font-bold text-ink">Notifications</h3>
+              <h3 className="flex-1 font-display text-[26px] leading-tight font-bold text-ink">
+                Notifications
+              </h3>
               {notifications.length > 0 && (
-                <button type="button" onClick={markAllAsRead} className={toolBtn()} title="Mark all as read">
+                <button
+                  type="button"
+                  onClick={markAllAsRead}
+                  className={toolBtn()}
+                  title="Mark all as read"
+                >
                   <CheckCheck size={16} aria-hidden="true" />
                   <span className="text-[13px]">Mark all read</span>
                 </button>
@@ -415,7 +422,11 @@ export function NotificationCenter() {
             </div>
 
             {/* Tabs */}
-            <div role="tablist" aria-label="Filter" className="scrollbar-hide flex shrink-0 gap-1 overflow-x-auto border-b border-rule px-3">
+            <div
+              role="tablist"
+              aria-label="Filter"
+              className="scrollbar-hide flex shrink-0 gap-1 overflow-x-auto border-b border-rule px-3"
+            >
               {tabs.map((tab) => (
                 <button
                   key={tab.key}
@@ -424,7 +435,9 @@ export function NotificationCenter() {
                   aria-selected={activeTab === tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   className={`min-h-[44px] px-2.5 text-[14px] font-semibold whitespace-nowrap ${
-                    activeTab === tab.key ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]' : 'text-ink-2 hover:text-ink'
+                    activeTab === tab.key
+                      ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   {tab.label}
@@ -436,7 +449,10 @@ export function NotificationCenter() {
             {releaseSettings && (
               <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-rule px-5 py-1.5">
                 <span className="text-[13px] font-semibold text-ink">Auto-check</span>
-                <SettingToggle value={releaseSettings.enabled} onChange={handleToggleReleaseCheck} />
+                <SettingToggle
+                  value={releaseSettings.enabled}
+                  onChange={handleToggleReleaseCheck}
+                />
                 <div className="ml-auto flex items-center">
                   <button
                     type="button"
@@ -461,14 +477,18 @@ export function NotificationCenter() {
                     </button>
                     {showSettings && (
                       <div className="absolute top-full right-0 z-10 mt-1 w-40 border border-rule-strong bg-paper py-1">
-                        <p className="px-3 py-1.5 font-display text-[13px] text-ink-3 italic">Check every</p>
+                        <p className="px-3 py-1.5 font-display text-[13px] text-ink-3 italic">
+                          Check every
+                        </p>
                         {INTERVAL_OPTIONS.map((option) => (
                           <button
                             key={option.value}
                             type="button"
                             onClick={() => handleIntervalChange(option.value)}
                             className={`min-h-[36px] w-full px-3 text-left text-sm ${
-                              releaseSettings.interval_minutes === option.value ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-hover'
+                              releaseSettings.interval_minutes === option.value
+                                ? 'bg-ink text-paper'
+                                : 'text-ink-2 hover:bg-hover'
                             }`}
                           >
                             {option.label}
@@ -483,7 +503,9 @@ export function NotificationCenter() {
                     <Clock size={11} aria-hidden="true" />
                     Last checked {formatRelativeTime(releaseStatus.last_check).toLowerCase()}
                     {releaseStatus.items_checked > 0 && <> · {releaseStatus.items_checked} items</>}
-                    {releaseStatus.new_releases_found > 0 && <> · {releaseStatus.new_releases_found} new</>}
+                    {releaseStatus.new_releases_found > 0 && (
+                      <> · {releaseStatus.new_releases_found} new</>
+                    )}
                   </div>
                 )}
               </div>
