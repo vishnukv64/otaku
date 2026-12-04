@@ -1,3 +1,4 @@
+import { ArrowUpDown } from 'lucide-react'
 /**
  * BrowseHeader Component
  *
@@ -21,29 +22,29 @@ const sortOptions = [
 
 export function BrowseHeader({ title, resultCount, sortBy, onSortChange }: BrowseHeaderProps) {
   return (
-    <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+    <div className="flex items-start justify-between gap-3 flex-wrap">
       <div>
-        <h2 className="font-display font-bold text-[1.375rem] mb-1.5 border-l-[3px] border-[var(--color-accent-primary)] pl-3">{title}</h2>
+        <h1 className="font-display font-bold text-ink text-[34px] leading-tight tracking-[-0.01em]">{title}</h1>
         {resultCount != null && resultCount > 0 && (
-          <p className="text-sm text-[var(--color-text-muted)]">
-            Showing <strong className="text-[var(--color-text-secondary)]">{resultCount} results</strong>
-          </p>
+          <p className="text-[13px] text-ink-3 mt-1">Showing {resultCount.toLocaleString()} results</p>
         )}
       </div>
 
-      <div className="flex items-center gap-2.5">
+      <label className="relative inline-flex items-center gap-2 min-h-[40px] px-3 border border-ink text-sm font-bold text-ink">
+        <ArrowUpDown size={16} aria-hidden="true" />
+        <span className="sr-only">Sort by</span>
         <select
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value)}
-          className="px-3 py-1.5 text-[0.8125rem] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-md)] text-[var(--color-text-secondary)] focus:outline-none focus:border-[var(--color-accent-primary)] transition-colors"
+          className="appearance-none bg-transparent pr-1 font-bold focus:outline-none cursor-pointer"
         >
           {sortOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
-              Sort: {opt.label}
+              {opt.label}
             </option>
           ))}
         </select>
-      </div>
+      </label>
     </div>
   )
 }
