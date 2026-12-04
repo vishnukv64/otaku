@@ -53,7 +53,7 @@ function Row({ r, checked, onSelect }: { r: SearchResult; checked: boolean; onSe
       aria-checked={checked}
       onClick={onSelect}
       className={`flex min-h-24 w-full items-center gap-3 border-b border-[var(--color-glass-border)] px-4 py-2.5 text-left ${
-        checked ? 'bg-[rgba(229,9,20,0.08)]' : ''
+        checked ? 'bg-[var(--color-current)]' : ''
       }`}
     >
       <Poster url={r.cover_url} />

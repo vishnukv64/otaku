@@ -519,7 +519,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
     return (
       <PushedScreen onClose={onClose}>
         <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-8 text-center">
-          <AlertCircle className="h-12 w-12 text-red-500" aria-hidden="true" />
+          <AlertCircle className="h-12 w-12 -flag" aria-hidden="true" />
           <h2 className="text-lg font-semibold">Couldn’t load this manga</h2>
           <p className="text-sm text-[var(--color-text-secondary)]">{!isOnline ? 'You’re offline.' : error}</p>
           <div className="mt-2 flex gap-3">
@@ -539,8 +539,8 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
     return (
       <PushedScreen onClose={onClose}>
         <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-8 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-500/20">
-            <ShieldOff className="h-8 w-8 text-red-500" aria-hidden="true" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full -flag/20">
+            <ShieldOff className="h-8 w-8 -flag" aria-hidden="true" />
           </div>
           <h2 className="text-xl font-bold text-white">Content Blocked</h2>
           <p className="text-[var(--color-text-secondary)]">
@@ -852,7 +852,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                       <li
                         key={c.id}
                         className={`relative mx-4 mb-2 flex min-h-16 items-center gap-2.5 rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)] py-2 pl-3.5 pr-1 ${
-                          sel ? 'bg-[rgba(229,9,20,0.12)] outline outline-1 outline-[rgba(229,9,20,0.45)]' : ''
+                          sel ? 'bg-[var(--color-current)] outline outline-1 outline-cobalt' : ''
                         } ${locked ? 'opacity-40' : ''} ${isCurrent ? 'shadow-[inset_3px_0_0_var(--color-accent-primary)]' : ''}`}
                       >
                         {selecting && (
@@ -895,7 +895,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                             </b>
                             <small
                               className={`mt-0.5 block text-xs ${
-                                dl?.status === 'failed' ? 'text-red-400' : 'text-[var(--color-text-muted)]'
+                                dl?.status === 'failed' ? '-flag' : 'text-[var(--color-text-muted)]'
                               }`}
                             >
                               {sub}

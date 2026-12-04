@@ -932,7 +932,7 @@ function AnimeScreen() {
                         onClick={() => setSelectedSeason(s)}
                         className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
                           selectedSeason === s
-                            ? 'bg-[var(--color-accent-primary)] text-white shadow-[0_0_12px_rgba(229,9,20,0.3)]'
+                            ? 'bg-[var(--color-accent-primary)] text-white'
                             : 'text-[var(--color-text-secondary)] border border-[var(--color-glass-border)] hover:text-white hover:border-[var(--color-glass-border-hover)]'
                         }`}
                       >

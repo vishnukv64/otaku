@@ -1575,8 +1575,8 @@ function MediaDetailModalDesktop({
         <div className="py-20 px-8">
           <div className="max-w-md mx-auto text-center">
             {/* Error Icon */}
-            <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-red-500/10 flex items-center justify-center">
-              <WifiOff className="w-12 h-12 text-red-400" />
+            <div className="w-24 h-24 mx-auto mb-6 rounded-full -flag/10 flex items-center justify-center">
+              <WifiOff className="w-12 h-12 -flag" />
             </div>
 
             {/* Title */}
@@ -1762,10 +1762,10 @@ function MediaDetailModalDesktop({
                 return (
                   <button
                     onClick={() => handleWatch(episodeToPlay.id)}
-                    className={`flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-[var(--radius-md)] transition-all duration-150 shadow-[0_0_20px_rgba(229,9,20,0.3)] hover:shadow-[0_0_30px_rgba(229,9,20,0.45)] whitespace-nowrap text-sm ${
+                    className={`flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-[var(--radius-md)] transition-all duration-150 whitespace-nowrap text-sm ${
                       isNewEpisode
                         ? 'bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 shadow-emerald-500/30'
-                        : 'bg-[var(--color-accent-gradient)]'
+                        : 'bg-cobalt'
                     }`}
                   >
                     {isNewEpisode && <Sparkles size={16} />}
@@ -1821,7 +1821,7 @@ function MediaDetailModalDesktop({
               onClick={handleToggleFavorite}
               className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
                 isFavorite
-                  ? 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
+                  ? 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
                   : 'glass text-[var(--color-text-muted)] hover:text-white'
               }`}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
@@ -1854,7 +1854,7 @@ function MediaDetailModalDesktop({
                   }}
                   className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 cursor-pointer ${
                     feedback === 'disliked'
-                      ? 'bg-red-500 text-white border border-red-400'
+                      ? '-flag text-white border -flag'
                       : 'bg-[var(--color-glass-bg)] text-[var(--color-text-muted)] border border-[var(--color-glass-border)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this anime'}
@@ -2380,10 +2380,10 @@ function MediaDetailModalDesktop({
                                     : selectionMode
                                       ? `hover:border-[var(--color-accent-mid)] cursor-pointer ${
                                           selectedEpisodes.has(episode.id)
-                                            ? 'border-[var(--color-accent-primary)] shadow-[0_0_12px_rgba(229,9,20,0.2)]'
+                                            ? 'border-[var(--color-accent-primary)]'
                                             : 'hover:border-white/30'
                                         }`
-                                      : 'hover:border-[var(--color-accent-mid)] hover:shadow-[0_0_12px_rgba(229,9,20,0.15)]'
+                                      : 'hover:border-[var(--color-accent-mid)]'
                               }`}
                               onClick={
                                 bridgeFailed || isUnaired
@@ -2504,7 +2504,7 @@ function MediaDetailModalDesktop({
                                             e.stopPropagation()
                                             handleDeleteEpisode(episode.number)
                                           }}
-                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 hover:bg-red-600 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
+                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 -flag backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
                                           title="Delete downloaded episode"
                                         >
                                           <Trash2 size={14} />
@@ -2617,7 +2617,7 @@ function MediaDetailModalDesktop({
                                                 episode.number
                                               )
                                             }
-                                            className="absolute bottom-2 right-2 px-2 py-1 bg-blue-600/90 hover:bg-red-600/90 backdrop-blur-sm rounded-md text-xs font-bold flex items-center gap-1 transition-colors z-10"
+                                            className="absolute bottom-2 right-2 px-2 py-1 bg-blue-600/90 -flag/90 backdrop-blur-sm rounded-md text-xs font-bold flex items-center gap-1 transition-colors z-10"
                                             title="Click to mark as unwatched"
                                           >
                                             <Check className="w-3 h-3" />
@@ -2864,7 +2864,7 @@ function MediaDetailModalDesktop({
         onClick={onClose}
       />
       <div className="relative min-h-screen flex items-start justify-center p-4 sm:p-6 lg:p-8">
-        <div className="relative bg-[var(--color-panel)] rounded-[var(--radius-lg)] max-w-[1000px] w-full my-8 shadow-[0_40px_120px_rgba(0,0,0,0.8),0_0_60px_var(--color-accent-glow,rgba(229,9,20,0.15))] animate-in slide-in-from-bottom-4 duration-500 border border-[var(--color-glass-border)]">
+        <div className="relative bg-[var(--color-panel)] rounded-[var(--radius-lg)] max-w-[1000px] w-full my-8 animate-in slide-in-from-bottom-4 duration-500 border border-[var(--color-glass-border)]">
           {modalContent}
         </div>
       </div>

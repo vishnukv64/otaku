@@ -113,7 +113,7 @@ export function BrowseSidebar({
               onClick={() => onNavChange(item.key)}
               className={`w-full text-left px-3 py-2 text-sm rounded-lg transition-all duration-150 ${
                 activeNav === item.key
-                  ? 'text-white bg-[rgba(229,9,20,0.12)] border-l-[3px] border-[var(--color-accent-mid)]'
+                  ? 'text-white bg-[var(--color-current)] border-l-[3px] border-[var(--color-accent-mid)]'
                   : 'text-[var(--color-text-secondary)] hover:text-white hover:bg-[var(--color-glass-bg)]'
               }`}
             >
@@ -160,7 +160,7 @@ export function BrowseSidebar({
                     onClick={() => toggleType(type)}
                     className={`px-2.5 py-1 text-xs rounded-full border transition-all duration-150 ${
                       filters.types.includes(type)
-                        ? 'bg-[rgba(229,9,20,0.15)] border-[var(--color-accent-mid)] text-white shadow-[0_0_8px_rgba(229,9,20,0.2)]'
+                        ? 'bg-[var(--color-current)] border-[var(--color-accent-mid)] text-white'
                         : 'bg-transparent border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:text-white hover:border-[var(--color-glass-border-hover)]'
                     }`}
                   >
@@ -182,7 +182,7 @@ export function BrowseSidebar({
                     onClick={() => toggleStatus(status)}
                     className={`px-2.5 py-1 text-xs rounded-full border transition-all duration-150 ${
                       filters.statuses.includes(status)
-                        ? 'bg-[rgba(229,9,20,0.15)] border-[var(--color-accent-mid)] text-white shadow-[0_0_8px_rgba(229,9,20,0.2)]'
+                        ? 'bg-[var(--color-current)] border-[var(--color-accent-mid)] text-white'
                         : 'bg-transparent border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:text-white hover:border-[var(--color-glass-border-hover)]'
                     }`}
                   >
@@ -201,7 +201,7 @@ export function BrowseSidebar({
                 onClick={() => onFiltersChange({ ...filters, nsfw: !filters.nsfw })}
                 className={`px-2.5 py-1 text-xs rounded-full border transition-all duration-150 ${
                   filters.nsfw
-                    ? 'bg-[rgba(229,9,20,0.15)] border-[var(--color-accent-mid)] text-white shadow-[0_0_8px_rgba(229,9,20,0.2)]'
+                    ? 'bg-[var(--color-current)] border-[var(--color-accent-mid)] text-white'
                     : 'bg-transparent border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:text-white hover:border-[var(--color-glass-border-hover)]'
                 }`}
               >
@@ -247,7 +247,7 @@ export function BrowseSidebar({
                       onClick={() => toggleGenre(genre.id!)}
                       className={`flex items-center gap-2 px-2 py-1.5 text-xs rounded-md transition-all duration-150 ${
                         filters.genres.has(genre.id!)
-                          ? 'bg-[rgba(229,9,20,0.12)] text-white'
+                          ? 'bg-[var(--color-current)] text-white'
                           : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-glass-bg)]'
                       }`}
                     >
