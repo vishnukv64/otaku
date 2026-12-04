@@ -691,9 +691,9 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
       `}</style>
 
       {/* Page Header */}
-      <div className={mobile ? 'hidden' : 'mb-2'}>
-        <h1 className="font-display font-extrabold text-[1.75rem]">Downloads</h1>
-        <p className="text-[0.9375rem] text-[var(--color-text-muted)]">Manage your downloaded episodes and chapters</p>
+      <div className={mobile ? 'hidden' : 'mb-5'}>
+        <h1 className="font-display font-bold text-[3.25rem] leading-none text-ink">Downloads</h1>
+        <p className="mt-1.5 font-display italic text-[0.9375rem] text-ink-2">Manage your downloaded episodes and chapters</p>
       </div>
 
       {mobile && (
@@ -710,7 +710,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
 
       {/* Storage Overview */}
       {totalStorage > 0 && (
-        <div className={`p-4 sm:p-[18px_22px] border border-[var(--color-glass-border)] ${mobile ? 'bg-[var(--color-bg-secondary)] rounded-[var(--radius-xl)] mb-3.5' : 'bg-[var(--color-glass-bg)] rounded-[var(--radius-lg)] mb-5'}`}>
+        <div className={`border-t-2 border-rule-strong pt-3 pb-3 ${mobile ? 'mb-1' : ''}`}>
           <div className="flex items-baseline justify-between mb-2.5">
             <div className="font-mono text-[0.95rem] font-semibold">
               {formatBytes(totalStorage)} <span className="text-[var(--color-text-muted)] font-normal text-[0.85rem]">used</span>
@@ -719,17 +719,17 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
               )}
             </div>
           </div>
-          <div className="w-full h-2 bg-white/[0.06] rounded-full overflow-hidden flex">
+          <div className="w-full h-1.5 bg-rule-strong overflow-hidden flex">
             {animeBytes > 0 && (
               <div
-                className="h-full bg-[var(--color-accent-primary)]"
+                className="h-full bg-cobalt"
                 style={{ width: `${(animeBytes / totalStorage) * 100}%`, transition: 'width 0.4s ease' }}
                 title={`Anime: ${formatBytes(animeBytes)}`}
               />
             )}
             {mangaBytes > 0 && (
               <div
-                className="h-full bg-[#22d3ee]"
+                className="h-full bg-ink-3"
                 style={{ width: `${(mangaBytes / totalStorage) * 100}%`, transition: 'width 0.4s ease' }}
                 title={`Manga: ${formatBytes(mangaBytes)}`}
               />
@@ -737,12 +737,12 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
           </div>
           <div className="flex items-center gap-4 mt-2.5">
             <div className="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
-              <div className="w-2 h-2 rounded-full bg-[var(--color-accent-primary)] flex-shrink-0" />
+              <div className="w-2 h-2 bg-cobalt flex-shrink-0" />
               Anime ({formatBytes(animeBytes)})
             </div>
             {mangaBytes > 0 && (
               <div className="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
-                <div className="w-2 h-2 rounded-full bg-[#22d3ee] flex-shrink-0" />
+                <div className="w-2 h-2 bg-ink-3 flex-shrink-0" />
                 Manga ({formatBytes(mangaBytes)})
               </div>
             )}
@@ -751,39 +751,34 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
       )}
 
       {/* Stats Bar */}
-      <div className={`${mobile ? 'hidden' : 'flex'} items-center gap-x-4 gap-y-2 flex-wrap px-4 sm:px-5 py-3.5 bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-lg)] mb-5`}>
+      <div className={`${mobile ? 'hidden' : 'flex'} items-baseline gap-x-4 gap-y-2 flex-wrap py-3 border-y border-rule mb-4`}>
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[0.9rem] font-semibold">{totalCount}</span>
+          <span className="font-display text-[1.25rem] font-bold leading-none">{totalCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Total</span>
         </div>
-        <div className="w-[3px] h-[3px] rounded-full bg-[var(--color-text-dim)]" />
-        <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[0.9rem] font-semibold">{completedCount}</span>
+                <div className="flex items-center gap-1.5">
+          <span className="font-display text-[1.25rem] font-bold leading-none">{completedCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Completed</span>
         </div>
-        <div className="w-[3px] h-[3px] rounded-full bg-[var(--color-text-dim)]" />
-        <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[0.9rem] font-semibold">{activeCount}</span>
+                <div className="flex items-center gap-1.5">
+          <span className="font-display text-[1.25rem] font-bold leading-none">{activeCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Active</span>
         </div>
-        <div className="w-[3px] h-[3px] rounded-full bg-[var(--color-text-dim)]" />
-        <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[0.9rem] font-semibold">{queuedCount}</span>
+                <div className="flex items-center gap-1.5">
+          <span className="font-display text-[1.25rem] font-bold leading-none">{queuedCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Queued</span>
         </div>
-        <div className="w-[3px] h-[3px] rounded-full bg-[var(--color-text-dim)]" />
-        <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[0.9rem] font-semibold">{pausedCount}</span>
+                <div className="flex items-center gap-1.5">
+          <span className="font-display text-[1.25rem] font-bold leading-none">{pausedCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Paused</span>
         </div>
-        <div className="w-[3px] h-[3px] rounded-full bg-[var(--color-text-dim)]" />
-        <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[0.9rem] font-semibold">{failedCount}</span>
+                <div className="flex items-center gap-1.5">
+          <span className="font-display text-[1.25rem] font-bold leading-none">{failedCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Failed</span>
         </div>
         <div className="flex-1" />
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[0.9rem] font-semibold">{seriesCount}</span>
+          <span className="font-display text-[1.25rem] font-bold leading-none">{seriesCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Series</span>
         </div>
       </div>
@@ -795,10 +790,10 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-3.5 py-1.5 max-sm:min-h-[40px] max-sm:whitespace-nowrap rounded-full text-sm font-medium transition-all ${
+              className={`px-2.5 py-2 max-sm:min-h-[44px] max-sm:whitespace-nowrap border-b-2 text-sm font-semibold transition-colors ${
                 activeTab === tab
-                  ? 'bg-[var(--color-accent-primary)] text-white'
-                  : 'text-[var(--color-text-secondary)] hover:text-white hover:bg-white/5'
+                  ? 'border-cobalt text-ink'
+                  : 'border-transparent text-ink-2 hover:text-ink'
               }`}
             >
               {tab === 'all' ? 'All' : tab === 'completed' ? 'Completed' : tab === 'in_progress' ? 'In Progress' : 'Failed'}
@@ -807,27 +802,27 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
         </div>
         <div className="flex items-center gap-2 max-sm:flex-wrap max-sm:[&>button]:min-h-[44px] max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center max-sm:[&>button]:whitespace-nowrap">
           {completedCount > 0 && (
-            <button onClick={handleClearCompleted} className="flex items-center gap-2 px-3 py-1.5 bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] hover:bg-white/10 rounded-lg transition-colors text-sm">
+            <button onClick={handleClearCompleted} className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold">
               <Trash2 size={14} /> Clear completed
             </button>
           )}
           {!mobile && (
-            <button onClick={handleOpenFolder} className="flex items-center gap-2 px-3 py-1.5 bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] hover:bg-white/10 rounded-lg transition-colors text-sm">
+            <button onClick={handleOpenFolder} className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold">
               <Folder size={14} /> Open folder
             </button>
           )}
           {failedCount > 0 && (
-            <button onClick={handleClearFailed} className="flex items-center gap-2 px-3 py-1.5 bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] hover:bg-white/10 rounded-lg transition-colors text-sm text-red-400">
+            <button onClick={handleClearFailed} className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold text-flag !border-flag">
               <Trash2 size={14} /> Clear failed
             </button>
           )}
           {activeCount > 0 && (
-            <button onClick={handlePauseAll} className="flex items-center gap-2 px-3 py-1.5 bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] hover:bg-white/10 rounded-lg transition-colors text-sm">
+            <button onClick={handlePauseAll} className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold">
               <Pause size={14} /> Pause All
             </button>
           )}
           {pausedCount > 0 && (
-            <button onClick={handleResumeAll} className="flex items-center gap-2 px-3 py-1.5 bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] hover:bg-white/10 rounded-lg transition-colors text-sm">
+            <button onClick={handleResumeAll} className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold">
               <Play size={14} /> Resume All
             </button>
           )}
@@ -837,21 +832,21 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
       {/* Download Groups */}
       {loading && totalCount === 0 ? (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-8 h-8 animate-spin text-[var(--color-accent-primary)]" />
+          <Loader2 className="w-8 h-8 animate-spin text-cobalt" />
         </div>
       ) : totalCount === 0 ? (
         <div className="text-center py-16">
           <Download className="w-16 h-16 mx-auto mb-4 text-[var(--color-text-muted)]" />
-          <p className="text-lg font-semibold mb-2">No Downloads Yet</p>
-          <p className="text-[var(--color-text-secondary)]">Downloaded episodes and chapters will appear here</p>
+          <p className="font-display text-2xl font-bold mb-2">No Downloads Yet</p>
+          <p className="text-ink-2">Downloaded episodes and chapters will appear here</p>
         </div>
       ) : (
         <div className="space-y-3">
           {/* Phone: flat Active / Failed sections (mock) */}
           {([['Active', flatActive, `${activeCount} downloading · ${queuedCount} queued · ${pausedCount} paused`], ['Failed', flatFailed, `${flatFailed.length} failed`]] as const).map(([label, items, sub]) =>
             items.length > 0 && (
-              <div key={label} className="border border-[var(--color-glass-border)] rounded-[var(--radius-lg)] overflow-hidden">
-                <div className="px-3 py-3 bg-white/[0.04]">
+              <div key={label} className="overflow-hidden">
+                <div className="px-1 py-3 border-t-2 border-rule-strong">
                   <b className="block text-[0.95rem]">{label}</b>
                   <small className="text-[0.8rem] text-[var(--color-text-muted)]">{sub}</small>
                 </div>
@@ -883,10 +878,10 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
             const hasFailed = grpFailedCount > 0
 
             return (
-              <div key={group.mediaId} className={`group/grp border rounded-[var(--radius-lg)] overflow-hidden transition-colors ${hasFailed ? 'border-red-400/20' : 'border-[var(--color-glass-border)] hover:border-[var(--color-glass-border-hover)]'}`}>
+              <div key={group.mediaId} className={`group/grp border-t-2 overflow-hidden ${hasFailed ? 'border-flag' : 'border-rule-strong'}`}>
                 {/* Group Header */}
                 <div
-                  className="w-full flex items-center gap-3.5 px-3 sm:px-[18px] py-3.5 bg-white/[0.04] hover:bg-white/[0.06] transition-colors cursor-pointer select-none"
+                  className="w-full flex items-center gap-3.5 px-1 sm:px-2 py-3 hover:bg-hover transition-colors cursor-pointer select-none"
                 >
                   <button
                     type="button"
@@ -894,7 +889,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                     aria-expanded={!isCollapsed}
                     className="min-w-0 flex-1 flex items-center gap-3.5 text-left bg-transparent border-0 p-0 text-inherit"
                   >
-                    <div className="w-12 h-16 rounded-md bg-white/5 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                    <div className="w-12 h-16 bg-raised flex-shrink-0 flex items-center justify-center overflow-hidden">
                       {coverUrls[group.mediaId] ? (
                         <img src={coverUrls[group.mediaId]} alt="" className="w-full h-full object-cover" />
                       ) : (
@@ -902,14 +897,14 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                       )}
                     </div>
                     <div className="flex-1 text-left min-w-0">
-                      <div className="text-[0.95rem] font-semibold truncate">{group.mediaTitle}</div>
+                      <div className="font-display text-[1.25rem] font-bold leading-tight truncate">{group.mediaTitle}</div>
                       <div className="flex items-center gap-2 text-[0.8rem] text-[var(--color-text-muted)] mt-0.5 flex-wrap">
                         <span>{groupTotalEstimated ? '~' : ''}{formatBytes(groupTotalSize)}</span>
-                        <div className="w-[3px] h-[3px] rounded-full bg-[var(--color-text-dim)] flex-shrink-0" />
+                        <span aria-hidden className="text-ink-3">·</span>
                         <span>{group.downloads.length} episode{group.downloads.length !== 1 ? 's' : ''}</span>
                         {downloadingCount > 0 && (
                           <>
-                            <div className="w-[3px] h-[3px] rounded-full bg-[var(--color-text-dim)] flex-shrink-0" />
+                            <span aria-hidden className="text-ink-3">·</span>
                             <span className="inline-flex items-center gap-1 text-[var(--color-accent-light)] text-[0.75rem] font-semibold">
                               <Loader2 size={10} className="animate-spin" />
                               {downloadingCount} downloading
@@ -919,7 +914,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                       </div>
                     </div>
                     {hasFailed && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[0.65rem] font-semibold bg-red-400/[0.12] text-red-400 border border-red-400/20 flex-shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[0.65rem] font-semibold text-flag border border-flag flex-shrink-0">
                         {grpFailedCount} failed
                       </span>
                     )}
@@ -927,7 +922,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); handleDeleteAnime(group.mediaId, group.mediaTitle) }}
-                    className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover/grp:opacity-100 hover:bg-red-400/15 hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all flex-shrink-0"
+                    className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover/grp:opacity-100 hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all flex-shrink-0"
                     title="Delete all episodes"
                   >
                     <Trash2 size={14} />
@@ -977,10 +972,10 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
             const hasFailed = grpFailedCount > 0
 
             return (
-              <div key={group.mediaId} className={`group/grp border rounded-[var(--radius-lg)] overflow-hidden transition-colors ${hasFailed ? 'border-red-400/20' : 'border-[var(--color-glass-border)] hover:border-[var(--color-glass-border-hover)]'}`}>
+              <div key={group.mediaId} className={`group/grp border-t-2 overflow-hidden ${hasFailed ? 'border-flag' : 'border-rule-strong'}`}>
                 {/* Group Header */}
                 <div
-                  className="w-full flex items-center gap-3.5 px-3 sm:px-[18px] py-3.5 bg-white/[0.04] hover:bg-white/[0.06] transition-colors cursor-pointer select-none"
+                  className="w-full flex items-center gap-3.5 px-1 sm:px-2 py-3 hover:bg-hover transition-colors cursor-pointer select-none"
                 >
                   <button
                     type="button"
@@ -988,7 +983,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                     aria-expanded={!isCollapsed}
                     className="min-w-0 flex-1 flex items-center gap-3.5 text-left bg-transparent border-0 p-0 text-inherit"
                   >
-                    <div className="w-12 h-16 rounded-md bg-white/5 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                    <div className="w-12 h-16 bg-raised flex-shrink-0 flex items-center justify-center overflow-hidden">
                       {coverUrls[group.mediaId] ? (
                         <img src={coverUrls[group.mediaId]} alt="" className="w-full h-full object-cover" />
                       ) : (
@@ -998,14 +993,14 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                     <div className="flex-1 text-left min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-[0.95rem] font-semibold truncate">{group.mediaTitle}</span>
-                        <span className="inline-flex px-2 py-0.5 rounded text-[0.6rem] font-bold uppercase tracking-wider bg-cyan-400/10 text-cyan-400 border border-cyan-400/20 font-mono flex-shrink-0">MANGA</span>
+                        <span className="inline-flex px-1.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-wider text-ink-2 border border-rule-strong font-mono flex-shrink-0">MANGA</span>
                       </div>
                       <div className="flex items-center gap-2 text-[0.8rem] text-[var(--color-text-muted)] mt-0.5">
                         <span>{group.downloads.length} chapter{group.downloads.length !== 1 ? 's' : ''}</span>
                       </div>
                     </div>
                     {hasFailed && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[0.65rem] font-semibold bg-red-400/[0.12] text-red-400 border border-red-400/20 flex-shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[0.65rem] font-semibold text-flag border border-flag flex-shrink-0">
                         {grpFailedCount} failed
                       </span>
                     )}
@@ -1013,7 +1008,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); handleDeleteManga(group.mediaId, group.mediaTitle) }}
-                    className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover/grp:opacity-100 hover:bg-red-400/15 hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all flex-shrink-0"
+                    className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover/grp:opacity-100 hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all flex-shrink-0"
                     title="Delete all chapters"
                   >
                     <Trash2 size={14} />
@@ -1137,7 +1132,7 @@ export function DownloadManager({ isOpen, onClose }: DownloadManagerProps) {
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-300">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/90 backdrop-blur-md"
+        className="fixed inset-0 bg-black/90"
         onClick={onClose}
       />
 
@@ -1149,7 +1144,7 @@ export function DownloadManager({ isOpen, onClose }: DownloadManagerProps) {
         {/* Close button (modal only) */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 sm:top-6 sm:right-6 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors"
+          className="absolute top-3 right-3 sm:top-6 sm:right-6 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-[var(--radius-sm)] hover:bg-hover flex items-center justify-center transition-colors"
         >
           <X size={20} className="sm:w-6 sm:h-6" />
         </button>
@@ -1210,7 +1205,7 @@ function DownloadItem({
     <div
       {...swipe.handlers}
       style={mobile ? { touchAction: 'pan-y', transform: `translateX(${swipe.dx}px)`, transition: swipe.dx ? 'none' : 'transform 0.2s' } : undefined}
-      className={`group flex items-center gap-3.5 py-3 px-4 sm:px-[18px] pl-4 sm:pl-[92px] bg-white/[0.02] border-t border-white/[0.04] transition-colors hover:bg-white/[0.04] relative ${isFailed ? 'bg-red-400/[0.04]' : ''}`}
+      className={`group flex items-center gap-3.5 py-3 px-4 sm:px-[18px] pl-1 sm:pl-[74px] border-t border-rule transition-colors hover:bg-hover relative ${isFailed ? 'bg-flag/[0.06]' : ''}`}
     >
       {/* Episode label */}
       <span className="font-mono text-[0.8rem] font-semibold text-[var(--color-text-secondary)] min-w-[64px] flex-shrink-0">
@@ -1225,7 +1220,7 @@ function DownloadItem({
             <span className={`inline-flex px-[7px] py-[2px] rounded-[var(--radius-sm)] font-mono text-[0.6rem] font-semibold border ${
               quality === '720p'
                 ? 'bg-yellow-400/10 text-yellow-400 border-yellow-400/20'
-                : 'bg-[rgba(229,9,20,0.1)] text-[var(--color-accent-light)] border-[rgba(229,9,20,0.2)]'
+                : 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-rule-strong)]'
             }`}>
               {quality}
             </span>
@@ -1240,7 +1235,7 @@ function DownloadItem({
 
           {/* Status badge */}
           {download.status === 'completed' && (
-            <span className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-green-400">
+            <span className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-ink-2">
               <CheckCircle size={12} /> Completed
             </span>
           )}
@@ -1256,7 +1251,7 @@ function DownloadItem({
             </span>
           )}
           {download.status === 'failed' && (
-            <span className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-red-400">
+            <span className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-flag">
               <X size={10} /> Failed
             </span>
           )}
@@ -1268,16 +1263,16 @@ function DownloadItem({
         {/* Progress bar for downloading/paused */}
         {(download.status === 'downloading' || download.status === 'paused') && (
           <div className="mt-1.5">
-            <div className="w-full h-1 bg-[var(--color-glass-border)] rounded-full overflow-hidden relative">
+            <div className="w-full h-1 bg-rule-strong overflow-hidden relative">
               <div
-                className="h-full rounded-full transition-[width] duration-300 relative overflow-hidden"
+                className="h-full transition-[width] duration-300 relative overflow-hidden"
                 style={{
                   width: `${download.percentage}%`,
                   background: download.status === 'paused'
                     ? 'var(--color-gold, #f5c518)'
-                    : 'var(--color-accent-gradient-h, linear-gradient(90deg, var(--color-accent-primary), var(--color-accent-light)))',
+                    : 'var(--color-cobalt)',
                   boxShadow: download.status === 'downloading'
-                    ? '0 0 10px var(--color-accent-glow, rgba(229,9,20,0.4))'
+                    ? 'none'
                     : download.status === 'paused' ? '0 0 8px rgba(245,197,24,0.3)' : 'none',
                 }}
               >
@@ -1303,15 +1298,15 @@ function DownloadItem({
 
         {/* Completed progress bar (full green) */}
         {download.status === 'completed' && (
-          <div className="mt-1.5 w-full h-1 bg-[var(--color-glass-border)] rounded-full overflow-hidden">
-            <div className="h-full w-full rounded-full bg-green-400" style={{ boxShadow: '0 0 8px rgba(70,211,105,0.3)' }} />
+          <div className="mt-1.5 w-full h-1 bg-rule-strong overflow-hidden">
+            <div className="h-full w-full bg-ink" />
           </div>
         )}
 
         {/* Failed progress bar */}
         {download.status === 'failed' && download.percentage > 0 && (
-          <div className="mt-1.5 w-full h-1 bg-[var(--color-glass-border)] rounded-full overflow-hidden">
-            <div className="h-full rounded-full bg-red-400" style={{ width: `${download.percentage}%`, boxShadow: '0 0 8px rgba(248,113,113,0.3)' }} />
+          <div className="mt-1.5 w-full h-1 bg-rule-strong overflow-hidden">
+            <div className="h-full bg-flag" style={{ width: `${download.percentage}%` }} />
           </div>
         )}
       </div>
@@ -1320,42 +1315,42 @@ function DownloadItem({
       <div className="flex items-center gap-1.5 flex-shrink-0">
         {download.status === 'downloading' && (
           <>
-            <button onClick={() => onPause(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] text-[var(--color-text-secondary)] hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Pause">
+            <button onClick={() => onPause(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Pause">
               <Pause size={13} />
             </button>
-            <button onClick={() => onCancel(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] text-[var(--color-text-secondary)] hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Cancel">
+            <button onClick={() => onCancel(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Cancel">
               <X size={13} />
             </button>
           </>
         )}
         {download.status === 'paused' && (
           <>
-            <button onClick={() => onResume(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] text-green-400 hover:bg-green-500/10 flex items-center justify-center transition-all" title="Resume">
+            <button onClick={() => onResume(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-ink-2 hover:bg-cobalt/10 flex items-center justify-center transition-all" title="Resume">
               <Play size={13} />
             </button>
-            <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] text-[var(--color-text-secondary)] hover:bg-red-400/15 hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all" title="Delete">
+            <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all" title="Delete">
               <Trash2 size={13} />
             </button>
           </>
         )}
         {download.status === 'failed' && (
           <>
-            <button onClick={() => onRetry(download.id)} className="inline-flex items-center gap-1 px-2.5 py-[3px] max-sm:min-h-[44px] max-sm:px-4 rounded-[var(--radius-sm)] text-[0.7rem] font-semibold bg-red-400/[0.12] text-red-400 border border-red-400/25 hover:bg-red-400/[0.22] hover:border-red-400/40 transition-all cursor-pointer" title="Retry">
+            <button onClick={() => onRetry(download.id)} className="inline-flex items-center gap-1 px-2.5 py-[3px] max-sm:min-h-[44px] max-sm:px-4 rounded-[var(--radius-sm)] text-[0.7rem] font-semibold bg-flag/10 text-flag border border-flag/40 hover:bg-flag/[0.22] hover:border-flag/40 transition-all cursor-pointer" title="Retry">
               Retry
             </button>
-            <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] text-[var(--color-text-secondary)] hover:bg-red-400/15 hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all" title="Delete">
+            <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all" title="Delete">
               <Trash2 size={13} />
             </button>
           </>
         )}
         {download.status === 'queued' && (
-          <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] text-[var(--color-text-secondary)] hover:bg-red-400/15 hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all" title="Delete">
+          <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all" title="Delete">
             <Trash2 size={13} />
           </button>
         )}
         {download.status === 'completed' && (
           <>
-            <button onClick={() => onPlay(download.media_id, download.episode_id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover:opacity-100 hover:bg-green-500/15 hover:text-green-400 hover:border-green-400/30 flex items-center justify-center transition-all" title="Play">
+            <button onClick={() => onPlay(download.media_id, download.episode_id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover:opacity-100 hover:bg-cobalt/15 hover:text-ink-2 hover:border-[var(--color-rule-strong)] flex items-center justify-center transition-all" title="Play">
               <Play size={13} />
             </button>
             {mobile ? (
@@ -1363,14 +1358,14 @@ function DownloadItem({
                 <EllipsisVertical size={18} />
               </button>
             ) : (
-              <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] opacity-0 group-hover:opacity-100 hover:bg-red-400/15 hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all" title="Delete">
+              <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] opacity-0 group-hover:opacity-100 hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all" title="Delete">
                 <Trash2 size={13} />
               </button>
             )}
           </>
         )}
         {download.status === 'cancelled' && (
-          <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] hover:bg-red-400/15 hover:text-red-400 flex items-center justify-center transition-all" title="Remove">
+          <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] hover:bg-flag/15 hover:text-flag flex items-center justify-center transition-all" title="Remove">
             <X size={13} />
           </button>
         )}
@@ -1417,7 +1412,7 @@ function ChapterDownloadItem({
   const isFailed = download.status === 'failed'
 
   return (
-    <div className={`group flex items-center gap-3.5 py-3 px-4 sm:px-[18px] pl-4 sm:pl-[92px] bg-white/[0.02] border-t border-white/[0.04] transition-colors hover:bg-white/[0.04] relative ${isFailed ? 'bg-red-400/[0.04]' : ''}`}>
+    <div className={`group flex items-center gap-3.5 py-3 px-4 sm:px-[18px] pl-1 sm:pl-[74px] border-t border-rule transition-colors hover:bg-hover relative ${isFailed ? 'bg-flag/[0.06]' : ''}`}>
       {/* Chapter label */}
       <span className="font-mono text-[0.8rem] font-semibold text-[var(--color-text-secondary)] min-w-[64px] flex-shrink-0">
         Ch. {download.chapter_number}
@@ -1431,7 +1426,7 @@ function ChapterDownloadItem({
           )}
 
           {download.status === 'completed' && (
-            <span className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-green-400">
+            <span className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-ink-2">
               <CheckCircle size={12} /> Completed
             </span>
           )}
@@ -1442,7 +1437,7 @@ function ChapterDownloadItem({
             </span>
           )}
           {download.status === 'failed' && (
-            <span className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-red-400">
+            <span className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-flag">
               <X size={10} /> Failed
             </span>
           )}
@@ -1454,13 +1449,13 @@ function ChapterDownloadItem({
         {/* Progress bar */}
         {download.status === 'downloading' && (
           <div className="mt-1.5">
-            <div className="w-full h-1 bg-[var(--color-glass-border)] rounded-full overflow-hidden relative">
+            <div className="w-full h-1 bg-rule-strong overflow-hidden relative">
               <div
-                className="h-full rounded-full transition-[width] duration-300 relative overflow-hidden"
+                className="h-full transition-[width] duration-300 relative overflow-hidden"
                 style={{
                   width: `${download.percentage}%`,
-                  background: 'var(--color-accent-gradient-h, linear-gradient(90deg, var(--color-accent-primary), var(--color-accent-light)))',
-                  boxShadow: '0 0 10px var(--color-accent-glow, rgba(229,9,20,0.4))',
+                  background: 'var(--color-cobalt)',
+                  boxShadow: 'none',
                 }}
               >
                 <div
@@ -1479,8 +1474,8 @@ function ChapterDownloadItem({
         )}
 
         {download.status === 'completed' && (
-          <div className="mt-1.5 w-full h-1 bg-[var(--color-glass-border)] rounded-full overflow-hidden">
-            <div className="h-full w-full rounded-full bg-green-400" style={{ boxShadow: '0 0 8px rgba(70,211,105,0.3)' }} />
+          <div className="mt-1.5 w-full h-1 bg-rule-strong overflow-hidden">
+            <div className="h-full w-full bg-ink" />
           </div>
         )}
       </div>
@@ -1488,12 +1483,12 @@ function ChapterDownloadItem({
       {/* Action buttons */}
       <div className="flex items-center gap-1.5 flex-shrink-0">
         {(download.status === 'downloading' || download.status === 'queued') && (
-          <button onClick={() => onCancel(download.media_id, download.chapter_id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] text-[var(--color-text-secondary)] hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Cancel">
+          <button onClick={() => onCancel(download.media_id, download.chapter_id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-white hover:bg-white/10 flex items-center justify-center transition-all" title="Cancel">
             <X size={13} />
           </button>
         )}
         {(download.status === 'completed' || download.status === 'failed') && (
-          <button onClick={() => onDelete(download.media_id, download.chapter_id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover:opacity-100 hover:bg-red-400/15 hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all" title="Delete">
+          <button onClick={() => onDelete(download.media_id, download.chapter_id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover:opacity-100 hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all" title="Delete">
             <Trash2 size={13} />
           </button>
         )}

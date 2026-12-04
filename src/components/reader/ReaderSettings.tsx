@@ -62,7 +62,7 @@ export function ReaderSettings({ isOpen, onClose }: ReaderSettingsProps) {
       ref={popoverRef}
       className={cn(
         'fixed top-[60px] right-5 z-[250]',
-        'bg-[rgba(14,14,14,0.97)] backdrop-blur-[20px]',
+        'bg-[rgba(14,14,14,0.97)]-[20px]',
         'border border-white/10 rounded-xl',
         'px-4 py-3',
         'min-w-[200px]',
@@ -88,7 +88,7 @@ export function ReaderSettings({ isOpen, onClose }: ReaderSettingsProps) {
                 'border text-[0.7rem] font-sans',
                 'cursor-pointer transition-all duration-150',
                 settings.fitMode === opt.value
-                  ? 'bg-[rgba(229,9,20,0.2)] text-[#ff6b6b] border-[rgba(229,9,20,0.3)]'
+                  ? 'bg-[var(--color-current)] text-ink border-[var(--color-rule-strong)]'
                   : 'border-white/10 bg-white/[0.05] text-white/50 hover:bg-white/10 hover:text-white'
               )}
             >

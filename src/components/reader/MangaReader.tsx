@@ -677,9 +677,9 @@ export function MangaReader({
             )
             return (
               <>
-                {zone(rtl ? 'bg-[rgba(70,211,105,0.35)]' : 'bg-[rgba(229,9,20,0.45)]', ChevronLeft, rtl ? 'Next' : 'Previous', 'left 30%')}
+                {zone(rtl ? 'bg-black/45' : 'bg-black/45', ChevronLeft, rtl ? 'Next' : 'Previous', 'left 30%')}
                 {zone('border-x border-dashed border-[var(--color-glass-border-hover)] bg-black/35', Hand, 'Show / hide controls', 'centre 40%')}
-                {zone(rtl ? 'bg-[rgba(229,9,20,0.45)]' : 'bg-[rgba(70,211,105,0.35)]', ChevronRight, rtl ? 'Previous' : 'Next', 'right 30%')}
+                {zone(rtl ? 'bg-black/45' : 'bg-black/45', ChevronRight, rtl ? 'Previous' : 'Next', 'right 30%')}
               </>
             )
           })()}
@@ -850,7 +850,7 @@ export function MangaReader({
       {totalPages > 0 && (
         <div className="fixed top-0 left-0 right-0 h-[2px] z-[999]">
           <div
-            className="h-full bg-[#e50914] shadow-[0_0_8px_rgba(229,9,20,0.6)] transition-[width] duration-[60ms] linear"
+            className="h-full bg-cobalt transition-[width] duration-[60ms] linear"
             style={{ width: `${(currentPage / totalPages) * 100}%` }}
           />
         </div>
