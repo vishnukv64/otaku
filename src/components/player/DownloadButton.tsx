@@ -176,7 +176,7 @@ export function DownloadButton({
         {downloading ? (
           <Loader2 size={20} className="animate-spin" />
         ) : completed || downloaded ? (
-          <Check size={20} className="text-green-400" />
+          <Check size={20} className="text-ink-2" />
         ) : (
           <Download size={20} />
         )}
@@ -299,7 +299,7 @@ export function DownloadButton({
             <div className="fixed inset-0 z-40" onClick={() => setShowOptions(false)} />
 
             {/* Options Panel */}
-            <div className="absolute bottom-full right-0 mb-2 bg-black/95 backdrop-blur-sm rounded-lg shadow-xl p-4 min-w-[250px] z-50">
+            <div className="absolute bottom-full right-0 mb-2 bg-black/95 rounded-lg shadow-xl p-4 min-w-[250px] z-50">
               <div className="flex items-center justify-between mb-3">
                 <h4 className="text-sm font-semibold">Download Episode {episodeNumber}</h4>
                 <button

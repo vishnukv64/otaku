@@ -70,7 +70,7 @@ export function ChapterList({
       <div
         className={cn(
           'fixed right-0 top-0 bottom-0 w-[300px] z-[300]',
-          'bg-[rgba(14,14,14,0.97)] backdrop-blur-[20px]',
+          'bg-[rgba(14,14,14,0.97)]-[20px]',
           'border-l border-white/[0.08]',
           'flex flex-col',
           'transition-transform duration-[350ms] [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
@@ -103,7 +103,7 @@ export function ChapterList({
                 'text-white text-[0.8125rem] font-sans',
                 'outline-none transition-all duration-[120ms]',
                 'placeholder:text-[var(--color-text-muted)]',
-                'focus:border-[rgba(229,9,20,0.4)] focus:bg-white/[0.08]'
+                'focus:border-[var(--color-rule-strong)] focus:bg-white/[0.08]'
               )}
             />
           </div>
@@ -128,7 +128,7 @@ export function ChapterList({
                   'transition-[background] duration-[120ms]',
                   'border-b border-white/[0.04]',
                   'hover:bg-white/[0.04]',
-                  isCurrent && 'bg-[rgba(229,9,20,0.1)] border-l-[3px] border-l-[#e50914]',
+                  isCurrent && 'bg-[var(--color-current)] border-l-[3px] border-l-cobalt',
                   !isCurrent && 'border-l-[3px] border-l-transparent'
                 )}
               >
@@ -157,7 +157,7 @@ export function ChapterList({
                 {/* Status */}
                 <div className="flex-shrink-0 flex items-center gap-1">
                   {isCurrent ? (
-                    <span className="text-[0.6rem] font-semibold text-[var(--color-accent-light)] px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[rgba(229,9,20,0.15)] border border-[rgba(229,9,20,0.25)]">
+                    <span className="text-[0.6rem] font-semibold text-[var(--color-accent-light)] px-1.5 py-0.5 rounded-[var(--radius-sm)] bg-[var(--color-current)] border border-[var(--color-rule-strong)]">
                       Reading
                     </span>
                   ) : isRead ? (
