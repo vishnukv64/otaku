@@ -80,8 +80,14 @@ export function countdownFromBroadcast(b: { day: string; time: string }, now = D
 
 const cache = new Map<string, Promise<MediaDetails | null>>()
 
-/** Provider details (cached per session); null until loaded or when unavailable. */
-export function useProviderExtras(extId?: string | null, providerMediaId?: string | null): MediaDetails | null {
+/**
+ * Provider details (cached per session): undefined while loading, null when there is
+ * no provider id yet or the provider has nothing.
+ */
+export function useProviderExtras(
+  extId?: string | null,
+  providerMediaId?: string | null
+): MediaDetails | null | undefined {
   const key = extId && providerMediaId ? `${extId}::${providerMediaId}` : ''
   const [loaded, setLoaded] = useState<{ key: string; data: MediaDetails | null } | null>(null)
   useEffect(() => {
@@ -97,7 +103,8 @@ export function useProviderExtras(extId?: string | null, providerMediaId?: strin
       live = false
     }
   }, [key, extId, providerMediaId])
-  return loaded?.key === key ? loaded.data : null
+  if (!key) return null
+  return loaded?.key === key ? loaded.data : undefined
 }
 
 const GENERIC_TITLE = /^(ep(isode)?\.?\s*)?\d+(\.\d+)?$/i

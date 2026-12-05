@@ -11,6 +11,7 @@ import {
   useProviderExtras,
   withProviderEpisodes,
 } from '@/utils/providerExtras'
+import { EpisodeThumb, SkeletonBar } from '@/components/media/EpisodeThumb'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
@@ -569,6 +570,8 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
       return !!e && !hasWatched(history.get(e.id))
     })()
   const offlineEpisodes = isOnline ? episodes : episodes.filter((e) => downloaded.has(e.number))
+  // Stills and real titles come from the provider: skeleton rows until it answers.
+  const episodeMetaPending = isOnline && (providerResolving || kaa === undefined)
   const pageEpisodes = (isOnline ? episodes.slice((range?.start ?? 1) - 1, range?.end ?? 0) : offlineEpisodes)
   const isUnavailable = (e: Episode) => !!e.aired && new Date(e.aired).getTime() > Date.now()
 
@@ -1249,6 +1252,18 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
             ) : (
               <ul className="space-y-2">
                 {pageEpisodes.map((e) => {
+                  if (episodeMetaPending)
+                    return (
+                      <li key={e.id} aria-hidden="true" className="flex items-center gap-3 border border-rule p-[7px]">
+                        <span className="block h-[54px] w-24 shrink-0 rounded-lg shimmer-bg" />
+                        <span className="min-w-0 flex-1 space-y-2">
+                          <SkeletonBar className="h-2.5 w-10" />
+                          <SkeletonBar className="h-3 w-3/4" />
+                          <SkeletonBar className="h-2.5 w-1/3" />
+                        </span>
+                        <span className="h-11 w-11 shrink-0" />
+                      </li>
+                    )
                   const h = history.get(e.id)
                   const watched = !!h?.completed
                   const partial = !watched && (h?.progress_seconds ?? 0) > 0
@@ -1288,14 +1303,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
                       >
                         <span className="relative block h-[54px] w-24 shrink-0 overflow-hidden rounded-lg bg-black/40">
                           {/* KAA episodes carry no stills; fall back to the show art. */}
-                          {(e.thumbnail || cover()) && (
-                            <img
-                              src={e.thumbnail || cover()}
-                              alt=""
-                              loading="lazy"
-                              className={`h-full w-full object-cover ${e.thumbnail ? '' : 'opacity-70'}`}
-                            />
-                          )}
+                          <EpisodeThumb src={e.thumbnail} fallback={cover()} dimFallback />
                           {(partial || watched) && (
                             <span className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
                               <span
