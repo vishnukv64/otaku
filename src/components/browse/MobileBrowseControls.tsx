@@ -33,12 +33,9 @@ interface Props {
   resultCount?: number
 }
 
+// Square ruled chips, ink fill when on — same as the desktop BrowseSidebar chips.
 const pill = (on: boolean) =>
-  `min-h-[40px] rounded-full border px-4 text-sm ${
-    on
-      ? 'border-[var(--color-accent-mid)] bg-[var(--color-current)] text-ink'
-      : 'border-[var(--color-rule)] text-[var(--color-text-secondary)]'
-  }`
+  `min-h-[40px] border px-4 text-sm font-semibold ${on ? 'border-ink bg-ink text-paper' : 'border-rule text-ink-2'}`
 
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -89,16 +86,16 @@ export function MobileBrowseControls({
       <div className="mt-1 flex items-center gap-2">
         <button
           onClick={() => setSheet('filters')}
-          className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-raised)] px-4 text-sm text-ink"
+          className="flex min-h-[44px] items-center gap-2 border border-rule-strong px-4 text-sm font-semibold text-ink"
         >
           <SlidersHorizontal size={16} /> Filters
           {count > 0 && (
-            <span className="rounded-full bg-[var(--color-accent-primary)] px-1.5 text-xs font-semibold text-on-accent">{count}</span>
+            <span className="bg-cobalt px-1.5 text-xs font-semibold text-on-accent">{count}</span>
           )}
         </button>
         <button
           onClick={() => setSheet('sort')}
-          className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-raised)] px-4 text-sm text-ink"
+          className="flex min-h-[44px] items-center gap-2 border border-rule-strong px-4 text-sm font-semibold text-ink"
         >
           <ArrowUpDown size={16} /> {sortLabel}
         </button>
@@ -208,13 +205,13 @@ export function MobileBrowseControls({
         <div className="flex gap-3 border-t border-[var(--color-rule)] px-4 py-3">
           <button
             onClick={onReset}
-            className="min-h-[44px] flex-1 rounded-full border border-[var(--color-rule)] text-sm text-[var(--color-text-secondary)]"
+            className="min-h-[44px] flex-1 border border-rule-strong text-sm font-semibold text-[var(--color-text-secondary)]"
           >
             Reset
           </button>
           <button
             onClick={() => setSheet(null)}
-            className="min-h-[44px] flex-1 rounded-full bg-[var(--color-accent-primary)] text-sm font-semibold text-on-accent"
+            className="min-h-[44px] flex-1 bg-cobalt text-sm font-semibold text-on-accent"
           >
             {resultCount ? `Show ${resultCount} results` : 'Done'}
           </button>

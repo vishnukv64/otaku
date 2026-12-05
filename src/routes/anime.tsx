@@ -681,7 +681,7 @@ function AnimeScreen() {
   })()
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex bg-paper text-ink lg:px-14 max-w-4k mx-auto">
+    <div className={`mx-auto flex min-h-[calc(100vh-4rem)] max-w-4k bg-paper text-ink ${mobile ? '' : 'px-6 lg:px-14'}`}>
       {/* Sidebar */}
       {!mobile && <BrowseSidebar
         collapsed={sidebarCollapsed}
@@ -699,7 +699,7 @@ function AnimeScreen() {
 
       {/* Main Content */}
       <main className={`flex-1 min-w-0 pb-3 ${mobile ? 'px-4' : 'pl-8 pt-6'}`}>
-        {mobile && <div className="-mx-4 pt-2"><AnimeSegment active="discover" /></div>}
+        {mobile && <div className="-mx-4"><AnimeSegment active="discover" /></div>}
         {mobile && !isOnline && (
           <div className="mb-3 flex items-center gap-2 border border-rule bg-sheet px-3 py-2 text-xs text-[var(--color-text-secondary)]">
             <WifiOff size={14} /> You’re offline. Browsing needs a connection — showing what was loaded.
