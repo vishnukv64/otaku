@@ -2395,7 +2395,8 @@ function MediaDetailModalDesktop({
                               }
                             >
                               {/* Thumbnail or placeholder */}
-                              <div className="relative aspect-video">
+                              {/* Overlay chips sit on the image: real white text in both themes */}
+                              <div className="relative aspect-video text-white">
                                 {episode.thumbnail || details.cover_url ? (
                                   <EpisodeThumb
                                     src={episode.thumbnail}
@@ -2464,7 +2465,7 @@ function MediaDetailModalDesktop({
                                     className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
                                     onClick={() => handleWatch(episode.id)}
                                   >
-                                    <div className="w-12 h-12 rounded-full bg-[var(--color-accent-primary)] flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                                    <div className="w-12 h-12 rounded-full bg-[var(--color-accent-primary)] text-on-accent flex items-center justify-center transform group-hover:scale-110 transition-transform">
                                       <svg
                                         className="w-6 h-6 ml-0.5"
                                         fill="currentColor"
@@ -2490,7 +2491,7 @@ function MediaDetailModalDesktop({
                                             e.stopPropagation()
                                             handleDownloadEpisode(episode.id, episode.number)
                                           }}
-                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 hover:bg-[var(--color-accent-primary)] backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
+                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 hover:bg-[var(--color-accent-primary)] hover:text-on-accent backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
                                           title="Download episode"
                                         >
                                           <Download size={14} />
