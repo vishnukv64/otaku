@@ -502,7 +502,13 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
     return (
       <PushedScreen onClose={onClose} shareTitle={manga.title}>
         <div className="animate-pulse" aria-busy="true" aria-label="Loading">
-          <div className="h-[300px] bg-[var(--color-bg-secondary)]" />
+          <div className="flex gap-4 border-b border-rule px-4 pb-4 pt-[calc(var(--sat)+56px)]">
+            <div className="h-[156px] w-[112px] shrink-0 bg-[var(--color-bg-secondary)]" />
+            <div className="flex-1 space-y-2">
+              <div className="h-7 w-4/5 bg-[var(--color-bg-secondary)]" />
+              <div className="h-7 w-1/2 bg-[var(--color-bg-secondary)]" />
+            </div>
+          </div>
           <div className="space-y-3 p-4">
             <div className="h-11  bg-[var(--color-bg-secondary)]" />
             <div className="h-8 w-2/3 rounded bg-[var(--color-bg-secondary)]" />
