@@ -41,7 +41,9 @@ function ReturnDetailHost() {
   useEffect(
     () =>
       router.subscribe('onResolved', ({ fromLocation, toLocation }) => {
-        if (toLocation.pathname === '/watch' || toLocation.pathname === '/read') return
+        // Playing from this root-level modal doesn't unmount it the way a route's own modal
+        // would, so close it here or it stays layered over the player.
+        if (toLocation.pathname === '/watch' || toLocation.pathname === '/read') return setOpen(null)
         const played = playedAnimeId(fromLocation)
         // The detail fetches everything else by id; the title fills in once it loads.
         const anime = consumePendingReturn('anime') ?? (played ? { id: played, title: '' } : null)
