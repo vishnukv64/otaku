@@ -57,16 +57,22 @@ export function SeriesCard({ summary, onEntryRemoved }: SeriesCardProps) {
     ? `${summary.items_completed}${summary.total_items ? `/${summary.total_items}` : ''} episodes watched`
     : `${summary.items_completed}${summary.total_items ? `/${summary.total_items}` : ''} chapters read`
 
-  const progressPercent = summary.total_items && summary.total_items > 0
-    ? (summary.items_completed / summary.total_items) * 100
-    : 0
+  const progressPercent =
+    summary.total_items && summary.total_items > 0
+      ? (summary.items_completed / summary.total_items) * 100
+      : 0
 
   const handleToggle = async () => {
     if (!expanded && entries.length === 0) {
       setLoadingEntries(true)
       try {
         // Fetch entries for this specific media (search by exact title)
-        const results = await getAllHistory(1, 200, isAnime ? 'anime' : 'manga', summary.media.title)
+        const results = await getAllHistory(
+          1,
+          200,
+          isAnime ? 'anime' : 'manga',
+          summary.media.title
+        )
         // Filter to only entries matching this media id
         setEntries(results.filter((e) => e.media.id === summary.media.id))
       } catch (err) {
@@ -94,21 +100,40 @@ export function SeriesCard({ summary, onEntryRemoved }: SeriesCardProps) {
   }
 
   const handleEntryRemoved = (entry: HistoryEntryType) => {
-    setEntries((prev) => prev.filter((e) => {
-      if (entry.type === 'watch') return !(e.type === 'watch' && e.episode_id === entry.episode_id && e.media.id === entry.media.id)
-      return !(e.type === 'read' && e.chapter_id === entry.chapter_id && e.media.id === entry.media.id)
-    }))
+    setEntries((prev) =>
+      prev.filter((e) => {
+        if (entry.type === 'watch')
+          return !(
+            e.type === 'watch' &&
+            e.episode_id === entry.episode_id &&
+            e.media.id === entry.media.id
+          )
+        return !(
+          e.type === 'read' &&
+          e.chapter_id === entry.chapter_id &&
+          e.media.id === entry.media.id
+        )
+      })
+    )
     onEntryRemoved(entry)
   }
 
   return (
     <div className="border border-rule bg-sheet overflow-hidden">
       {/* Card header */}
-      <div className="flex items-center gap-3 p-3 cursor-pointer hover:bg-hover transition-colors" onClick={handleToggle}>
+      <div
+        className="flex items-center gap-3 p-3 cursor-pointer hover:bg-hover transition-colors"
+        onClick={handleToggle}
+      >
         {/* Cover */}
         <div className="flex-shrink-0 w-14 h-20 overflow-hidden bg-[var(--color-panel)]">
           {coverSrc ? (
-            <img src={coverSrc} alt={displayTitle(summary.media)} className="w-full h-full object-cover" loading="lazy" />
+            <img
+              src={coverSrc}
+              alt={displayTitle(summary.media)}
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-[var(--color-text-dim)]">
               <Play size={18} />
@@ -128,7 +153,10 @@ export function SeriesCard({ summary, onEntryRemoved }: SeriesCardProps) {
             <div className="mt-2 h-[3px] w-full max-w-[200px] bg-rule overflow-hidden">
               <div
                 className="h-full"
-                style={{ width: `${Math.min(progressPercent, 100)}%`, background: 'var(--accent-gradient-h)' }}
+                style={{
+                  width: `${Math.min(progressPercent, 100)}%`,
+                  background: 'var(--accent-gradient-h)',
+                }}
               />
             </div>
           )}
@@ -149,7 +177,10 @@ export function SeriesCard({ summary, onEntryRemoved }: SeriesCardProps) {
 
         {/* Resume button */}
         <button
-          onClick={(e) => { e.stopPropagation(); handleResume() }}
+          onClick={(e) => {
+            e.stopPropagation()
+            handleResume()
+          }}
           className="flex-shrink-0 grid h-11 w-11 place-items-center text-ink-2 hover:bg-hover hover:text-ink"
           title="Resume"
         >
@@ -175,12 +206,11 @@ export function SeriesCard({ summary, onEntryRemoved }: SeriesCardProps) {
           ) : (
             <div className="space-y-0.5 max-h-80 overflow-y-auto">
               {entries.map((entry) => {
-                const key = entry.type === 'watch'
-                  ? `w-${entry.media.id}-${entry.episode_id}`
-                  : `r-${entry.media.id}-${entry.chapter_id}`
-                return (
-                  <HistoryEntry key={key} entry={entry} onRemoved={handleEntryRemoved} />
-                )
+                const key =
+                  entry.type === 'watch'
+                    ? `w-${entry.media.id}-${entry.episode_id}`
+                    : `r-${entry.media.id}-${entry.chapter_id}`
+                return <HistoryEntry key={key} entry={entry} onRemoved={handleEntryRemoved} />
               })}
             </div>
           )}

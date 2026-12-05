@@ -47,8 +47,10 @@ function relativeTimestamp(iso: string): string {
   if (diffDays === 1) {
     return `Yesterday at ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
   }
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric' }) +
+  return (
+    date.toLocaleDateString([], { month: 'short', day: 'numeric' }) +
     ` at ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+  )
 }
 
 export function HistoryEntry({ entry, onRemoved }: HistoryEntryProps) {
@@ -135,7 +137,12 @@ export function HistoryEntry({ entry, onRemoved }: HistoryEntryProps) {
         className="flex-shrink-0 w-12 h-16 overflow-hidden bg-[var(--color-panel)] relative"
       >
         {coverSrc ? (
-          <img src={coverSrc} alt={displayTitle(entry.media)} className="w-full h-full object-cover" loading="lazy" />
+          <img
+            src={coverSrc}
+            alt={displayTitle(entry.media)}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-[var(--color-text-dim)]">
             <Play size={16} />
@@ -149,7 +156,11 @@ export function HistoryEntry({ entry, onRemoved }: HistoryEntryProps) {
           {displayTitle(entry.media)}
         </h4>
         <p className="text-xs text-ink-3 mt-0.5">{progressLabel}</p>
-        {mobile && <p className="text-[0.7rem] text-[var(--color-text-dim)]">{relativeTimestamp(entry.timestamp)}</p>}
+        {mobile && (
+          <p className="text-[0.7rem] text-[var(--color-text-dim)]">
+            {relativeTimestamp(entry.timestamp)}
+          </p>
+        )}
 
         {/* Progress bar or checkmark */}
         {isCompleted ? (
@@ -161,7 +172,10 @@ export function HistoryEntry({ entry, onRemoved }: HistoryEntryProps) {
           <div className="mt-1.5 h-[3px] w-full max-w-[180px] bg-rule overflow-hidden">
             <div
               className="h-full"
-              style={{ width: `${Math.min(progressPercent, 100)}%`, background: 'var(--accent-gradient-h)' }}
+              style={{
+                width: `${Math.min(progressPercent, 100)}%`,
+                background: 'var(--accent-gradient-h)',
+              }}
             />
           </div>
         )}
@@ -182,28 +196,49 @@ export function HistoryEntry({ entry, onRemoved }: HistoryEntryProps) {
           >
             <MoreHorizontal size={20} />
           </button>
-          <BottomSheet isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={displayTitle(entry.media)}>
-            <SheetOption icon={<Play size={18} />} onClick={() => { setMenuOpen(false); handleResume() }}>Resume</SheetOption>
-            <SheetOption destructive icon={<Trash2 size={18} />} onClick={() => { setMenuOpen(false); void handleRemove() }}>Remove from history</SheetOption>
+          <BottomSheet
+            isOpen={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            title={displayTitle(entry.media)}
+          >
+            <SheetOption
+              icon={<Play size={18} />}
+              onClick={() => {
+                setMenuOpen(false)
+                handleResume()
+              }}
+            >
+              Resume
+            </SheetOption>
+            <SheetOption
+              destructive
+              icon={<Trash2 size={18} />}
+              onClick={() => {
+                setMenuOpen(false)
+                void handleRemove()
+              }}
+            >
+              Remove from history
+            </SheetOption>
           </BottomSheet>
         </>
       ) : (
-      <div className="flex items-center gap-1 flex-shrink-0 opacity-0 group-hover/entry:opacity-100 transition-opacity">
-        <button
-          onClick={handleResume}
-          className="grid h-9 w-9 place-items-center text-ink-2 hover:bg-hover hover:text-ink"
-          title="Resume"
-        >
-          <Play size={14} />
-        </button>
-        <button
-          onClick={handleRemove}
-          className="grid h-9 w-9 place-items-center text-ink-2 hover:bg-hover hover:text-flag"
-          title="Remove"
-        >
-          <X size={14} />
-        </button>
-      </div>
+        <div className="flex items-center gap-1 flex-shrink-0 opacity-0 group-hover/entry:opacity-100 transition-opacity">
+          <button
+            onClick={handleResume}
+            className="grid h-9 w-9 place-items-center text-ink-2 hover:bg-hover hover:text-ink"
+            title="Resume"
+          >
+            <Play size={14} />
+          </button>
+          <button
+            onClick={handleRemove}
+            className="grid h-9 w-9 place-items-center text-ink-2 hover:bg-hover hover:text-flag"
+            title="Remove"
+          >
+            <X size={14} />
+          </button>
+        </div>
       )}
     </div>
   )

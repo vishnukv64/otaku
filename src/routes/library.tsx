@@ -10,11 +10,31 @@
 import { displayTitle } from '@/utils/mediaHelpers'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState, useCallback, type ReactNode } from 'react'
-import { AlertCircle, Download, Tv, BookOpen, Check, Heart, ListChecks, RotateCw } from 'lucide-react'
+import {
+  AlertCircle,
+  Download,
+  Tv,
+  BookOpen,
+  Check,
+  Heart,
+  ListChecks,
+  RotateCw,
+} from 'lucide-react'
 import { PageHead, Seg } from '@/components/you/PageHead'
 import { toolBtn } from '@/components/you/toolBtn'
 import { formatBytes } from '@/components/mobile/you/ui'
-import { getLibraryWithMedia, getDownloadsWithMedia, getDownloadedMangaWithMedia, getLibraryTagsWithCounts, getLibraryByTag, type LibraryEntryWithMedia, type LibraryStatus, type DownloadWithMedia, type DownloadedMangaWithMedia, type LibraryTagWithCount } from '@/utils/tauri-commands'
+import {
+  getLibraryWithMedia,
+  getDownloadsWithMedia,
+  getDownloadedMangaWithMedia,
+  getLibraryTagsWithCounts,
+  getLibraryByTag,
+  type LibraryEntryWithMedia,
+  type LibraryStatus,
+  type DownloadWithMedia,
+  type DownloadedMangaWithMedia,
+  type LibraryTagWithCount,
+} from '@/utils/tauri-commands'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
 import { MediaCard } from '@/components/media/MediaCard'
 import { MediaDetailModal } from '@/components/media/MediaDetailModal'
@@ -24,7 +44,11 @@ import type { SearchResult } from '@/types/extension'
 import { useSettingsStore } from '@/store/settingsStore'
 import { isMobile } from '@/utils/platform'
 import { MobileLibrary } from '@/components/mobile/you/MobileLibrary'
-import { loadBundledMangaExtensions, resolveMangaExtensionId, type MangaExtensionIds } from '@/utils/manga-extensions'
+import {
+  loadBundledMangaExtensions,
+  resolveMangaExtensionId,
+  type MangaExtensionIds,
+} from '@/utils/manga-extensions'
 
 export const Route = createFileRoute('/library')({
   component: LibraryScreen,
@@ -33,7 +57,11 @@ export const Route = createFileRoute('/library')({
 type MediaFilter = 'all' | 'anime' | 'manga'
 
 /** The library rule every list and count shares: this media type, minus NSFW titles. */
-function visibleEntries(entries: LibraryEntryWithMedia[], mediaFilter: MediaFilter, nsfwFilter: boolean) {
+function visibleEntries(
+  entries: LibraryEntryWithMedia[],
+  mediaFilter: MediaFilter,
+  nsfwFilter: boolean
+) {
   return filterNsfwContent(
     mediaFilter === 'all' ? entries : entries.filter((e) => e.media.media_type === mediaFilter),
     (e) => e.media.genres,
@@ -155,7 +183,7 @@ function LibraryScreen() {
               downloads,
               () => undefined,
               nsfwFilter,
-              manga => manga.title || ''
+              (manga) => manga.title || ''
             )
             setDownloadedManga(filtered)
           } else {
@@ -187,7 +215,15 @@ function LibraryScreen() {
     Promise.all([
       getLibraryWithMedia(),
       mediaFilter === 'manga'
-        ? getDownloadedMangaWithMedia().then((d) => filterNsfwContent(d, () => undefined, nsfwFilter, (m) => m.title || '').length)
+        ? getDownloadedMangaWithMedia().then(
+            (d) =>
+              filterNsfwContent(
+                d,
+                () => undefined,
+                nsfwFilter,
+                (m) => m.title || ''
+              ).length
+          )
         : getDownloadsWithMedia().then((d) => d.length),
     ])
       .then(([all, downloaded]) => {
@@ -213,7 +249,9 @@ function LibraryScreen() {
     setSelectedMedia(media)
     setSelectedMediaType(entry.media.media_type === 'manga' ? 'manga' : 'anime')
     if (entry.media.media_type === 'manga') {
-      setSelectedMangaExtensionId(resolveMangaExtensionId(entry.media.extension_id, mangaExtensionIds))
+      setSelectedMangaExtensionId(
+        resolveMangaExtensionId(entry.media.extension_id, mangaExtensionIds)
+      )
     } else {
       setSelectedMangaExtensionId(null)
     }
@@ -256,7 +294,7 @@ function LibraryScreen() {
 
   // Selection handlers
   const toggleItemSelection = (mediaId: string) => {
-    setSelectedItems(prev => {
+    setSelectedItems((prev) => {
       const next = new Set(prev)
       if (next.has(mediaId)) {
         next.delete(mediaId)
@@ -268,7 +306,7 @@ function LibraryScreen() {
   }
 
   const selectAllItems = () => {
-    setSelectedItems(new Set(library.map(entry => entry.media.id)))
+    setSelectedItems(new Set(library.map((entry) => entry.media.id)))
   }
 
   const clearSelection = () => {
@@ -318,10 +356,19 @@ function LibraryScreen() {
           onOpenDownloadedManga={handleDownloadedMangaClick}
         />
         {selectedMedia && selectedMediaType === 'anime' && (
-          <MediaDetailModal media={selectedMedia} isOpen={isModalOpen} onClose={handleCloseModal} onMediaChange={setSelectedMedia} />
+          <MediaDetailModal
+            media={selectedMedia}
+            isOpen={isModalOpen}
+            onClose={handleCloseModal}
+            onMediaChange={setSelectedMedia}
+          />
         )}
         {selectedMedia && selectedMediaType === 'manga' && selectedMangaExtensionId && (
-          <MangaDetailModal manga={selectedMedia} extensionId={selectedMangaExtensionId} onClose={handleCloseModal} />
+          <MangaDetailModal
+            manga={selectedMedia}
+            extensionId={selectedMangaExtensionId}
+            onClose={handleCloseModal}
+          />
         )}
       </>
     )
@@ -339,7 +386,11 @@ function LibraryScreen() {
         : (tabCounts[id] ?? 0)
   const noun = mediaFilter === 'manga' ? 'manga' : 'anime'
   const statusLabel = (s: string) =>
-    s === 'plan_to_watch' || s === 'plan_to_read' ? 'Plan' : s === 'on_hold' ? 'On Hold' : s.charAt(0).toUpperCase() + s.slice(1)
+    s === 'plan_to_watch' || s === 'plan_to_read'
+      ? 'Plan'
+      : s === 'on_hold'
+        ? 'On Hold'
+        : s.charAt(0).toUpperCase() + s.slice(1)
   const sizeBadge = (bytes: number) => (
     <span className="absolute top-0 right-0 z-[2] bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">
       {formatBytes(bytes)}
@@ -387,7 +438,11 @@ function LibraryScreen() {
       </PageHead>
 
       {/* Status Tabs */}
-      <div role="tablist" aria-label="Status" className="scrollbar-hide mb-[18px] flex gap-1 overflow-x-auto border-b border-rule">
+      <div
+        role="tablist"
+        aria-label="Status"
+        className="scrollbar-hide mb-[18px] flex gap-1 overflow-x-auto border-b border-rule"
+      >
         {currentTabs.map((tab) => {
           const n = tabCount(tab.id)
           return (
@@ -398,7 +453,9 @@ function LibraryScreen() {
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex min-h-[46px] items-center gap-1.5 px-3.5 text-[15px] font-semibold whitespace-nowrap ${
-                activeTab === tab.id ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]' : 'text-ink-2 hover:text-ink'
+                activeTab === tab.id
+                  ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               {tab.label}
@@ -410,7 +467,11 @@ function LibraryScreen() {
 
       {selectionMode && (
         <div className="mb-4 flex items-center gap-3 text-[13px] text-ink-3">
-          <button type="button" onClick={selectAllItems} className="min-h-[36px] border border-rule px-3 font-semibold text-ink hover:bg-hover">
+          <button
+            type="button"
+            onClick={selectAllItems}
+            className="min-h-[36px] border border-rule px-3 font-semibold text-ink hover:bg-hover"
+          >
             Select All ({library.length})
           </button>
           {selectedItems.size > 0 && <span>{selectedItems.size} selected</span>}
@@ -429,7 +490,10 @@ function LibraryScreen() {
           ))}
         </div>
       ) : error ? (
-        <div role="alert" className="flex items-center gap-3 border-y border-rule py-3 text-sm text-ink">
+        <div
+          role="alert"
+          className="flex items-center gap-3 border-y border-rule py-3 text-sm text-ink"
+        >
           <AlertCircle className="h-5 w-5 shrink-0 text-flag" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <b className="block">Couldn't load your library</b>
@@ -461,7 +525,11 @@ function LibraryScreen() {
                 ? downloadedManga.map((manga) => (
                     <div key={manga.media_id} className="relative">
                       <MediaCard
-                        media={{ id: manga.media_id, title: manga.title, cover_url: manga.cover_url }}
+                        media={{
+                          id: manga.media_id,
+                          title: manga.title,
+                          cover_url: manga.cover_url,
+                        }}
                         onClick={() => handleDownloadedMangaClick(manga)}
                       />
                       <span className="absolute top-0 left-0 z-[2] inline-flex items-center gap-1 bg-cobalt px-[7px] py-[5px] text-[11px] leading-none font-semibold text-on-accent">
@@ -474,7 +542,11 @@ function LibraryScreen() {
                 : downloadedAnime.map((anime) => (
                     <div key={anime.media_id} className="relative">
                       <MediaCard
-                        media={{ id: anime.media_id, title: anime.title, cover_url: anime.cover_url }}
+                        media={{
+                          id: anime.media_id,
+                          title: anime.title,
+                          cover_url: anime.cover_url,
+                        }}
                         onClick={() => handleDownloadedClick(anime)}
                       />
                       <span className="absolute top-0 left-0 z-[2] inline-flex items-center gap-1 bg-cobalt px-[7px] py-[5px] text-[11px] leading-none font-semibold text-on-accent">
@@ -489,7 +561,13 @@ function LibraryScreen() {
         )
       ) : library.length === 0 ? (
         <LibraryEmpty
-          icon={mediaFilter === 'manga' ? <BookOpen className="h-[34px] w-[34px]" /> : <Tv className="h-[34px] w-[34px]" />}
+          icon={
+            mediaFilter === 'manga' ? (
+              <BookOpen className="h-[34px] w-[34px]" />
+            ) : (
+              <Tv className="h-[34px] w-[34px]" />
+            )
+          }
           title={`No ${noun} in this list`}
           text={
             mediaFilter === 'manga'
@@ -531,25 +609,35 @@ function LibraryScreen() {
                   className={`relative ${selectionMode ? 'cursor-pointer' : ''} ${isSelected ? 'outline-2 outline-offset-2 outline-cobalt' : ''}`}
                   onClick={selectionMode ? () => toggleItemSelection(entry.media.id) : undefined}
                 >
-                  <MediaCard media={media} onClick={selectionMode ? undefined : () => handleMediaClick(entry)} />
+                  <MediaCard
+                    media={media}
+                    onClick={selectionMode ? undefined : () => handleMediaClick(entry)}
+                  />
                   {/* Status tag: only where the tab mixes statuses */}
-                  {!selectionMode && entry.library_entry.status && (activeTab === 'all' || selectedTagId !== null) && (
-                    <span className="absolute top-0 left-0 z-[2] bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">
-                      {statusLabel(entry.library_entry.status)}
-                    </span>
-                  )}
+                  {!selectionMode &&
+                    entry.library_entry.status &&
+                    (activeTab === 'all' || selectedTagId !== null) && (
+                      <span className="absolute top-0 left-0 z-[2] bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">
+                        {statusLabel(entry.library_entry.status)}
+                      </span>
+                    )}
                   {selectionMode && (
                     <span
                       aria-hidden="true"
                       className={`absolute top-2 right-2 z-10 grid h-7 w-7 place-items-center border-2 text-[#fff] ${
-                        isSelected ? 'border-cobalt bg-cobalt' : 'border-[#fff] bg-[rgba(21,21,26,0.45)]'
+                        isSelected
+                          ? 'border-cobalt bg-cobalt'
+                          : 'border-[#fff] bg-[rgba(21,21,26,0.45)]'
                       }`}
                     >
                       {isSelected && <Check className="h-4 w-4" />}
                     </span>
                   )}
                   {entry.library_entry.favorite && !selectionMode && (
-                    <span className="absolute top-0 right-0 z-[2] grid h-6 w-6 place-items-center bg-paper text-ink" aria-label="Favorite">
+                    <span
+                      className="absolute top-0 right-0 z-[2] grid h-6 w-6 place-items-center bg-paper text-ink"
+                      aria-label="Favorite"
+                    >
                       <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                     </span>
                   )}
@@ -605,7 +693,9 @@ function LibraryEmpty({ icon, title, text }: { icon: ReactNode; title: string; t
       <div className="mx-auto w-fit text-ink-3" aria-hidden="true">
         {icon}
       </div>
-      <h2 className="mt-2.5 mb-1.5 font-display text-[22px] leading-tight font-bold text-ink">{title}</h2>
+      <h2 className="mt-2.5 mb-1.5 font-display text-[22px] leading-tight font-bold text-ink">
+        {title}
+      </h2>
       <p className="mx-auto max-w-[38ch] text-sm text-ink-2">{text}</p>
     </div>
   )

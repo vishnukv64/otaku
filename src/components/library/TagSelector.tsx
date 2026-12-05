@@ -127,12 +127,9 @@ export function TagSelector({
   const loadTags = async () => {
     setLoading(true)
     try {
-      const [all, assigned] = await Promise.all([
-        getLibraryTags(),
-        getMediaTags(mediaId),
-      ])
+      const [all, assigned] = await Promise.all([getLibraryTags(), getMediaTags(mediaId)])
       setAllTags(all)
-      setAssignedTagIds(new Set(assigned.map(t => t.id)))
+      setAssignedTagIds(new Set(assigned.map((t) => t.id)))
     } catch (error) {
       console.error('Failed to load tags:', error)
       notifyError('Error', 'Failed to load tags')
@@ -146,14 +143,14 @@ export function TagSelector({
     try {
       if (isAssigned) {
         await unassignLibraryTag(mediaId, tagId)
-        setAssignedTagIds(prev => {
+        setAssignedTagIds((prev) => {
           const next = new Set(prev)
           next.delete(tagId)
           return next
         })
       } else {
         await assignLibraryTag(mediaId, tagId)
-        setAssignedTagIds(prev => new Set([...prev, tagId]))
+        setAssignedTagIds((prev) => new Set([...prev, tagId]))
       }
       onTagsChange?.()
     } catch (error) {
@@ -172,8 +169,8 @@ export function TagSelector({
       const newTag = await createLibraryTag(newTagName.trim(), DEFAULT_TAG_COLOR)
       // Assign the new tag to this media
       await assignLibraryTag(mediaId, newTag.id)
-      setAllTags(prev => [...prev, newTag])
-      setAssignedTagIds(prev => new Set([...prev, newTag.id]))
+      setAllTags((prev) => [...prev, newTag])
+      setAssignedTagIds((prev) => new Set([...prev, newTag.id]))
       setNewTagName('')
       setShowCreate(false)
       onTagsChange?.()
@@ -204,10 +201,7 @@ export function TagSelector({
           <Tags className="w-4 h-4" />
           Tags
         </span>
-        <button
-          onClick={onClose}
-          className="p-1 rounded hover:bg-hover transition-colors"
-        >
+        <button onClick={onClose} className="p-1 rounded hover:bg-hover transition-colors">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -222,9 +216,7 @@ export function TagSelector({
         ) : allTags.length === 0 && !showCreate ? (
           <div className="py-6 px-4 text-center">
             <Tags className="w-8 h-8 mx-auto mb-2 text-ink-2" />
-            <p className="text-sm text-ink-2 mb-3">
-              No tags created yet
-            </p>
+            <p className="text-sm text-ink-2 mb-3">No tags created yet</p>
             <button
               onClick={() => setShowCreate(true)}
               className="px-4 py-2 text-sm bg-ink text-paper  hover:bg-cobalt/90 transition-colors"
@@ -234,7 +226,7 @@ export function TagSelector({
           </div>
         ) : (
           <div className="py-1">
-            {allTags.map(tag => {
+            {allTags.map((tag) => {
               const isAssigned = assignedTagIds.has(tag.id)
               const isToggling = togglingTag === tag.id
 
@@ -247,9 +239,7 @@ export function TagSelector({
                 >
                   <div
                     className={`w-5 h-5 border-2 flex items-center justify-center transition-colors ${
-                      isAssigned
-                        ? 'border-cobalt bg-cobalt'
-                        : 'border-ink-3'
+                      isAssigned ? 'border-cobalt bg-cobalt' : 'border-ink-3'
                     }`}
                   >
                     {isToggling ? (
@@ -277,11 +267,11 @@ export function TagSelector({
             <input
               type="text"
               value={newTagName}
-              onChange={e => setNewTagName(e.target.value)}
+              onChange={(e) => setNewTagName(e.target.value)}
               placeholder="Tag name"
               className="w-full px-3 py-2  bg-hover border border-transparent focus:outline-none focus:border-cobalt text-sm"
               autoFocus
-              onKeyDown={e => {
+              onKeyDown={(e) => {
                 if (e.key === 'Enter') handleCreateTag()
                 if (e.key === 'Escape') {
                   setShowCreate(false)
@@ -304,11 +294,7 @@ export function TagSelector({
                 disabled={!newTagName.trim() || creating}
                 className="flex-1 py-1.5  text-sm bg-ink text-paper hover:bg-cobalt/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                {creating ? (
-                  <Loader2 className="w-4 h-4 animate-spin mx-auto" />
-                ) : (
-                  'Create'
-                )}
+                {creating ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : 'Create'}
               </button>
             </div>
           </div>
@@ -346,7 +332,7 @@ export function TagChips({ tags, onRemove, className = '' }: TagChipsProps) {
 
   return (
     <div className={`flex flex-wrap gap-2 ${className}`}>
-      {tags.map(tag => (
+      {tags.map((tag) => (
         <span
           key={tag.id}
           className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#fff]"
@@ -355,7 +341,7 @@ export function TagChips({ tags, onRemove, className = '' }: TagChipsProps) {
           {tag.name}
           {onRemove && (
             <button
-              onClick={e => {
+              onClick={(e) => {
                 e.stopPropagation()
                 onRemove(tag.id)
               }}

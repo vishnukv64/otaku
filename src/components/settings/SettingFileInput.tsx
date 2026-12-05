@@ -10,7 +10,7 @@ interface SettingFileInputProps {
 export function SettingFileInput({
   value,
   onChange,
-  buttonText = 'Browse'
+  buttonText = 'Browse',
 }: SettingFileInputProps) {
   const handleBrowse = async () => {
     try {

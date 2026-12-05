@@ -7,8 +7,18 @@ import { Check, ChevronDown, Download, ChevronUp, RotateCcw, Rows3, Search } fro
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { isChapterDownloaded } from '@/utils/tauri-commands'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
-import { ReaderDouble, ReaderPagedLtr, ReaderPagedRtl, ReaderWebtoon } from '@/components/ui/OtakuIcons'
-import { defaultSettings, useReaderStore, type FitMode, type ReadingMode } from '@/store/readerStore'
+import {
+  ReaderDouble,
+  ReaderPagedLtr,
+  ReaderPagedRtl,
+  ReaderWebtoon,
+} from '@/components/ui/OtakuIcons'
+import {
+  defaultSettings,
+  useReaderStore,
+  type FitMode,
+  type ReadingMode,
+} from '@/store/readerStore'
 import type { Chapter } from '@/types/extension'
 
 const chip = (on: boolean) =>
@@ -22,10 +32,26 @@ const seg = (on: boolean) =>
   }`
 
 function Head({ children }: { children: React.ReactNode }) {
-  return <div className="px-[18px] pb-1.5 pt-4 text-xs font-semibold uppercase tracking-wide text-white/50">{children}</div>
+  return (
+    <div className="px-[18px] pb-1.5 pt-4 text-xs font-semibold uppercase tracking-wide text-white/50">
+      {children}
+    </div>
+  )
 }
 
-function Row({ label, value, hint, dim, children }: { label: string; value?: React.ReactNode; hint?: string; dim?: boolean; children: React.ReactNode }) {
+function Row({
+  label,
+  value,
+  hint,
+  dim,
+  children,
+}: {
+  label: string
+  value?: React.ReactNode
+  hint?: string
+  dim?: boolean
+  children: React.ReactNode
+}) {
   return (
     <div className={`px-[18px] py-3 ${dim ? 'opacity-40' : ''}`}>
       <div className="mb-2 flex items-center justify-between text-sm text-white">
@@ -38,7 +64,17 @@ function Row({ label, value, hint, dim, children }: { label: string; value?: Rea
   )
 }
 
-function Toggle({ label, hint, value, onChange }: { label: string; hint: string; value: boolean; onChange: (v: boolean) => void }) {
+function Toggle({
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  label: string
+  hint: string
+  value: boolean
+  onChange: (v: boolean) => void
+}) {
   return (
     <label className="flex min-h-[56px] items-center justify-between gap-3 px-[18px] py-2 text-white">
       <span>
@@ -57,7 +93,17 @@ function Toggle({ label, hint, value, onChange }: { label: string; hint: string;
   )
 }
 
-function Slider(p: { label: string; value: number; min: number; max: number; step: number; lo?: string; hi?: string; fmt: (v: number) => string; onChange: (v: number) => void }) {
+function Slider(p: {
+  label: string
+  value: number
+  min: number
+  max: number
+  step: number
+  lo?: string
+  hi?: string
+  fmt: (v: number) => string
+  onChange: (v: number) => void
+}) {
   return (
     <Row label={p.label} value={p.fmt(p.value)}>
       <div className="flex items-center gap-3 text-xs text-white/50">
@@ -97,9 +143,22 @@ const FITS: { value: FitMode; label: string }[] = [
   { value: 'original', label: 'Original' },
 ]
 
-export function MobileReaderSettings({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const { settings: s, updateSettings: u, setReadingMode, setReadingDirection, setFitMode, setZoom, resetSettings } =
-    useReaderStore()
+export function MobileReaderSettings({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean
+  onClose: () => void
+}) {
+  const {
+    settings: s,
+    updateSettings: u,
+    setReadingMode,
+    setReadingDirection,
+    setFitMode,
+    setZoom,
+    resetSettings,
+  } = useReaderStore()
   const paged = s.readingMode === 'single' || s.readingMode === 'double'
   const pct = (v: number) => `${Math.round(v * 100)}%`
   return (
@@ -108,7 +167,14 @@ export function MobileReaderSettings({ isOpen, onClose }: { isOpen: boolean; onC
       <Row label="Reading mode">
         <div role="tablist" aria-label="Reading mode" className="flex gap-2">
           {MODES.map(({ mode, label, sub, Icon }) => (
-            <button key={mode} type="button" role="tab" aria-selected={s.readingMode === mode} onClick={() => setReadingMode(mode)} className={seg(s.readingMode === mode)}>
+            <button
+              key={mode}
+              type="button"
+              role="tab"
+              aria-selected={s.readingMode === mode}
+              onClick={() => setReadingMode(mode)}
+              className={seg(s.readingMode === mode)}
+            >
               <Icon size={20} />
               {label}
               {sub && <small className="text-[10px] font-normal opacity-70">{sub}</small>}
@@ -116,10 +182,21 @@ export function MobileReaderSettings({ isOpen, onClose }: { isOpen: boolean; onC
           ))}
         </div>
       </Row>
-      <Row label="Direction" value={s.readingDirection === 'ltr' ? 'Left to right' : 'Right to left'} dim={!paged} hint="Applies to Page and Double. Flips tap zones, swipe and the slider.">
+      <Row
+        label="Direction"
+        value={s.readingDirection === 'ltr' ? 'Left to right' : 'Right to left'}
+        dim={!paged}
+        hint="Applies to Page and Double. Flips tap zones, swipe and the slider."
+      >
         <div className="flex gap-2">
           {(['ltr', 'rtl'] as const).map((d) => (
-            <button key={d} type="button" aria-selected={s.readingDirection === d} onClick={() => setReadingDirection(d)} className={seg(s.readingDirection === d)}>
+            <button
+              key={d}
+              type="button"
+              aria-selected={s.readingDirection === d}
+              onClick={() => setReadingDirection(d)}
+              className={seg(s.readingDirection === d)}
+            >
               {d === 'ltr' ? <ReaderPagedLtr size={20} /> : <ReaderPagedRtl size={20} />}
               {d === 'ltr' ? 'Left to right' : 'Right to left'}
             </button>
@@ -129,14 +206,33 @@ export function MobileReaderSettings({ isOpen, onClose }: { isOpen: boolean; onC
       <Head>Page fit</Head>
       <div className="flex flex-wrap gap-2 px-[18px] py-3">
         {FITS.map((f) => (
-          <button key={f.value} type="button" aria-pressed={s.fitMode === f.value} className={chip(s.fitMode === f.value)} onClick={() => setFitMode(f.value)}>
+          <button
+            key={f.value}
+            type="button"
+            aria-pressed={s.fitMode === f.value}
+            className={chip(s.fitMode === f.value)}
+            onClick={() => setFitMode(f.value)}
+          >
             {f.label}
           </button>
         ))}
       </div>
-      <Slider label="Zoom" value={s.zoom} min={s.minZoom} max={s.maxZoom} step={0.1} lo="50%" hi="300%" fmt={pct} onChange={setZoom} />
+      <Slider
+        label="Zoom"
+        value={s.zoom}
+        min={s.minZoom}
+        max={s.maxZoom}
+        step={0.1}
+        lo="50%"
+        hi="300%"
+        fmt={pct}
+        onChange={setZoom}
+      />
       <Head>Display</Head>
-      <Row label="Background" value={BACKGROUNDS.find((b) => b.c === s.backgroundColor)?.label ?? s.backgroundColor}>
+      <Row
+        label="Background"
+        value={BACKGROUNDS.find((b) => b.c === s.backgroundColor)?.label ?? s.backgroundColor}
+      >
         <div className="flex gap-3">
           {BACKGROUNDS.map(({ c, label }) => (
             <button
@@ -148,32 +244,97 @@ export function MobileReaderSettings({ isOpen, onClose }: { isOpen: boolean; onC
               className={`flex h-11 w-11 items-center justify-center rounded-full border-2 ${s.backgroundColor === c ? 'border-[var(--color-accent-primary)]' : 'border-white/20'}`}
               style={{ background: c }}
             >
-              {s.backgroundColor === c && <Check size={18} className={c === '#ffffff' ? 'text-black' : 'text-white'} />}
+              {s.backgroundColor === c && (
+                <Check size={18} className={c === '#ffffff' ? 'text-black' : 'text-white'} />
+              )}
             </button>
           ))}
         </div>
       </Row>
-      <Slider label="Brightness" value={Math.round(s.brightness * 100)} min={20} max={100} step={5} fmt={(v) => `${v}%`} onChange={(v) => u({ brightness: v / 100 })} />
-      <Toggle label="Show page numbers" hint="Pill while controls are hidden" value={s.showPageNumbers} onChange={(v) => u({ showPageNumbers: v })} />
-      <Toggle label="Show progress bar" hint="Thin bar along the bottom edge" value={s.showProgressBar} onChange={(v) => u({ showProgressBar: v })} />
+      <Slider
+        label="Brightness"
+        value={Math.round(s.brightness * 100)}
+        min={20}
+        max={100}
+        step={5}
+        fmt={(v) => `${v}%`}
+        onChange={(v) => u({ brightness: v / 100 })}
+      />
+      <Toggle
+        label="Show page numbers"
+        hint="Pill while controls are hidden"
+        value={s.showPageNumbers}
+        onChange={(v) => u({ showPageNumbers: v })}
+      />
+      <Toggle
+        label="Show progress bar"
+        hint="Thin bar along the bottom edge"
+        value={s.showProgressBar}
+        onChange={(v) => u({ showProgressBar: v })}
+      />
       <Head>Behaviour</Head>
-      <Toggle label="Tap to navigate" hint="Side taps turn pages" value={s.tapToNavigate} onChange={(v) => u({ tapToNavigate: v })} />
-      <Toggle label="Swipe to navigate" hint="Horizontal swipe in paged modes" value={s.swipeToNavigate} onChange={(v) => u({ swipeToNavigate: v })} />
-      <Toggle label="Auto-advance chapter" hint="Open the next chapter after the last page" value={s.autoAdvanceChapter} onChange={(v) => u({ autoAdvanceChapter: v })} />
+      <Toggle
+        label="Tap to navigate"
+        hint="Side taps turn pages"
+        value={s.tapToNavigate}
+        onChange={(v) => u({ tapToNavigate: v })}
+      />
+      <Toggle
+        label="Swipe to navigate"
+        hint="Horizontal swipe in paged modes"
+        value={s.swipeToNavigate}
+        onChange={(v) => u({ swipeToNavigate: v })}
+      />
+      <Toggle
+        label="Auto-advance chapter"
+        hint="Open the next chapter after the last page"
+        value={s.autoAdvanceChapter}
+        onChange={(v) => u({ autoAdvanceChapter: v })}
+      />
       <div className="flex min-h-[56px] items-center justify-between px-[18px] py-2 text-white">
         <span>
           <span className="block text-[15px] font-semibold">Preload pages</span>
           <span className="block text-xs text-white/50">Pages fetched ahead</span>
         </span>
         <span className="flex items-center gap-1">
-          <button type="button" aria-label="Fewer" disabled={s.preloadPages <= 1} onClick={() => u({ preloadPages: s.preloadPages - 1 })} className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/10 disabled:opacity-40"><ChevronDown size={18} /></button>
+          <button
+            type="button"
+            aria-label="Fewer"
+            disabled={s.preloadPages <= 1}
+            onClick={() => u({ preloadPages: s.preloadPages - 1 })}
+            className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/10 disabled:opacity-40"
+          >
+            <ChevronDown size={18} />
+          </button>
           <span className="w-6 text-center tabular-nums">{s.preloadPages}</span>
-          <button type="button" aria-label="More" disabled={s.preloadPages >= 10} onClick={() => u({ preloadPages: s.preloadPages + 1 })} className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/10 disabled:opacity-40"><ChevronUp size={18} /></button>
+          <button
+            type="button"
+            aria-label="More"
+            disabled={s.preloadPages >= 10}
+            onClick={() => u({ preloadPages: s.preloadPages + 1 })}
+            className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/10 disabled:opacity-40"
+          >
+            <ChevronUp size={18} />
+          </button>
         </span>
       </div>
-      <Slider label="Mark as read at" value={s.markReadThreshold} min={0} max={100} step={5} lo="0%" hi="100%" fmt={(v) => `${v}%`} onChange={(v) => u({ markReadThreshold: v })} />
+      <Slider
+        label="Mark as read at"
+        value={s.markReadThreshold}
+        min={0}
+        max={100}
+        step={5}
+        lo="0%"
+        hi="100%"
+        fmt={(v) => `${v}%`}
+        onChange={(v) => u({ markReadThreshold: v })}
+      />
       <div className="px-4 pb-4 pt-[18px]">
-        <button type="button" onClick={resetSettings} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/20 text-sm font-semibold text-white">
+        <button
+          type="button"
+          onClick={resetSettings}
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/20 text-sm font-semibold text-white"
+        >
           <RotateCcw size={16} />
           Reset to defaults
         </button>
@@ -197,15 +358,22 @@ export function MobileChapterSheet(p: {
   useEffect(() => {
     if (!p.isOpen) return
     let cancelled = false
-    void Promise.all(p.chapters.map((c) => isChapterDownloaded(p.mediaId, c.id).then((d) => (d ? c.id : null), () => null))).then(
-      (ids) => !cancelled && setDownloaded(new Set(ids.filter((i): i is string => !!i)))
-    )
+    void Promise.all(
+      p.chapters.map((c) =>
+        isChapterDownloaded(p.mediaId, c.id).then(
+          (d) => (d ? c.id : null),
+          () => null
+        )
+      )
+    ).then((ids) => !cancelled && setDownloaded(new Set(ids.filter((i): i is string => !!i))))
     return () => {
       cancelled = true
     }
   }, [p.isOpen, p.mediaId, p.chapters])
   const list = q
-    ? p.chapters.filter((c) => `${c.number} ${c.title ?? ''}`.toLowerCase().includes(q.toLowerCase()))
+    ? p.chapters.filter((c) =>
+        `${c.number} ${c.title ?? ''}`.toLowerCase().includes(q.toLowerCase())
+      )
     : p.chapters
   const curNum = p.chapters.find((c) => c.id === p.currentChapterId)?.number
   return (
@@ -221,7 +389,9 @@ export function MobileChapterSheet(p: {
           className="min-h-[44px] w-full bg-transparent text-sm text-white outline-none"
         />
       </div>
-      {list.length === 0 && <p className="px-[18px] py-6 text-sm text-white/60">No chapters match.</p>}
+      {list.length === 0 && (
+        <p className="px-[18px] py-6 text-sm text-white/60">No chapters match.</p>
+      )}
       {list.map((c) => {
         const cur = c.id === p.currentChapterId
         const read = p.readChapters.has(c.id)
@@ -242,11 +412,15 @@ export function MobileChapterSheet(p: {
                 Ch. {c.number}
                 {c.title ? ` - ${c.title}` : ''}
               </b>
-              {c.releaseDate && <small className="block text-xs text-white/50">{c.releaseDate}</small>}
+              {c.releaseDate && (
+                <small className="block text-xs text-white/50">{c.releaseDate}</small>
+              )}
             </span>
             <span className="flex shrink-0 items-center gap-2">
               {(cur || isNew) && (
-                <span className="rounded-full bg-[var(--color-accent-primary)] px-2 py-0.5 text-[11px] font-bold text-on-accent">{cur ? 'Reading' : 'NEW'}</span>
+                <span className="rounded-full bg-[var(--color-accent-primary)] px-2 py-0.5 text-[11px] font-bold text-on-accent">
+                  {cur ? 'Reading' : 'NEW'}
+                </span>
               )}
               {read && <Check size={16} className="text-[var(--color-green)]" aria-label="Read" />}
               {isDl && <Download size={16} className="text-white/60" aria-label="Downloaded" />}

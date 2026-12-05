@@ -83,7 +83,7 @@ export function HistoryPage() {
           results,
           (e) => e.media.genres,
           nsfwFilter,
-          (e) => e.media.title,
+          (e) => e.media.title
         )
         if (append) {
           setTimelineEntries((prev) => [...prev, ...filtered])
@@ -100,7 +100,7 @@ export function HistoryPage() {
         setInitialLoading(false)
       }
     },
-    [mediaTypeParam, searchParam, nsfwFilter],
+    [mediaTypeParam, searchParam, nsfwFilter]
   )
 
   // Load series data
@@ -115,7 +115,7 @@ export function HistoryPage() {
           results,
           (s) => s.media.genres,
           nsfwFilter,
-          (s) => s.media.title,
+          (s) => s.media.title
         )
         if (append) {
           setSeriesSummaries((prev) => [...prev, ...filtered])
@@ -132,7 +132,7 @@ export function HistoryPage() {
         setInitialLoading(false)
       }
     },
-    [mediaTypeParam, searchParam, nsfwFilter],
+    [mediaTypeParam, searchParam, nsfwFilter]
   )
 
   // Reset and reload when filters/search/view change
@@ -164,9 +164,18 @@ export function HistoryPage() {
     // Remove from timeline
     setTimelineEntries((prev) =>
       prev.filter((e) => {
-        if (entry.type === 'watch') return !(e.type === 'watch' && e.episode_id === entry.episode_id && e.media.id === entry.media.id)
-        return !(e.type === 'read' && e.chapter_id === entry.chapter_id && e.media.id === entry.media.id)
-      }),
+        if (entry.type === 'watch')
+          return !(
+            e.type === 'watch' &&
+            e.episode_id === entry.episode_id &&
+            e.media.id === entry.media.id
+          )
+        return !(
+          e.type === 'read' &&
+          e.chapter_id === entry.chapter_id &&
+          e.media.id === entry.media.id
+        )
+      })
     )
   }, [])
 
@@ -185,7 +194,9 @@ export function HistoryPage() {
   }
 
   return (
-    <div className={`mx-auto min-h-[calc(100vh-4rem)] max-w-4k px-4 sm:px-6 lg:px-14 ${mobile ? 'pt-2 pb-24' : 'pb-12'}`}>
+    <div
+      className={`mx-auto min-h-[calc(100vh-4rem)] max-w-4k px-4 sm:px-6 lg:px-14 ${mobile ? 'pt-2 pb-24' : 'pb-12'}`}
+    >
       <PageHead title="History" dek="Your watch and reading activity">
         <Seg
           label="View"
@@ -193,8 +204,24 @@ export function HistoryPage() {
           onChange={setViewMode}
           className="max-sm:flex-1"
           options={[
-            { id: 'timeline', label: <><LayoutList className="h-4 w-4" aria-hidden="true" />Timeline</> },
-            { id: 'series', label: <><LayoutGrid className="h-4 w-4" aria-hidden="true" />Series</> },
+            {
+              id: 'timeline',
+              label: (
+                <>
+                  <LayoutList className="h-4 w-4" aria-hidden="true" />
+                  Timeline
+                </>
+              ),
+            },
+            {
+              id: 'series',
+              label: (
+                <>
+                  <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+                  Series
+                </>
+              ),
+            },
           ]}
         />
         <Seg
@@ -210,7 +237,10 @@ export function HistoryPage() {
         />
         <label className="relative min-w-[200px] flex-1 max-sm:w-full md:max-w-[260px]">
           <span className="sr-only">Search history</span>
-          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+          <Search
+            className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-3"
+            aria-hidden="true"
+          />
           <input
             type="search"
             value={searchQuery}
@@ -227,7 +257,10 @@ export function HistoryPage() {
 
       {/* Content */}
       {loadError && !initialLoading ? (
-        <ErrorState message="Couldn't load your history." onRetry={() => (viewMode === 'timeline' ? loadTimeline(1, false) : loadSeries(1, false))} />
+        <ErrorState
+          message="Couldn't load your history."
+          onRetry={() => (viewMode === 'timeline' ? loadTimeline(1, false) : loadSeries(1, false))}
+        />
       ) : initialLoading ? (
         <div className="flex items-center justify-center gap-2 py-20 text-ink-2" role="status">
           <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
@@ -252,18 +285,45 @@ export function HistoryPage() {
       )}
 
       {mobile && (
-        <ConfirmSheet isOpen={showClearConfirm} onClose={() => setShowClearConfirm(false)} title="Clear all history?" text="This permanently deletes all your watch and reading history. This can't be undone." confirmLabel="Clear history" onConfirm={handleClearAll} />
+        <ConfirmSheet
+          isOpen={showClearConfirm}
+          onClose={() => setShowClearConfirm(false)}
+          title="Clear all history?"
+          text="This permanently deletes all your watch and reading history. This can't be undone."
+          confirmLabel="Clear history"
+          onConfirm={handleClearAll}
+        />
       )}
       {!mobile && showClearConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(21,21,26,0.5)]" role="dialog" aria-modal="true" aria-labelledby="clear-history-title">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(21,21,26,0.5)]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="clear-history-title"
+        >
           <div className="mx-4 w-full max-w-sm border-2 border-rule-strong bg-paper p-6">
-            <h3 id="clear-history-title" className="mb-2 font-display text-[24px] leading-tight font-bold text-ink">Clear all history?</h3>
-            <p className="mb-6 text-sm text-ink-2">This permanently deletes all your watch and reading history. This can't be undone.</p>
+            <h3
+              id="clear-history-title"
+              className="mb-2 font-display text-[24px] leading-tight font-bold text-ink"
+            >
+              Clear all history?
+            </h3>
+            <p className="mb-6 text-sm text-ink-2">
+              This permanently deletes all your watch and reading history. This can't be undone.
+            </p>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setShowClearConfirm(false)} className={toolBtn()}>
+              <button
+                type="button"
+                onClick={() => setShowClearConfirm(false)}
+                className={toolBtn()}
+              >
                 Cancel
               </button>
-              <button type="button" onClick={handleClearAll} className="inline-flex min-h-[44px] items-center bg-flag px-4 text-[15px] font-semibold text-white">
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="inline-flex min-h-[44px] items-center bg-flag px-4 text-[15px] font-semibold text-white"
+              >
                 Clear history
               </button>
             </div>

@@ -6,9 +6,7 @@ function App() {
   return (
     <div className="min-h-screen bg-[var(--color-bg-primary)] text-ink flex items-center justify-center">
       <div className="text-center">
-        <h1 className="text-5xl font-bold mb-4 text-[var(--color-accent-primary)]">
-          Otaku
-        </h1>
+        <h1 className="text-5xl font-bold mb-4 text-[var(--color-accent-primary)]">Otaku</h1>
         <p className="text-xl text-[var(--color-text-secondary)] mb-8">
           Cross-Platform Anime & Manga Viewer
         </p>

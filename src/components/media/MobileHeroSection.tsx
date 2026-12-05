@@ -74,15 +74,26 @@ export function MobileHeroSection({
             {media.title}
           </h1>
         </div>
-        <button onClick={onMoreInfo} aria-label={media.title} data-theme="night" className="block aspect-[3/4] overflow-hidden bg-raised">
-          {media.cover_url && <img src={media.cover_url} alt="" className="w-full h-full object-cover" />}
+        <button
+          onClick={onMoreInfo}
+          aria-label={media.title}
+          data-theme="night"
+          className="block aspect-[3/4] overflow-hidden bg-raised"
+        >
+          {media.cover_url && (
+            <img src={media.cover_url} alt="" className="w-full h-full object-cover" />
+          )}
         </button>
       </div>
 
       <p className="flex flex-wrap gap-x-3 text-[13px] text-ink-3 mb-1">
-        {media.rating ? <span className="font-bold text-ink">★ {media.rating.toFixed(1)}</span> : null}
+        {media.rating ? (
+          <span className="font-bold text-ink">★ {media.rating.toFixed(1)}</span>
+        ) : null}
         {media.year && <span>{media.year}</span>}
-        {media.status && media.status.toLowerCase() !== 'unknown' && <span className="capitalize">{media.status.toLowerCase()}</span>}
+        {media.status && media.status.toLowerCase() !== 'unknown' && (
+          <span className="capitalize">{media.status.toLowerCase()}</span>
+        )}
       </p>
 
       {media.description && (
@@ -125,7 +136,9 @@ export function MobileHeroSection({
               aria-label={`Go to slide ${index + 1}`}
               aria-current={index === currentIndex ? 'true' : undefined}
             >
-              <i className={`block w-2 h-2 rounded-full border border-ink ${index === currentIndex ? 'bg-ink' : ''}`} />
+              <i
+                className={`block w-2 h-2 rounded-full border border-ink ${index === currentIndex ? 'bg-ink' : ''}`}
+              />
             </button>
           ))}
         </div>

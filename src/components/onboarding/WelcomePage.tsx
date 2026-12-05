@@ -2,7 +2,10 @@ import { ChevronRight } from 'lucide-react'
 import { KanaMark } from '@/components/ui/Logo'
 
 const features = [
-  { title: 'Anime Streaming', description: 'Stream anime with quality selection and multiple servers' },
+  {
+    title: 'Anime Streaming',
+    description: 'Stream anime with quality selection and multiple servers',
+  },
   { title: 'Manga Reader', description: 'Read manga in single, double, or vertical scroll mode' },
   { title: 'Library & Tracking', description: 'Track progress and organize your watchlist' },
   { title: 'Offline Downloads', description: 'Download episodes and chapters for offline viewing' },
@@ -22,7 +25,9 @@ export function WelcomePage({ onGetStarted }: WelcomePageProps) {
       <div className="w-full max-w-[980px] px-6 py-12 pt-[calc(48px+var(--sat,0px))] sm:px-8 sm:py-16">
         <div className="animate-onboarding-fade-up flex items-center justify-center gap-4">
           <KanaMark className="h-12 w-12 sm:h-14 sm:w-14" />
-          <h1 className="font-display text-[44px] sm:text-[52px] font-bold leading-none tracking-[-0.02em]">Otaku</h1>
+          <h1 className="font-display text-[44px] sm:text-[52px] font-bold leading-none tracking-[-0.02em]">
+            Otaku
+          </h1>
         </div>
         <div className="mt-6 border-t-4 border-double border-rule-strong" />
         <p

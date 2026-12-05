@@ -11,13 +11,21 @@ import { useNavigate } from '@tanstack/react-router'
 import { X, Info } from 'lucide-react'
 import { RowHeader, RowSection } from './RowHeader'
 import { ResumeRow, ResumeSkeleton } from './ResumeRow'
-import { getContinueReadingWithDetails, removeFromContinueReadingManga, type ContinueReadingEntry } from '@/utils/tauri-commands'
+import {
+  getContinueReadingWithDetails,
+  removeFromContinueReadingManga,
+  type ContinueReadingEntry,
+} from '@/utils/tauri-commands'
 import { useSettingsStore } from '@/store/settingsStore'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
 import { MangaDetailModal } from './MangaDetailModal'
 import type { SearchResult } from '@/types/extension'
 import { notifySuccess, notifyError } from '@/utils/notify'
-import { loadBundledMangaExtensions, resolveMangaExtensionId, type MangaExtensionIds } from '@/utils/manga-extensions'
+import {
+  loadBundledMangaExtensions,
+  resolveMangaExtensionId,
+  type MangaExtensionIds,
+} from '@/utils/manga-extensions'
 
 interface SelectedManga {
   manga: SearchResult
@@ -47,9 +55,9 @@ export function ContinueReadingSection() {
         // Filter out NSFW content using genres and title keywords
         const filtered = filterNsfwContent(
           results,
-          entry => entry.media.genres,
+          (entry) => entry.media.genres,
           nsfwFilter,
-          entry => `${entry.media.title || ''} ${entry.media.description || ''}`
+          (entry) => `${entry.media.title || ''} ${entry.media.description || ''}`
         )
         setContinueReading(filtered)
       } catch (error) {
@@ -91,7 +99,7 @@ export function ContinueReadingSection() {
     e.stopPropagation() // Prevent card click
     try {
       await removeFromContinueReadingManga(mediaId)
-      setContinueReading(prev => prev.filter(entry => entry.media.id !== mediaId))
+      setContinueReading((prev) => prev.filter((entry) => entry.media.id !== mediaId))
       notifySuccess('Removed', `Removed "${title}" from Continue Reading`, {
         metadata: coverUrl
           ? {
@@ -139,7 +147,9 @@ export function ContinueReadingSection() {
             year: entry.media.year,
             status: entry.media.status,
           }
-          const progressPercent = entry.total_pages ? (entry.current_page / entry.total_pages) * 100 : 0
+          const progressPercent = entry.total_pages
+            ? (entry.current_page / entry.total_pages) * 100
+            : 0
           const detail = entry.completed
             ? `Next: Chapter ${entry.chapter_number + 1}`
             : `Chapter ${entry.chapter_number}${entry.total_pages ? ` · page ${entry.current_page} of ${entry.total_pages}` : ''}`
@@ -158,9 +168,15 @@ export function ContinueReadingSection() {
                   <button
                     onClick={(e) => {
                       e.stopPropagation()
-                      const effectiveExtensionId = resolveMangaExtensionId(entry.media.extension_id, extensionIds)
+                      const effectiveExtensionId = resolveMangaExtensionId(
+                        entry.media.extension_id,
+                        extensionIds
+                      )
                       if (!effectiveExtensionId) {
-                        notifyError('Source unavailable', 'The manga source is still loading. Try again in a moment.')
+                        notifyError(
+                          'Source unavailable',
+                          'The manga source is still loading. Try again in a moment.'
+                        )
                         return
                       }
                       setSelectedManga({ manga: media, extensionId: effectiveExtensionId })
@@ -172,7 +188,9 @@ export function ContinueReadingSection() {
                     <Info size={18} />
                   </button>
                   <button
-                    onClick={(e) => handleRemove(e, entry.media.id, entry.media.title, entry.media.cover_url)}
+                    onClick={(e) =>
+                      handleRemove(e, entry.media.id, entry.media.title, entry.media.cover_url)
+                    }
                     aria-label={`Remove ${displayTitle(media)} from Continue Reading`}
                     title="Remove from Continue Reading"
                     className={iconBtn}

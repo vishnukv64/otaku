@@ -54,7 +54,11 @@ export function formatBroadcast(day: string, time: string, now = Date.now()): st
   if (t === null) return ''
   const d = new Date(t)
   const wd = d.toLocaleDateString('en-US', { weekday: 'long' })
-  const clock = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })
+  const clock = d.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  })
   return `Airs ${wd}s ${clock}`
 }
 
@@ -62,7 +66,12 @@ export function formatBroadcast(day: string, time: string, now = Date.now()): st
 export function formatIsoDate(iso?: string): string {
   const d = iso ? new Date(iso) : null
   return d && !isNaN(d.getTime())
-    ? d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+    ? d.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+      })
     : ''
 }
 
@@ -75,7 +84,9 @@ export function formatDateRange(start?: string, end?: string): string {
 /** Props for NextEpisodeCountdown synthesised from a broadcast slot. */
 export function countdownFromBroadcast(b: { day: string; time: string }, now = Date.now()) {
   const next = nextBroadcastMs(b.day, b.time, now)
-  return next === null ? null : { lastUpdateEnd: new Date(next - WEEK_MS).toISOString(), broadcastInterval: WEEK_MS }
+  return next === null
+    ? null
+    : { lastUpdateEnd: new Date(next - WEEK_MS).toISOString(), broadcastInterval: WEEK_MS }
 }
 
 const cache = new Map<string, Promise<MediaDetails | null>>()

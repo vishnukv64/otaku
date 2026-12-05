@@ -71,8 +71,14 @@ export function DangerButton({ onClick, label, confirmMessage, disabled }: Dange
       </button>
 
       {showConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(21,21,26,0.5)]" onClick={() => setShowConfirm(false)}>
-          <div className="bg-paper border border-flag/30  p-4 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(21,21,26,0.5)]"
+          onClick={() => setShowConfirm(false)}
+        >
+          <div
+            className="bg-paper border border-flag/30  p-4 max-w-sm w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-start gap-2 text-sm text-flag mb-4">
               <AlertTriangle size={18} className="mt-0.5 flex-shrink-0" />
               <span>{confirmMessage}</span>

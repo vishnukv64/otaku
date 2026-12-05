@@ -10,10 +10,45 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { X, Download, Trash2, CheckCircle, Loader2, Folder, BookOpen, Tv, Pause, Play, ChevronDown, EllipsisVertical, RefreshCw } from 'lucide-react'
+import {
+  X,
+  Download,
+  Trash2,
+  CheckCircle,
+  Loader2,
+  Folder,
+  BookOpen,
+  Tv,
+  Pause,
+  Play,
+  ChevronDown,
+  EllipsisVertical,
+  RefreshCw,
+} from 'lucide-react'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { ask } from '@tauri-apps/plugin-dialog'
-import { listDownloads, cancelDownload, pauseDownload, resumeDownload, deleteDownload, retryDownload, getFreeStorage, getTotalStorageUsed, clearCompletedDownloads, clearFailedDownloads, openDownloadsFolder, listAllChapterDownloads, cancelChapterDownload, deleteChapterDownload, clearCompletedChapterDownloads, clearFailedChapterDownloads, getCachedMediaDetails, type DownloadProgress, type ChapterDownloadWithTitle, type ChapterDownloadProgressEvent } from '@/utils/tauri-commands'
+import {
+  listDownloads,
+  cancelDownload,
+  pauseDownload,
+  resumeDownload,
+  deleteDownload,
+  retryDownload,
+  getFreeStorage,
+  getTotalStorageUsed,
+  clearCompletedDownloads,
+  clearFailedDownloads,
+  openDownloadsFolder,
+  listAllChapterDownloads,
+  cancelChapterDownload,
+  deleteChapterDownload,
+  clearCompletedChapterDownloads,
+  clearFailedChapterDownloads,
+  getCachedMediaDetails,
+  type DownloadProgress,
+  type ChapterDownloadWithTitle,
+  type ChapterDownloadProgressEvent,
+} from '@/utils/tauri-commands'
 import { notifySuccess, notifyError } from '@/utils/notify'
 import { useSettingsStore } from '@/store/settingsStore'
 import { isMobile } from '@/utils/platform'
@@ -104,8 +139,10 @@ function withStableActiveDisplayTotals(
   downloads: DownloadProgress[],
   previousDownloads: DisplayDownloadProgress[] = []
 ): DisplayDownloadProgress[] {
-  const previousById = new Map(previousDownloads.map(download => [download.id, download]))
-  return downloads.map(download => withStableActiveDisplayTotal(download, previousById.get(download.id)))
+  const previousById = new Map(previousDownloads.map((download) => [download.id, download]))
+  return downloads.map((download) =>
+    withStableActiveDisplayTotal(download, previousById.get(download.id))
+  )
 }
 
 /**
@@ -126,9 +163,15 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   const navigate = useNavigate()
   const mobile = isMobile()
   const [mediaType, setMediaType] = useState<'anime' | 'manga'>('anime')
-  const [confirmReq, setConfirmReq] = useState<{ message: string; resolve: (ok: boolean) => void } | null>(null)
+  const [confirmReq, setConfirmReq] = useState<{
+    message: string
+    resolve: (ok: boolean) => void
+  } | null>(null)
   // Phone confirms in a bottom sheet (design: downloads.html); desktop keeps the native dialog.
-  const confirmAsk = (message: string, opts?: { kind?: 'warning' | 'info' | 'error' }): Promise<boolean> =>
+  const confirmAsk = (
+    message: string,
+    opts?: { kind?: 'warning' | 'info' | 'error' }
+  ): Promise<boolean> =>
     mobile ? new Promise((resolve) => setConfirmReq({ message, resolve })) : ask(message, opts)
 
   // Get custom download location from settings
@@ -161,12 +204,12 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
         // Fetch both anime and manga downloads in parallel
         const [downloadsList, chaptersList] = await Promise.all([
           listDownloads(),
-          listAllChapterDownloads()
+          listAllChapterDownloads(),
         ])
 
         if (isMounted) {
-          downloadsList.forEach(d => downloadsMap.set(d.id, withStableActiveDisplayTotal(d)))
-          chaptersList.forEach(d => chapterDownloadsMap.set(d.id, d))
+          downloadsList.forEach((d) => downloadsMap.set(d.id, withStableActiveDisplayTotal(d)))
+          chaptersList.forEach((d) => chapterDownloadsMap.set(d.id, d))
           setDownloads(Array.from(downloadsMap.values()))
           setChapterDownloads(chaptersList)
 
@@ -177,8 +220,8 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
 
           // Fetch cover URLs for all unique media IDs
           const allMediaIds = new Set([
-            ...downloadsList.map(d => d.media_id),
-            ...chaptersList.map(d => d.media_id),
+            ...downloadsList.map((d) => d.media_id),
+            ...chaptersList.map((d) => d.media_id),
           ])
           const covers: Record<string, string> = {}
           await Promise.all(
@@ -186,7 +229,9 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
               try {
                 const details = await getCachedMediaDetails(id)
                 if (details?.media?.cover_url) covers[id] = details.media.cover_url
-              } catch { /* ignore */ }
+              } catch {
+                /* ignore */
+              }
             })
           )
           if (isMounted && Object.keys(covers).length > 0) setCoverUrls(covers)
@@ -203,12 +248,15 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
         if (!isMounted) return
 
         const progress = event.payload
-        downloadsMap.set(progress.id, withStableActiveDisplayTotal(progress, downloadsMap.get(progress.id)))
+        downloadsMap.set(
+          progress.id,
+          withStableActiveDisplayTotal(progress, downloadsMap.get(progress.id))
+        )
         setDownloads(Array.from(downloadsMap.values()))
 
         // Update storage when a download completes
         if (progress.status === 'completed') {
-          getTotalStorageUsed().then(storage => {
+          getTotalStorageUsed().then((storage) => {
             if (isMounted) setTotalStorage(storage)
           })
         }
@@ -218,28 +266,31 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
     // SSE listener for chapter download progress
     let unlistenChapters: UnlistenFn | null = null
     const setupChapterEventListener = async () => {
-      unlistenChapters = await listen<ChapterDownloadProgressEvent>(CHAPTER_DOWNLOAD_PROGRESS_EVENT, (event) => {
-        if (!isMounted) return
+      unlistenChapters = await listen<ChapterDownloadProgressEvent>(
+        CHAPTER_DOWNLOAD_PROGRESS_EVENT,
+        (event) => {
+          if (!isMounted) return
 
-        const progress = event.payload
+          const progress = event.payload
 
-        // Get existing entry to preserve media_title, or use a fallback
-        const existing = chapterDownloadsMap.get(progress.id)
-        const updatedEntry: ChapterDownloadWithTitle = {
-          ...progress,
-          media_title: existing?.media_title || progress.media_id.replace(/_/g, ' '),
+          // Get existing entry to preserve media_title, or use a fallback
+          const existing = chapterDownloadsMap.get(progress.id)
+          const updatedEntry: ChapterDownloadWithTitle = {
+            ...progress,
+            media_title: existing?.media_title || progress.media_id.replace(/_/g, ' '),
+          }
+
+          chapterDownloadsMap.set(progress.id, updatedEntry)
+          setChapterDownloads(Array.from(chapterDownloadsMap.values()))
+
+          // Update storage when a download completes
+          if (progress.status === 'completed') {
+            getTotalStorageUsed().then((storage) => {
+              if (isMounted) setTotalStorage(storage)
+            })
+          }
         }
-
-        chapterDownloadsMap.set(progress.id, updatedEntry)
-        setChapterDownloads(Array.from(chapterDownloadsMap.values()))
-
-        // Update storage when a download completes
-        if (progress.status === 'completed') {
-          getTotalStorageUsed().then(storage => {
-            if (isMounted) setTotalStorage(storage)
-          })
-        }
-      })
+      )
     }
 
     // Initial load
@@ -272,7 +323,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const handleCancel = async (downloadId: string) => {
-    const download = downloads.find(d => d.id === downloadId)
+    const download = downloads.find((d) => d.id === downloadId)
     const displayName = download ? `Episode ${download.episode_number}` : 'Download'
     try {
       await cancelDownload(downloadId)
@@ -287,7 +338,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const handlePause = async (downloadId: string) => {
-    const download = downloads.find(d => d.id === downloadId)
+    const download = downloads.find((d) => d.id === downloadId)
     const displayName = download ? `Episode ${download.episode_number}` : 'Download'
     try {
       await pauseDownload(downloadId)
@@ -299,7 +350,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const handleResume = async (downloadId: string) => {
-    const download = downloads.find(d => d.id === downloadId)
+    const download = downloads.find((d) => d.id === downloadId)
     const displayName = download ? `Episode ${download.episode_number}` : 'Download'
     try {
       await resumeDownload(downloadId)
@@ -311,24 +362,22 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const handleDelete = async (downloadId: string, filename: string) => {
-    const download = downloads.find(d => d.id === downloadId)
+    const download = downloads.find((d) => d.id === downloadId)
     // Extract a cleaner display name from filename (e.g., "Anime_Name_EP1.mp4" -> "Anime Name EP1")
     const cleanFilename = filename.replace(/_/g, ' ').replace(/\.[^/.]+$/, '')
     const displayName = download ? `Episode ${download.episode_number}` : cleanFilename
 
-    const confirmMessage = download && download.status !== 'completed'
-      ? `Remove "${cleanFilename}" and delete any partial file?`
-      : `Delete "${cleanFilename}"? This will permanently remove the file.`
+    const confirmMessage =
+      download && download.status !== 'completed'
+        ? `Remove "${cleanFilename}" and delete any partial file?`
+        : `Delete "${cleanFilename}"? This will permanently remove the file.`
     const confirmed = await confirmAsk(confirmMessage, { kind: 'warning' })
     if (!confirmed) return
 
     try {
       await deleteDownload(downloadId)
       // Refresh downloads
-      const [downloadsList, storage] = await Promise.all([
-        listDownloads(),
-        getTotalStorageUsed()
-      ])
+      const [downloadsList, storage] = await Promise.all([listDownloads(), getTotalStorageUsed()])
       setDownloads(withStableActiveDisplayTotals(downloadsList, downloads))
       setTotalStorage(storage)
       notifySuccess('Download Deleted', `Deleted "${cleanFilename}"`, mediaMeta(download?.media_id))
@@ -339,15 +388,17 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const handleClearCompleted = async () => {
-    const completedEpisodeCount = downloads.filter(d => d.status === 'completed').length
-    const completedChapterCount = chapterDownloads.filter(d => d.status === 'completed').length
+    const completedEpisodeCount = downloads.filter((d) => d.status === 'completed').length
+    const completedChapterCount = chapterDownloads.filter((d) => d.status === 'completed').length
     const completedCount = completedEpisodeCount + completedChapterCount
     if (completedCount === 0) {
       notifyError('No Downloads', 'No completed downloads to clear')
       return
     }
 
-    const confirmed = await confirmAsk(`Clear ${completedCount} completed download(s) from the list? Files will not be deleted.`)
+    const confirmed = await confirmAsk(
+      `Clear ${completedCount} completed download(s) from the list? Files will not be deleted.`
+    )
     if (!confirmed) return
 
     try {
@@ -369,8 +420,8 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const handleClearFailed = async () => {
-    const failedEpisodeCount = downloads.filter(d => d.status === 'failed').length
-    const failedChapterCount = chapterDownloads.filter(d => d.status === 'failed').length
+    const failedEpisodeCount = downloads.filter((d) => d.status === 'failed').length
+    const failedChapterCount = chapterDownloads.filter((d) => d.status === 'failed').length
     const failedCount = failedEpisodeCount + failedChapterCount
     if (failedCount === 0) {
       notifyError('No Downloads', 'No failed downloads to clear')
@@ -405,38 +456,43 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
       notifySuccess('Folder Opened', 'Downloads folder opened')
     } catch (error) {
       console.error('Failed to open folder:', error)
-      notifyError('Open Failed', 'Failed to open folder: ' + (error instanceof Error ? error.message : String(error)))
+      notifyError(
+        'Open Failed',
+        'Failed to open folder: ' + (error instanceof Error ? error.message : String(error))
+      )
     }
   }
 
   const handleDeleteAnime = async (mediaId: string, mediaTitle: string) => {
-    const animeDownloads = downloads.filter(d => d.media_id === mediaId)
+    const animeDownloads = downloads.filter((d) => d.media_id === mediaId)
 
     if (animeDownloads.length === 0) {
       notifyError('No Downloads', 'No downloads to delete')
       return
     }
 
-    const completedInGroup = animeDownloads.filter(d => d.status === 'completed').length
+    const completedInGroup = animeDownloads.filter((d) => d.status === 'completed').length
     const inFlightInGroup = animeDownloads.length - completedInGroup
-    const summary = inFlightInGroup > 0
-      ? `Are you sure you want to delete all ${animeDownloads.length} episode${animeDownloads.length > 1 ? 's' : ''} for "${mediaTitle}"? This removes ${completedInGroup} completed file${completedInGroup === 1 ? '' : 's'} and ${inFlightInGroup} in-progress download${inFlightInGroup === 1 ? '' : 's'} (partial files will also be removed).`
-      : `Are you sure you want to delete all episodes for "${mediaTitle}"? This will permanently remove ${animeDownloads.length} file(s).`
+    const summary =
+      inFlightInGroup > 0
+        ? `Are you sure you want to delete all ${animeDownloads.length} episode${animeDownloads.length > 1 ? 's' : ''} for "${mediaTitle}"? This removes ${completedInGroup} completed file${completedInGroup === 1 ? '' : 's'} and ${inFlightInGroup} in-progress download${inFlightInGroup === 1 ? '' : 's'} (partial files will also be removed).`
+        : `Are you sure you want to delete all episodes for "${mediaTitle}"? This will permanently remove ${animeDownloads.length} file(s).`
 
     const confirmed = await confirmAsk(summary, { kind: 'warning' })
     if (!confirmed) return
 
     try {
-      await Promise.all(animeDownloads.map(d => deleteDownload(d.id)))
+      await Promise.all(animeDownloads.map((d) => deleteDownload(d.id)))
 
-      const [downloadsList, storage] = await Promise.all([
-        listDownloads(),
-        getTotalStorageUsed()
-      ])
+      const [downloadsList, storage] = await Promise.all([listDownloads(), getTotalStorageUsed()])
       setDownloads(withStableActiveDisplayTotals(downloadsList, downloads))
       setTotalStorage(storage)
 
-      notifySuccess(mediaTitle, `Deleted ${animeDownloads.length} episode${animeDownloads.length > 1 ? 's' : ''}`, mediaMeta(mediaId))
+      notifySuccess(
+        mediaTitle,
+        `Deleted ${animeDownloads.length} episode${animeDownloads.length > 1 ? 's' : ''}`,
+        mediaMeta(mediaId)
+      )
     } catch (error) {
       console.error('Failed to delete anime downloads:', error)
       notifyError(mediaTitle, 'Failed to delete some episodes', mediaMeta(mediaId))
@@ -444,7 +500,9 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const handleCancelChapter = async (mediaId: string, chapterId: string) => {
-    const chapter = chapterDownloads.find(d => d.media_id === mediaId && d.chapter_id === chapterId)
+    const chapter = chapterDownloads.find(
+      (d) => d.media_id === mediaId && d.chapter_id === chapterId
+    )
     const displayName = chapter ? `${chapter.media_title} Ch.${chapter.chapter_number}` : 'Chapter'
     try {
       await cancelChapterDownload(mediaId, chapterId)
@@ -459,10 +517,15 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const handleDeleteChapter = async (mediaId: string, chapterId: string) => {
-    const chapter = chapterDownloads.find(d => d.media_id === mediaId && d.chapter_id === chapterId)
+    const chapter = chapterDownloads.find(
+      (d) => d.media_id === mediaId && d.chapter_id === chapterId
+    )
     const displayName = chapter ? `${chapter.media_title} Ch.${chapter.chapter_number}` : 'Chapter'
 
-    const confirmed = await confirmAsk(`Delete "${displayName}"? This will permanently remove the downloaded images.`, { kind: 'warning' })
+    const confirmed = await confirmAsk(
+      `Delete "${displayName}"? This will permanently remove the downloaded images.`,
+      { kind: 'warning' }
+    )
     if (!confirmed) return
 
     try {
@@ -471,7 +534,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
       // Refresh chapter downloads
       const [chaptersList, storage] = await Promise.all([
         listAllChapterDownloads(),
-        getTotalStorageUsed()
+        getTotalStorageUsed(),
       ])
       setChapterDownloads(chaptersList)
       setTotalStorage(storage)
@@ -484,33 +547,38 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const handleDeleteManga = async (mediaId: string, mediaTitle: string) => {
-    const mangaChapters = chapterDownloads.filter(d => d.media_id === mediaId)
+    const mangaChapters = chapterDownloads.filter((d) => d.media_id === mediaId)
 
     if (mangaChapters.length === 0) {
       notifyError('No Downloads', `No downloads for "${mediaTitle}"`)
       return
     }
 
-    const completedInGroup = mangaChapters.filter(d => d.status === 'completed').length
+    const completedInGroup = mangaChapters.filter((d) => d.status === 'completed').length
     const inFlightInGroup = mangaChapters.length - completedInGroup
-    const summary = inFlightInGroup > 0
-      ? `Are you sure you want to delete all ${mangaChapters.length} chapter${mangaChapters.length > 1 ? 's' : ''} for "${mediaTitle}"? This removes ${completedInGroup} completed chapter${completedInGroup === 1 ? '' : 's'} and ${inFlightInGroup} in-progress download${inFlightInGroup === 1 ? '' : 's'} (partial files will also be removed).`
-      : `Are you sure you want to delete all chapters for "${mediaTitle}"? This will permanently remove ${mangaChapters.length} chapter(s).`
+    const summary =
+      inFlightInGroup > 0
+        ? `Are you sure you want to delete all ${mangaChapters.length} chapter${mangaChapters.length > 1 ? 's' : ''} for "${mediaTitle}"? This removes ${completedInGroup} completed chapter${completedInGroup === 1 ? '' : 's'} and ${inFlightInGroup} in-progress download${inFlightInGroup === 1 ? '' : 's'} (partial files will also be removed).`
+        : `Are you sure you want to delete all chapters for "${mediaTitle}"? This will permanently remove ${mangaChapters.length} chapter(s).`
 
     const confirmed = await confirmAsk(summary, { kind: 'warning' })
     if (!confirmed) return
 
     try {
-      await Promise.all(mangaChapters.map(d => deleteChapterDownload(d.media_id, d.chapter_id)))
+      await Promise.all(mangaChapters.map((d) => deleteChapterDownload(d.media_id, d.chapter_id)))
 
       const [chaptersList, storage] = await Promise.all([
         listAllChapterDownloads(),
-        getTotalStorageUsed()
+        getTotalStorageUsed(),
       ])
       setChapterDownloads(chaptersList)
       setTotalStorage(storage)
 
-      notifySuccess(mediaTitle, `Deleted ${mangaChapters.length} chapter${mangaChapters.length > 1 ? 's' : ''}`, mediaMeta(mediaId))
+      notifySuccess(
+        mediaTitle,
+        `Deleted ${mangaChapters.length} chapter${mangaChapters.length > 1 ? 's' : ''}`,
+        mediaMeta(mediaId)
+      )
     } catch (error) {
       console.error('Failed to delete manga chapters:', error)
       notifyError(mediaTitle, 'Failed to delete some chapters', mediaMeta(mediaId))
@@ -529,13 +597,17 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const handleRetry = async (downloadId: string) => {
-    const download = downloads.find(d => d.id === downloadId)
+    const download = downloads.find((d) => d.id === downloadId)
     try {
       await retryDownload(downloadId)
       setDownloads(withStableActiveDisplayTotals(await listDownloads(), downloads))
     } catch (error) {
       console.error('Failed to retry download:', error)
-      notifyError('Retry Failed', `Failed to retry Episode ${download?.episode_number ?? ''}`, mediaMeta(download?.media_id))
+      notifyError(
+        'Retry Failed',
+        `Failed to retry Episode ${download?.episode_number ?? ''}`,
+        mediaMeta(download?.media_id)
+      )
     }
   }
 
@@ -547,10 +619,10 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }, [mobile])
 
   const handlePauseAll = async () => {
-    const activeDownloads = downloads.filter(d => d.status === 'downloading')
+    const activeDownloads = downloads.filter((d) => d.status === 'downloading')
     if (activeDownloads.length === 0) return
     try {
-      await Promise.all(activeDownloads.map(d => pauseDownload(d.id)))
+      await Promise.all(activeDownloads.map((d) => pauseDownload(d.id)))
       const downloadsList = await listDownloads()
       setDownloads(withStableActiveDisplayTotals(downloadsList, downloads))
       notifySuccess('Downloads Paused', `Paused ${activeDownloads.length} download(s)`)
@@ -560,10 +632,10 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const handleResumeAll = async () => {
-    const pausedDownloads = downloads.filter(d => d.status === 'paused')
+    const pausedDownloads = downloads.filter((d) => d.status === 'paused')
     if (pausedDownloads.length === 0) return
     try {
-      await Promise.all(pausedDownloads.map(d => resumeDownload(d.id)))
+      await Promise.all(pausedDownloads.map((d) => resumeDownload(d.id)))
       const downloadsList = await listDownloads()
       setDownloads(withStableActiveDisplayTotals(downloadsList, downloads))
       notifySuccess('Downloads Resumed', `Resumed ${pausedDownloads.length} download(s)`)
@@ -573,7 +645,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   const toggleGroup = (groupId: string) => {
-    setCollapsedGroups(prev => {
+    setCollapsedGroups((prev) => {
       const next = new Set(prev)
       if (next.has(groupId)) next.delete(groupId)
       else next.add(groupId)
@@ -583,7 +655,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
 
   // Group downloads by anime
   const groupedDownloads: GroupedDownloads[] = downloads.reduce((groups, download) => {
-    const existing = groups.find(g => g.mediaId === download.media_id)
+    const existing = groups.find((g) => g.mediaId === download.media_id)
 
     if (existing) {
       existing.downloads.push(download)
@@ -595,7 +667,7 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
       groups.push({
         mediaId: download.media_id,
         mediaTitle,
-        downloads: [download]
+        downloads: [download],
       })
     }
 
@@ -604,27 +676,30 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
 
   // Sort by most recent download
   groupedDownloads.sort((a, b) => {
-    const aLatest = Math.max(...a.downloads.map(d => d.downloaded_bytes))
-    const bLatest = Math.max(...b.downloads.map(d => d.downloaded_bytes))
+    const aLatest = Math.max(...a.downloads.map((d) => d.downloaded_bytes))
+    const bLatest = Math.max(...b.downloads.map((d) => d.downloaded_bytes))
     return bLatest - aLatest
   })
 
   // Group chapter downloads by manga
-  const groupedChapterDownloads: GroupedChapterDownloads[] = chapterDownloads.reduce((groups, download) => {
-    const existing = groups.find(g => g.mediaId === download.media_id)
+  const groupedChapterDownloads: GroupedChapterDownloads[] = chapterDownloads.reduce(
+    (groups, download) => {
+      const existing = groups.find((g) => g.mediaId === download.media_id)
 
-    if (existing) {
-      existing.downloads.push(download)
-    } else {
-      groups.push({
-        mediaId: download.media_id,
-        mediaTitle: download.media_title,
-        downloads: [download]
-      })
-    }
+      if (existing) {
+        existing.downloads.push(download)
+      } else {
+        groups.push({
+          mediaId: download.media_id,
+          mediaTitle: download.media_title,
+          downloads: [download],
+        })
+      }
 
-    return groups
-  }, [] as GroupedChapterDownloads[])
+      return groups
+    },
+    [] as GroupedChapterDownloads[]
+  )
 
   // Sort manga groups by chapter count (most chapters first)
   groupedChapterDownloads.sort((a, b) => b.downloads.length - a.downloads.length)
@@ -638,12 +713,20 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   // Stats computation
-  const completedCount = downloads.filter(d => d.status === 'completed').length + chapterDownloads.filter(d => d.status === 'completed').length
-  const activeCount = downloads.filter(d => d.status === 'downloading').length + chapterDownloads.filter(d => d.status === 'downloading').length
-  const queuedCount = downloads.filter(d => d.status === 'queued').length + chapterDownloads.filter(d => d.status === 'queued').length
-  const pausedCount = downloads.filter(d => d.status === 'paused').length
+  const completedCount =
+    downloads.filter((d) => d.status === 'completed').length +
+    chapterDownloads.filter((d) => d.status === 'completed').length
+  const activeCount =
+    downloads.filter((d) => d.status === 'downloading').length +
+    chapterDownloads.filter((d) => d.status === 'downloading').length
+  const queuedCount =
+    downloads.filter((d) => d.status === 'queued').length +
+    chapterDownloads.filter((d) => d.status === 'queued').length
+  const pausedCount = downloads.filter((d) => d.status === 'paused').length
   const inProgressCount = activeCount + queuedCount + pausedCount
-  const failedCount = downloads.filter(d => d.status === 'failed').length + chapterDownloads.filter(d => d.status === 'failed').length
+  const failedCount =
+    downloads.filter((d) => d.status === 'failed').length +
+    chapterDownloads.filter((d) => d.status === 'failed').length
   const totalCount = downloads.length + chapterDownloads.length
   const seriesCount = groupedDownloads.length + groupedChapterDownloads.length
 
@@ -659,15 +742,26 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   // Phone (mock): in-flight and failed anime rows sit in flat "Active"/"Failed" sections;
   // show groups hold only finished episodes.
   const mobileAnime = mobile && mediaType === 'anime'
-  const flatActive = mobileAnime ? downloads.filter(d => ['downloading', 'paused', 'queued'].includes(d.status) && statusFilter(d.status)) : []
-  const flatFailed = mobileAnime ? downloads.filter(d => d.status === 'failed' && statusFilter(d.status)) : []
+  const flatActive = mobileAnime
+    ? downloads.filter(
+        (d) => ['downloading', 'paused', 'queued'].includes(d.status) && statusFilter(d.status)
+      )
+    : []
+  const flatFailed = mobileAnime
+    ? downloads.filter((d) => d.status === 'failed' && statusFilter(d.status))
+    : []
   const filteredAnimeGroups = (mobile && mediaType === 'manga' ? [] : groupedDownloads)
-    .map(g => ({ ...g, downloads: g.downloads.filter(d => statusFilter(d.status) && !(mobileAnime && d.status !== 'completed')) }))
-    .filter(g => g.downloads.length > 0)
+    .map((g) => ({
+      ...g,
+      downloads: g.downloads.filter(
+        (d) => statusFilter(d.status) && !(mobileAnime && d.status !== 'completed')
+      ),
+    }))
+    .filter((g) => g.downloads.length > 0)
 
   const filteredMangaGroups = (mobile && mediaType === 'anime' ? [] : groupedChapterDownloads)
-    .map(g => ({ ...g, downloads: g.downloads.filter(d => statusFilter(d.status)) }))
-    .filter(g => g.downloads.length > 0)
+    .map((g) => ({ ...g, downloads: g.downloads.filter((d) => statusFilter(d.status)) }))
+    .filter((g) => g.downloads.length > 0)
 
   const extractQuality = (filename: string) => {
     const match = filename.match(/_(\d+p)\./)
@@ -675,7 +769,10 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
   }
 
   // Compute per-type storage for segmented bar
-  const animeBytes = downloads.reduce((sum, d) => sum + Math.max(d.total_bytes, d.downloaded_bytes), 0)
+  const animeBytes = downloads.reduce(
+    (sum, d) => sum + Math.max(d.total_bytes, d.downloaded_bytes),
+    0
+  )
   const mangaBytes = Math.max(0, totalStorage - animeBytes)
 
   return (
@@ -691,7 +788,9 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
       {/* Page Header */}
       <div className={mobile ? 'hidden' : 'mb-5'}>
         <h1 className="font-display font-bold text-[3.25rem] leading-none text-ink">Downloads</h1>
-        <p className="mt-1.5 font-display italic text-[0.9375rem] text-ink-2">Manage your downloaded episodes and chapters</p>
+        <p className="mt-1.5 font-display italic text-[0.9375rem] text-ink-2">
+          Manage your downloaded episodes and chapters
+        </p>
       </div>
 
       {mobile && (
@@ -700,8 +799,24 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
           value={mediaType}
           onChange={setMediaType}
           options={[
-            { id: 'anime', label: <><Tv size={14} />Anime</> },
-            { id: 'manga', label: <><BookOpen size={14} />Manga</> },
+            {
+              id: 'anime',
+              label: (
+                <>
+                  <Tv size={14} />
+                  Anime
+                </>
+              ),
+            },
+            {
+              id: 'manga',
+              label: (
+                <>
+                  <BookOpen size={14} />
+                  Manga
+                </>
+              ),
+            },
           ]}
         />
       )}
@@ -711,9 +826,14 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
         <div className={`border-t-2 border-rule-strong pt-3 pb-3 ${mobile ? 'mb-1' : ''}`}>
           <div className="flex items-baseline justify-between mb-2.5">
             <div className="font-mono text-[0.95rem] font-semibold">
-              {formatBytes(totalStorage)} <span className="text-[var(--color-text-muted)] font-normal text-[0.85rem]">used</span>
+              {formatBytes(totalStorage)}{' '}
+              <span className="text-[var(--color-text-muted)] font-normal text-[0.85rem]">
+                used
+              </span>
               {mobile && freeStorage > 0 && (
-                <span className="float-right text-[var(--color-text-muted)] font-normal text-[0.85rem]">{formatBytes(freeStorage)} free</span>
+                <span className="float-right text-[var(--color-text-muted)] font-normal text-[0.85rem]">
+                  {formatBytes(freeStorage)} free
+                </span>
               )}
             </div>
           </div>
@@ -721,14 +841,20 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
             {animeBytes > 0 && (
               <div
                 className="h-full bg-cobalt"
-                style={{ width: `${(animeBytes / totalStorage) * 100}%`, transition: 'width 0.4s ease' }}
+                style={{
+                  width: `${(animeBytes / totalStorage) * 100}%`,
+                  transition: 'width 0.4s ease',
+                }}
                 title={`Anime: ${formatBytes(animeBytes)}`}
               />
             )}
             {mangaBytes > 0 && (
               <div
                 className="h-full bg-ink-3"
-                style={{ width: `${(mangaBytes / totalStorage) * 100}%`, transition: 'width 0.4s ease' }}
+                style={{
+                  width: `${(mangaBytes / totalStorage) * 100}%`,
+                  transition: 'width 0.4s ease',
+                }}
                 title={`Manga: ${formatBytes(mangaBytes)}`}
               />
             )}
@@ -749,28 +875,32 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
       )}
 
       {/* Stats Bar */}
-      <div className={`${mobile ? 'hidden' : 'flex'} items-baseline gap-x-4 gap-y-2 flex-wrap py-3 border-y border-rule mb-4`}>
+      <div
+        className={`${mobile ? 'hidden' : 'flex'} items-baseline gap-x-4 gap-y-2 flex-wrap py-3 border-y border-rule mb-4`}
+      >
         <div className="flex items-center gap-1.5">
           <span className="font-display text-[1.25rem] font-bold leading-none">{totalCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Total</span>
         </div>
-                <div className="flex items-center gap-1.5">
-          <span className="font-display text-[1.25rem] font-bold leading-none">{completedCount}</span>
+        <div className="flex items-center gap-1.5">
+          <span className="font-display text-[1.25rem] font-bold leading-none">
+            {completedCount}
+          </span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Completed</span>
         </div>
-                <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           <span className="font-display text-[1.25rem] font-bold leading-none">{activeCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Active</span>
         </div>
-                <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           <span className="font-display text-[1.25rem] font-bold leading-none">{queuedCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Queued</span>
         </div>
-                <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           <span className="font-display text-[1.25rem] font-bold leading-none">{pausedCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Paused</span>
         </div>
-                <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           <span className="font-display text-[1.25rem] font-bold leading-none">{failedCount}</span>
           <span className="text-[0.7rem] text-[var(--color-text-muted)]">Failed</span>
         </div>
@@ -794,33 +924,54 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                   : 'border-transparent text-ink-2 hover:text-ink'
               }`}
             >
-              {tab === 'all' ? 'All' : tab === 'completed' ? 'Completed' : tab === 'in_progress' ? 'In Progress' : 'Failed'}
+              {tab === 'all'
+                ? 'All'
+                : tab === 'completed'
+                  ? 'Completed'
+                  : tab === 'in_progress'
+                    ? 'In Progress'
+                    : 'Failed'}
             </button>
           ))}
         </div>
         <div className="flex items-center gap-2 max-sm:flex-wrap max-sm:[&>button]:min-h-[44px] max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center max-sm:[&>button]:whitespace-nowrap">
           {completedCount > 0 && (
-            <button onClick={handleClearCompleted} className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold">
+            <button
+              onClick={handleClearCompleted}
+              className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold"
+            >
               <Trash2 size={14} /> Clear completed
             </button>
           )}
           {!mobile && (
-            <button onClick={handleOpenFolder} className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold">
+            <button
+              onClick={handleOpenFolder}
+              className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold"
+            >
               <Folder size={14} /> Open folder
             </button>
           )}
           {failedCount > 0 && (
-            <button onClick={handleClearFailed} className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold text-flag !border-flag">
+            <button
+              onClick={handleClearFailed}
+              className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold text-flag !border-flag"
+            >
               <Trash2 size={14} /> Clear failed
             </button>
           )}
           {activeCount > 0 && (
-            <button onClick={handlePauseAll} className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold">
+            <button
+              onClick={handlePauseAll}
+              className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold"
+            >
               <Pause size={14} /> Pause All
             </button>
           )}
           {pausedCount > 0 && (
-            <button onClick={handleResumeAll} className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold">
+            <button
+              onClick={handleResumeAll}
+              className="flex items-center gap-2 px-3 py-1.5 min-h-[36px] border border-rule-strong hover:bg-hover rounded-[var(--radius-sm)] transition-colors text-sm font-semibold"
+            >
               <Play size={14} /> Resume All
             </button>
           )}
@@ -841,46 +992,60 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
       ) : (
         <div className="space-y-3">
           {/* Phone: flat Active / Failed sections (mock) */}
-          {([['Active', flatActive, `${activeCount} downloading · ${queuedCount} queued · ${pausedCount} paused`], ['Failed', flatFailed, `${flatFailed.length} failed`]] as const).map(([label, items, sub]) =>
-            items.length > 0 && (
-              <div key={label} className="overflow-hidden">
-                <div className="px-1 py-3 border-t-2 border-rule-strong">
-                  <b className="block text-[0.95rem]">{label}</b>
-                  <small className="text-[0.8rem] text-[var(--color-text-muted)]">{sub}</small>
+          {(
+            [
+              [
+                'Active',
+                flatActive,
+                `${activeCount} downloading · ${queuedCount} queued · ${pausedCount} paused`,
+              ],
+              ['Failed', flatFailed, `${flatFailed.length} failed`],
+            ] as const
+          ).map(
+            ([label, items, sub]) =>
+              items.length > 0 && (
+                <div key={label} className="overflow-hidden">
+                  <div className="px-1 py-3 border-t-2 border-rule-strong">
+                    <b className="block text-[0.95rem]">{label}</b>
+                    <small className="text-[0.8rem] text-[var(--color-text-muted)]">{sub}</small>
+                  </div>
+                  {items.map((download) => (
+                    <DownloadItem
+                      key={download.id}
+                      download={download}
+                      onCancel={handleCancel}
+                      onDelete={handleDelete}
+                      onPause={handlePause}
+                      onResume={handleResume}
+                      onRetry={handleRetry}
+                      onMenu={setMenu}
+                      onPlay={handlePlayEpisode}
+                      extractQuality={extractQuality}
+                      formatBytes={formatBytes}
+                    />
+                  ))}
                 </div>
-                {items.map((download) => (
-                  <DownloadItem
-                    key={download.id}
-                    download={download}
-                    onCancel={handleCancel}
-                    onDelete={handleDelete}
-                    onPause={handlePause}
-                    onResume={handleResume}
-                    onRetry={handleRetry}
-                    onMenu={setMenu}
-                    onPlay={handlePlayEpisode}
-                    extractQuality={extractQuality}
-                    formatBytes={formatBytes}
-                  />
-                ))}
-              </div>
-            ))}
+              )
+          )}
 
           {/* Anime groups */}
           {filteredAnimeGroups.map((group) => {
             const isCollapsed = collapsedGroups.has(group.mediaId)
             const groupTotalSize = group.downloads.reduce((sum, d) => sum + displayTotalBytes(d), 0)
-            const groupTotalEstimated = group.downloads.some(d => d.display_total_estimated)
-            const downloadingCount = group.downloads.filter(d => d.status === 'downloading').length
-            const grpFailedCount = group.downloads.filter(d => d.status === 'failed').length
+            const groupTotalEstimated = group.downloads.some((d) => d.display_total_estimated)
+            const downloadingCount = group.downloads.filter(
+              (d) => d.status === 'downloading'
+            ).length
+            const grpFailedCount = group.downloads.filter((d) => d.status === 'failed').length
             const hasFailed = grpFailedCount > 0
 
             return (
-              <div key={group.mediaId} className={`group/grp border-t-2 overflow-hidden ${hasFailed ? 'border-flag' : 'border-rule-strong'}`}>
+              <div
+                key={group.mediaId}
+                className={`group/grp border-t-2 overflow-hidden ${hasFailed ? 'border-flag' : 'border-rule-strong'}`}
+              >
                 {/* Group Header */}
-                <div
-                  className="w-full flex items-center gap-3.5 px-1 sm:px-2 py-3 hover:bg-hover transition-colors cursor-pointer select-none"
-                >
+                <div className="w-full flex items-center gap-3.5 px-1 sm:px-2 py-3 hover:bg-hover transition-colors cursor-pointer select-none">
                   <button
                     type="button"
                     onClick={() => toggleGroup(group.mediaId)}
@@ -889,20 +1054,35 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                   >
                     <div className="w-12 h-16 bg-raised flex-shrink-0 flex items-center justify-center overflow-hidden">
                       {coverUrls[group.mediaId] ? (
-                        <img src={coverUrls[group.mediaId]} alt="" className="w-full h-full object-cover" />
+                        <img
+                          src={coverUrls[group.mediaId]}
+                          alt=""
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
                         <Tv size={20} className="text-[var(--color-text-muted)]" />
                       )}
                     </div>
                     <div className="flex-1 text-left min-w-0">
-                      <div className="font-display text-[1.25rem] font-bold leading-tight truncate">{group.mediaTitle}</div>
+                      <div className="font-display text-[1.25rem] font-bold leading-tight truncate">
+                        {group.mediaTitle}
+                      </div>
                       <div className="flex items-center gap-2 text-[0.8rem] text-[var(--color-text-muted)] mt-0.5 flex-wrap">
-                        <span>{groupTotalEstimated ? '~' : ''}{formatBytes(groupTotalSize)}</span>
-                        <span aria-hidden className="text-ink-3">·</span>
-                        <span>{group.downloads.length} episode{group.downloads.length !== 1 ? 's' : ''}</span>
+                        <span>
+                          {groupTotalEstimated ? '~' : ''}
+                          {formatBytes(groupTotalSize)}
+                        </span>
+                        <span aria-hidden className="text-ink-3">
+                          ·
+                        </span>
+                        <span>
+                          {group.downloads.length} episode{group.downloads.length !== 1 ? 's' : ''}
+                        </span>
                         {downloadingCount > 0 && (
                           <>
-                            <span aria-hidden className="text-ink-3">·</span>
+                            <span aria-hidden className="text-ink-3">
+                              ·
+                            </span>
                             <span className="inline-flex items-center gap-1 text-[var(--color-accent-light)] text-[0.75rem] font-semibold">
                               <Loader2 size={10} className="animate-spin" />
                               {downloadingCount} downloading
@@ -919,7 +1099,10 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                   </button>
                   <button
                     type="button"
-                    onClick={(e) => { e.stopPropagation(); handleDeleteAnime(group.mediaId, group.mediaTitle) }}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleDeleteAnime(group.mediaId, group.mediaTitle)
+                    }}
                     className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover/grp:opacity-100 hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all flex-shrink-0"
                     title="Delete all episodes"
                   >
@@ -929,7 +1112,9 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                     type="button"
                     onClick={() => toggleGroup(group.mediaId)}
                     className={`w-7 h-7 max-sm:w-11 max-sm:h-11 flex items-center justify-center text-[var(--color-text-muted)] flex-shrink-0 transition-transform duration-250 ${isCollapsed ? '-rotate-90' : ''}`}
-                    aria-label={isCollapsed ? `Expand ${group.mediaTitle}` : `Collapse ${group.mediaTitle}`}
+                    aria-label={
+                      isCollapsed ? `Expand ${group.mediaTitle}` : `Collapse ${group.mediaTitle}`
+                    }
                   >
                     <ChevronDown size={18} />
                   </button>
@@ -966,15 +1151,16 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
           {/* Manga groups */}
           {filteredMangaGroups.map((group) => {
             const isCollapsed = collapsedGroups.has(group.mediaId)
-            const grpFailedCount = group.downloads.filter(d => d.status === 'failed').length
+            const grpFailedCount = group.downloads.filter((d) => d.status === 'failed').length
             const hasFailed = grpFailedCount > 0
 
             return (
-              <div key={group.mediaId} className={`group/grp border-t-2 overflow-hidden ${hasFailed ? 'border-flag' : 'border-rule-strong'}`}>
+              <div
+                key={group.mediaId}
+                className={`group/grp border-t-2 overflow-hidden ${hasFailed ? 'border-flag' : 'border-rule-strong'}`}
+              >
                 {/* Group Header */}
-                <div
-                  className="w-full flex items-center gap-3.5 px-1 sm:px-2 py-3 hover:bg-hover transition-colors cursor-pointer select-none"
-                >
+                <div className="w-full flex items-center gap-3.5 px-1 sm:px-2 py-3 hover:bg-hover transition-colors cursor-pointer select-none">
                   <button
                     type="button"
                     onClick={() => toggleGroup(group.mediaId)}
@@ -983,18 +1169,28 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                   >
                     <div className="w-12 h-16 bg-raised flex-shrink-0 flex items-center justify-center overflow-hidden">
                       {coverUrls[group.mediaId] ? (
-                        <img src={coverUrls[group.mediaId]} alt="" className="w-full h-full object-cover" />
+                        <img
+                          src={coverUrls[group.mediaId]}
+                          alt=""
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
                         <BookOpen size={20} className="text-[var(--color-text-muted)]" />
                       )}
                     </div>
                     <div className="flex-1 text-left min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-[0.95rem] font-semibold truncate">{group.mediaTitle}</span>
-                        <span className="inline-flex px-1.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-wider text-ink-2 border border-rule-strong font-mono flex-shrink-0">MANGA</span>
+                        <span className="text-[0.95rem] font-semibold truncate">
+                          {group.mediaTitle}
+                        </span>
+                        <span className="inline-flex px-1.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-wider text-ink-2 border border-rule-strong font-mono flex-shrink-0">
+                          MANGA
+                        </span>
                       </div>
                       <div className="flex items-center gap-2 text-[0.8rem] text-[var(--color-text-muted)] mt-0.5">
-                        <span>{group.downloads.length} chapter{group.downloads.length !== 1 ? 's' : ''}</span>
+                        <span>
+                          {group.downloads.length} chapter{group.downloads.length !== 1 ? 's' : ''}
+                        </span>
                       </div>
                     </div>
                     {hasFailed && (
@@ -1005,7 +1201,10 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                   </button>
                   <button
                     type="button"
-                    onClick={(e) => { e.stopPropagation(); handleDeleteManga(group.mediaId, group.mediaTitle) }}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleDeleteManga(group.mediaId, group.mediaTitle)
+                    }}
                     className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover/grp:opacity-100 hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all flex-shrink-0"
                     title="Delete all chapters"
                   >
@@ -1015,7 +1214,9 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
                     type="button"
                     onClick={() => toggleGroup(group.mediaId)}
                     className={`w-7 h-7 max-sm:w-11 max-sm:h-11 flex items-center justify-center text-[var(--color-text-muted)] flex-shrink-0 transition-transform duration-250 ${isCollapsed ? '-rotate-90' : ''}`}
-                    aria-label={isCollapsed ? `Expand ${group.mediaTitle}` : `Collapse ${group.mediaTitle}`}
+                    aria-label={
+                      isCollapsed ? `Expand ${group.mediaTitle}` : `Collapse ${group.mediaTitle}`
+                    }
                   >
                     <ChevronDown size={18} />
                   </button>
@@ -1042,29 +1243,60 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
             )
           })}
 
-          {filteredAnimeGroups.length === 0 && filteredMangaGroups.length === 0 && flatActive.length === 0 && flatFailed.length === 0 && (
-            <div className="text-center py-12 text-[var(--color-text-muted)]">
-              {activeTab === 'completed' && completedCount === 0
-                ? 'Nothing finished yet. Completed downloads will show up here.'
-                : activeTab === 'in_progress' && inProgressCount === 0
-                  ? 'No active, queued, or paused downloads right now.'
-                  : activeTab === 'failed' && failedCount === 0
-                    ? 'No failed downloads. Nice.'
-                    : 'No downloads match the selected filter.'}
-            </div>
-          )}
+          {filteredAnimeGroups.length === 0 &&
+            filteredMangaGroups.length === 0 &&
+            flatActive.length === 0 &&
+            flatFailed.length === 0 && (
+              <div className="text-center py-12 text-[var(--color-text-muted)]">
+                {activeTab === 'completed' && completedCount === 0
+                  ? 'Nothing finished yet. Completed downloads will show up here.'
+                  : activeTab === 'in_progress' && inProgressCount === 0
+                    ? 'No active, queued, or paused downloads right now.'
+                    : activeTab === 'failed' && failedCount === 0
+                      ? 'No failed downloads. Nice.'
+                      : 'No downloads match the selected filter.'}
+              </div>
+            )}
         </div>
       )}
 
-      <BottomSheet
-        isOpen={menu === 'app'}
-        onClose={() => setMenu(null)}
-        title="Downloads"
-      >
-        <SheetOption icon={<Pause size={18} />} onClick={() => { setMenu(null); handlePauseAll() }}>Pause All</SheetOption>
-        <SheetOption icon={<Play size={18} />} onClick={() => { setMenu(null); handleResumeAll() }}>Resume All</SheetOption>
-        <SheetOption icon={<Trash2 size={18} />} onClick={() => { setMenu(null); handleClearCompleted() }}>Clear completed</SheetOption>
-        <SheetOption icon={<Trash2 size={18} />} onClick={() => { setMenu(null); handleClearFailed() }}>Clear failed</SheetOption>
+      <BottomSheet isOpen={menu === 'app'} onClose={() => setMenu(null)} title="Downloads">
+        <SheetOption
+          icon={<Pause size={18} />}
+          onClick={() => {
+            setMenu(null)
+            handlePauseAll()
+          }}
+        >
+          Pause All
+        </SheetOption>
+        <SheetOption
+          icon={<Play size={18} />}
+          onClick={() => {
+            setMenu(null)
+            handleResumeAll()
+          }}
+        >
+          Resume All
+        </SheetOption>
+        <SheetOption
+          icon={<Trash2 size={18} />}
+          onClick={() => {
+            setMenu(null)
+            handleClearCompleted()
+          }}
+        >
+          Clear completed
+        </SheetOption>
+        <SheetOption
+          icon={<Trash2 size={18} />}
+          onClick={() => {
+            setMenu(null)
+            handleClearFailed()
+          }}
+        >
+          Clear failed
+        </SheetOption>
       </BottomSheet>
       <BottomSheet
         isOpen={!!menu && menu !== 'app'}
@@ -1074,12 +1306,37 @@ export function DownloadPageContent({ onNavigateAway }: DownloadPageContentProps
         {menu && menu !== 'app' && (
           <>
             {menu.status === 'completed' && (
-              <SheetOption icon={<Play size={18} />} onClick={() => { handlePlayEpisode(menu.media_id, menu.episode_id); setMenu(null) }}>Play</SheetOption>
+              <SheetOption
+                icon={<Play size={18} />}
+                onClick={() => {
+                  handlePlayEpisode(menu.media_id, menu.episode_id)
+                  setMenu(null)
+                }}
+              >
+                Play
+              </SheetOption>
             )}
             {menu.status === 'failed' && (
-              <SheetOption icon={<RefreshCw size={18} />} onClick={() => { handleRetry(menu.id); setMenu(null) }}>Retry</SheetOption>
+              <SheetOption
+                icon={<RefreshCw size={18} />}
+                onClick={() => {
+                  handleRetry(menu.id)
+                  setMenu(null)
+                }}
+              >
+                Retry
+              </SheetOption>
             )}
-            <SheetOption destructive icon={<Trash2 size={18} />} onClick={() => { handleDelete(menu.id, menu.filename); setMenu(null) }}>Delete download</SheetOption>
+            <SheetOption
+              destructive
+              icon={<Trash2 size={18} />}
+              onClick={() => {
+                handleDelete(menu.id, menu.filename)
+                setMenu(null)
+              }}
+            >
+              Delete download
+            </SheetOption>
           </>
         )}
       </BottomSheet>
@@ -1129,10 +1386,7 @@ export function DownloadManager({ isOpen, onClose }: DownloadManagerProps) {
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-300">
       {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/90"
-        onClick={onClose}
-      />
+      <div className="fixed inset-0 bg-black/90" onClick={onClose} />
 
       {/* Modal Content */}
       <div
@@ -1202,7 +1456,15 @@ function DownloadItem({
   return (
     <div
       {...swipe.handlers}
-      style={mobile ? { touchAction: 'pan-y', transform: `translateX(${swipe.dx}px)`, transition: swipe.dx ? 'none' : 'transform 0.2s' } : undefined}
+      style={
+        mobile
+          ? {
+              touchAction: 'pan-y',
+              transform: `translateX(${swipe.dx}px)`,
+              transition: swipe.dx ? 'none' : 'transform 0.2s',
+            }
+          : undefined
+      }
       className={`group flex items-center gap-3.5 py-3 px-4 sm:px-[18px] pl-1 sm:pl-[74px] border-t border-rule transition-colors hover:bg-hover relative ${isFailed ? 'bg-flag/[0.06]' : ''}`}
     >
       {/* Episode label */}
@@ -1215,11 +1477,13 @@ function DownloadItem({
         <div className="flex items-center gap-2 flex-wrap">
           {/* Quality badge */}
           {quality && (
-            <span className={`inline-flex px-[7px] py-[2px] rounded-[var(--radius-sm)] font-mono text-[0.6rem] font-semibold border ${
-              quality === '720p'
-                ? 'bg-transparent text-gold border-gold'
-                : 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-rule-strong)]'
-            }`}>
+            <span
+              className={`inline-flex px-[7px] py-[2px] rounded-[var(--radius-sm)] font-mono text-[0.6rem] font-semibold border ${
+                quality === '720p'
+                  ? 'bg-transparent text-gold border-gold'
+                  : 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-rule-strong)]'
+              }`}
+            >
               {quality}
             </span>
           )}
@@ -1227,7 +1491,8 @@ function DownloadItem({
           {/* Size */}
           {totalBytes > 0 && (
             <span className="text-[0.8rem] text-[var(--color-text-muted)]">
-              {totalPrefix}{formatBytes(totalBytes)}
+              {totalPrefix}
+              {formatBytes(totalBytes)}
             </span>
           )}
 
@@ -1254,7 +1519,9 @@ function DownloadItem({
             </span>
           )}
           {download.status === 'queued' && (
-            <span className="text-[0.75rem] font-semibold text-[var(--color-text-muted)]">Queued</span>
+            <span className="text-[0.75rem] font-semibold text-[var(--color-text-muted)]">
+              Queued
+            </span>
           )}
         </div>
 
@@ -1266,19 +1533,24 @@ function DownloadItem({
                 className="h-full transition-[width] duration-300 relative overflow-hidden"
                 style={{
                   width: `${download.percentage}%`,
-                  background: download.status === 'paused'
-                    ? 'var(--color-gold, #f5c518)'
-                    : 'var(--color-cobalt)',
-                  boxShadow: download.status === 'downloading'
-                    ? 'none'
-                    : download.status === 'paused' ? '0 0 8px rgba(245,197,24,0.3)' : 'none',
+                  background:
+                    download.status === 'paused'
+                      ? 'var(--color-gold, #f5c518)'
+                      : 'var(--color-cobalt)',
+                  boxShadow:
+                    download.status === 'downloading'
+                      ? 'none'
+                      : download.status === 'paused'
+                        ? '0 0 8px rgba(245,197,24,0.3)'
+                        : 'none',
                 }}
               >
                 {download.status === 'downloading' && (
                   <div
                     className="absolute inset-0"
                     style={{
-                      background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
+                      background:
+                        'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
                       animation: 'shimmer-progress 1.5s ease-in-out infinite',
                     }}
                   />
@@ -1306,57 +1578,101 @@ function DownloadItem({
       <div className="flex items-center gap-1.5 flex-shrink-0">
         {download.status === 'downloading' && (
           <>
-            <button onClick={() => onPause(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-ink hover:bg-ink/10 flex items-center justify-center transition-all" title="Pause">
+            <button
+              onClick={() => onPause(download.id)}
+              className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-ink hover:bg-ink/10 flex items-center justify-center transition-all"
+              title="Pause"
+            >
               <Pause size={13} />
             </button>
-            <button onClick={() => onCancel(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-ink hover:bg-ink/10 flex items-center justify-center transition-all" title="Cancel">
+            <button
+              onClick={() => onCancel(download.id)}
+              className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-ink hover:bg-ink/10 flex items-center justify-center transition-all"
+              title="Cancel"
+            >
               <X size={13} />
             </button>
           </>
         )}
         {download.status === 'paused' && (
           <>
-            <button onClick={() => onResume(download.id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-ink-2 hover:bg-cobalt/10 flex items-center justify-center transition-all" title="Resume">
+            <button
+              onClick={() => onResume(download.id)}
+              className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-ink-2 hover:bg-cobalt/10 flex items-center justify-center transition-all"
+              title="Resume"
+            >
               <Play size={13} />
             </button>
-            <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all" title="Delete">
+            <button
+              onClick={() => onDelete(download.id, download.filename)}
+              className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all"
+              title="Delete"
+            >
               <Trash2 size={13} />
             </button>
           </>
         )}
         {download.status === 'failed' && (
           <>
-            <button onClick={() => onRetry(download.id)} className="inline-flex items-center gap-1 px-2.5 py-[3px] max-sm:min-h-[44px] max-sm:px-4 rounded-[var(--radius-sm)] text-[0.7rem] font-semibold bg-flag/10 text-flag border border-flag/40 hover:bg-flag/[0.22] hover:border-flag/40 transition-all cursor-pointer" title="Retry">
+            <button
+              onClick={() => onRetry(download.id)}
+              className="inline-flex items-center gap-1 px-2.5 py-[3px] max-sm:min-h-[44px] max-sm:px-4 rounded-[var(--radius-sm)] text-[0.7rem] font-semibold bg-flag/10 text-flag border border-flag/40 hover:bg-flag/[0.22] hover:border-flag/40 transition-all cursor-pointer"
+              title="Retry"
+            >
               Retry
             </button>
-            <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all" title="Delete">
+            <button
+              onClick={() => onDelete(download.id, download.filename)}
+              className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all"
+              title="Delete"
+            >
               <Trash2 size={13} />
             </button>
           </>
         )}
         {download.status === 'queued' && (
-          <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all" title="Delete">
+          <button
+            onClick={() => onDelete(download.id, download.filename)}
+            className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all"
+            title="Delete"
+          >
             <Trash2 size={13} />
           </button>
         )}
         {download.status === 'completed' && (
           <>
-            <button onClick={() => onPlay(download.media_id, download.episode_id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover:opacity-100 hover:bg-cobalt/15 hover:text-ink-2 hover:border-[var(--color-rule-strong)] flex items-center justify-center transition-all" title="Play">
+            <button
+              onClick={() => onPlay(download.media_id, download.episode_id)}
+              className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover:opacity-100 hover:bg-cobalt/15 hover:text-ink-2 hover:border-[var(--color-rule-strong)] flex items-center justify-center transition-all"
+              title="Play"
+            >
               <Play size={13} />
             </button>
             {mobile ? (
-              <button onClick={() => onMenu(download)} className="w-11 h-11 rounded-[var(--radius-md)] text-[var(--color-text-secondary)] flex items-center justify-center" aria-label="More actions">
+              <button
+                onClick={() => onMenu(download)}
+                className="w-11 h-11 rounded-[var(--radius-md)] text-[var(--color-text-secondary)] flex items-center justify-center"
+                aria-label="More actions"
+              >
                 <EllipsisVertical size={18} />
               </button>
             ) : (
-              <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] opacity-0 group-hover:opacity-100 hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all" title="Delete">
+              <button
+                onClick={() => onDelete(download.id, download.filename)}
+                className="w-7 h-7 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] opacity-0 group-hover:opacity-100 hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all"
+                title="Delete"
+              >
                 <Trash2 size={13} />
               </button>
             )}
           </>
         )}
         {download.status === 'cancelled' && (
-          <button onClick={() => onDelete(download.id, download.filename)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] hover:bg-flag/15 hover:text-flag flex items-center justify-center transition-all" title="Remove">
+          <button
+            onClick={() => onDelete(download.id, download.filename)}
+            className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] hover:bg-flag/15 hover:text-flag flex items-center justify-center transition-all"
+            title="Remove"
+          >
             <X size={13} />
           </button>
         )}
@@ -1372,12 +1688,15 @@ function useSwipeLeft(onSwipe: () => void) {
   return {
     dx,
     handlers: {
-      onPointerDown: (e: React.PointerEvent) => { start.current = { x: e.clientX, y: e.clientY, on: false } },
+      onPointerDown: (e: React.PointerEvent) => {
+        start.current = { x: e.clientX, y: e.clientY, on: false }
+      },
       onPointerMove: (e: React.PointerEvent) => {
         const s = start.current
         if (!s) return
         const mx = e.clientX - s.x
-        if (!s.on && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(e.clientY - s.y) * 1.5) s.on = true
+        if (!s.on && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(e.clientY - s.y) * 1.5)
+          s.on = true
         if (s.on) setDx(Math.max(-120, Math.min(0, mx)))
       },
       onPointerUp: () => {
@@ -1385,7 +1704,10 @@ function useSwipeLeft(onSwipe: () => void) {
         start.current = null
         setDx(0)
       },
-      onPointerCancel: () => { start.current = null; setDx(0) },
+      onPointerCancel: () => {
+        start.current = null
+        setDx(0)
+      },
     },
   }
 }
@@ -1394,7 +1716,7 @@ function useSwipeLeft(onSwipe: () => void) {
 function ChapterDownloadItem({
   download,
   onCancel,
-  onDelete
+  onDelete,
 }: {
   download: ChapterDownloadWithTitle
   onCancel: (mediaId: string, chapterId: string) => void
@@ -1403,7 +1725,9 @@ function ChapterDownloadItem({
   const isFailed = download.status === 'failed'
 
   return (
-    <div className={`group flex items-center gap-3.5 py-3 px-4 sm:px-[18px] pl-1 sm:pl-[74px] border-t border-rule transition-colors hover:bg-hover relative ${isFailed ? 'bg-flag/[0.06]' : ''}`}>
+    <div
+      className={`group flex items-center gap-3.5 py-3 px-4 sm:px-[18px] pl-1 sm:pl-[74px] border-t border-rule transition-colors hover:bg-hover relative ${isFailed ? 'bg-flag/[0.06]' : ''}`}
+    >
       {/* Chapter label */}
       <span className="font-mono text-[0.8rem] font-semibold text-[var(--color-text-secondary)] min-w-[64px] flex-shrink-0">
         Ch. {download.chapter_number}
@@ -1413,7 +1737,9 @@ function ChapterDownloadItem({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           {download.total_images > 0 && (
-            <span className="text-[0.8rem] text-[var(--color-text-muted)]">{download.total_images} images</span>
+            <span className="text-[0.8rem] text-[var(--color-text-muted)]">
+              {download.total_images} images
+            </span>
           )}
 
           {download.status === 'completed' && (
@@ -1433,7 +1759,9 @@ function ChapterDownloadItem({
             </span>
           )}
           {download.status === 'queued' && (
-            <span className="text-[0.75rem] font-semibold text-[var(--color-text-muted)]">Queued</span>
+            <span className="text-[0.75rem] font-semibold text-[var(--color-text-muted)]">
+              Queued
+            </span>
           )}
         </div>
 
@@ -1452,7 +1780,8 @@ function ChapterDownloadItem({
                 <div
                   className="absolute inset-0"
                   style={{
-                    background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
+                    background:
+                      'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
                     animation: 'shimmer-progress 1.5s ease-in-out infinite',
                   }}
                 />
@@ -1474,12 +1803,20 @@ function ChapterDownloadItem({
       {/* Action buttons */}
       <div className="flex items-center gap-1.5 flex-shrink-0">
         {(download.status === 'downloading' || download.status === 'queued') && (
-          <button onClick={() => onCancel(download.media_id, download.chapter_id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-ink hover:bg-ink/10 flex items-center justify-center transition-all" title="Cancel">
+          <button
+            onClick={() => onCancel(download.media_id, download.chapter_id)}
+            className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-sm)] border border-rule-strong text-[var(--color-text-secondary)] hover:text-ink hover:bg-ink/10 flex items-center justify-center transition-all"
+            title="Cancel"
+          >
             <X size={13} />
           </button>
         )}
         {(download.status === 'completed' || download.status === 'failed') && (
-          <button onClick={() => onDelete(download.media_id, download.chapter_id)} className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover:opacity-100 hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all" title="Delete">
+          <button
+            onClick={() => onDelete(download.media_id, download.chapter_id)}
+            className="w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-[var(--radius-md)] border border-transparent text-[var(--color-text-dim)] max-sm:opacity-100 opacity-0 group-hover:opacity-100 hover:bg-flag/15 hover:text-flag hover:border-flag/40 flex items-center justify-center transition-all"
+            title="Delete"
+          >
             <Trash2 size={13} />
           </button>
         )}

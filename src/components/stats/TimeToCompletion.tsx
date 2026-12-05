@@ -61,9 +61,7 @@ export function TimeToCompletion({ data }: TimeToCompletionProps) {
             </div>
             <span className="text-sm text-ink-2">Average</span>
           </div>
-          <p className="text-xl font-bold text-ink">
-            {formatDays(data.avg_days)}
-          </p>
+          <p className="text-xl font-bold text-ink">{formatDays(data.avg_days)}</p>
           <p className="text-xs text-ink-3 mt-1">per series</p>
         </div>
 
@@ -75,9 +73,7 @@ export function TimeToCompletion({ data }: TimeToCompletionProps) {
             </div>
             <span className="text-sm text-ink-2">Fastest</span>
           </div>
-          <p className="text-xl font-bold text-ink">
-            {formatDays(data.fastest_days)}
-          </p>
+          <p className="text-xl font-bold text-ink">{formatDays(data.fastest_days)}</p>
           {data.fastest_title && (
             <p className="text-xs text-ink-3 mt-1" title={data.fastest_title}>
               {truncateTitle(data.fastest_title)}
@@ -93,9 +89,7 @@ export function TimeToCompletion({ data }: TimeToCompletionProps) {
             </div>
             <span className="text-sm text-ink-2">Slowest</span>
           </div>
-          <p className="text-xl font-bold text-ink">
-            {formatDays(data.slowest_days)}
-          </p>
+          <p className="text-xl font-bold text-ink">{formatDays(data.slowest_days)}</p>
           {data.slowest_title && (
             <p className="text-xs text-ink-3 mt-1" title={data.slowest_title}>
               {truncateTitle(data.slowest_title)}
@@ -104,9 +98,7 @@ export function TimeToCompletion({ data }: TimeToCompletionProps) {
         </div>
       </div>
 
-      <p className="text-xs text-ink-3 mt-4">
-        Based on {data.total_completed} completed series
-      </p>
+      <p className="text-xs text-ink-3 mt-4">Based on {data.total_completed} completed series</p>
     </div>
   )
 }

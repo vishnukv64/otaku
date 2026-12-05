@@ -12,7 +12,12 @@ import { Loader2, CheckCircle2, XCircle, AlertCircle, Circle } from 'lucide-reac
 import { createAnikotoExtension } from '@/extensions/anikoto-extension'
 import { MANGAKAKALOT_EXTENSION } from '@/extensions/mangakakalot-extension'
 import { useSettingsStore } from '@/store/settingsStore'
-import { loadExtension, searchAnime, searchManga, subscribeToApiStatus } from '@/utils/tauri-commands'
+import {
+  loadExtension,
+  searchAnime,
+  searchManga,
+  subscribeToApiStatus,
+} from '@/utils/tauri-commands'
 
 type ApiStatus = 'checking' | 'online' | 'offline' | 'error'
 
@@ -74,42 +79,43 @@ export function ApiStatusIndicator({ inline = false }: { inline?: boolean }) {
   const popoverRef = useRef<HTMLDivElement>(null)
   const lastCheckRef = useRef<number>(0)
 
-  const checkEndpoint = useCallback(async (
-    fetchFn: () => Promise<{ results: unknown[] }>
-  ): Promise<EndpointStatus> => {
-    const startTime = Date.now()
-    try {
-      const result = await fetchFn()
-      const responseTime = Date.now() - startTime
-      const resultCount = result?.results?.length ?? 0
+  const checkEndpoint = useCallback(
+    async (fetchFn: () => Promise<{ results: unknown[] }>): Promise<EndpointStatus> => {
+      const startTime = Date.now()
+      try {
+        const result = await fetchFn()
+        const responseTime = Date.now() - startTime
+        const resultCount = result?.results?.length ?? 0
 
-      if (resultCount > 0) {
-        return {
-          status: 'online',
-          lastChecked: new Date(),
-          responseTime,
-          resultCount,
-          error: null,
+        if (resultCount > 0) {
+          return {
+            status: 'online',
+            lastChecked: new Date(),
+            responseTime,
+            resultCount,
+            error: null,
+          }
+        } else {
+          return {
+            status: 'error',
+            lastChecked: new Date(),
+            responseTime,
+            resultCount: 0,
+            error: 'Empty response',
+          }
         }
-      } else {
+      } catch (err) {
         return {
-          status: 'error',
+          status: 'offline',
           lastChecked: new Date(),
-          responseTime,
-          resultCount: 0,
-          error: 'Empty response',
+          responseTime: Date.now() - startTime,
+          resultCount: null,
+          error: err instanceof Error ? err.message : 'Connection failed',
         }
       }
-    } catch (err) {
-      return {
-        status: 'offline',
-        lastChecked: new Date(),
-        responseTime: Date.now() - startTime,
-        resultCount: null,
-        error: err instanceof Error ? err.message : 'Connection failed',
-      }
-    }
-  }, [])
+    },
+    []
+  )
 
   const checkAllApis = useCallback(async () => {
     // Debounce - don't check more than once every 10 seconds
@@ -117,7 +123,7 @@ export function ApiStatusIndicator({ inline = false }: { inline?: boolean }) {
     if (now - lastCheckRef.current < 10000) return
     lastCheckRef.current = now
 
-    setStatus(prev => ({
+    setStatus((prev) => ({
       ...prev,
       anime: { ...prev.anime, status: 'checking' },
       manga: { ...prev.manga, status: 'checking' },
@@ -125,11 +131,13 @@ export function ApiStatusIndicator({ inline = false }: { inline?: boolean }) {
 
     const [animeStatus, mangaStatus] = await Promise.all([
       checkEndpoint(async () => {
-        const metadata = await loadExtension(createAnikotoExtension({
-          apiBaseUrl: anikotoApiBaseUrl,
-          siteBaseUrl: anikotoSiteBaseUrl,
-          yotochanBaseUrl: anikotoYotochanBaseUrl,
-        }))
+        const metadata = await loadExtension(
+          createAnikotoExtension({
+            apiBaseUrl: anikotoApiBaseUrl,
+            siteBaseUrl: anikotoSiteBaseUrl,
+            yotochanBaseUrl: anikotoYotochanBaseUrl,
+          })
+        )
         return searchAnime(metadata.id, ANIME_HEALTH_QUERY, 1, false)
       }),
       checkEndpoint(async () => {
@@ -138,27 +146,22 @@ export function ApiStatusIndicator({ inline = false }: { inline?: boolean }) {
       }),
     ])
 
-    setStatus(prev => ({
+    setStatus((prev) => ({
       ...prev,
       anime: animeStatus,
       manga: mangaStatus,
     }))
-  }, [
-    anikotoApiBaseUrl,
-    anikotoSiteBaseUrl,
-    anikotoYotochanBaseUrl,
-    checkEndpoint,
-  ])
+  }, [anikotoApiBaseUrl, anikotoSiteBaseUrl, anikotoYotochanBaseUrl, checkEndpoint])
 
   // Listen for network online/offline events
   useEffect(() => {
     const handleOnline = () => {
-      setStatus(prev => ({ ...prev, networkOnline: true }))
+      setStatus((prev) => ({ ...prev, networkOnline: true }))
       // Check APIs when coming back online
       checkAllApis()
     }
     const handleOffline = () => {
-      setStatus(prev => ({
+      setStatus((prev) => ({
         ...prev,
         networkOnline: false,
         anime: { ...prev.anime, status: 'offline' },
@@ -178,7 +181,7 @@ export function ApiStatusIndicator({ inline = false }: { inline?: boolean }) {
   // Listen for API status reports from other parts of the app
   useEffect(() => {
     const unsubscribe = subscribeToApiStatus((type, success, resultCount) => {
-      setStatus(prev => ({
+      setStatus((prev) => ({
         ...prev,
         [type]: {
           ...prev[type],
@@ -317,9 +320,7 @@ export function ApiStatusIndicator({ inline = false }: { inline?: boolean }) {
             <span className="text-sm">Anikoto</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
-            {status.anime.responseTime !== null && (
-              <span>{status.anime.responseTime}ms</span>
-            )}
+            {status.anime.responseTime !== null && <span>{status.anime.responseTime}ms</span>}
             {status.anime.resultCount !== null && status.anime.resultCount > 0 && (
               <span className="text-green-500">{status.anime.resultCount}</span>
             )}
@@ -333,9 +334,7 @@ export function ApiStatusIndicator({ inline = false }: { inline?: boolean }) {
             <span className="text-sm">Mangakakalot</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
-            {status.manga.responseTime !== null && (
-              <span>{status.manga.responseTime}ms</span>
-            )}
+            {status.manga.responseTime !== null && <span>{status.manga.responseTime}ms</span>}
             {status.manga.resultCount !== null && status.manga.resultCount > 0 && (
               <span className="text-green-500">{status.manga.resultCount}</span>
             )}
@@ -436,10 +435,10 @@ export function ApiStatusIndicator({ inline = false }: { inline?: boolean }) {
             overallStatus === 'online'
               ? 'fill-green-500 text-green-500'
               : overallStatus === 'offline'
-              ? 'fill-red-500 text-red-500'
-              : overallStatus === 'partial'
-              ? 'fill-yellow-500 text-yellow-500'
-              : 'fill-blue-500 text-blue-500 animate-pulse'
+                ? 'fill-red-500 text-red-500'
+                : overallStatus === 'partial'
+                  ? 'fill-yellow-500 text-yellow-500'
+                  : 'fill-blue-500 text-blue-500 animate-pulse'
           }`}
         />
         {/* Pulse ring on hover or when offline */}
@@ -453,10 +452,10 @@ export function ApiStatusIndicator({ inline = false }: { inline?: boolean }) {
               overallStatus === 'online'
                 ? 'bg-green-500'
                 : overallStatus === 'offline'
-                ? 'bg-red-500'
-                : overallStatus === 'partial'
-                ? 'bg-yellow-500'
-                : 'bg-blue-500'
+                  ? 'bg-red-500'
+                  : overallStatus === 'partial'
+                    ? 'bg-yellow-500'
+                    : 'bg-blue-500'
             }`}
           />
         </span>

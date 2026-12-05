@@ -114,7 +114,8 @@ export function GenreFilterBar({
     onFilterChange({ orderBy: '', sort: 'desc', status: '', type: '' })
   }
 
-  const selectClasses = "bg-[var(--color-bg-secondary)] border border-[var(--color-bg-hover)] rounded-lg px-3 py-1.5 text-sm text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-primary)]"
+  const selectClasses =
+    'bg-[var(--color-bg-secondary)] border border-[var(--color-bg-hover)] rounded-lg px-3 py-1.5 text-sm text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-primary)]'
 
   const filterDropdowns = (
     <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:items-center">
@@ -124,8 +125,10 @@ export function GenreFilterBar({
         className={selectClasses}
       >
         <option value="">Order By</option>
-        {ORDER_BY_OPTIONS.map(o => (
-          <option key={o.value} value={o.value}>{o.label}</option>
+        {ORDER_BY_OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
         ))}
       </select>
 
@@ -134,8 +137,10 @@ export function GenreFilterBar({
         onChange={(e) => onFilterChange({ ...filters, sort: e.target.value })}
         className={selectClasses}
       >
-        {SORT_OPTIONS.map(o => (
-          <option key={o.value} value={o.value}>{o.label}</option>
+        {SORT_OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
         ))}
       </select>
 
@@ -144,8 +149,10 @@ export function GenreFilterBar({
         onChange={(e) => onFilterChange({ ...filters, status: e.target.value })}
         className={selectClasses}
       >
-        {statusOptions.map(o => (
-          <option key={o.value} value={o.value}>{o.label}</option>
+        {statusOptions.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
         ))}
       </select>
 
@@ -154,8 +161,10 @@ export function GenreFilterBar({
         onChange={(e) => onFilterChange({ ...filters, type: e.target.value })}
         className={selectClasses}
       >
-        {typeOptions.map(o => (
-          <option key={o.value} value={o.value}>{o.label}</option>
+        {typeOptions.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
         ))}
       </select>
 
@@ -174,9 +183,8 @@ export function GenreFilterBar({
     <div className="space-y-3">
       {/* Genre Chips */}
       {(() => {
-        const visibleGenres = mobile || showAllGenres
-          ? dedupedGenres
-          : dedupedGenres.slice(0, COLLAPSED_GENRE_COUNT)
+        const visibleGenres =
+          mobile || showAllGenres ? dedupedGenres : dedupedGenres.slice(0, COLLAPSED_GENRE_COUNT)
         const hasMore = !mobile && dedupedGenres.length > COLLAPSED_GENRE_COUNT
 
         return (
@@ -189,33 +197,31 @@ export function GenreFilterBar({
               }
               style={mobile ? { WebkitOverflowScrolling: 'touch' } : undefined}
             >
-              {loading ? (
-                Array.from({ length: 12 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-8 w-20 bg-[var(--color-bg-secondary)] animate-pulse shrink-0"
-                  />
-                ))
-              ) : (
-                visibleGenres.map((genre) => {
-                  const isSelected = genre.id != null && selectedGenreIds.has(genre.id)
-                  return (
-                    <button
-                      key={genre.id ?? genre.slug}
-                      onClick={() => genre.id != null && onToggleGenre(genre.id)}
-                      className={`shrink-0 border px-3 py-1.5 text-sm font-semibold transition-colors ${
-                        mobile ? 'min-h-[44px] flex items-center' : ''
-                      } ${
-                        isSelected
-                          ? 'border-ink bg-ink text-paper'
-                          : 'border-rule text-ink-2 hover:border-ink hover:text-ink'
-                      }`}
-                    >
-                      {genre.name}
-                    </button>
-                  )
-                })
-              )}
+              {loading
+                ? Array.from({ length: 12 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-8 w-20 bg-[var(--color-bg-secondary)] animate-pulse shrink-0"
+                    />
+                  ))
+                : visibleGenres.map((genre) => {
+                    const isSelected = genre.id != null && selectedGenreIds.has(genre.id)
+                    return (
+                      <button
+                        key={genre.id ?? genre.slug}
+                        onClick={() => genre.id != null && onToggleGenre(genre.id)}
+                        className={`shrink-0 border px-3 py-1.5 text-sm font-semibold transition-colors ${
+                          mobile ? 'min-h-[44px] flex items-center' : ''
+                        } ${
+                          isSelected
+                            ? 'border-ink bg-ink text-paper'
+                            : 'border-rule text-ink-2 hover:border-ink hover:text-ink'
+                        }`}
+                      >
+                        {genre.name}
+                      </button>
+                    )
+                  })}
             </div>
             {hasMore && !loading && (
               <button
@@ -257,11 +263,11 @@ export function GenreFilterBar({
             )}
           </button>
 
-          <BottomSheet
-            isOpen={showMobileFilters}
-            onClose={() => setShowMobileFilters(false)}
-          >
-            <div className="p-4 space-y-4" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
+          <BottomSheet isOpen={showMobileFilters} onClose={() => setShowMobileFilters(false)}>
+            <div
+              className="p-4 space-y-4"
+              style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}
+            >
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-lg font-semibold">Filters</h3>
                 <button onClick={() => setShowMobileFilters(false)}>

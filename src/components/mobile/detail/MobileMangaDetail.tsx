@@ -85,7 +85,13 @@ const STATUS_LABEL: Record<string, string> = {
   watching: 'Watching',
   plan_to_watch: 'Plan to Watch',
 }
-const MANGA_STATUSES: LibraryStatus[] = ['reading', 'plan_to_read', 'completed', 'on_hold', 'dropped']
+const MANGA_STATUSES: LibraryStatus[] = [
+  'reading',
+  'plan_to_read',
+  'completed',
+  'on_hold',
+  'dropped',
+]
 
 interface Props {
   manga: SearchResult | null
@@ -112,7 +118,11 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
   const [isFavorite, setIsFavorite] = useState(false)
   const [libraryLoading, setLibraryLoading] = useState(false)
   const [isTracked, setIsTracked] = useState(false)
-  const [progress, setProgress] = useState<{ chapterId: string; chapterNumber: number; page: number } | null>(null)
+  const [progress, setProgress] = useState<{
+    chapterId: string
+    chapterNumber: number
+    page: number
+  } | null>(null)
   const [downloaded, setDownloaded] = useState<Set<string>>(new Set())
   const [readSet, setReadSet] = useState<Set<string>>(new Set())
   const [downloadingAll, setDownloadingAll] = useState(false)
@@ -172,10 +182,14 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
         if (cancelled) return
         setDetails(result)
         setNsfwBlocked(
-          nsfwFilter ? isNsfwContent(result.genres, `${result.title || ''} ${result.description || ''}`) : false
+          nsfwFilter
+            ? isNsfwContent(result.genres, `${result.title || ''} ${result.description || ''}`)
+            : false
         )
         try {
-          await saveMediaDetails(toMediaEntry(manga.id, extensionId, result, result.chapters.length))
+          await saveMediaDetails(
+            toMediaEntry(manga.id, extensionId, result, result.chapters.length)
+          )
         } catch {
           /* non-fatal */
         }
@@ -187,15 +201,24 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
           setIsTracked(st.isTracked)
           setLibraryStatus(st.libraryStatus || null)
           if (inLib) {
-            getMediaTags(manga.id).then(setTags).catch(() => {})
-            getMediaFeedback(manga.id).then((f) => setFeedback(f?.sentiment ?? null)).catch(() => {})
+            getMediaTags(manga.id)
+              .then(setTags)
+              .catch(() => {})
+            getMediaFeedback(manga.id)
+              .then((f) => setFeedback(f?.sentiment ?? null))
+              .catch(() => {})
           }
         } catch {
           /* ignore */
         }
         try {
           const p = await getLatestReadingProgressForMedia(manga.id)
-          if (p) setProgress({ chapterId: p.chapter_id, chapterNumber: p.chapter_number, page: p.current_page })
+          if (p)
+            setProgress({
+              chapterId: p.chapter_id,
+              chapterNumber: p.chapter_number,
+              page: p.current_page,
+            })
         } catch {
           /* ignore */
         }
@@ -206,7 +229,8 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
           /* ignore */
         }
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load manga details')
+        if (!cancelled)
+          setError(err instanceof Error ? err.message : 'Failed to load manga details')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -263,11 +287,18 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
     savePendingReturn('manga', { ...manga, _returnExtensionId: extensionId || undefined })
     navigate({
       to: '/read',
-      search: { extensionId, mangaId: resolvedId || manga.id, chapterId: chapterId || details.chapters[0]?.id },
+      search: {
+        extensionId,
+        mangaId: resolvedId || manga.id,
+        chapterId: chapterId || details.chapters[0]?.id,
+      },
     })
   }
 
-  const loadTags = () => getMediaTags(manga.id).then(setTags).catch(() => {})
+  const loadTags = () =>
+    getMediaTags(manga.id)
+      .then(setTags)
+      .catch(() => {})
   const removeTag = async (tagId: number) => {
     try {
       await unassignLibraryTag(manga.id, tagId)
@@ -281,7 +312,15 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
     if (!details || chapters.length === 0) return
     try {
       const latest = chapters.reduce((m, c) => (c.number > m.number ? c : m))
-      await initializeReleaseTrackingV2(manga.id, extensionId, 'manga', chapters.length, latest.number, latest.id, status)
+      await initializeReleaseTrackingV2(
+        manga.id,
+        extensionId,
+        'manga',
+        chapters.length,
+        latest.number,
+        latest.id,
+        status
+      )
     } catch (e) {
       console.error('Failed to initialize release tracking:', e)
     }
@@ -290,7 +329,9 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
   const saveEntry = async () => {
     if (!details) return
     try {
-      await saveMediaDetails(toMediaEntry(manga.id, extensionId, details, chapters.length || details.chapters.length))
+      await saveMediaDetails(
+        toMediaEntry(manga.id, extensionId, details, chapters.length || details.chapters.length)
+      )
     } catch (e) {
       console.error('Failed to save media details:', e)
     }
@@ -298,7 +339,9 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
 
   const meta = () => {
     const cover = details?.cover_url || manga.cover_url
-    return { metadata: { media_id: manga.id, ...(cover ? { thumbnail: cover, image: cover } : {}) } }
+    return {
+      metadata: { media_id: manga.id, ...(cover ? { thumbnail: cover, image: cover } : {}) },
+    }
   }
 
   const addToLib = async (status: LibraryStatus) => {
@@ -350,7 +393,11 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
       }
       const fav = await toggleFavorite(manga.id)
       setIsFavorite(fav)
-      notifySuccess(details.title, fav ? 'Added to your favorites' : 'Removed from your favorites', meta())
+      notifySuccess(
+        details.title,
+        fav ? 'Added to your favorites' : 'Removed from your favorites',
+        meta()
+      )
       refreshMediaStatus()
     } catch (e) {
       notifyError('Favorites Error', `Failed to update favorites for "${details.title}"`)
@@ -453,7 +500,10 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
       notifySuccess(details.title, `Chapter ${c.number} download deleted`)
     } catch (e) {
       console.error('Delete failed:', e)
-      notifyError('Delete Failed', `Failed to delete "${details.title}" Chapter ${c.number} download`)
+      notifyError(
+        'Delete Failed',
+        `Failed to delete "${details.title}" Chapter ${c.number} download`
+      )
     }
   }
 
@@ -485,15 +535,14 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
     readChapter(c.id)
   }
 
-  const range = rangeSelection(
-    chapters,
-    Number(rangeFrom || 0),
-    Number(rangeTo || 0),
-    downloaded
-  )
+  const range = rangeSelection(chapters, Number(rangeFrom || 0), Number(rangeTo || 0), downloaded)
   const allDownloaded = chapters.length > 0 && downloaded.size >= chapters.length
   const smartStatus: LibraryStatus | null =
-    libraryStatus && progress && chapters.length > 0 && progress.chapterNumber < lastNumber && libraryStatus !== 'dropped'
+    libraryStatus &&
+    progress &&
+    chapters.length > 0 &&
+    progress.chapterNumber < lastNumber &&
+    libraryStatus !== 'dropped'
       ? 'reading'
       : libraryStatus
 
@@ -527,9 +576,14 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
         <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-8 text-center">
           <AlertCircle className="h-12 w-12 text-flag" aria-hidden="true" />
           <h2 className="text-lg font-semibold">Couldn’t load this manga</h2>
-          <p className="text-sm text-[var(--color-text-secondary)]">{!isOnline ? 'You’re offline.' : error}</p>
+          <p className="text-sm text-[var(--color-text-secondary)]">
+            {!isOnline ? 'You’re offline.' : error}
+          </p>
           <div className="mt-2 flex gap-3">
-            <button className="btn btn-primary min-h-11 px-5" onClick={() => setReloadKey((k) => k + 1)}>
+            <button
+              className="btn btn-primary min-h-11 px-5"
+              onClick={() => setReloadKey((k) => k + 1)}
+            >
               Retry
             </button>
             <button className="btn min-h-11 px-5" onClick={onClose}>
@@ -555,7 +609,10 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
           <p className="text-sm text-[var(--color-text-muted)]">
             You can disable the NSFW filter in Settings to view this content.
           </p>
-          <button className="btn btn-primary mt-2 min-h-11 px-5" onClick={() => navigate({ to: '/settings' })}>
+          <button
+            className="btn btn-primary mt-2 min-h-11 px-5"
+            onClick={() => navigate({ to: '/settings' })}
+          >
             Open Settings
           </button>
         </div>
@@ -565,12 +622,12 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
 
   const pillBtn = (on: boolean) =>
     `inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap border px-3.5 text-[13px] font-semibold ${
-      on
-        ? 'border-ink bg-ink text-paper'
-        : 'border-rule text-ink'
+      on ? 'border-ink bg-ink text-paper' : 'border-rule text-ink'
     }`
-  const label = 'text-[0.65rem] font-bold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
-  const statusCh = details.status && details.status.toLowerCase() !== 'unknown' ? details.status : ''
+  const label =
+    'text-[0.65rem] font-bold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+  const statusCh =
+    details.status && details.status.toLowerCase() !== 'unknown' ? details.status : ''
 
   return (
     <PushedScreen onClose={onClose} shareTitle={title} onMenu={() => setSheet('menu')}>
@@ -580,15 +637,25 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
           {coverSrc && <img src={coverSrc} alt="" className="h-full w-full object-cover" />}
         </div>
         <div className="min-w-0">
-          <h1 className="mb-1.5 line-clamp-4 font-display text-[28px] font-bold leading-[0.98] tracking-[-0.02em] text-ink">{title}</h1>
+          <h1 className="mb-1.5 line-clamp-4 font-display text-[28px] font-bold leading-[0.98] tracking-[-0.02em] text-ink">
+            {title}
+          </h1>
           {details.authors && details.authors.length > 0 && (
-            <p className="mb-2 font-display text-sm italic text-ink-3">{details.authors.join(', ')}</p>
+            <p className="mb-2 font-display text-sm italic text-ink-3">
+              {details.authors.join(', ')}
+            </p>
           )}
           <div className="flex flex-wrap gap-1.5">
             {statusCh && (
-              <span className={`chip ${statusCh.toLowerCase().includes('publishing') ? 'chip-green' : ''}`}>{statusCh}</span>
+              <span
+                className={`chip ${statusCh.toLowerCase().includes('publishing') ? 'chip-green' : ''}`}
+              >
+                {statusCh}
+              </span>
             )}
-            {details.rating ? <span className="chip chip-gold">★ {details.rating.toFixed(1)}</span> : null}
+            {details.rating ? (
+              <span className="chip chip-gold">★ {details.rating.toFixed(1)}</span>
+            ) : null}
             {details.type && <span className="chip">{details.type}</span>}
             {details.year ? <span className="chip">{details.year}</span> : null}
           </div>
@@ -604,7 +671,9 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
               className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 bg-cobalt px-[18px] text-[15px] font-semibold text-on-accent active:bg-cobalt-hover"
             >
               <BookOpen size={18} aria-hidden="true" />
-              <span className="truncate">Continue Ch. {progress.chapterNumber} (p.{progress.page})</span>
+              <span className="truncate">
+                Continue Ch. {progress.chapterNumber} (p.{progress.page})
+              </span>
             </button>
           ) : (
             <button
@@ -653,7 +722,11 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                 {/* Icon-only: with labels the row is wider than a 390pt screen. */}
                 <ThumbsDown size={16} aria-hidden="true" />
               </button>
-              <button ref={tagButtonRef} onClick={() => setShowTagSelector((v) => !v)} className={pillBtn(false)}>
+              <button
+                ref={tagButtonRef}
+                onClick={() => setShowTagSelector((v) => !v)}
+                className={pillBtn(false)}
+              >
                 <Tag size={16} aria-hidden="true" />
                 {tags.length > 0 ? 'Tags' : 'Add Tags'}
               </button>
@@ -664,19 +737,29 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
               onClick={favorite}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
               className={`flex h-11 w-11 items-center justify-center rounded-full ${
-                isFavorite ? 'text-[var(--color-accent-primary)]' : 'text-[var(--color-text-primary)]'
+                isFavorite
+                  ? 'text-[var(--color-accent-primary)]'
+                  : 'text-[var(--color-text-primary)]'
               }`}
             >
               <Heart size={20} className={isFavorite ? 'fill-current' : ''} aria-hidden="true" />
             </button>
             {isTracked && (
-              <span role="img" aria-label="Tracking new chapter releases" className="flex h-11 w-11 items-center justify-center">
+              <span
+                role="img"
+                aria-label="Tracking new chapter releases"
+                className="flex h-11 w-11 items-center justify-center"
+              >
                 <BellRing size={20} aria-hidden="true" />
               </span>
             )}
           </span>
         </div>
-        {inLibrary && tags.length > 0 && <div className="mt-2"><TagChips tags={tags} onRemove={removeTag} /></div>}
+        {inLibrary && tags.length > 0 && (
+          <div className="mt-2">
+            <TagChips tags={tags} onRemove={removeTag} />
+          </div>
+        )}
         <TagSelector
           mediaId={manga.id}
           isOpen={showTagSelector}
@@ -714,14 +797,18 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
             {details.genres.length > 0 && (
               <div className="mb-5 flex flex-wrap gap-2">
                 {details.genres.map((g) => (
-                  <span key={g} className="chip">{g}</span>
+                  <span key={g} className="chip">
+                    {g}
+                  </span>
                 ))}
               </div>
             )}
             {details.background && (
               <div className="mb-5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-bg-secondary)] p-4">
                 <div className={`${label} mb-1`}>Background</div>
-                <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">{details.background}</p>
+                <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
+                  {details.background}
+                </p>
               </div>
             )}
             <h3 className={`${label} mb-2`}>Details</h3>
@@ -733,7 +820,9 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                     'Chapters',
                     chapters.length > 0 || details.totalChapters
                       ? `${chapters.length > 0 ? chapters.length : details.totalChapters}${
-                          details.totalChapters && chapters.length > 0 && chapters.length !== details.totalChapters
+                          details.totalChapters &&
+                          chapters.length > 0 &&
+                          chapters.length !== details.totalChapters
                             ? ` / ${details.totalChapters}`
                             : ''
                         }`
@@ -758,10 +847,14 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
             {((details.demographics?.length ?? 0) > 0 || (details.themes?.length ?? 0) > 0) && (
               <div className="flex flex-wrap gap-2">
                 {details.demographics?.map((d) => (
-                  <span key={d} className="chip chip-accent">{d}</span>
+                  <span key={d} className="chip chip-accent">
+                    {d}
+                  </span>
                 ))}
                 {details.themes?.map((t) => (
-                  <span key={t} className="chip">{t}</span>
+                  <span key={t} className="chip">
+                    {t}
+                  </span>
                 ))}
               </div>
             )}
@@ -773,8 +866,13 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
             {chapters.length === 0 ? (
               <div className="py-10 text-center">
                 <p className="font-medium">No chapters found</p>
-                <p className="mt-1 text-sm text-[var(--color-text-muted)]">This title has no readable chapters yet.</p>
-                <button className="btn mt-4 min-h-11 px-5" onClick={() => setReloadKey((k) => k + 1)}>
+                <p className="mt-1 text-sm text-[var(--color-text-muted)]">
+                  This title has no readable chapters yet.
+                </p>
+                <button
+                  className="btn mt-4 min-h-11 px-5"
+                  onClick={() => setReloadKey((k) => k + 1)}
+                >
                   Reload
                 </button>
               </div>
@@ -792,7 +890,10 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                     {newestFirst ? 'Newest' : 'Oldest'}
                   </button>
                   {isOnline && (
-                    <button onClick={() => setSheet('range')} className="border border-rule min-h-11  px-3 text-sm">
+                    <button
+                      onClick={() => setSheet('range')}
+                      className="border border-rule min-h-11  px-3 text-sm"
+                    >
                       Range
                     </button>
                   )}
@@ -817,7 +918,8 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                   >
                     {downloadingAll ? (
                       <>
-                        <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Downloading…
+                        <Loader2 size={16} className="animate-spin" aria-hidden="true" />{' '}
+                        Downloading…
                       </>
                     ) : allDownloaded ? (
                       <>
@@ -825,7 +927,8 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                       </>
                     ) : (
                       <>
-                        <Download size={16} aria-hidden="true" /> Download All ({chapters.length - downloaded.size})
+                        <Download size={16} aria-hidden="true" /> Download All (
+                        {chapters.length - downloaded.size})
                       </>
                     )}
                   </button>
@@ -839,7 +942,13 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                     const isCurrent = progress?.chapterId === c.id
                     const isNew =
                       c.number > (progress?.chapterNumber ?? 0) &&
-                      isRecentlyReleased(c.number, lastNumber, c.releaseDate, details.last_update_end, details.broadcast_interval)
+                      isRecentlyReleased(
+                        c.number,
+                        lastNumber,
+                        c.releaseDate,
+                        details.last_update_end,
+                        details.broadcast_interval
+                      )
                     const sub = dl
                       ? dl.status === 'failed'
                         ? 'Failed · tap to retry'
@@ -865,7 +974,9 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                           <span
                             aria-hidden="true"
                             className={`-ml-2.5 flex h-11 w-11 shrink-0 items-center justify-center ${
-                              sel ? 'text-[var(--color-accent-primary)]' : 'text-[var(--color-text-muted)]'
+                              sel
+                                ? 'text-[var(--color-accent-primary)]'
+                                : 'text-[var(--color-text-muted)]'
                             }`}
                           >
                             {sel ? <CheckCircle size={20} /> : <Circle size={20} />}
@@ -881,7 +992,9 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                         >
                           <span
                             className={`min-w-[46px] font-mono text-[12.5px] font-semibold ${
-                              muted ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-text-secondary)]'
+                              muted
+                                ? 'text-[var(--color-text-muted)]'
+                                : 'text-[var(--color-text-secondary)]'
                             }`}
                           >
                             Ch. {c.number}
@@ -889,7 +1002,9 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                           <span className="min-w-0 flex-1">
                             <b
                               className={`flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[14.5px] font-medium ${
-                                muted ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-text-primary)]'
+                                muted
+                                  ? 'text-[var(--color-text-muted)]'
+                                  : 'text-[var(--color-text-primary)]'
                               }`}
                             >
                               {isNew && (
@@ -901,7 +1016,9 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
                             </b>
                             <small
                               className={`mt-0.5 block text-xs ${
-                                dl?.status === 'failed' ? 'text-flag' : 'text-[var(--color-text-muted)]'
+                                dl?.status === 'failed'
+                                  ? 'text-flag'
+                                  : 'text-[var(--color-text-muted)]'
                               }`}
                             >
                               {sub}
@@ -1021,20 +1138,30 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
             disabled={selected.size === 0}
             className="flex h-11 w-11 items-center justify-center disabled:opacity-40"
             onClick={() => {
-              chapters.filter((c) => selected.has(c.id) && !readSet.has(c.id)).forEach((c) => void toggleRead(c))
+              chapters
+                .filter((c) => selected.has(c.id) && !readSet.has(c.id))
+                .forEach((c) => void toggleRead(c))
               exitSelect()
             }}
           >
             <CheckCheck size={18} aria-hidden="true" />
           </button>
-          <button aria-label="Cancel selection" className="flex h-11 w-11 items-center justify-center" onClick={exitSelect}>
+          <button
+            aria-label="Cancel selection"
+            className="flex h-11 w-11 items-center justify-center"
+            onClick={exitSelect}
+          >
             <X size={18} aria-hidden="true" />
           </button>
         </div>
       )}
 
       {/* Sheets */}
-      <BottomSheet isOpen={sheet === 'library'} onClose={() => setSheet(null)} title={inLibrary ? 'Library' : 'Add to Library'}>
+      <BottomSheet
+        isOpen={sheet === 'library'}
+        onClose={() => setSheet(null)}
+        title={inLibrary ? 'Library' : 'Add to Library'}
+      >
         {MANGA_STATUSES.map((s) => (
           <SheetOption
             key={s}
@@ -1107,7 +1234,8 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
             </label>
           ))}
           <p className="text-sm text-[var(--color-text-secondary)]">
-            {range.inRange} chapters · {range.skipped} already downloaded, {range.toDownload.length} will download
+            {range.inRange} chapters · {range.skipped} already downloaded, {range.toDownload.length}{' '}
+            will download
           </p>
         </div>
       </BottomSheet>
@@ -1134,8 +1262,8 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
         }
       >
         <p className="px-4 py-3 text-sm text-[var(--color-text-secondary)]">
-          Remove the saved pages for {details.title} Chapter {rowChapter?.number} from this phone. You can download them
-          again later.
+          Remove the saved pages for {details.title} Chapter {rowChapter?.number} from this phone.
+          You can download them again later.
         </p>
       </BottomSheet>
 

@@ -151,67 +151,67 @@ A cross-platform desktop application for streaming anime and reading manga, buil
 
 ![Home Screen](docs/screenshots/home-screen.png)
 
-*The main home screen displaying continue watching, continue reading, trending anime, and personalized recommendations.*
+_The main home screen displaying continue watching, continue reading, trending anime, and personalized recommendations._
 
 ### Anime Browser
 
 ![Anime Browser](docs/screenshots/anime-browser.png)
 
-*The anime browser page with search functionality and genre-based filtering.*
+_The anime browser page with search functionality and genre-based filtering._
 
 ### Manga Browser
 
 ![Manga Browser](docs/screenshots/manga-reader.png)
 
-*Browse manga with search, genres, and filtering options.*
+_Browse manga with search, genres, and filtering options._
 
 ### Anime Details Modal
 
 ![Anime Details Modal](docs/screenshots/anime-details-modal.png)
 
-*Detailed anime information showing synopsis, metadata, episode list, and related anime.*
+_Detailed anime information showing synopsis, metadata, episode list, and related anime._
 
 ### Manga Details Modal
 
 ![Manga Details Modal](docs/screenshots/manga-details.png)
 
-*Manga detail view with chapter list, download options, and reading progress indicators.*
+_Manga detail view with chapter list, download options, and reading progress indicators._
 
 ### Video Player
 
 ![Video Player](docs/screenshots/video-player.png)
 
-*Full-featured video player with custom controls, quality selection, and server switching.*
+_Full-featured video player with custom controls, quality selection, and server switching._
 
 ### Manga Reader
 
 ![Manga Reader](docs/screenshots/manga-reader.png)
 
-*Clean manga reader with multiple reading modes and chapter navigation.*
+_Clean manga reader with multiple reading modes and chapter navigation._
 
 ### Library View
 
 ![Library View](docs/screenshots/library-view.png)
 
-*Personal library with anime and manga organized by status categories.*
+_Personal library with anime and manga organized by status categories._
 
 ### Notification Center
 
 ![Notification Center](docs/screenshots/notification-center.png)
 
-*Notification center with release alerts and download notifications.*
+_Notification center with release alerts and download notifications._
 
 ### Download Manager
 
 ![Download Manager](docs/screenshots/download-manager.png)
 
-*Download manager showing anime episodes and manga chapters with progress tracking.*
+_Download manager showing anime episodes and manga chapters with progress tracking._
 
 ### Settings Page
 
 ![Settings Page](docs/screenshots/settings-page.png)
 
-*Application settings including appearance, playback, reader preferences, and storage management.*
+_Application settings including appearance, playback, reader preferences, and storage management._
 
 ---
 
@@ -219,35 +219,38 @@ A cross-platform desktop application for streaming anime and reading manga, buil
 
 ### Minimum Requirements
 
-| Component | Windows | macOS | Linux |
-|-----------|---------|-------|-------|
-| Operating System | Windows 10 version 1803+ | macOS 10.15 Catalina+ | Ubuntu 20.04, Fedora 33+ |
-| Processor | 64-bit Intel or AMD | Intel or Apple Silicon | 64-bit Intel, AMD, or ARM |
-| Memory | 4 GB RAM | 4 GB RAM | 4 GB RAM |
-| Storage | 200 MB for application | 200 MB for application | 200 MB for application |
-| Display | 1280 x 720 minimum | 1280 x 720 minimum | 1280 x 720 minimum |
-| Network | Broadband connection | Broadband connection | Broadband connection |
+| Component        | Windows                  | macOS                  | Linux                     |
+| ---------------- | ------------------------ | ---------------------- | ------------------------- |
+| Operating System | Windows 10 version 1803+ | macOS 10.15 Catalina+  | Ubuntu 20.04, Fedora 33+  |
+| Processor        | 64-bit Intel or AMD      | Intel or Apple Silicon | 64-bit Intel, AMD, or ARM |
+| Memory           | 4 GB RAM                 | 4 GB RAM               | 4 GB RAM                  |
+| Storage          | 200 MB for application   | 200 MB for application | 200 MB for application    |
+| Display          | 1280 x 720 minimum       | 1280 x 720 minimum     | 1280 x 720 minimum        |
+| Network          | Broadband connection     | Broadband connection   | Broadband connection      |
 
 ### Recommended Requirements
 
-| Component | Specification |
-|-----------|---------------|
-| Memory | 8 GB RAM or more |
-| Storage | SSD with 20 GB+ free space for downloads |
-| Display | 1920 x 1080 or higher resolution |
-| Network | 25 Mbps or faster for HD streaming |
+| Component | Specification                            |
+| --------- | ---------------------------------------- |
+| Memory    | 8 GB RAM or more                         |
+| Storage   | SSD with 20 GB+ free space for downloads |
+| Display   | 1920 x 1080 or higher resolution         |
+| Network   | 25 Mbps or faster for HD streaming       |
 
 ### Platform-Specific Requirements
 
 **Windows:**
+
 - Microsoft Edge WebView2 Runtime (automatically installed if not present)
 - Visual C++ Redistributable (included with installer)
 
 **macOS:**
+
 - No additional runtime dependencies required
 - Rosetta 2 for Apple Silicon when running Intel builds (automatic)
 
 **Linux:**
+
 - WebKitGTK 4.1
 - libappindicator3 or libayatana-appindicator3
 - GStreamer with appropriate codecs for media playback
@@ -266,15 +269,15 @@ Pre-built installers and packages are available for all supported platforms on t
 
 ### Available Downloads
 
-| Platform | Architecture | Filename | Description |
-|----------|--------------|----------|-------------|
-| Windows | x64 (Intel/AMD) | `otaku_VERSION_x64-setup.exe` | NSIS installer with automatic WebView2 installation |
-| Windows | x64 (Intel/AMD) | `otaku_VERSION_x64_en-US.msi` | MSI package for enterprise deployment |
-| macOS | ARM64 (Apple Silicon) | `otaku_VERSION_aarch64.dmg` | Disk image for M1, M2, M3 Macs |
-| macOS | x64 (Intel) | `otaku_VERSION_x64.dmg` | Disk image for Intel-based Macs |
-| Linux | x64 (Intel/AMD) | `otaku_VERSION_amd64.deb` | Debian package for Ubuntu, Debian, and derivatives |
-| Linux | x64 (Intel/AMD) | `otaku_VERSION_amd64.rpm` | RPM package for Fedora, RHEL, and derivatives |
-| Linux | x64 (Intel/AMD) | `otaku_VERSION_amd64.AppImage` | Portable AppImage requiring no installation |
+| Platform | Architecture          | Filename                       | Description                                         |
+| -------- | --------------------- | ------------------------------ | --------------------------------------------------- |
+| Windows  | x64 (Intel/AMD)       | `otaku_VERSION_x64-setup.exe`  | NSIS installer with automatic WebView2 installation |
+| Windows  | x64 (Intel/AMD)       | `otaku_VERSION_x64_en-US.msi`  | MSI package for enterprise deployment               |
+| macOS    | ARM64 (Apple Silicon) | `otaku_VERSION_aarch64.dmg`    | Disk image for M1, M2, M3 Macs                      |
+| macOS    | x64 (Intel)           | `otaku_VERSION_x64.dmg`        | Disk image for Intel-based Macs                     |
+| Linux    | x64 (Intel/AMD)       | `otaku_VERSION_amd64.deb`      | Debian package for Ubuntu, Debian, and derivatives  |
+| Linux    | x64 (Intel/AMD)       | `otaku_VERSION_amd64.rpm`      | RPM package for Fedora, RHEL, and derivatives       |
+| Linux    | x64 (Intel/AMD)       | `otaku_VERSION_amd64.AppImage` | Portable AppImage requiring no installation         |
 
 Replace `VERSION` with the actual version number (e.g., `0.2.0`).
 
@@ -295,6 +298,7 @@ The installer will automatically download and install Microsoft Edge WebView2 Ru
 #### Method 2: MSI Package
 
 **Silent Installation (Command Line):**
+
 ```powershell
 msiexec /i otaku_VERSION_x64_en-US.msi /quiet
 ```
@@ -366,28 +370,31 @@ chmod +x otaku_VERSION_amd64.AppImage
 
 ### Prerequisites
 
-| Tool | Minimum Version | Purpose |
-|------|-----------------|---------|
-| Node.js | 18.0 | JavaScript runtime |
-| pnpm | 8.0 | Package manager |
-| Rust | 1.70 | Backend compilation |
-| Git | 2.0 | Source code management |
+| Tool    | Minimum Version | Purpose                |
+| ------- | --------------- | ---------------------- |
+| Node.js | 18.0            | JavaScript runtime     |
+| pnpm    | 8.0             | Package manager        |
+| Rust    | 1.70            | Backend compilation    |
+| Git     | 2.0             | Source code management |
 
 ### Platform-Specific Dependencies
 
 **Ubuntu/Debian:**
+
 ```bash
 sudo apt install -y build-essential libssl-dev libwebkit2gtk-4.1-dev \
   libayatana-appindicator3-dev librsvg2-dev patchelf
 ```
 
 **Fedora:**
+
 ```bash
 sudo dnf groupinstall "Development Tools"
 sudo dnf install openssl-devel webkit2gtk4.1-devel libappindicator-gtk3-devel librsvg2-devel
 ```
 
 **macOS:**
+
 ```bash
 xcode-select --install
 ```
@@ -468,36 +475,36 @@ pnpm tauri build
 
 ### Global
 
-| Shortcut | Action |
-|----------|--------|
-| `Cmd/Ctrl + K` | Open spotlight search |
-| `/` | Focus search bar |
-| `Escape` | Close modal or exit fullscreen |
+| Shortcut       | Action                         |
+| -------------- | ------------------------------ |
+| `Cmd/Ctrl + K` | Open spotlight search          |
+| `/`            | Focus search bar               |
+| `Escape`       | Close modal or exit fullscreen |
 
 ### Video Player
 
-| Shortcut | Action |
-|----------|--------|
-| `Space` / `K` | Toggle play/pause |
-| `F` | Toggle fullscreen |
-| `M` | Toggle mute |
-| `←` / `→` | Seek -10s / +10s |
-| `↑` / `↓` | Volume +10% / -10% |
-| `N` | Next episode |
-| `P` | Previous episode |
-| `0-9` | Seek to 0%-90% |
+| Shortcut      | Action             |
+| ------------- | ------------------ |
+| `Space` / `K` | Toggle play/pause  |
+| `F`           | Toggle fullscreen  |
+| `M`           | Toggle mute        |
+| `←` / `→`     | Seek -10s / +10s   |
+| `↑` / `↓`     | Volume +10% / -10% |
+| `N`           | Next episode       |
+| `P`           | Previous episode   |
+| `0-9`         | Seek to 0%-90%     |
 
 ### Manga Reader
 
-| Shortcut | Action |
-|----------|--------|
+| Shortcut  | Action               |
+| --------- | -------------------- |
 | `←` / `→` | Previous / Next page |
-| `Space` | Next page |
-| `M` | Cycle reading mode |
-| `F` | Toggle fullscreen |
-| `N` | Next chapter |
-| `P` | Previous chapter |
-| `Escape` | Exit reader |
+| `Space`   | Next page            |
+| `M`       | Cycle reading mode   |
+| `F`       | Toggle fullscreen    |
+| `N`       | Next chapter         |
+| `P`       | Previous chapter     |
+| `Escape`  | Exit reader          |
 
 ---
 
@@ -506,16 +513,19 @@ pnpm tauri build
 ### Data Storage Locations
 
 **Windows:**
+
 ```
 %APPDATA%\com.otaku.player\
 ```
 
 **macOS:**
+
 ```
 ~/Library/Application Support/com.otaku.player/
 ```
 
 **Linux:**
+
 ```
 ~/.config/com.otaku.player/
 ~/.local/share/com.otaku.player/
@@ -524,6 +534,7 @@ pnpm tauri build
 ### Database
 
 Otaku uses SQLite for local data storage containing:
+
 - Watch and reading history with progress
 - Library entries and status
 - Media metadata cache
@@ -546,14 +557,14 @@ Otaku uses a modular extension system to support multiple content sources.
 
 ### Extension Interface
 
-| Method | Purpose |
-|--------|---------|
-| `search(query, page)` | Search for anime/manga by title |
-| `discover(page, sortType, genres)` | Browse with filters |
-| `getDetails(id)` | Get detailed information |
-| `getSources(episodeId)` | Get video sources (anime) |
-| `getChapterImages(chapterId)` | Get chapter images (manga) |
-| `getTags(page)` | Get available genres and tags |
+| Method                             | Purpose                         |
+| ---------------------------------- | ------------------------------- |
+| `search(query, page)`              | Search for anime/manga by title |
+| `discover(page, sortType, genres)` | Browse with filters             |
+| `getDetails(id)`                   | Get detailed information        |
+| `getSources(episodeId)`            | Get video sources (anime)       |
+| `getChapterImages(chapterId)`      | Get chapter images (manga)      |
+| `getTags(page)`                    | Get available genres and tags   |
 
 ---
 
@@ -607,27 +618,27 @@ Submit issues: [https://github.com/vishnukv64/otaku/issues](https://github.com/v
 
 ### Frontend
 
-| Technology | Purpose |
-|------------|---------|
-| React 18 | UI framework |
-| TypeScript 5 | Type-safe JavaScript |
-| Tailwind CSS 4 | Utility-first styling |
-| Zustand 5 | State management |
-| TanStack Router | Client-side routing |
-| Vite 6 | Build tool |
-| HLS.js | HTTP Live Streaming |
+| Technology      | Purpose               |
+| --------------- | --------------------- |
+| React 18        | UI framework          |
+| TypeScript 5    | Type-safe JavaScript  |
+| Tailwind CSS 4  | Utility-first styling |
+| Zustand 5       | State management      |
+| TanStack Router | Client-side routing   |
+| Vite 6          | Build tool            |
+| HLS.js          | HTTP Live Streaming   |
 
 ### Backend
 
-| Technology | Purpose |
-|------------|---------|
-| Tauri 2 | Desktop application framework |
-| Rust | Backend language |
-| SQLite | Local database |
-| QuickJS | JavaScript sandbox for extensions |
-| Tokio | Async runtime |
-| Axum | HTTP server for video streaming |
-| SQLx | Database toolkit |
+| Technology | Purpose                           |
+| ---------- | --------------------------------- |
+| Tauri 2    | Desktop application framework     |
+| Rust       | Backend language                  |
+| SQLite     | Local database                    |
+| QuickJS    | JavaScript sandbox for extensions |
+| Tokio      | Async runtime                     |
+| Axum       | HTTP server for video streaming   |
+| SQLx       | Database toolkit                  |
 
 ---
 

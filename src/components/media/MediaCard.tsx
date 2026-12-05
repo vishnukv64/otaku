@@ -28,7 +28,20 @@ function formatEpisodeDate(epDate: { year: number; month: number; date: number }
   if (diffDays < 7) return `${diffDays}d ago`
 
   // Format as "Jan 22"
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ]
   return `${months[epDate.month]} ${epDate.date}`
 }
 
@@ -36,7 +49,15 @@ function formatEpisodeDate(epDate: { year: number; month: number; date: number }
 function isAiring(status?: string): boolean {
   if (!status) return false
   const s = status.toLowerCase()
-  return s === 'releasing' || s === 'ongoing' || s === 'airing' || s === 'currently airing' || s.includes('airing') || s.includes('ongoing') || s.includes('releasing')
+  return (
+    s === 'releasing' ||
+    s === 'ongoing' ||
+    s === 'airing' ||
+    s === 'currently airing' ||
+    s.includes('airing') ||
+    s.includes('ongoing') ||
+    s.includes('releasing')
+  )
 }
 
 interface MediaCardProps {
@@ -62,7 +83,8 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
 
   // Use unified release state hook (V2) for NEW badge
   // Only fetch release state if user is tracking/watching this media
-  const shouldCheckRelease = !progress && (status?.isTracked || status?.isWatching) && isAiring(media.status)
+  const shouldCheckRelease =
+    !progress && (status?.isTracked || status?.isWatching) && isAiring(media.status)
   const { hasNewRelease } = useReleaseState(shouldCheckRelease ? media.id : undefined)
 
   // Show NEW badge when:
@@ -87,7 +109,12 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
   }
 
   // Latest episode badge for airing anime (hide if showing NEW badge)
-  const showLatestEpisode = !progress && !showNewBadge && isAiring(media.status) && media.latest_episode && media.latest_episode_date
+  const showLatestEpisode =
+    !progress &&
+    !showNewBadge &&
+    isAiring(media.status) &&
+    media.latest_episode &&
+    media.latest_episode_date
 
   return (
     <div className="relative w-full group/card">
@@ -112,7 +139,14 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-[var(--color-panel)]">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-dim)" strokeWidth="1.5">
+              <svg
+                width="40"
+                height="40"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="var(--color-text-dim)"
+                strokeWidth="1.5"
+              >
                 <rect x="2" y="7" width="20" height="15" rx="2" ry="2" />
                 <polyline points="17 2 12 7 7 2" />
               </svg>
@@ -151,7 +185,9 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
                 onClick={(e) => e.stopPropagation()}
               >
                 <BookmarkCheck size={10} />
-                <span className="hidden sm:inline">{getShortStatusLabel(status.libraryStatus)}</span>
+                <span className="hidden sm:inline">
+                  {getShortStatusLabel(status.libraryStatus)}
+                </span>
               </div>
             )}
 
@@ -189,10 +225,14 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
 
           {/* Continue Watching Badge */}
           {progress && (
-            <div className={`absolute top-2 left-2 px-2 py-1 text-white text-xs font-semibold rounded backdrop-blur-sm ${
-              progress.isNextEpisode ? 'bg-green-500/90' : 'bg-[var(--color-accent-primary)]/90'
-            }`}>
-              {progress.isNextEpisode ? `Next: EP ${progress.episodeNumber}` : `EP ${progress.episodeNumber}`}
+            <div
+              className={`absolute top-2 left-2 px-2 py-1 text-white text-xs font-semibold rounded backdrop-blur-sm ${
+                progress.isNextEpisode ? 'bg-green-500/90' : 'bg-[var(--color-accent-primary)]/90'
+              }`}
+            >
+              {progress.isNextEpisode
+                ? `Next: EP ${progress.episodeNumber}`
+                : `EP ${progress.episodeNumber}`}
             </div>
           )}
 
@@ -242,13 +282,20 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
               <span className="font-semibold text-ink">★ {media.rating.toFixed(1)}</span>
             )}
             {media.media_type && (
-              <span className="uppercase">{media.media_type === 'anime' ? 'TV' : media.media_type}</span>
+              <span className="uppercase">
+                {media.media_type === 'anime' ? 'TV' : media.media_type}
+              </span>
             )}
           </div>
         </div>
       </button>
       {press.open && (
-        <PosterQuickActions media={media} isOpen onClose={() => press.setOpen(false)} onDetails={onClick} />
+        <PosterQuickActions
+          media={media}
+          isOpen
+          onClose={() => press.setOpen(false)}
+          onDetails={onClick}
+        />
       )}
     </div>
   )

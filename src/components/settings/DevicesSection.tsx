@@ -23,8 +23,7 @@ interface PairRequest {
   words: string[]
 }
 
-const btn =
-  ' bg-raised px-3 py-1.5 text-sm font-medium text-ink hover:bg-hover disabled:opacity-50'
+const btn = ' bg-raised px-3 py-1.5 text-sm font-medium text-ink hover:bg-hover disabled:opacity-50'
 
 /** Mac (desktop) side of Pair & sync: QR + code, approve words, linked phones with revoke. */
 export function DevicesSection() {
@@ -54,7 +53,10 @@ export function DevicesSection() {
 
   useEffect(() => {
     if (!pairing) return
-    const t = setInterval(() => setLeft(Math.max(0, Math.round((pairing.expiresAt - Date.now()) / 1000))), 500)
+    const t = setInterval(
+      () => setLeft(Math.max(0, Math.round((pairing.expiresAt - Date.now()) / 1000))),
+      500
+    )
     return () => clearInterval(t)
   }, [pairing])
 
@@ -101,9 +103,15 @@ export function DevicesSection() {
         )}
       </SettingRow>
 
-      <SettingRow label="Link a phone" description="Open Otaku on your phone → You → Pair & sync, then scan.">
+      <SettingRow
+        label="Link a phone"
+        description="Open Otaku on your phone → You → Pair & sync, then scan."
+      >
         {pairing ? (
-          <button className={btn} onClick={() => void syncCancelPairing().then(() => setPairing(null))}>
+          <button
+            className={btn}
+            onClick={() => void syncCancelPairing().then(() => setPairing(null))}
+          >
             Cancel
           </button>
         ) : (
@@ -127,7 +135,11 @@ export function DevicesSection() {
             <div>
               Expires in {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} · single use
             </div>
-            {!pairing.signedIn && <div className="text-[var(--color-warn)]">Not signed in to the relay, so this works on your Wi-Fi only.</div>}
+            {!pairing.signedIn && (
+              <div className="text-[var(--color-warn)]">
+                Not signed in to the relay, so this works on your Wi-Fi only.
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -135,7 +147,8 @@ export function DevicesSection() {
       {request && (
         <div className="space-y-3 py-4">
           <div className="text-sm text-ink">
-            <strong>{request.name || 'A phone'}</strong> wants to pair. Check these words match the phone:
+            <strong>{request.name || 'A phone'}</strong> wants to pair. Check these words match the
+            phone:
           </div>
           <div className="flex gap-3 font-display text-xl font-bold text-ink">
             {request.words.map((w, i) => (
@@ -149,16 +162,17 @@ export function DevicesSection() {
             >
               Approve
             </button>
-            <button className={btn} onClick={() => void run(() => syncApprovePair(false)).then(() => setRequest(null))}>
+            <button
+              className={btn}
+              onClick={() => void run(() => syncApprovePair(false)).then(() => setRequest(null))}
+            >
               Reject
             </button>
           </div>
         </div>
       )}
 
-      {phones.length === 0 && (
-        <div className="py-3 text-sm text-ink-2">No phones linked yet.</div>
-      )}
+      {phones.length === 0 && <div className="py-3 text-sm text-ink-2">No phones linked yet.</div>}
       {phones.map((d) => (
         <SettingRow
           key={d.id}
@@ -167,7 +181,11 @@ export function DevicesSection() {
         >
           <div className="flex items-center gap-2">
             <Smartphone size={16} className="text-ink-3" aria-hidden="true" />
-            <button className={btn} onClick={() => void run(() => syncUnpair(d.id))} disabled={busy}>
+            <button
+              className={btn}
+              onClick={() => void run(() => syncUnpair(d.id))}
+              disabled={busy}
+            >
               Revoke
             </button>
           </div>

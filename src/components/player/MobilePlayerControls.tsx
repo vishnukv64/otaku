@@ -245,7 +245,7 @@ export function MobilePlayerControls(p: MobilePlayerControlsProps) {
   }
   const shown = (visible || !p.isPlaying || !!menu) && !p.suspended
   const shownTime = scrub ?? p.currentTime
-  const sprite = scrub !== null ? p.seekPreview?.(scrub) ?? null : null
+  const sprite = scrub !== null ? (p.seekPreview?.(scrub) ?? null) : null
   const pct = p.duration > 0 ? (shownTime / p.duration) * 100 : 0
 
   // ── Menu bodies (shared by sheet and side panel) ────────────────────────
@@ -270,11 +270,7 @@ export function MobilePlayerControls(p: MobilePlayerControlsProps) {
     tracks: 'Audio & subtitles',
   }
   const audioBody = p.audioModes.map((m) => (
-    <SheetOption
-      key={m}
-      checked={m === p.audioMode}
-      onClick={pick(() => p.onAudio(m))}
-    >
+    <SheetOption key={m} checked={m === p.audioMode} onClick={pick(() => p.onAudio(m))}>
       {audioModeLabel(m)}
     </SheetOption>
   ))
@@ -363,7 +359,11 @@ export function MobilePlayerControls(p: MobilePlayerControlsProps) {
       type="button"
       aria-label={p.landscape ? 'Rotate to portrait' : 'Rotate to landscape'}
       className={iconBtn}
-      onClick={() => void invoke('set_orientation', { mode: p.landscape ? 'portrait' : 'landscape' }).catch(() => {})}
+      onClick={() =>
+        void invoke('set_orientation', { mode: p.landscape ? 'portrait' : 'landscape' }).catch(
+          () => {}
+        )
+      }
     >
       <RotateCw size={22} />
     </button>
@@ -371,7 +371,8 @@ export function MobilePlayerControls(p: MobilePlayerControlsProps) {
   // Back from landscape returns to the portrait player first; only portrait back leaves the page.
   const goBack = () => {
     if (isAndroid() && p.isFullscreen) p.toggleFullscreen()
-    else if (!isAndroid() && p.landscape) void invoke('set_orientation', { mode: 'portrait' }).catch(() => {})
+    else if (!isAndroid() && p.landscape)
+      void invoke('set_orientation', { mode: 'portrait' }).catch(() => {})
     else p.onBack?.()
   }
   const togglePip = () => {
@@ -571,7 +572,9 @@ export function MobilePlayerControls(p: MobilePlayerControlsProps) {
       )}
 
       {resumeChip && !p.suspended && (
-        <div className={`pointer-events-auto absolute ${p.landscape ? 'bottom-24 left-4 text-sm' : 'bottom-[68px] left-3 text-xs'} z-10 flex items-center gap-2 rounded-full bg-black/75 py-0.5 pl-3 pr-0.5 text-white`}>
+        <div
+          className={`pointer-events-auto absolute ${p.landscape ? 'bottom-24 left-4 text-sm' : 'bottom-[68px] left-3 text-xs'} z-10 flex items-center gap-2 rounded-full bg-black/75 py-0.5 pl-3 pr-0.5 text-white`}
+        >
           Resumed at {fmt(p.resumedAt ?? 0)}
           <button
             type="button"

@@ -737,26 +737,33 @@ function MangaScreen() {
           : 'Browse'
 
   return (
-    <div className={`mx-auto flex min-h-[calc(100vh-4rem)] max-w-4k overflow-visible ${mobile ? '' : 'px-6 lg:px-14'}`}>
+    <div
+      className={`mx-auto flex min-h-[calc(100vh-4rem)] max-w-4k overflow-visible ${mobile ? '' : 'px-6 lg:px-14'}`}
+    >
       {/* Sidebar */}
-      {!mobile && <BrowseSidebar
-        collapsed={sidebarCollapsed}
-        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
-        activeNav={activeNav}
-        onNavChange={setActiveNav}
-        filters={browseFilters}
-        onFiltersChange={setBrowseFilters}
-        mediaType="manga"
-        genres={mangaGenres}
-        genresLoading={genresLoading}
-        yearOptions={yearOptions}
-      />}
+      {!mobile && (
+        <BrowseSidebar
+          collapsed={sidebarCollapsed}
+          onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+          activeNav={activeNav}
+          onNavChange={setActiveNav}
+          filters={browseFilters}
+          onFiltersChange={setBrowseFilters}
+          mediaType="manga"
+          genres={mangaGenres}
+          genresLoading={genresLoading}
+          yearOptions={yearOptions}
+        />
+      )}
 
       {/* Main Content */}
-      <main className={`flex-1 min-w-0 overflow-visible ${mobile ? 'px-4 py-3' : 'pl-8 pt-6 pb-8'}`}>
+      <main
+        className={`flex-1 min-w-0 overflow-visible ${mobile ? 'px-4 py-3' : 'pl-8 pt-6 pb-8'}`}
+      >
         {mobile && !isOnline && (
           <div className="mb-3 flex items-center gap-2 border border-rule bg-sheet px-3 py-2 text-xs text-[var(--color-text-secondary)]">
-            <WifiOff size={14} /> You’re offline. Browsing needs a connection — showing what was loaded.
+            <WifiOff size={14} /> You’re offline. Browsing needs a connection — showing what was
+            loaded.
           </div>
         )}
         {/* Browse Header with sort */}
@@ -774,12 +781,12 @@ function MangaScreen() {
             resultCount={resultCount}
           />
         ) : (
-        <BrowseHeader
-          title={headerTitle}
-          resultCount={resultCount}
-          sortBy={browseFilters.orderBy || defaultMangaFilters.orderBy}
-          onSortChange={handleHeaderSortChange}
-        />
+          <BrowseHeader
+            title={headerTitle}
+            resultCount={resultCount}
+            sortBy={browseFilters.orderBy || defaultMangaFilters.orderBy}
+            onSortChange={handleHeaderSortChange}
+          />
         )}
 
         {/* Active Filter Chips */}
@@ -830,7 +837,9 @@ function MangaScreen() {
           <div>
             {searchResults.length > 0 && (
               <div className="overflow-visible">
-                <div className={`grid overflow-visible ${mobile ? 'grid-cols-3 gap-x-2.5 gap-y-4' : ''}`}>
+                <div
+                  className={`grid overflow-visible ${mobile ? 'grid-cols-3 gap-x-2.5 gap-y-4' : ''}`}
+                >
                   {sortedSearchResults.map((item) => (
                     <MediaCard
                       key={item.id}
@@ -843,24 +852,37 @@ function MangaScreen() {
               </div>
             )}
 
-            {!searchLoading && searchInput && searchResults.length === 0 && (
-              mobile ? (
+            {!searchLoading &&
+              searchInput &&
+              searchResults.length === 0 &&
+              (mobile ? (
                 <div className="flex flex-col items-center px-6 py-12 text-center">
-                  <Search size={40} className="mb-3 text-[var(--color-text-muted)]" aria-hidden="true" />
-                  <h3 className="font-display text-lg font-bold text-ink">No manga found for “{searchInput}”</h3>
-                  <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Try a different spelling or a shorter title.</p>
-                  <button type="button" onClick={handleClearSearch} className="mt-4 min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-5 text-sm font-semibold text-ink">
+                  <Search
+                    size={40}
+                    className="mb-3 text-[var(--color-text-muted)]"
+                    aria-hidden="true"
+                  />
+                  <h3 className="font-display text-lg font-bold text-ink">
+                    No manga found for “{searchInput}”
+                  </h3>
+                  <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+                    Try a different spelling or a shorter title.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    className="mt-4 min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-5 text-sm font-semibold text-ink"
+                  >
                     Clear search
                   </button>
                 </div>
               ) : (
-              <div className="text-center py-12">
-                <p className="text-[var(--color-text-secondary)]">
-                  No manga found for "{searchInput}"
-                </p>
-              </div>
-              )
-            )}
+                <div className="text-center py-12">
+                  <p className="text-[var(--color-text-secondary)]">
+                    No manga found for "{searchInput}"
+                  </p>
+                </div>
+              ))}
           </div>
         ) : activeNav === 'genres' ? (
           // ========== GENRE BROWSE MODE ==========
@@ -892,7 +914,9 @@ function MangaScreen() {
                 </div>
               ) : sortedGenreResults.length > 0 ? (
                 <div className="overflow-visible">
-                  <div className={`grid overflow-visible ${mobile ? 'grid-cols-3 gap-x-2.5 gap-y-4' : ''}`}>
+                  <div
+                    className={`grid overflow-visible ${mobile ? 'grid-cols-3 gap-x-2.5 gap-y-4' : ''}`}
+                  >
                     {sortedGenreResults.map((item) => (
                       <MediaCard
                         key={item.id}
@@ -942,7 +966,9 @@ function MangaScreen() {
               </div>
             ) : sortedTopRatedItems.length > 0 ? (
               <div className="overflow-visible">
-                <div className={`grid overflow-visible ${mobile ? 'grid-cols-3 gap-x-2.5 gap-y-4' : ''}`}>
+                <div
+                  className={`grid overflow-visible ${mobile ? 'grid-cols-3 gap-x-2.5 gap-y-4' : ''}`}
+                >
                   {sortedTopRatedItems.map((item) => (
                     <MediaCard
                       key={item.id}
@@ -977,7 +1003,9 @@ function MangaScreen() {
               </div>
             ) : sortedPublishingItems.length > 0 ? (
               <div className="overflow-visible">
-                <div className={`grid overflow-visible ${mobile ? 'grid-cols-3 gap-x-2.5 gap-y-4' : ''}`}>
+                <div
+                  className={`grid overflow-visible ${mobile ? 'grid-cols-3 gap-x-2.5 gap-y-4' : ''}`}
+                >
                   {sortedPublishingItems.map((item) => (
                     <MediaCard
                       key={item.id}
@@ -1012,7 +1040,9 @@ function MangaScreen() {
               </div>
             ) : sortedFilteredBrowseItems.length > 0 ? (
               <div className="overflow-visible">
-                <div className={`grid overflow-visible ${mobile ? 'grid-cols-3 gap-x-2.5 gap-y-4' : ''}`}>
+                <div
+                  className={`grid overflow-visible ${mobile ? 'grid-cols-3 gap-x-2.5 gap-y-4' : ''}`}
+                >
                   {sortedFilteredBrowseItems.map((item) => (
                     <MediaCard
                       key={item.id}
@@ -1070,20 +1100,28 @@ function MangaScreen() {
             )}
 
             {/* Phone: whole feed failed (mock "Error · nothing loaded") */}
-            {mobile && isOnline && carousels.every((c) => c.hook.error && c.hook.data.length === 0) && (
-              <div role="alert" className="flex flex-col items-center px-6 py-16 text-center">
-                <CircleAlert size={40} className="mb-3 text-[var(--color-text-muted)]" aria-hidden="true" />
-                <h3 className="font-display text-lg font-bold text-ink">Couldn’t load manga</h3>
-                <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Check your connection and try again.</p>
-                <button
-                  type="button"
-                  onClick={() => carousels.forEach((c) => void c.hook.refetch())}
-                  className="mt-4 flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-5 text-sm font-semibold text-ink"
-                >
-                  <RefreshCw size={16} /> Retry
-                </button>
-              </div>
-            )}
+            {mobile &&
+              isOnline &&
+              carousels.every((c) => c.hook.error && c.hook.data.length === 0) && (
+                <div role="alert" className="flex flex-col items-center px-6 py-16 text-center">
+                  <CircleAlert
+                    size={40}
+                    className="mb-3 text-[var(--color-text-muted)]"
+                    aria-hidden="true"
+                  />
+                  <h3 className="font-display text-lg font-bold text-ink">Couldn’t load manga</h3>
+                  <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+                    Check your connection and try again.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => carousels.forEach((c) => void c.hook.refetch())}
+                    className="mt-4 flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-5 text-sm font-semibold text-ink"
+                  >
+                    <RefreshCw size={16} /> Retry
+                  </button>
+                </div>
+              )}
 
             {/* Content Carousels */}
             <div className="space-y-8 overflow-visible">

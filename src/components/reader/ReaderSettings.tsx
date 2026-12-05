@@ -28,10 +28,7 @@ export function ReaderSettings({ isOpen, onClose }: ReaderSettingsProps) {
     if (!isOpen) return
 
     const handleClick = (e: MouseEvent) => {
-      if (
-        popoverRef.current &&
-        !popoverRef.current.contains(e.target as Node)
-      ) {
+      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
         onClose()
       }
     }
@@ -75,9 +72,7 @@ export function ReaderSettings({ isOpen, onClose }: ReaderSettingsProps) {
     >
       {/* Page Fit row */}
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-medium text-white/60 whitespace-nowrap">
-          Page Fit
-        </span>
+        <span className="text-xs font-medium text-white/60 whitespace-nowrap">Page Fit</span>
         <div className="flex gap-1">
           {fitOptions.map((opt) => (
             <button

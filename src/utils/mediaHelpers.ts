@@ -13,7 +13,15 @@ import { getLatestWatchProgressForMedia } from './tauri-commands'
 function isAiring(status?: string): boolean {
   if (!status) return false
   const s = status.toLowerCase()
-  return s === 'releasing' || s === 'ongoing' || s === 'airing' || s === 'currently airing' || s.includes('airing') || s.includes('ongoing') || s.includes('releasing')
+  return (
+    s === 'releasing' ||
+    s === 'ongoing' ||
+    s === 'airing' ||
+    s === 'currently airing' ||
+    s.includes('airing') ||
+    s.includes('ongoing') ||
+    s.includes('releasing')
+  )
 }
 
 /**
@@ -140,6 +148,9 @@ export function searchString(value: unknown): string | undefined {
 const SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'] as const
 
 /** Anime season of a date: Winter (Jan-Mar), Spring (Apr-Jun), Summer (Jul-Sep), Fall (Oct-Dec). */
-export function getCurrentAnimeSeason(d = new Date()): { season: (typeof SEASONS)[number]; year: number } {
+export function getCurrentAnimeSeason(d = new Date()): {
+  season: (typeof SEASONS)[number]
+  year: number
+} {
   return { season: SEASONS[Math.floor(d.getMonth() / 3)], year: d.getFullYear() }
 }

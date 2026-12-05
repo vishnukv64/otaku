@@ -13,7 +13,16 @@ import { MangaReader } from '@/components/reader/MangaReader'
 import { useSettingsStore } from '@/store/settingsStore'
 
 // NSFW genres that should be blocked when filter is enabled
-const NSFW_GENRES = ['hentai', 'ecchi', 'adult', 'mature', 'erotica', 'smut', 'adult cast', 'sexual violence']
+const NSFW_GENRES = [
+  'hentai',
+  'ecchi',
+  'adult',
+  'mature',
+  'erotica',
+  'smut',
+  'adult cast',
+  'sexual violence',
+]
 import {
   getMangaDetails,
   getChapterImages,
@@ -58,7 +67,13 @@ function ReadPage() {
   const trackingId = malId || mangaId
 
   // Debug logging for ContinueReading navigation issues
-  console.log('[Read] Mounted with params:', { extensionId, mangaId, initialChapterId, malId, trackingId })
+  console.log('[Read] Mounted with params:', {
+    extensionId,
+    mangaId,
+    initialChapterId,
+    malId,
+    trackingId,
+  })
 
   const [details, setDetails] = useState<MangaDetails | null>(null)
   const [isNsfwBlocked, setIsNsfwBlocked] = useState(false)
@@ -73,7 +88,9 @@ function ReadPage() {
   const shownResumeToastRef = useRef<string | null>(null)
 
   const needsResolution = /^\d+$/.test(mangaId)
-  const [resolvedMangaId, setResolvedMangaId] = useState<string | null>(needsResolution ? null : mangaId)
+  const [resolvedMangaId, setResolvedMangaId] = useState<string | null>(
+    needsResolution ? null : mangaId
+  )
 
   // Resolve old numeric manga IDs into Mangakakalot slugs using cached title / current title.
   useEffect(() => {
@@ -139,11 +156,16 @@ function ReadPage() {
       // Try to load from API first
       try {
         result = await getMangaDetails(effectiveExtId, resolvedMangaId, !nsfwFilter)
-        console.log('[Read] Manga details loaded:', result.title, '- Genres from API:', result.genres)
+        console.log(
+          '[Read] Manga details loaded:',
+          result.title,
+          '- Genres from API:',
+          result.genres
+        )
 
         // Check if content is NSFW and should be blocked
         if (nsfwFilter && result.genres) {
-          const hasNsfwGenre = result.genres.some(genre =>
+          const hasNsfwGenre = result.genres.some((genre) =>
             NSFW_GENRES.includes(genre.toLowerCase())
           )
           if (hasNsfwGenre) {
@@ -193,7 +215,7 @@ function ReadPage() {
 
           // Also cache chapters for offline reading
           if (result.chapters.length > 0) {
-            const chapterEntries: EpisodeEntry[] = result.chapters.map(ch => ({
+            const chapterEntries: EpisodeEntry[] = result.chapters.map((ch) => ({
               id: ch.id,
               media_id: trackingId,
               extension_id: extensionId,
@@ -229,7 +251,7 @@ function ReadPage() {
               year: cached.media.year,
               rating: cached.media.rating,
               genres: cached.media.genres ? JSON.parse(cached.media.genres) : [],
-              chapters: cached.episodes.map(ch => ({
+              chapters: cached.episodes.map((ch) => ({
                 id: ch.id,
                 number: ch.number,
                 title: ch.title,
@@ -258,11 +280,13 @@ function ReadPage() {
         setCurrentChapterId(result.chapters[0].id)
       } else if (initialChapterId && result.chapters.length > 0) {
         // Validate that the saved chapter ID exists in the loaded chapters
-        const chapterExists = result.chapters.some(ch => ch.id === initialChapterId)
+        const chapterExists = result.chapters.some((ch) => ch.id === initialChapterId)
         if (!chapterExists) {
           // Chapter ID mismatch (AllAnime may have changed IDs, or manga was re-imported)
           // Try to find a chapter with matching number from reading progress
-          console.warn(`[Read] Chapter ID "${initialChapterId}" not found in loaded chapters, falling back`)
+          console.warn(
+            `[Read] Chapter ID "${initialChapterId}" not found in loaded chapters, falling back`
+          )
           setCurrentChapterId(result.chapters[0].id)
         }
       } else if (result.chapters.length === 0) {
@@ -299,12 +323,13 @@ function ReadPage() {
             if (shownResumeToastRef.current !== currentChapterId) {
               shownResumeToastRef.current = currentChapterId
               // phone: MangaReader shows the mock's resume toast with Start over
-              if (!isMobile()) toastInfo('Resuming Reading', `Resuming from page ${progress.current_page}`)
+              if (!isMobile())
+                toastInfo('Resuming Reading', `Resuming from page ${progress.current_page}`)
             }
 
             // Mark as read if completed
             if (progress.completed) {
-              setReadChapters(prev => new Set(prev).add(currentChapterId))
+              setReadChapters((prev) => new Set(prev).add(currentChapterId))
             }
           } else {
             setResumePage(1)
@@ -397,8 +422,19 @@ function ReadPage() {
 
         {error && (
           <div className="w-full h-full flex flex-col items-center justify-center bg-paper text-ink px-8 text-center">
-            {isMobile() && <CircleAlert size={48} strokeWidth={1.5} className="mb-3 text-[var(--color-text-muted)]" aria-hidden="true" />}
-            <p className={isMobile() ? 'mb-1.5 font-display text-xl' : 'text-lg font-semibold mb-2'}>Error Loading Chapter</p>
+            {isMobile() && (
+              <CircleAlert
+                size={48}
+                strokeWidth={1.5}
+                className="mb-3 text-[var(--color-text-muted)]"
+                aria-hidden="true"
+              />
+            )}
+            <p
+              className={isMobile() ? 'mb-1.5 font-display text-xl' : 'text-lg font-semibold mb-2'}
+            >
+              Error Loading Chapter
+            </p>
             <p className="text-[var(--color-text-secondary)]">{error}</p>
             <div className="mt-5 flex gap-3 max-sm:w-[200px] max-sm:flex-col">
               <button
@@ -443,41 +479,56 @@ function ReadPage() {
           </div>
         )}
 
-        {!loading && !error && !isNsfwBlocked && chapterImages && chapterImages.images.length > 0 && (
-          <MangaReader
-            images={chapterImages.images}
-            mangaId={trackingId}
-            chapterId={currentChapterId}
-            mangaTitle={details?.title}
-            chapterTitle={currentChapter?.title || chapterImages.title}
-            currentChapter={currentChapter?.number}
-            hasNextChapter={currentChapterIndex >= 0 && currentChapterIndex < (details?.chapters.length ?? 0) - 1}
-            hasPreviousChapter={currentChapterIndex > 0}
-            chapters={details?.chapters}
-            onNextChapter={handleNextChapter}
-            onPreviousChapter={handlePreviousChapter}
-            onChapterSelect={handleChapterSelect}
-            onGoBack={handleGoBack}
-            initialPage={resumePage}
-            readChapters={readChapters}
-            offline={offline}
-          />
-        )}
+        {!loading &&
+          !error &&
+          !isNsfwBlocked &&
+          chapterImages &&
+          chapterImages.images.length > 0 && (
+            <MangaReader
+              images={chapterImages.images}
+              mangaId={trackingId}
+              chapterId={currentChapterId}
+              mangaTitle={details?.title}
+              chapterTitle={currentChapter?.title || chapterImages.title}
+              currentChapter={currentChapter?.number}
+              hasNextChapter={
+                currentChapterIndex >= 0 &&
+                currentChapterIndex < (details?.chapters.length ?? 0) - 1
+              }
+              hasPreviousChapter={currentChapterIndex > 0}
+              chapters={details?.chapters}
+              onNextChapter={handleNextChapter}
+              onPreviousChapter={handlePreviousChapter}
+              onChapterSelect={handleChapterSelect}
+              onGoBack={handleGoBack}
+              initialPage={resumePage}
+              readChapters={readChapters}
+              offline={offline}
+            />
+          )}
 
-        {!loading && !error && !isNsfwBlocked && chapterImages && chapterImages.images.length === 0 && (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-paper text-ink px-6 text-center">
-            {isMobile() && <FileText size={40} className="mb-3 text-ink-2" aria-hidden="true" />}
-            <p className="text-lg font-semibold mb-2">No Pages Available</p>
-            <p className="text-[var(--color-text-secondary)]">
-              This chapter does not have any available pages.
-            </p>
-            {isMobile() && (
-              <button type="button" onClick={handleGoBack} className="mt-5 min-h-[44px] w-[200px] rounded-lg border border-white/20 text-sm">
-                Pick another chapter
-              </button>
-            )}
-          </div>
-        )}
+        {!loading &&
+          !error &&
+          !isNsfwBlocked &&
+          chapterImages &&
+          chapterImages.images.length === 0 && (
+            <div className="w-full h-full flex flex-col items-center justify-center bg-paper text-ink px-6 text-center">
+              {isMobile() && <FileText size={40} className="mb-3 text-ink-2" aria-hidden="true" />}
+              <p className="text-lg font-semibold mb-2">No Pages Available</p>
+              <p className="text-[var(--color-text-secondary)]">
+                This chapter does not have any available pages.
+              </p>
+              {isMobile() && (
+                <button
+                  type="button"
+                  onClick={handleGoBack}
+                  className="mt-5 min-h-[44px] w-[200px] rounded-lg border border-white/20 text-sm"
+                >
+                  Pick another chapter
+                </button>
+              )}
+            </div>
+          )}
       </div>
     </div>
   )

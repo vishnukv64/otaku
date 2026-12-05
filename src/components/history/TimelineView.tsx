@@ -51,7 +51,13 @@ function groupByDate(entries: HistoryEntryType[]): Map<string, HistoryEntryType[
   return groups
 }
 
-export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRemoved }: TimelineViewProps) {
+export function TimelineView({
+  entries,
+  loading,
+  hasMore,
+  onLoadMore,
+  onEntryRemoved,
+}: TimelineViewProps) {
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   const handleIntersection = useCallback(
@@ -60,7 +66,7 @@ export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRem
         onLoadMore()
       }
     },
-    [hasMore, loading, onLoadMore],
+    [hasMore, loading, onLoadMore]
   )
 
   useEffect(() => {
@@ -78,14 +84,20 @@ export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRem
     return (
       <div className="flex flex-col items-center justify-center py-20">
         <div className="text-5xl mb-4">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-[var(--color-text-dim)]">
+          <svg
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            className="text-[var(--color-text-dim)]"
+          >
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>
         </div>
-        <h3 className="text-lg font-semibold text-ink-2 mb-1">
-          No history yet
-        </h3>
+        <h3 className="text-lg font-semibold text-ink-2 mb-1">No history yet</h3>
         <p className="text-sm text-ink-3 text-center max-w-xs">
           Start watching or reading to see your activity here
         </p>
@@ -104,16 +116,11 @@ export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRem
           </h3>
           <div className="space-y-0.5">
             {groupEntries.map((entry) => {
-              const key = entry.type === 'watch'
-                ? `w-${entry.media.id}-${entry.episode_id}`
-                : `r-${entry.media.id}-${entry.chapter_id}`
-              return (
-                <HistoryEntry
-                  key={key}
-                  entry={entry}
-                  onRemoved={onEntryRemoved}
-                />
-              )
+              const key =
+                entry.type === 'watch'
+                  ? `w-${entry.media.id}-${entry.episode_id}`
+                  : `r-${entry.media.id}-${entry.chapter_id}`
+              return <HistoryEntry key={key} entry={entry} onRemoved={onEntryRemoved} />
             })}
           </div>
         </div>

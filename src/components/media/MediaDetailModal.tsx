@@ -101,7 +101,11 @@ import {
   providerForMedia,
 } from '@/utils/streamingProviders'
 import { savePendingReturn } from '@/utils/return-media'
-import { lastWatchedEpisodeId, scrollToEpisode, takeDetailIntent } from '@/components/mobile/detail/intent'
+import {
+  lastWatchedEpisodeId,
+  scrollToEpisode,
+  takeDetailIntent,
+} from '@/components/mobile/detail/intent'
 import { TagSelector, TagChips } from '@/components/library'
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut'
 import { useDownloadEvents } from '@/hooks/useDownloadEvents'
@@ -307,11 +311,19 @@ function MediaDetailModalDesktop({
   const kaa = useProviderExtras(downloadExtId, downloadProviderMediaId)
   const kaaCountdown = kaa?.broadcast ? countdownFromBroadcast(kaa.broadcast) : null
   // Grid view: provider stills and real titles over MAL's bare "Episode N".
-  const gridEpisodes = useMemo(() => withProviderEpisodes(details?.episodes ?? [], kaa?.episodes), [details, kaa])
+  const gridEpisodes = useMemo(
+    () => withProviderEpisodes(details?.episodes ?? [], kaa?.episodes),
+    [details, kaa]
+  )
   const kaaFacts = (
     [
       ['Audio', audioSummary(kaa?.audio_locales)],
-      ['Airs', kaa?.broadcast && details && isAiring(details.status) ? formatBroadcast(kaa.broadcast.day, kaa.broadcast.time) : ''],
+      [
+        'Airs',
+        kaa?.broadcast && details && isAiring(details.status)
+          ? formatBroadcast(kaa.broadcast.day, kaa.broadcast.time)
+          : '',
+      ],
       ['Dates', details?.aired_start ? '' : formatDateRange(kaa?.start_date, kaa?.end_date)],
     ] as [string, string][]
   ).filter(([, v]) => v)
@@ -545,7 +557,8 @@ function MediaDetailModalDesktop({
   }
 
   const openDownloadPicker = async (episodes: Episode[], mode: DownloadPickerState['mode']) => {
-    if (!ensureDownloadProviderReady() || !details || !downloadExtId || !downloadProviderMediaId) return
+    if (!ensureDownloadProviderReady() || !details || !downloadExtId || !downloadProviderMediaId)
+      return
 
     const eligibleEpisodes = episodes.filter(
       (episode) =>
@@ -577,9 +590,15 @@ function MediaDetailModalDesktop({
         return
       }
 
-      const choices = await buildDownloadSourceChoices(videoSources.sources, videoSources.subtitles || [])
+      const choices = await buildDownloadSourceChoices(
+        videoSources.sources,
+        videoSources.subtitles || []
+      )
       if (choices.length === 0) {
-        notifyError('Download Failed', `No downloadable variants found for Episode ${firstEpisode.number}`)
+        notifyError(
+          'Download Failed',
+          `No downloadable variants found for Episode ${firstEpisode.number}`
+        )
         setDownloadPicker(null)
         return
       }
@@ -589,7 +608,10 @@ function MediaDetailModalDesktop({
       const subtitleOptions = subtitleChoices(defaultChoice.subtitles)
       const englishSubtitle = subtitleOptions.find((option) => {
         const label = option.label.toLowerCase()
-        return option.subtitle && (label.includes('english') || option.subtitle.language?.toLowerCase() === 'en')
+        return (
+          option.subtitle &&
+          (label.includes('english') || option.subtitle.language?.toLowerCase() === 'en')
+        )
       })
       setDownloadChoices(choices)
       setSelectedDownloadAudioTab(defaultTab)
@@ -606,7 +628,9 @@ function MediaDetailModalDesktop({
 
   const startPickerDownloads = async () => {
     if (!downloadPicker || !details || !downloadExtId || !downloadProviderMediaId) return
-    const selectedChoice = downloadChoices.find((choice) => choice.key === selectedDownloadChoiceKey)
+    const selectedChoice = downloadChoices.find(
+      (choice) => choice.key === selectedDownloadChoiceKey
+    )
     if (!selectedChoice) {
       notifyError('Download Failed', 'Choose a video source before downloading')
       return
@@ -630,7 +654,10 @@ function MediaDetailModalDesktop({
 
           const providerEpisodeId = `${downloadProviderMediaId}::${episode.number}`
           const sources = await getVideoSources(downloadExtId, providerEpisodeId)
-          const choices = await buildDownloadSourceChoices(sources.sources || [], sources.subtitles || [])
+          const choices = await buildDownloadSourceChoices(
+            sources.sources || [],
+            sources.subtitles || []
+          )
           const choice = findMatchingDownloadChoice(choices, selectedChoice)
           if (!choice) {
             failCount++
@@ -679,7 +706,10 @@ function MediaDetailModalDesktop({
         })
       }
       if (failCount > 0) {
-        notifyError(details.title, `Failed to start ${failCount} download${failCount > 1 ? 's' : ''}`)
+        notifyError(
+          details.title,
+          `Failed to start ${failCount} download${failCount > 1 ? 's' : ''}`
+        )
       }
 
       setDownloadPicker(null)
@@ -1414,9 +1444,12 @@ function MediaDetailModalDesktop({
   const subDownloadChoices = choicesForAudioTab(downloadChoices, 'sub')
   const dubDownloadChoices = choicesForAudioTab(downloadChoices, 'dub')
   const hasBothDownloadAudioTabs = subDownloadChoices.length > 0 && dubDownloadChoices.length > 0
-  const activeDownloadAudioTab = choicesForAudioTab(downloadChoices, selectedDownloadAudioTab).length > 0
-    ? selectedDownloadAudioTab
-    : subDownloadChoices.length > 0 ? 'sub' : 'dub'
+  const activeDownloadAudioTab =
+    choicesForAudioTab(downloadChoices, selectedDownloadAudioTab).length > 0
+      ? selectedDownloadAudioTab
+      : subDownloadChoices.length > 0
+        ? 'sub'
+        : 'dub'
   const visibleDownloadChoices = choicesForAudioTab(downloadChoices, activeDownloadAudioTab)
   const activeDownloadChoice = downloadChoices.find(
     (choice) => choice.key === selectedDownloadChoiceKey
@@ -1427,7 +1460,10 @@ function MediaDetailModalDesktop({
     const options = subtitleChoices(choice.subtitles)
     const english = options.find((option) => {
       const label = option.label.toLowerCase()
-      return option.subtitle && (label.includes('english') || option.subtitle.language?.toLowerCase() === 'en')
+      return (
+        option.subtitle &&
+        (label.includes('english') || option.subtitle.language?.toLowerCase() === 'en')
+      )
     })
     setSelectedDownloadSubtitleKey(english?.key || 'off')
   }
@@ -1441,7 +1477,8 @@ function MediaDetailModalDesktop({
               <div>
                 <h3 className="text-xl font-bold text-ink">Download Options</h3>
                 <p className="text-sm text-[var(--color-text-muted)] mt-1">
-                  {downloadPicker.episodes.length} episode{downloadPicker.episodes.length === 1 ? '' : 's'} selected
+                  {downloadPicker.episodes.length} episode
+                  {downloadPicker.episodes.length === 1 ? '' : 's'} selected
                 </p>
               </div>
               <button
@@ -1505,7 +1542,9 @@ function MediaDetailModalDesktop({
                             <span className="font-semibold text-ink">
                               {audioTypeLabel(choice.audioType)} · {choice.quality}
                             </span>
-                            <span className="text-xs text-[var(--color-text-muted)]">{choice.server}</span>
+                            <span className="text-xs text-[var(--color-text-muted)]">
+                              {choice.server}
+                            </span>
                           </div>
                         </button>
                       ))}
@@ -1640,7 +1679,9 @@ function MediaDetailModalDesktop({
           {/* Zine detail head (zine-anime-detail.html): poster + serif title on paper, no banner scrim. */}
           <div className="relative grid grid-cols-[120px_minmax(0,1fr)] md:grid-cols-[160px_minmax(0,1fr)] gap-6 px-5 md:px-7 pt-7 pb-5 border-b border-rule">
             <div data-theme="night" className="aspect-[3/4] overflow-hidden bg-raised">
-              {details.cover_url && <img src={details.cover_url} alt="" className="w-full h-full object-cover" />}
+              {details.cover_url && (
+                <img src={details.cover_url} alt="" className="w-full h-full object-cover" />
+              )}
             </div>
 
             {/* Close button */}
@@ -1744,9 +1785,7 @@ function MediaDetailModalDesktop({
                   <button
                     onClick={() => handleWatch(episodeToPlay.id)}
                     className={`flex items-center gap-2 px-5 py-2.5 text-on-accent font-semibold rounded-[var(--radius-md)] transition-all duration-150 whitespace-nowrap text-sm ${
-                      isNewEpisode
-                        ? 'bg-green'
-                        : 'bg-cobalt'
+                      isNewEpisode ? 'bg-green' : 'bg-cobalt'
                     }`}
                   >
                     {isNewEpisode && <Sparkles size={16} />}
@@ -1824,9 +1863,7 @@ function MediaDetailModalDesktop({
                   }`}
                   aria-label={feedback === 'liked' ? 'Remove like' : 'Like this anime'}
                 >
-                  <ThumbsUp
-                    className={`w-5 h-5 ${feedback === 'liked' ? 'fill-current' : ''}`}
-                  />
+                  <ThumbsUp className={`w-5 h-5 ${feedback === 'liked' ? 'fill-current' : ''}`} />
                 </button>
                 <button
                   onClick={(e) => {
@@ -1877,16 +1914,19 @@ function MediaDetailModalDesktop({
               </button>
             )}
             {/* Next episode timer */}
-            {isAiring(details.status) && ((details.last_update_end && details.broadcast_interval) || kaaCountdown) && (
-              <div className="ml-auto hidden md:flex items-center">
-                <NextEpisodeCountdown
-                  latestEpisodeDate={media.latest_episode_date}
-                  lastUpdateEnd={details.last_update_end || kaaCountdown!.lastUpdateEnd}
-                  broadcastInterval={details.broadcast_interval || kaaCountdown!.broadcastInterval}
-                  status={details.status}
-                />
-              </div>
-            )}
+            {isAiring(details.status) &&
+              ((details.last_update_end && details.broadcast_interval) || kaaCountdown) && (
+                <div className="ml-auto hidden md:flex items-center">
+                  <NextEpisodeCountdown
+                    latestEpisodeDate={media.latest_episode_date}
+                    lastUpdateEnd={details.last_update_end || kaaCountdown!.lastUpdateEnd}
+                    broadcastInterval={
+                      details.broadcast_interval || kaaCountdown!.broadcastInterval
+                    }
+                    status={details.status}
+                  />
+                </div>
+              )}
           </div>
 
           {/* Two-Column Body */}
@@ -2094,7 +2134,9 @@ function MediaDetailModalDesktop({
                           <div className="text-[0.65rem] font-bold text-[var(--color-text-muted)] uppercase tracking-[0.08em] mb-0.5">
                             {label}
                           </div>
-                          <div className="text-sm font-medium text-[var(--color-text-primary)]">{value}</div>
+                          <div className="text-sm font-medium text-[var(--color-text-primary)]">
+                            {value}
+                          </div>
                         </div>
                       ))}
                       {details.season && (
@@ -2140,7 +2182,10 @@ function MediaDetailModalDesktop({
                           <button
                             onClick={() =>
                               updateSettings({
-                                streamingProvider: nextStreamingProvider(streamingProvider, extendedCatalog),
+                                streamingProvider: nextStreamingProvider(
+                                  streamingProvider,
+                                  extendedCatalog
+                                ),
                               })
                             }
                             className="px-3 py-1.5 rounded-lg bg-ink/10 hover:bg-ink/20 text-sm font-medium"
@@ -2162,7 +2207,13 @@ function MediaDetailModalDesktop({
                         onPicked={() => setMatchKey((k) => k + 1)}
                         onTryAnother={
                           streamingProvider === selectedProvider
-                            ? () => updateSettings({ streamingProvider: nextStreamingProvider(streamingProvider, extendedCatalog) })
+                            ? () =>
+                                updateSettings({
+                                  streamingProvider: nextStreamingProvider(
+                                    streamingProvider,
+                                    extendedCatalog
+                                  ),
+                                })
                             : undefined
                         }
                       />

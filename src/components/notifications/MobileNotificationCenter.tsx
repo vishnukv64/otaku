@@ -335,11 +335,21 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
 
   const tools = notifications.length > 0 && (
     <>
-      <button type="button" onClick={markAllAsRead} className={toolBtn()} aria-label="Mark all as read">
+      <button
+        type="button"
+        onClick={markAllAsRead}
+        className={toolBtn()}
+        aria-label="Mark all as read"
+      >
         <CheckCheck size={18} aria-hidden="true" />
         <span className="max-sm:sr-only">Mark all read</span>
       </button>
-      <button type="button" onClick={mobile ? () => setConfirmClear(true) : clearAll} className={toolBtn(true)} aria-label="Clear all">
+      <button
+        type="button"
+        onClick={mobile ? () => setConfirmClear(true) : clearAll}
+        className={toolBtn(true)}
+        aria-label="Clear all"
+      >
         <Trash2 size={18} aria-hidden="true" />
         <span className="max-sm:sr-only">Clear all</span>
       </button>
@@ -352,7 +362,9 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
       aria-selected={activeTab === id}
       onClick={() => setActiveTab(id)}
       className={`inline-flex min-h-[46px] items-center gap-1.5 px-3.5 text-[15px] font-semibold ${
-        activeTab === id ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]' : 'text-ink-2 hover:text-ink'
+        activeTab === id
+          ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]'
+          : 'text-ink-2 hover:text-ink'
       }`}
     >
       {label}
@@ -361,26 +373,39 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
   )
 
   return (
-    <div className={`flex min-h-0 flex-col ${onNavigateAway ? '' : 'mx-auto w-full max-w-[860px] px-4 sm:px-6'}`}>
+    <div
+      className={`flex min-h-0 flex-col ${onNavigateAway ? '' : 'mx-auto w-full max-w-[860px] px-4 sm:px-6'}`}
+    >
       {onNavigateAway ? (
         <div className="flex shrink-0 items-center gap-2 border-b-2 border-rule-strong py-4 pr-14 pl-4">
-          <h2 className="flex-1 font-display text-[26px] leading-tight font-bold text-ink">Notifications</h2>
+          <h2 className="flex-1 font-display text-[26px] leading-tight font-bold text-ink">
+            Notifications
+          </h2>
           {tools}
         </div>
       ) : (
-        <PageHead title="Notifications" dek={unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}>
+        <PageHead
+          title="Notifications"
+          dek={unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
+        >
           {tools}
         </PageHead>
       )}
 
-      <div role="tablist" aria-label="Filter" className={`flex shrink-0 gap-1 border-b border-rule ${onNavigateAway ? 'px-4' : ''}`}>
+      <div
+        role="tablist"
+        aria-label="Filter"
+        className={`flex shrink-0 gap-1 border-b border-rule ${onNavigateAway ? 'px-4' : ''}`}
+      >
         {tab('all', 'All', unreadCount)}
         {tab('releases', 'Releases', releaseCount)}
       </div>
 
       {/* Release Check Controls (only on Releases tab) */}
       {activeTab === 'releases' && releaseSettings && (
-        <div className={`flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule py-2 ${onNavigateAway ? 'px-4' : ''}`}>
+        <div
+          className={`flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule py-2 ${onNavigateAway ? 'px-4' : ''}`}
+        >
           <label className="flex items-center gap-2">
             <span className="text-sm font-semibold text-ink">Auto-check</span>
             <SettingToggle value={releaseSettings.enabled} onChange={handleToggleReleaseCheck} />
@@ -403,7 +428,9 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
                     type="button"
                     onClick={() => handleIntervalChange(option.value)}
                     className={`min-h-[36px] w-full px-3 text-left text-sm ${
-                      releaseSettings.interval_minutes === option.value ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-hover'
+                      releaseSettings.interval_minutes === option.value
+                        ? 'bg-ink text-paper'
+                        : 'text-ink-2 hover:bg-hover'
                     }`}
                   >
                     {option.label}
@@ -412,7 +439,12 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
               </div>
             )}
           </div>
-          <button type="button" onClick={handleCheckNow} disabled={isChecking} className={toolBtn()}>
+          <button
+            type="button"
+            onClick={handleCheckNow}
+            disabled={isChecking}
+            className={toolBtn()}
+          >
             <RefreshCw size={14} className={isChecking ? 'animate-spin' : ''} aria-hidden="true" />
             {isChecking ? 'Checking' : 'Check now'}
           </button>
@@ -421,7 +453,9 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
               <Clock size={11} aria-hidden="true" />
               Last checked {formatRelativeTime(releaseStatus.last_check).toLowerCase()}
               {releaseStatus.items_checked > 0 && <> · {releaseStatus.items_checked} items</>}
-              {releaseStatus.new_releases_found > 0 && <> · {releaseStatus.new_releases_found} new</>}
+              {releaseStatus.new_releases_found > 0 && (
+                <> · {releaseStatus.new_releases_found} new</>
+              )}
             </span>
           )}
         </div>
@@ -473,16 +507,31 @@ export function NotificationPageContent({ onNavigateAway }: NotificationPageCont
 
       {mobile && releaseSettings && (
         <>
-          <BottomSheet isOpen={showIntervalPicker} onClose={() => setShowIntervalPicker(false)} title="Check interval">
+          <BottomSheet
+            isOpen={showIntervalPicker}
+            onClose={() => setShowIntervalPicker(false)}
+            title="Check interval"
+          >
             {INTERVAL_OPTIONS.map((o) => (
-              <SheetOption key={o.value} checked={releaseSettings.interval_minutes === o.value} onClick={() => handleIntervalChange(o.value)}>
+              <SheetOption
+                key={o.value}
+                checked={releaseSettings.interval_minutes === o.value}
+                onClick={() => handleIntervalChange(o.value)}
+              >
                 {o.label}
               </SheetOption>
             ))}
           </BottomSheet>
         </>
       )}
-      <ConfirmSheet isOpen={confirmClear} onClose={() => setConfirmClear(false)} title="Clear all notifications?" text="This removes every notification. It can't be undone." confirmLabel="Clear all" onConfirm={clearAll} />
+      <ConfirmSheet
+        isOpen={confirmClear}
+        onClose={() => setConfirmClear(false)}
+        title="Clear all notifications?"
+        text="This removes every notification. It can't be undone."
+        confirmLabel="Clear all"
+        onConfirm={clearAll}
+      />
 
       {/* Footer */}
       {displayedNotificationCount > 0 && (

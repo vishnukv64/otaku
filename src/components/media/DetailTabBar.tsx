@@ -25,9 +25,7 @@ export function DetailTabBar({ tabs, activeTab, onTabChange }: DetailTabBarProps
             }`}
           >
             {tab.label}
-            {tab.count != null && (
-              <span className="text-xs opacity-60">({tab.count})</span>
-            )}
+            {tab.count != null && <span className="text-xs opacity-60">({tab.count})</span>}
           </button>
         ))}
       </div>

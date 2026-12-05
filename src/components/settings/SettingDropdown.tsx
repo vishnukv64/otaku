@@ -20,7 +20,7 @@ export function SettingDropdown({ value, options, onChange, title }: SettingDrop
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const selectedOption = options.find(opt => opt.value === value)
+  const selectedOption = options.find((opt) => opt.value === value)
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -109,12 +109,14 @@ export function SettingDropdown({ value, options, onChange, title }: SettingDrop
 
       {/* Dropdown menu */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1 z-50
+        <div
+          className="absolute top-full left-0 right-0 mt-1 z-50
           bg-paper
           border border-rule-strong
           
           overflow-hidden
-        ">
+        "
+        >
           {options.map((option) => (
             <button
               key={option.value}
@@ -134,9 +136,7 @@ export function SettingDropdown({ value, options, onChange, title }: SettingDrop
               `}
             >
               <span>{option.label}</span>
-              {option.value === value && (
-                <Check size={16} className="text-cobalt" />
-              )}
+              {option.value === value && <Check size={16} className="text-cobalt" />}
             </button>
           ))}
         </div>

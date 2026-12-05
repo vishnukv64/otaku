@@ -15,6 +15,7 @@ Comprehensive video streaming system with HLS support, quality selection, server
 ### 1. VideoPlayer (`src/components/player/VideoPlayer.tsx`)
 
 Full-featured video player with:
+
 - **HLS.js Integration**: Adaptive bitrate streaming
 - **Quality Selection**: Auto, 1080p, 720p, 480p, 360p
 - **Server Selection**: Switch between multiple CDN servers
@@ -34,6 +35,7 @@ Full-featured video player with:
 ### 2. EpisodeList (`src/components/player/EpisodeList.tsx`)
 
 Collapsible sidebar with:
+
 - Episode thumbnails
 - Current episode indicator
 - Watched status tracking
@@ -43,6 +45,7 @@ Collapsible sidebar with:
 ### 3. DownloadButton (`src/components/player/DownloadButton.tsx`)
 
 Download functionality:
+
 - Quality/server selection dropdown
 - One-click download
 - Progress feedback
@@ -51,6 +54,7 @@ Download functionality:
 ### 4. DownloadManager (`src/components/player/DownloadManager.tsx`)
 
 Download tracking UI:
+
 - List all downloads
 - Real-time progress updates
 - Cancel downloads
@@ -62,12 +66,14 @@ Download tracking UI:
 ### Video Proxy Commands
 
 #### `proxy_video_request`
+
 - Proxies video segment requests
 - Supports HTTP Range requests (for seeking)
 - Adds proper headers to avoid CORS
 - Returns raw bytes
 
 #### `proxy_hls_playlist`
+
 - Fetches m3u8 playlists
 - Rewrites relative URLs to absolute
 - Returns modified playlist content
@@ -75,26 +81,31 @@ Download tracking UI:
 ### Download Commands
 
 #### `start_download`
+
 - Initiates video download
 - Streams to disk in 8KB chunks
 - Tracks progress
 - Returns download ID
 
 #### `get_download_progress`
+
 - Returns progress for specific download
 - Includes: percentage, bytes downloaded, status
 
 #### `list_downloads`
+
 - Returns all downloads
 - Auto-updates every 500ms when manager is open
 
 #### `cancel_download`
+
 - Cancels ongoing download
 - Removes partial file
 
 ## Data Flow
 
 ### Streaming Flow
+
 ```
 User clicks episode → /watch route loads
   ↓
@@ -114,6 +125,7 @@ HLS.js handles adaptive streaming
 ```
 
 ### Download Flow
+
 ```
 User clicks Download button
   ↓
@@ -135,13 +147,16 @@ Status updated to 'completed'
 ### Player Store (`src/store/playerStore.ts`)
 
 Persisted to localStorage:
+
 - **Watch Progress**: `{ episodeId, currentTime, duration, lastWatched, completed }`
 - **Player Settings**: `{ volume, muted, autoPlayNext, preferredQuality, preferredServer }`
 
 Not persisted:
+
 - Current playback state (cleared on app restart)
 
 ### Key Methods:
+
 - `setWatchProgress(animeId, episodeId, progress)` - Save progress
 - `getWatchProgress(animeId, episodeId)` - Resume playback
 - `updateSettings(settings)` - Update player preferences
@@ -149,22 +164,27 @@ Not persisted:
 ## Routes
 
 ### `/watch`
+
 **Query Parameters**:
+
 - `extensionId` - Extension to use
 - `animeId` - Anime ID
 - `episodeId` (optional) - Specific episode to play
 
 **Layout**:
+
 - Top bar: Back button, anime title, episode info
 - Main area: Video player
 - Right sidebar: Episode list (collapsible)
 
 ### `/downloads`
+
 Shows the DownloadManager component in full-page mode
 
 ## File Naming
 
 Downloads are saved with format:
+
 ```
 ~/Downloads/Otaku/{AnimeTitle}_EP{Number}_{Quality}.mp4
 ```
@@ -174,11 +194,13 @@ Example: `Demon_Slayer_EP1_1080p.mp4`
 ## Dependencies
 
 ### Frontend
+
 - `hls.js` - HLS streaming support
 - `@tauri-apps/api` - Tauri IPC communication
 - `@tauri-apps/plugin-shell` - Open folders
 
 ### Backend
+
 - `ureq` - HTTP client for proxying
 - `tokio` - Async runtime for downloads
 - `dirs` - System directories (Downloads folder)

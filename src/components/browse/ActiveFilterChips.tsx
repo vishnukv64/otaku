@@ -4,7 +4,6 @@
  * Horizontal row of active filter pills with X buttons and "Clear all" action.
  */
 
-
 export interface FilterChip {
   key: string
   label: string

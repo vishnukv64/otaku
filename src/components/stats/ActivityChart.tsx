@@ -84,11 +84,12 @@ export function ActivityChart() {
           {periods.map((p, i) => (
             <button
               key={p.label}
-              onClick={() => { setSelectedPeriod(i); setLoading(true) }}
+              onClick={() => {
+                setSelectedPeriod(i)
+                setLoading(true)
+              }}
               className={`px-3 py-1  text-sm font-medium transition-colors ${
-                selectedPeriod === i
-                  ? 'bg-ink text-paper shadow-sm'
-                  : 'text-ink-2 hover:text-ink'
+                selectedPeriod === i ? 'bg-ink text-paper shadow-sm' : 'text-ink-2 hover:text-ink'
               }`}
             >
               {p.label}
@@ -111,8 +112,16 @@ export function ActivityChart() {
             <AreaChart data={data!} margin={{ top: 5, right: 5, bottom: 5, left: 0 }}>
               <defs>
                 <linearGradient id="colorAnime" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="color-mix(in srgb, var(--color-cobalt) 80%, transparent)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="color-mix(in srgb, var(--color-cobalt) 80%, transparent)" stopOpacity={0} />
+                  <stop
+                    offset="5%"
+                    stopColor="color-mix(in srgb, var(--color-cobalt) 80%, transparent)"
+                    stopOpacity={0.3}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor="color-mix(in srgb, var(--color-cobalt) 80%, transparent)"
+                    stopOpacity={0}
+                  />
                 </linearGradient>
                 <linearGradient id="colorManga" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="var(--color-ink-2)" stopOpacity={0.3} />

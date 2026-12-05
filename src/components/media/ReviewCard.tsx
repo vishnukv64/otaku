@@ -50,9 +50,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
           <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">
             {review.user?.username || 'Anonymous'}
           </p>
-          <p className="text-[0.7rem] text-[var(--color-text-muted)]">
-            {formatDate(review.date)}
-          </p>
+          <p className="text-[0.7rem] text-[var(--color-text-muted)]">{formatDate(review.date)}</p>
         </div>
         {review.score != null && (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--color-gold)_12%,transparent)] text-gold text-xs font-bold shrink-0">
@@ -82,9 +80,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
       <div className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
         {isLong && !expanded ? (
           <>
-            <p className="line-clamp-3 sm:line-clamp-4 lg:line-clamp-5">
-              {reviewText}
-            </p>
+            <p className="line-clamp-3 sm:line-clamp-4 lg:line-clamp-5">{reviewText}</p>
             <button
               onClick={() => setExpanded(true)}
               className="mt-2 text-[var(--color-accent-primary)] text-sm font-medium hover:underline min-h-[44px] sm:min-h-0 flex items-center"
@@ -118,12 +114,21 @@ interface ReviewListProps {
   loadingMore?: boolean
 }
 
-export function ReviewList({ reviews, loading, onLoadMore, hasMore, loadingMore }: ReviewListProps) {
+export function ReviewList({
+  reviews,
+  loading,
+  onLoadMore,
+  hasMore,
+  loadingMore,
+}: ReviewListProps) {
   if (loading) {
     return (
       <div className="space-y-4">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-[var(--radius-md)] p-4 animate-pulse">
+          <div
+            key={i}
+            className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-[var(--radius-md)] p-4 animate-pulse"
+          >
             <div className="flex items-center gap-3 mb-3">
               <div className="w-8 h-8 rounded-full bg-[var(--color-bg-hover)]" />
               <div className="flex-1">
@@ -144,9 +149,7 @@ export function ReviewList({ reviews, loading, onLoadMore, hasMore, loadingMore 
 
   if (reviews.length === 0) {
     return (
-      <p className="text-center py-8 text-[var(--color-text-secondary)]">
-        No reviews available
-      </p>
+      <p className="text-center py-8 text-[var(--color-text-secondary)]">No reviews available</p>
     )
   }
 

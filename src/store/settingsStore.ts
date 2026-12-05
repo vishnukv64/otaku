@@ -173,9 +173,11 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
       const stored = await getAppSetting(DB_KEY_SETTINGS)
       if (stored) {
         const parsed = JSON.parse(stored) as Partial<SettingsData>
-        const anikotoApiBaseUrl = !parsed.anikotoApiBaseUrl || parsed.anikotoApiBaseUrl === ANIKOTO_LEGACY_LOCAL_API_BASE_URL
-          ? ANIKOTO_DEFAULT_API_BASE_URL
-          : parsed.anikotoApiBaseUrl
+        const anikotoApiBaseUrl =
+          !parsed.anikotoApiBaseUrl ||
+          parsed.anikotoApiBaseUrl === ANIKOTO_LEGACY_LOCAL_API_BASE_URL
+            ? ANIKOTO_DEFAULT_API_BASE_URL
+            : parsed.anikotoApiBaseUrl
         // Installs saved before KAA existed move to the new default once;
         // a provider picked after that is kept.
         const providerOutdated = (parsed.providerDefaultVersion ?? 1) < PROVIDER_DEFAULT_VERSION
@@ -193,7 +195,8 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
           streamingProvider,
           anikotoApiBaseUrl,
           anikotoSiteBaseUrl: parsed.anikotoSiteBaseUrl || ANIKOTO_DEFAULT_SITE_BASE_URL,
-          anikotoYotochanBaseUrl: parsed.anikotoYotochanBaseUrl || ANIKOTO_DEFAULT_YOTOCHAN_BASE_URL,
+          anikotoYotochanBaseUrl:
+            parsed.anikotoYotochanBaseUrl || ANIKOTO_DEFAULT_YOTOCHAN_BASE_URL,
           providerDefaultVersion: PROVIDER_DEFAULT_VERSION,
           // Existing users upgrading won't have this field — skip onboarding for them
           onboardingCompleted: parsed.onboardingCompleted ?? true,

@@ -89,11 +89,23 @@ type SectionId = (typeof NAV_SECTIONS)[number]['id']
 
 // ── Animated wrapper ──────────────────────────────────────
 
-function FadeIn({ delay, children, className }: { delay: number; children: React.ReactNode; className?: string }) {
+function FadeIn({
+  delay,
+  children,
+  className,
+}: {
+  delay: number
+  children: React.ReactNode
+  className?: string
+}) {
   return (
     <div
       className={className}
-      style={{ animation: 'stats-fade-up 0.5s ease-out forwards', animationDelay: `${delay}ms`, opacity: 0 }}
+      style={{
+        animation: 'stats-fade-up 0.5s ease-out forwards',
+        animationDelay: `${delay}ms`,
+        opacity: 0,
+      }}
     >
       {children}
     </div>
@@ -118,7 +130,9 @@ function SectionGroup({
   return (
     <section id={id} ref={sectionRef} className="scroll-mt-24">
       <div className="mt-9 flex flex-wrap items-baseline gap-x-3.5 border-b-2 border-rule-strong pb-2">
-        <h2 className="font-display text-[30px] leading-tight font-bold text-ink md:text-[34px]">{title}</h2>
+        <h2 className="font-display text-[30px] leading-tight font-bold text-ink md:text-[34px]">
+          {title}
+        </h2>
         <p className="font-display text-base text-ink-2 italic">{subtitle}</p>
       </div>
       <div className="space-y-6 mt-4">{children}</div>
@@ -158,10 +172,13 @@ export function StatsPage() {
   const [activeSection, setActiveSection] = useState<SectionId>('overview')
   const sectionRefs = useRef<Map<string, HTMLElement>>(new Map())
 
-  const setSectionRef = useCallback((id: string) => (el: HTMLElement | null) => {
-    if (el) sectionRefs.current.set(id, el)
-    else sectionRefs.current.delete(id)
-  }, [])
+  const setSectionRef = useCallback(
+    (id: string) => (el: HTMLElement | null) => {
+      if (el) sectionRefs.current.set(id, el)
+      else sectionRefs.current.delete(id)
+    },
+    []
+  )
 
   useEffect(() => {
     const observer = new IntersectionObserver(

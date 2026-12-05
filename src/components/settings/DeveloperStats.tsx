@@ -7,7 +7,12 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
-import { startStatsStream, stopStatsStream, SYSTEM_STATS_EVENT, type SystemStats } from '@/utils/tauri-commands'
+import {
+  startStatsStream,
+  stopStatsStream,
+  SYSTEM_STATS_EVENT,
+  type SystemStats,
+} from '@/utils/tauri-commands'
 import { invoke } from '@tauri-apps/api/core'
 import {
   Cpu,
@@ -144,9 +149,7 @@ export function DeveloperStats() {
       {expanded && (
         <div className="mt-3 space-y-3">
           {error && (
-            <div className="p-3  bg-flag/20 text-flag border border-flag/30 text-sm">
-              {error}
-            </div>
+            <div className="p-3  bg-flag/20 text-flag border border-flag/30 text-sm">{error}</div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -163,7 +166,11 @@ export function DeveloperStats() {
               icon={<MemoryStick size={18} />}
               title="System Memory"
               value={stats ? `${stats.memory_percent.toFixed(1)}%` : '--'}
-              subtitle={stats ? `${formatBytes(stats.memory_used)} / ${formatBytes(stats.memory_total)}` : ''}
+              subtitle={
+                stats
+                  ? `${formatBytes(stats.memory_used)} / ${formatBytes(stats.memory_total)}`
+                  : ''
+              }
               data={history.memoryPercent}
               max={100}
               color="#8b5cf6"
@@ -172,7 +179,9 @@ export function DeveloperStats() {
               icon={<HardDrive size={18} />}
               title="Disk Usage"
               value={stats ? `${stats.disk_percent.toFixed(1)}%` : '--'}
-              subtitle={stats ? `${formatBytes(stats.disk_used)} / ${formatBytes(stats.disk_total)}` : ''}
+              subtitle={
+                stats ? `${formatBytes(stats.disk_used)} / ${formatBytes(stats.disk_total)}` : ''
+              }
               data={history.diskPercent}
               max={100}
               color="#10b981"
@@ -199,7 +208,11 @@ export function DeveloperStats() {
               icon={<Database size={18} />}
               title="App Storage"
               value={storageUsage ? formatBytes(storageUsage.total_size) : '--'}
-              subtitle={storageUsage ? `DB: ${formatBytes(storageUsage.database_size)} | Downloads: ${formatBytes(storageUsage.downloads_size)}` : ''}
+              subtitle={
+                storageUsage
+                  ? `DB: ${formatBytes(storageUsage.database_size)} | Downloads: ${formatBytes(storageUsage.downloads_size)}`
+                  : ''
+              }
               data={[]}
               max={100}
               color="#06b6d4"
@@ -221,13 +234,7 @@ interface MiniChartProps {
   width?: number
 }
 
-function MiniChart({
-  data,
-  max = 100,
-  color,
-  height = 40,
-  width = 180,
-}: MiniChartProps) {
+function MiniChart({ data, max = 100, color, height = 40, width = 180 }: MiniChartProps) {
   if (data.length < 2) {
     return (
       <svg width={width} height={height} className="opacity-30">
@@ -257,21 +264,12 @@ function MiniChart({
   return (
     <svg width={width} height={height} className="overflow-visible">
       <defs>
-        <linearGradient
-          id={`gradient-${color.replace('#', '')}`}
-          x1="0%"
-          y1="0%"
-          x2="0%"
-          y2="100%"
-        >
+        <linearGradient id={`gradient-${color.replace('#', '')}`} x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor={color} stopOpacity="0.3" />
           <stop offset="100%" stopColor={color} stopOpacity="0.05" />
         </linearGradient>
       </defs>
-      <path
-        d={fillPath}
-        fill={`url(#gradient-${color.replace('#', '')})`}
-      />
+      <path d={fillPath} fill={`url(#gradient-${color.replace('#', '')})`} />
       <path
         d={pathD}
         fill="none"
@@ -318,19 +316,12 @@ function StatCard({
     <div className="p-4  bg-raised border border-rule transition-all hover:border-rule-strong">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2">
-          <div
-            className="p-1.5 "
-            style={{ backgroundColor: `${color}20` }}
-          >
+          <div className="p-1.5 " style={{ backgroundColor: `${color}20` }}>
             <div style={{ color }}>{icon}</div>
           </div>
           <div>
-            <h3 className="text-xs font-medium text-ink-2">
-              {title}
-            </h3>
-            <p className="text-lg font-bold text-ink">
-              {value}
-            </p>
+            <h3 className="text-xs font-medium text-ink-2">{title}</h3>
+            <p className="text-lg font-bold text-ink">{value}</p>
           </div>
         </div>
       </div>
@@ -341,9 +332,7 @@ function StatCard({
         </div>
       )}
 
-      {subtitle && (
-        <p className="text-[0.65rem] text-ink-3">{subtitle}</p>
-      )}
+      {subtitle && <p className="text-[0.65rem] text-ink-3">{subtitle}</p>}
     </div>
   )
 }

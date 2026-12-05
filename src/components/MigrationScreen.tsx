@@ -55,24 +55,21 @@ export function MigrationScreen({ onComplete }: MigrationScreenProps) {
   // Listen for progress events
   useEffect(() => {
     const setupListener = async () => {
-      const unlisten = await listen<MigrationProgress>(
-        'migration_progress',
-        (event) => {
-          const data = event.payload
-          setProgress(data)
+      const unlisten = await listen<MigrationProgress>('migration_progress', (event) => {
+        const data = event.payload
+        setProgress(data)
 
-          if (data.status === 'completed') {
-            // Auto-dismiss after a brief pause to show completion
-            setTimeout(() => {
-              onComplete()
-            }, 1500)
-          }
-
-          if (data.status === 'error') {
-            setError(`Migration encountered errors. ${data.failed} entries could not be migrated.`)
-          }
+        if (data.status === 'completed') {
+          // Auto-dismiss after a brief pause to show completion
+          setTimeout(() => {
+            onComplete()
+          }, 1500)
         }
-      )
+
+        if (data.status === 'error') {
+          setError(`Migration encountered errors. ${data.failed} entries could not be migrated.`)
+        }
+      })
       return unlisten
     }
 
