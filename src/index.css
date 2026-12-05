@@ -1,6 +1,6 @@
 @import 'tailwindcss';
-/* The player (subtitle-font setting, controls) still uses Inter and JetBrains Mono. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+/* The player still uses Inter and JetBrains Mono; its subtitle-font setting also offers Space Grotesk. */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
 /*
  * Zine design system (direction B). Mocks: .praxis/design/redesign-2026-12/mocks-src/b.css + zine.css.
@@ -24,6 +24,14 @@
   --color-flag: #c2361f;
   --color-hover: #f0eee8;
   --color-current: #f3f5fd;
+
+  /* ── Status colours (light) — utilities: bg-green, text-gold … ── */
+  --color-gold: #8a5a00;
+  --color-gold-light: #a86e00;
+  --color-green: #1e7a45;
+  --color-cyan: #0e6f86;
+  --color-info: #2747d6;
+  --color-warn: #a34f06;
 
   /* ── Fonts ── */
   --font-display: 'Iowan Old Style', 'Charter', 'Georgia', 'Noto Serif', serif;
@@ -69,6 +77,12 @@
     --color-on-accent: #121316;
     --color-hover: rgba(237, 235, 230, 0.08);
     --color-current: #1f2333;
+    --color-gold: #f5c518;
+    --color-gold-light: #ffd93d;
+    --color-green: #46d369;
+    --color-cyan: #22d3ee;
+    --color-info: #8ea2ff;
+    --color-warn: #f59e0b;
     --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
     --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.5);
   }
@@ -109,24 +123,6 @@
 
     --accent-gradient: linear-gradient(var(--color-cobalt), var(--color-cobalt));
     --accent-gradient-h: linear-gradient(var(--color-ink), var(--color-ink));
-  }
-
-  :root {
-    --color-gold: #8a5a00;
-    --color-gold-light: #a86e00;
-    --color-green: #1e7a45;
-    --color-cyan: #0e6f86;
-    --color-info: #2747d6;
-    --color-warn: #a34f06;
-  }
-
-  [data-theme='night'] {
-    --color-gold: #f5c518;
-    --color-gold-light: #ffd93d;
-    --color-green: #46d369;
-    --color-cyan: #22d3ee;
-    --color-info: #8ea2ff;
-    --color-warn: #f59e0b;
   }
 
   :root {

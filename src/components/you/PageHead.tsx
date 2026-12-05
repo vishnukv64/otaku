@@ -4,6 +4,7 @@
  * On a phone the app bar already shows the title, so the h1 is kept for screen readers only.
  */
 import type { ReactNode } from 'react'
+import { isMobile } from '@/utils/platform'
 
 export function PageHead({
   title,
@@ -17,7 +18,9 @@ export function PageHead({
   return (
     <header className="mb-[22px] flex flex-wrap items-end gap-x-6 gap-y-4 border-b-2 border-rule-strong pt-4 pb-[18px] md:pt-9">
       <div className="min-w-0 flex-[1_1_320px]">
-        <h1 className="font-display text-[64px] leading-[0.95] font-bold tracking-[-0.025em] text-ink max-md:sr-only">
+        <h1
+          className={`font-display text-[40px] md:text-[64px] leading-[0.95] font-bold tracking-[-0.025em] text-ink ${isMobile() ? 'sr-only' : ''}`}
+        >
           {title}
         </h1>
         {dek && (

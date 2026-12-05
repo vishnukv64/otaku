@@ -212,7 +212,7 @@ export function ReaderControls({
         className={cn(
           'fixed top-0 left-0 right-0 h-14 z-[200]',
           'flex items-center px-5 gap-3',
-          'bg-[rgba(10,10,10,0.92)]-[12px]',
+          'bg-[rgba(10,10,10,0.92)]',
           'border-b border-white/[0.08]',
           'transition-all duration-[350ms] ease-out'
         )}
@@ -285,7 +285,7 @@ export function ReaderControls({
       <div
         className={cn(
           'fixed bottom-0 left-0 right-0 z-[200]',
-          'bg-[rgba(10,10,10,0.92)]-[12px]',
+          'bg-[rgba(10,10,10,0.92)]',
           'border-t border-white/[0.08]',
           'transition-all duration-[350ms] ease-out'
         )}
@@ -400,7 +400,7 @@ function ModePill({
       title={title}
       className={cn(
         'flex items-center gap-[5px] px-2.5 py-[5px] rounded-[var(--radius-md)]',
-        'border border-transparent bg-transparent text-on-accent/45 text-[0.7rem] font-medium',
+        'border border-transparent bg-transparent text-white/45 text-[0.7rem] font-medium',
         'cursor-pointer transition-all duration-[120ms] whitespace-nowrap',
         'hover:text-white/80',
         active && 'bg-cobalt text-on-accent border-cobalt'

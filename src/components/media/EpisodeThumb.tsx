@@ -16,9 +16,9 @@ export function EpisodeThumb({
   alt?: string
   dimFallback?: boolean
 }) {
-  const [failed, setFailed] = useState<string>()
+  const [failed, setFailed] = useState<string[]>([])
   const [loaded, setLoaded] = useState<string>()
-  const url = (src && src !== failed ? src : undefined) || fallback
+  const url = [src, fallback].find((u) => u && !failed.includes(u))
   if (!url) return null
   const shown = loaded === url
   return (
@@ -29,7 +29,7 @@ export function EpisodeThumb({
         alt={alt}
         loading="lazy"
         onLoad={() => setLoaded(url)}
-        onError={() => url === src && setFailed(src)}
+        onError={() => setFailed((f) => [...f, url])}
         className={`relative h-full w-full object-cover transition-opacity duration-300 ${
           !shown ? 'opacity-0' : dimFallback && url !== src ? 'opacity-70' : 'opacity-100'
         }`}

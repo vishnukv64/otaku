@@ -56,7 +56,7 @@ interface ParsedSubtitleCue {
 const subtitleFontFamilies: Record<SubtitleFontFamily, string> = {
   system: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   inter: "'Inter', system-ui, sans-serif",
-  display: 'var(--font-display)',
+  display: "'Space Grotesk', 'Inter', system-ui, sans-serif",
   mono: "'JetBrains Mono', ui-monospace, monospace",
   serif: "Georgia, 'Times New Roman', serif",
 }
@@ -2188,16 +2188,6 @@ export function VideoPlayer({
             e.stopPropagation()
             togglePlay()
           }}
-          onMouseEnter={(e) => {
-            const el = e.currentTarget
-            el.style.background = 'var(--color-cobalt)'
-            el.style.boxShadow = 'none'
-          }}
-          onMouseLeave={(e) => {
-            const el = e.currentTarget
-            el.style.background = 'var(--color-cobalt)'
-            el.style.boxShadow = 'none'
-          }}
         >
           <svg
             width="30"
@@ -2614,11 +2604,9 @@ export function VideoPlayer({
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                    e.currentTarget.style.color = 'var(--color-ink)'
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                    e.currentTarget.style.color = 'var(--color-ink)'
                   }}
                 >
                   {selectedQuality}
@@ -2655,7 +2643,7 @@ export function VideoPlayer({
                           fontFamily: 'var(--font-sans)',
                           fontSize: '0.8125rem',
                           color:
-                            selectedQuality === quality ? 'var(--color-cobalt)' : 'rgba(255, 255, 255, 0.65)',
+                            selectedQuality === quality ? 'var(--color-cobalt)' : 'var(--color-ink-2)',
                           cursor: 'pointer',
                         }}
                         onClick={() => changeQuality(quality)}
@@ -2704,11 +2692,9 @@ export function VideoPlayer({
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                    e.currentTarget.style.color = 'var(--color-ink)'
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                    e.currentTarget.style.color = 'var(--color-ink)'
                   }}
                   title="Playback Speed ([ / ])"
                 >
@@ -2751,7 +2737,7 @@ export function VideoPlayer({
                             color:
                               playerSettings.playbackSpeed === speed
                                 ? 'var(--color-cobalt)'
-                                : 'rgba(255, 255, 255, 0.65)',
+                                : 'var(--color-ink-2)',
                             cursor: 'pointer',
                           }}
                           onClick={() => changePlaybackSpeed(speed)}
@@ -2804,11 +2790,9 @@ export function VideoPlayer({
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                   >
                     {selectedSubtitleLabel}
@@ -2853,7 +2837,7 @@ export function VideoPlayer({
                                 padding: '9px 14px',
                                 fontFamily: 'var(--font-sans)',
                                 fontSize: '0.8125rem',
-                                color: selected ? 'var(--color-cobalt)' : 'rgba(255, 255, 255, 0.65)',
+                                color: selected ? 'var(--color-cobalt)' : 'var(--color-ink-2)',
                                 cursor: 'pointer',
                               }}
                               onClick={() => {
@@ -2910,11 +2894,9 @@ export function VideoPlayer({
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                   >
                     {audioModeLabel(selectedAudioMode)}
@@ -2951,7 +2933,7 @@ export function VideoPlayer({
                             fontFamily: 'var(--font-sans)',
                             fontSize: '0.8125rem',
                             color:
-                              selectedAudioMode === mode ? 'var(--color-cobalt)' : 'rgba(255, 255, 255, 0.65)',
+                              selectedAudioMode === mode ? 'var(--color-cobalt)' : 'var(--color-ink-2)',
                             cursor: 'pointer',
                           }}
                           onClick={() => changeAudioMode(mode)}
@@ -3003,11 +2985,9 @@ export function VideoPlayer({
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                      e.currentTarget.style.color = 'var(--color-ink)'
                     }}
                   >
                     {servers[selectedServer]}
@@ -3044,7 +3024,7 @@ export function VideoPlayer({
                             fontFamily: 'var(--font-sans)',
                             fontSize: '0.8125rem',
                             color:
-                              selectedServer === index ? 'var(--color-cobalt)' : 'rgba(255, 255, 255, 0.65)',
+                              selectedServer === index ? 'var(--color-cobalt)' : 'var(--color-ink-2)',
                             cursor: 'pointer',
                           }}
                           onClick={() => changeServer(index)}

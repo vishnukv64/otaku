@@ -8,7 +8,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet'
 import { isChapterDownloaded } from '@/utils/tauri-commands'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { ReaderDouble, ReaderPagedLtr, ReaderPagedRtl, ReaderWebtoon } from '@/components/ui/OtakuIcons'
-import { useReaderStore, type FitMode, type ReadingMode } from '@/store/readerStore'
+import { defaultSettings, useReaderStore, type FitMode, type ReadingMode } from '@/store/readerStore'
 import type { Chapter } from '@/types/extension'
 
 const chip = (on: boolean) =>
@@ -85,7 +85,7 @@ const MODES: { mode: ReadingMode; label: string; sub?: string; Icon: typeof Read
   { mode: 'webtoon', label: 'Webtoon', Icon: ReaderWebtoon },
 ]
 const BACKGROUNDS = [
-  { c: 'var(--color-sheet)', label: 'Default' },
+  { c: defaultSettings.backgroundColor, label: 'Default' },
   { c: '#000000', label: 'Black' },
   { c: '#808080', label: 'Grey' },
   { c: '#ffffff', label: 'White' },
@@ -136,7 +136,7 @@ export function MobileReaderSettings({ isOpen, onClose }: { isOpen: boolean; onC
       </div>
       <Slider label="Zoom" value={s.zoom} min={s.minZoom} max={s.maxZoom} step={0.1} lo="50%" hi="300%" fmt={pct} onChange={setZoom} />
       <Head>Display</Head>
-      <Row label="Background" value={s.backgroundColor}>
+      <Row label="Background" value={BACKGROUNDS.find((b) => b.c === s.backgroundColor)?.label ?? s.backgroundColor}>
         <div className="flex gap-3">
           {BACKGROUNDS.map(({ c, label }) => (
             <button

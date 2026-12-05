@@ -2,7 +2,7 @@
  * Top10Section Component
  *
  * Horizontal carousel of rank cards with large outlined rank numbers.
- * Netflix-inspired design with accent glow on top 3 positions.
+ * The top 3 ranks are outlined in the accent.
  */
 
 import { useCallback, useState } from 'react'
@@ -133,9 +133,7 @@ export function Top10Section({ items, onItemClick }: Top10SectionProps) {
 
                   {/* Large Rank Number Overlay */}
                   <span
-                    className={`absolute -bottom-1 -left-2 z-[2] text-[3.5rem] font-display font-extrabold leading-none select-none pointer-events-none transition-transform duration-300 group-hover/rank:-translate-x-1 group-hover/rank:-translate-y-1 ${
-                      isTop3 ? '' : ''
-                    }`}
+                    className={`absolute -bottom-1 -left-2 z-[2] text-[3.5rem] font-display font-extrabold leading-none select-none pointer-events-none transition-transform duration-300 group-hover/rank:-translate-x-1 group-hover/rank:-translate-y-1`}
                     style={{
                       color: 'transparent',
                       WebkitTextStroke: isTop3

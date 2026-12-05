@@ -400,7 +400,7 @@ function SettingsScreen() {
                   options={[
                     { value: 'system', label: 'System' },
                     { value: 'inter', label: 'Inter' },
-                    { value: 'display', label: 'Iowan Old Style' },
+                    { value: 'display', label: 'Space Grotesk' },
                     { value: 'mono', label: 'JetBrains Mono' },
                     { value: 'serif', label: 'Serif' },
                   ]}

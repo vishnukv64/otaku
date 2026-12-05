@@ -136,3 +136,10 @@ export function displayTitle(m: { title: string; english_name?: string | null })
 export function searchString(value: unknown): string | undefined {
   return value === undefined || value === null || value === '' ? undefined : String(value)
 }
+
+const SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'] as const
+
+/** Anime season of a date: Winter (Jan-Mar), Spring (Apr-Jun), Summer (Jul-Sep), Fall (Oct-Dec). */
+export function getCurrentAnimeSeason(d = new Date()): { season: (typeof SEASONS)[number]; year: number } {
+  return { season: SEASONS[Math.floor(d.getMonth() / 3)], year: d.getFullYear() }
+}

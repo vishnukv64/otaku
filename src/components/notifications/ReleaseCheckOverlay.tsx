@@ -128,9 +128,7 @@ export function ReleaseCheckOverlay() {
       }`}
     >
       <div
-        className="flex max-w-sm items-center gap-3 border-2 border-rule-strong bg-paper px-4 py-3"
-        role="status"
-      >
+        className="flex max-w-sm items-center gap-3 border-2 border-rule-strong bg-paper px-4 py-3">
         {/* Spinner */}
         <div className="flex-shrink-0">
           <Loader2 className="w-5 h-5 text-cobalt animate-spin" />

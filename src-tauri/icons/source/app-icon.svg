@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <!-- Kana オ app icon (Zine). Source for `pnpm tauri icon src-tauri/icons/source/app-icon.png`.
-       macOS grid: 824px squircle body, 100px margin. Mark from .praxis/design/redesign-2026-12/logos/kana.svg. -->
+       macOS grid: 824px squircle body, 100px margin. Mark: the Kana オ (same paths as src/components/ui/Logo.tsx). -->
   <rect x="100" y="100" width="824" height="824" rx="185" fill="#FAFAF7" stroke="#E3E1DA" stroke-width="4"/>
   <g transform="translate(232 232) scale(8.75)" fill="none" stroke-width="8" stroke-linejoin="miter">
     <path stroke="#15151A" d="M10 22H54 M38 8V49Q38 56 31 56H26"/>

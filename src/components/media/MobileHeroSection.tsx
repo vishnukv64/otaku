@@ -108,9 +108,15 @@ export function MobileHeroSection({
         </button>
       </div>
 
-      {totalItems > 1 && onIndexChange && (
+      {/* Seven dots fit the row; longer carousels (swipe and auto-rotate cover every item) show a counter. */}
+      {totalItems > 7 && (
+        <p className="absolute left-0 bottom-0 flex h-11 items-center px-3 font-mono text-xs text-ink-2">
+          {currentIndex + 1} / {totalItems}
+        </p>
+      )}
+      {totalItems > 1 && totalItems <= 7 && onIndexChange && (
         <div className="absolute left-0 bottom-0 flex" role="group" aria-label="Slides">
-          {Array.from({ length: Math.min(totalItems, 7) }).map((_, index) => (
+          {Array.from({ length: totalItems }).map((_, index) => (
             <button
               key={index}
               onClick={() => onIndexChange(index)}
