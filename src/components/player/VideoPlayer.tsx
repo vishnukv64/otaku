@@ -56,7 +56,7 @@ interface ParsedSubtitleCue {
 const subtitleFontFamilies: Record<SubtitleFontFamily, string> = {
   system: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   inter: "'Inter', system-ui, sans-serif",
-  display: 'var(--font-display)',
+  display: "'Space Grotesk', 'Inter', system-ui, sans-serif",
   mono: "'JetBrains Mono', ui-monospace, monospace",
   serif: "Georgia, 'Times New Roman', serif",
 }

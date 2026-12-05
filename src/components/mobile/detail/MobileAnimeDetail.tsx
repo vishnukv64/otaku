@@ -972,7 +972,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
   return (
     <PushedScreen onClose={onClose} shareTitle={title} onMenu={() => setSheet('menu')}>
       {/* Zine detail head (zine-anime-detail.html, phone): poster + serif title on paper, no scrim. */}
-      <div className="grid grid-cols-[112px_minmax(0,1fr)] gap-4 border-b border-rule px-4 pt-14 pb-4">
+      <div className="grid grid-cols-[112px_minmax(0,1fr)] gap-4 border-b border-rule px-4 pt-[calc(var(--sat)+56px)] pb-4">
         <div data-theme="night" className="aspect-[3/4] overflow-hidden bg-raised">
           {coverSrc && <img src={coverSrc} alt="" className="h-full w-full object-cover" />}
         </div>

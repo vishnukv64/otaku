@@ -33,30 +33,10 @@ import type { SearchResult } from '@/types/extension'
 import { useSettingsStore } from '@/store/settingsStore'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
 import { getDefaultMediaSortDirection, sortMediaResults } from '@/utils/mediaSort'
+import { getCurrentAnimeSeason } from '@/utils/mediaHelpers'
 
 // Debounce delay for instant search (ms)
 const SEARCH_DEBOUNCE_MS = 600
-
-/**
- * Calculate the current anime season based on date.
- * Anime seasons: Winter (Jan-Mar), Spring (Apr-Jun), Summer (Jul-Sep), Fall (Oct-Dec)
- */
-function getCurrentAnimeSeason(): { season: string; year: number } {
-  const now = new Date()
-  const month = now.getMonth() // 0-indexed
-  const year = now.getFullYear()
-
-  // Determine season based on month
-  if (month >= 0 && month <= 2) {
-    return { season: 'Winter', year }
-  } else if (month >= 3 && month <= 5) {
-    return { season: 'Spring', year }
-  } else if (month >= 6 && month <= 8) {
-    return { season: 'Summer', year }
-  } else {
-    return { season: 'Fall', year }
-  }
-}
 
 export const Route = createFileRoute('/anime')({
   component: AnimeScreen,

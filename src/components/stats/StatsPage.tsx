@@ -271,7 +271,7 @@ export function StatsPage() {
         <PageHead title="Activity Statistics" dek="Your anime and manga activity at a glance" />
 
         {/* ── Sticky Nav ── */}
-        <nav className="sticky top-0 max-sm:top-[var(--app-bar-h,0px)] z-30  mb-2 bg-paper border-b border-rule">
+        <nav className="sticky top-[var(--nav-height)] max-sm:top-0 z-30 mb-2 bg-paper border-b border-rule">
           <div className="flex gap-1 overflow-x-auto scrollbar-none">
             {NAV_SECTIONS.map((sec) => (
               <button
