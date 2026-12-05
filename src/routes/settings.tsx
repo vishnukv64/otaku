@@ -4,7 +4,7 @@ import { usePlayerStore, type SubtitleFontFamily } from '../store/playerStore'
 import { invoke } from '@tauri-apps/api/core'
 import { getVersion, getTauriVersion } from '@tauri-apps/api/app'
 import { useEffect, useState } from 'react'
-import { notifySuccess, notifyError } from '@/utils/notify'
+import { notifySuccess, notifyError, resetNativeNotifications } from '@/utils/notify'
 import { SettingSection } from '../components/settings/SettingSection'
 import { SettingRow } from '../components/settings/SettingRow'
 import { SettingToggle } from '../components/settings/SettingToggle'
@@ -240,6 +240,7 @@ function SettingsScreen() {
     setDesktopNotifsEnabled(next)
     try {
       await invoke('set_desktop_notifications_enabled', { enabled: next })
+      resetNativeNotifications()
     } catch (e) {
       console.error('[settings] set_desktop_notifications_enabled failed', e)
       setDesktopNotifsEnabled(previous)

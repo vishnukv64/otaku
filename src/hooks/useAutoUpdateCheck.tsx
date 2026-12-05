@@ -10,7 +10,7 @@ import { useEffect, useRef } from 'react'
 import { check } from '@tauri-apps/plugin-updater'
 import { getVersion } from '@tauri-apps/api/app'
 import { useUpdateStore } from '@/store/updateStore'
-import { useNotificationStore } from '@/store/notificationStore'
+import { notifyInfo } from '@/utils/notify'
 import { getUpdateCheckInfo, setUpdateCheckInfo } from '@/utils/tauri-commands'
 import { isMobile } from '@/utils/platform'
 
@@ -64,26 +64,24 @@ export function useAutoUpdateCheck() {
             // Mark this version as notified in database
             await setUpdateCheckInfo(undefined, update.version)
 
-            // Add notification to the NotificationCenter
-            useNotificationStore.getState().addNotification({
-              id: `update-${update.version}`,
-              type: 'info',
-              title: 'Update Available',
-              message: `Version ${update.version} is available. You're currently on v${currentVersion}.`,
-              timestamp: now,
-              read: false,
-              dismissed: false,
-              source: 'updater',
-              action: {
-                label: 'View Update',
-                route: '/settings',
-              },
-              metadata: {
-                version: update.version,
-                currentVersion,
-                date: update.date,
-              },
-            })
+            // Bell list + DB + native notification (a real event)
+            notifyInfo(
+              'Update Available',
+              `Version ${update.version} is available. You're currently on v${currentVersion}.`,
+              {
+                native: true,
+                source: 'updater',
+                action: {
+                  label: 'View Update',
+                  route: '/settings',
+                },
+                metadata: {
+                  version: update.version,
+                  currentVersion,
+                  date: update.date,
+                },
+              }
+            )
           }
         } else {
           setUpdateInfo({

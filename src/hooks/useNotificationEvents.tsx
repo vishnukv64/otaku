@@ -2,7 +2,7 @@
  * Notification Events Hook
  *
  * Listens to Tauri events for real-time notification updates.
- * Loads initial notifications from database and shows toast for new ones.
+ * Loads initial notifications from database and surfaces new ones natively.
  *
  * The store handles all backend sync operations - this hook just wires up
  * the event listener and provides convenience methods.
@@ -11,14 +11,13 @@
 import { useEffect, useCallback } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import { useNavigate } from '@tanstack/react-router'
-import toast from 'react-hot-toast'
 import {
   useNotificationStore,
   type Notification,
   type NotificationType,
 } from '@/store/notificationStore'
-import { isMobile } from '@/utils/platform'
-import { appInBackground, sendMobileNotification } from '@/utils/notify'
+import { isIOS } from '@/utils/platform'
+import { showEvent } from '@/utils/notify'
 
 const NOTIFICATION_EVENT = 'notification'
 
@@ -60,21 +59,6 @@ function payloadToNotification(payload: NotificationPayload): Notification {
     source: payload.source,
     action: payload.action,
     metadata: payload.metadata,
-  }
-}
-
-/** Get toast icon based on notification type */
-function getToastIcon(type: NotificationType): string {
-  switch (type) {
-    case 'success':
-      return '✓'
-    case 'error':
-      return '✕'
-    case 'warning':
-      return '⚠'
-    case 'info':
-    default:
-      return 'ℹ'
   }
 }
 
@@ -180,64 +164,10 @@ export function useNotificationEvents(): UseNotificationEventsReturn {
           return
         }
 
-        // Phone in the background: system notification. On screen: the in-app toast below.
-        if (isMobile() && appInBackground()) {
-          void sendMobileNotification(notification.title, notification.message)
-          return
-        }
-
-        // In-app toast notification
-        const toastOptions = {
-          id: notification.id, // Use notification ID as toast ID to prevent duplicates
-          duration: 4000,
-          icon: getToastIcon(notification.type),
-          style: {
-            background: 'var(--color-bg-secondary)',
-            color: 'var(--color-text-primary)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-          },
-        }
-
-        // Show toast with action if available
-        if (notification.action) {
-          toast(
-            (t) => (
-              <div className="flex flex-col gap-1">
-                <div className="font-medium">{notification.title}</div>
-                <div className="text-sm text-[var(--color-text-secondary)]">
-                  {notification.message}
-                </div>
-                {notification.action?.route && (
-                  <a
-                    href={notification.action.route}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      // Mark as read and dismiss toast (store handles backend sync)
-                      useNotificationStore.getState().markAsRead(notification.id)
-                      toast.dismiss(t.id)
-                      // Navigate using window.location for simplicity
-                      window.location.href = notification.action!.route!
-                    }}
-                    className="mt-1 text-sm text-[var(--color-accent-primary)] hover:underline text-left"
-                  >
-                    {notification.action?.label}
-                  </a>
-                )}
-              </div>
-            ),
-            toastOptions
-          )
-        } else {
-          toast(
-            <div className="flex flex-col gap-0.5">
-              <div className="font-medium">{notification.title}</div>
-              <div className="text-sm text-[var(--color-text-secondary)]">
-                {notification.message}
-              </div>
-            </div>,
-            toastOptions
-          )
-        }
+        // Native banner, foreground or background. Rust's emit_notification already
+        // posted it on desktop and Android; iOS has no Rust path, so post it here.
+        // A toast only when native notifications are unavailable.
+        void showEvent(notification, !isIOS())
       })
     }
 

@@ -15,7 +15,7 @@ import { listen } from '@tauri-apps/api/event'
 import { Loader2, Tv, BookOpen, X, Square } from 'lucide-react'
 import { stopReleaseCheck } from '@/utils/tauri-commands'
 import { isMobile } from '@/utils/platform'
-import { appInBackground, sendMobileNotification } from '@/utils/notify'
+import { appInBackground, sendNativeNotification } from '@/utils/notify'
 
 interface ReleaseCheckProgress {
   current_index: number
@@ -76,7 +76,7 @@ export function ReleaseCheckOverlay() {
           // Phones: no progress chatter. Found releases notify through the normal
           // notification path; this only reports completion, and only when backgrounded.
           if (data.is_complete && appInBackground()) {
-            void sendMobileNotification(
+            void sendNativeNotification(
               'Release Check Complete',
               `Checked ${data.total_count} items for new releases`
             )

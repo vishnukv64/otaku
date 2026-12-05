@@ -79,7 +79,8 @@ export function AutoBackupSection() {
     const unlisten = listen<BackupResult>('auto-backup-completed', (event) => {
       notifySuccess(
         'Auto-backup Complete',
-        `Backed up ${event.payload.items_backed_up.library_count} library items`
+        `Backed up ${event.payload.items_backed_up.library_count} library items`,
+        { native: true }
       )
       loadBackups()
       loadSettings() // Refresh last backup time
