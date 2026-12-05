@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Calendar, ChevronDown, Loader2 } from 'lucide-react'
-import { PageHead, toolBtn } from '@/components/you/PageHead'
+import { PageHead } from '@/components/you/PageHead'
+import { toolBtn } from '@/components/you/toolBtn'
 import { jikanSchedules, getLibraryEntry } from '@/utils/tauri-commands'
 import type { SearchResult } from '@/types/extension'
 import { DayTabs, getTodayKey, type DayKey } from './DayTabs'

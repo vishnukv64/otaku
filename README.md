@@ -11,7 +11,7 @@
   <a href="https://github.com/vishnukv64/otaku/blob/main/LICENSE"><img src="https://img.shields.io/github/license/vishnukv64/otaku?style=flat-square" alt="License"></a>
 </p>
 
-A cross-platform desktop application for streaming anime and reading manga, built with Tauri, React, and Rust. Otaku provides a modern, Netflix-inspired interface for discovering, watching, reading, and organizing your anime and manga collection.
+A cross-platform desktop application for streaming anime and reading manga, built with Tauri, React, and Rust. Otaku provides a clean, editorial-style interface (light and night themes) for discovering, watching, reading, and organizing your anime and manga collection.
 
 ---
 

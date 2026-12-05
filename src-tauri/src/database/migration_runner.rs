@@ -70,7 +70,6 @@ pub async fn needs_migration(pool: &SqlitePool) -> Result<bool, String> {
     }
 
     // Check if there are any AllAnime ANIME entries left to migrate
-    // Note: manga stays on AllAnime (Jikan is only used for anime metadata)
     let count: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM media WHERE extension_id IN ('allanime', 'com.allanime.source') AND media_type != 'manga'",
     )
