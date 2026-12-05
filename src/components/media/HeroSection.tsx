@@ -8,6 +8,7 @@
 import { useState, useEffect } from 'react'
 import { Play, Info, Film, X } from 'lucide-react'
 import type { SearchResult } from '@/types/extension'
+import { stripTags } from '@/utils/stripTags'
 
 interface HeroSectionProps {
   media: SearchResult
@@ -75,7 +76,7 @@ export function HeroSection({
         </p>
         {media.description && (
           <p className="font-display text-[22px] leading-[1.45] text-ink-2 max-w-[34ch] mt-3 mb-[22px] line-clamp-4">
-            {media.description.replace(/<[^>]*>/g, '')}
+            {stripTags(media.description)}
           </p>
         )}
         <div className="flex flex-wrap gap-2.5">

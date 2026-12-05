@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Play, Plus, Check } from 'lucide-react'
 import { addToLibrary } from '@/utils/tauri-commands'
 import { notifyError } from '@/utils/notify'
+import { stripTags } from '@/utils/stripTags'
 import type { SearchResult } from '@/types/extension'
 
 interface MobileHeroSectionProps {
@@ -86,7 +87,7 @@ export function MobileHeroSection({
 
       {media.description && (
         <p className="font-display text-[15px] leading-[1.4] text-ink-2 mb-3 line-clamp-4">
-          {media.description.replace(/<[^>]*>/g, '')}
+          {stripTags(media.description)}
         </p>
       )}
 
