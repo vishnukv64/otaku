@@ -1296,13 +1296,6 @@ function DownloadItem({
           </div>
         )}
 
-        {/* Completed progress bar (full green) */}
-        {download.status === 'completed' && (
-          <div className="mt-1.5 w-full h-1 bg-rule-strong overflow-hidden">
-            <div className="h-full w-full bg-ink" />
-          </div>
-        )}
-
         {/* Failed progress bar */}
         {download.status === 'failed' && download.percentage > 0 && (
           <div className="mt-1.5 w-full h-1 bg-rule-strong overflow-hidden">
