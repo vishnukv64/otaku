@@ -92,7 +92,7 @@ interface ReaderActions {
   initFromDatabase: () => Promise<void>
 }
 
-const defaultSettings: ReaderSettings = {
+export const defaultSettings: ReaderSettings = {
   readingMode: 'single',
   readingDirection: 'ltr',
   fitMode: 'contain',

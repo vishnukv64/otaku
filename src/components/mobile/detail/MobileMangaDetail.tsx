@@ -569,7 +569,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
   return (
     <PushedScreen onClose={onClose} shareTitle={title} onMenu={() => setSheet('menu')}>
       {/* Zine detail head (zine-manga-detail.html, phone): poster + serif title on paper. */}
-      <div className="flex gap-4 border-b border-rule px-4 pb-4 pt-14">
+      <div className="flex gap-4 border-b border-rule px-4 pb-4 pt-[calc(var(--sat)+56px)]">
         <div data-theme="night" className="h-[156px] w-[112px] shrink-0 overflow-hidden bg-raised">
           {coverSrc && <img src={coverSrc} alt="" className="h-full w-full object-cover" />}
         </div>
