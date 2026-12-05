@@ -1901,17 +1901,8 @@ function MediaDetailModalDesktop({
           <div className="flex flex-col md:flex-row">
             {/* Sidebar */}
             <div className="hidden md:block w-[220px] shrink-0 p-5 border-r border-[var(--color-rule)]">
-              {/* Poster */}
-              {(kaa?.banner_url || details.cover_url) && (
-                <img
-                  src={kaa?.banner_url || details.cover_url}
-                  alt={details.title}
-                  className="w-full aspect-[2/3] rounded-lg object-cover shadow-xl"
-                />
-              )}
-
-              {/* Stats Grid */}
-              <div className="grid grid-cols-2 gap-2.5 mt-4">
+              {/* Stats Grid (the poster lives in the head; zine-anime-detail has no sidebar cover) */}
+              <div className="grid grid-cols-2 gap-2.5">
                 <div className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-lg p-2.5 text-center">
                   <div className="font-display font-bold text-[1.1rem] text-[var(--color-gold)]">
                     {details.rating ? details.rating.toFixed(2) : 'N/A'}
