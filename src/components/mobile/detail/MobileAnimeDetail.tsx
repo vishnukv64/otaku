@@ -116,7 +116,7 @@ import { useMediaStatusContext } from '@/contexts/MediaStatusContext'
 import { useSettingsStore } from '@/store/settingsStore'
 import { PushedScreen } from './PushedScreen'
 import { chunkRanges, isRecentlyReleased } from './helpers'
-import { takeDetailIntent } from './intent'
+import { lastWatchedEpisodeId, scrollToEpisode, takeDetailIntent } from './intent'
 
 const RANGE_SIZE = 50
 const STATUS_LABEL: Record<LibraryStatus, string> = {
@@ -253,15 +253,17 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
     loadedTabs.current = new Set()
   }, [media.id])
 
-  // ---- entry-point intent (e.g. quick-actions "Download episodes"): open on Episodes in Select ----
+  // ---- entry-point intent: quick-actions "Download episodes" opens on Episodes in Select; back
+  // from the player opens on Episodes at the episode watched last ----
   // Declared after the reset effect so it wins when both run for a new media.
+  const returnedFromPlayer = useRef(false)
+  const scrollToLastWatched = useRef(false)
   useEffect(() => {
     if (!isOpen) return
     const intent = takeDetailIntent(media.id)
-    if (intent?.selectEpisodes) {
-      setTab('episodes')
-      setSelecting(true)
-    }
+    if (intent?.selectEpisodes || intent?.fromPlayer) setTab('episodes')
+    if (intent?.selectEpisodes) setSelecting(true)
+    returnedFromPlayer.current = scrollToLastWatched.current = !!intent?.fromPlayer
   }, [isOpen, media.id])
 
   // ---- details: cache first, then Jikan (same flow as MediaDetailModal) ----
@@ -541,16 +543,25 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
   const ranges = useMemo(() => chunkRanges(episodes.length, RANGE_SIZE), [episodes.length])
   const range = ranges[Math.min(rangeIdx, Math.max(0, ranges.length - 1))]
 
-  // jump to the range holding the first unwatched episode
+  // jump to the range holding the first unwatched episode, or, back from the player, the one
+  // watched last
   useEffect(() => {
     if (!details || history.size === 0) return
-    const i = details.episodes.findIndex((e) => !history.get(e.id)?.completed)
+    const lastId = returnedFromPlayer.current && lastWatchedEpisodeId(history.values())
+    const i = details.episodes.findIndex((e) => (lastId ? e.id === lastId : !history.get(e.id)?.completed))
     if (i >= 0) setRangeIdx(Math.floor(i / RANGE_SIZE))
   }, [history, details])
 
   useEffect(() => {
     if (details && episodes.length === 0 && tab === 'episodes') setTab('overview')
   }, [details, episodes.length, tab])
+
+  // Re-runs as history, the range and the tiles render, until the tile is on screen.
+  useEffect(() => {
+    if (!scrollToLastWatched.current || tab !== 'episodes') return
+    const id = lastWatchedEpisodeId(history.values())
+    if (id && scrollToEpisode(id)) scrollToLastWatched.current = false
+  })
 
   if (!isOpen) return null
 
@@ -1254,7 +1265,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
                 {pageEpisodes.map((e) => {
                   if (episodeMetaPending)
                     return (
-                      <li key={e.id} aria-hidden="true" className="flex items-center gap-3 border border-rule p-[7px]">
+                      <li key={e.id} data-episode-id={e.id} aria-hidden="true" className="flex items-center gap-3 border border-rule p-[7px]">
                         <span className="block h-[54px] w-24 shrink-0 rounded-lg shimmer-bg" />
                         <span className="min-w-0 flex-1 space-y-2">
                           <SkeletonBar className="h-2.5 w-10" />
@@ -1277,6 +1288,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
                   return (
                     <li
                       key={e.id}
+                      data-episode-id={e.id}
                       className={`flex items-center gap-3  bg-[var(--color-bg-secondary)] p-2 ${
                         selected.has(e.id) ? 'ring-2 ring-[var(--color-accent-primary)]' : ''
                       } ${unavailable ? 'opacity-50' : ''}`}

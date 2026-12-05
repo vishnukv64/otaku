@@ -19,7 +19,8 @@ import { OfflineGuard } from '@/components/layout/OfflineGuard'
 import { isMobile } from '@/utils/platform'
 import { MediaDetailModal } from '@/components/media/MediaDetailModal'
 import { MangaDetailModal } from '@/components/media/MangaDetailModal'
-import { consumePendingReturn, type PendingReturnMedia } from '@/utils/return-media'
+import { consumePendingReturn, playedAnimeId, type PendingReturnMedia } from '@/utils/return-media'
+import { requestDetailIntent } from '@/components/mobile/detail/intent'
 
 import { NotFound } from '@/components/mobile/NotFound'
 
@@ -29,7 +30,9 @@ function NotFoundPage() {
 
 /**
  * Reopens the detail screen a user left for /watch or /read once they come back,
- * whichever page or overlay (Home, Anime, search, Library, ...) had opened it.
+ * whichever page or overlay (Home, Anime, search, Library, ...) had opened it. Leaving the player
+ * always reopens that anime on its Episodes tab, also when playback started outside the detail
+ * (Continue Watching, History, the mini player, notifications).
  */
 function ReturnDetailHost() {
   const router = useRouter()
@@ -37,9 +40,12 @@ function ReturnDetailHost() {
 
   useEffect(
     () =>
-      router.subscribe('onResolved', ({ toLocation }) => {
+      router.subscribe('onResolved', ({ fromLocation, toLocation }) => {
         if (toLocation.pathname === '/watch' || toLocation.pathname === '/read') return
-        const anime = consumePendingReturn('anime')
+        const played = playedAnimeId(fromLocation)
+        // The detail fetches everything else by id; the title fills in once it loads.
+        const anime = consumePendingReturn('anime') ?? (played ? { id: played, title: '' } : null)
+        if (anime && anime.id === played) requestDetailIntent({ mediaId: played, fromPlayer: true })
         const manga = anime ? null : consumePendingReturn('manga')
         if (anime || manga) setOpen({ type: anime ? 'anime' : 'manga', media: (anime || manga)! })
       }),

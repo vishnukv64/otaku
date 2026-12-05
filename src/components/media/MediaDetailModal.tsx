@@ -103,6 +103,7 @@ import {
   providerForMedia,
 } from '@/utils/streamingProviders'
 import { savePendingReturn } from '@/utils/return-media'
+import { lastWatchedEpisodeId, scrollToEpisode, takeDetailIntent } from '@/components/mobile/detail/intent'
 import { TagSelector, TagChips } from '@/components/library'
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut'
 import { useDownloadEvents } from '@/hooks/useDownloadEvents'
@@ -972,6 +973,24 @@ function MediaDetailModalDesktop({
     loadedTabsRef.current = new Set()
   }, [media.id])
 
+  // Back from the player: open on Episodes at the episode watched last. Declared after the reset
+  // effect so it wins when both run for a new media.
+  const returnedFromPlayer = useRef(false)
+  const scrollToLastWatched = useRef(false)
+  useEffect(() => {
+    if (!isOpen) return
+    const intent = takeDetailIntent(media.id)
+    if (intent?.fromPlayer) setActiveTab('episodes')
+    returnedFromPlayer.current = scrollToLastWatched.current = !!intent?.fromPlayer
+  }, [isOpen, media.id])
+
+  // Re-runs as history, the page and the tiles render, until the tile is on screen.
+  useEffect(() => {
+    if (!scrollToLastWatched.current || activeTab !== 'episodes') return
+    const id = lastWatchedEpisodeId(episodeWatchHistory.values())
+    if (id && scrollToEpisode(id)) scrollToLastWatched.current = false
+  })
+
   // If anime has no episodes, default to characters tab
   useEffect(() => {
     if (details && details.episodes.length === 0 && activeTab === 'episodes') {
@@ -1251,15 +1270,16 @@ function MediaDetailModalDesktop({
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [isOpen, details])
 
-  // Auto-navigate to the page containing the first unwatched episode
+  // Auto-navigate to the page containing the first unwatched episode, or, back from the player,
+  // the episode watched last
   useEffect(() => {
     if (!details || episodeWatchHistory.size === 0) return
-    // Find the first episode that hasn't been completed
-    const firstUnwatchedIndex = details.episodes.findIndex(
-      (ep) => !episodeWatchHistory.get(ep.id)?.completed
+    const lastId = returnedFromPlayer.current && lastWatchedEpisodeId(episodeWatchHistory.values())
+    const index = details.episodes.findIndex((ep) =>
+      lastId ? ep.id === lastId : !episodeWatchHistory.get(ep.id)?.completed
     )
-    if (firstUnwatchedIndex >= 0) {
-      setEpisodePage(Math.floor(firstUnwatchedIndex / EPISODES_PER_PAGE))
+    if (index >= 0) {
+      setEpisodePage(Math.floor(index / EPISODES_PER_PAGE))
     }
   }, [episodeWatchHistory, details])
 
@@ -2353,6 +2373,7 @@ function MediaDetailModalDesktop({
                             return (
                               <div
                                 key={episode.id}
+                                data-episode-id={episode.id}
                                 aria-hidden="true"
                                 className="rounded-[var(--radius-md)] overflow-hidden bg-[var(--color-card)] border border-[var(--color-rule)]"
                               >
@@ -2373,6 +2394,7 @@ function MediaDetailModalDesktop({
                           return (
                             <div
                               key={episode.id}
+                              data-episode-id={episode.id}
                               className={`group relative rounded-[var(--radius-md)] overflow-hidden bg-[var(--color-card)] border border-[var(--color-rule)] transition-all duration-150 ${
                                 isUnaired
                                   ? 'opacity-50 cursor-default'
