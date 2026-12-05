@@ -737,7 +737,7 @@ function MangaScreen() {
           : 'Browse'
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] overflow-visible">
+    <div className={`mx-auto flex min-h-[calc(100vh-4rem)] max-w-4k overflow-visible ${mobile ? '' : 'px-6 lg:px-14'}`}>
       {/* Sidebar */}
       {!mobile && <BrowseSidebar
         collapsed={sidebarCollapsed}
@@ -753,7 +753,7 @@ function MangaScreen() {
       />}
 
       {/* Main Content */}
-      <main className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 3xl:px-12 overflow-visible ${mobile ? 'py-3' : 'py-8'}`}>
+      <main className={`flex-1 min-w-0 overflow-visible ${mobile ? 'px-4 py-3' : 'pl-8 pt-6 pb-8'}`}>
         {mobile && !isOnline && (
           <div className="mb-3 flex items-center gap-2 border border-rule bg-sheet px-3 py-2 text-xs text-[var(--color-text-secondary)]">
             <WifiOff size={14} /> You’re offline. Browsing needs a connection — showing what was loaded.

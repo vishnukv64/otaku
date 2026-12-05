@@ -106,7 +106,7 @@ export function LibraryDropdown({
         <button
           onClick={() => setOpen(!open)}
           disabled={loading}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-[var(--radius-md)] transition-all duration-150 border disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`flex min-h-[44px] items-center gap-2 px-4 text-sm font-semibold rounded-[var(--radius-md)] transition-all duration-150 border disabled:opacity-50 disabled:cursor-not-allowed ${
             isOnTrack
               ? 'bg-[rgba(34,197,94,0.15)] border-[var(--color-green)] text-[var(--color-green)]'
               : 'bg-[var(--color-current)] border-[var(--color-accent-mid)] text-ink'
@@ -172,7 +172,7 @@ export function LibraryDropdown({
       <button
         onClick={() => setOpen(!open)}
         disabled={loading}
-        className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-[var(--radius-md)] transition-all duration-150 border glass text-ink hover:bg-[var(--color-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+        className="flex min-h-[44px] items-center gap-2 px-4 text-sm font-semibold rounded-[var(--radius-md)] transition-all duration-150 border glass text-ink hover:bg-[var(--color-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? (
           <Loader2 size={16} className="animate-spin" />

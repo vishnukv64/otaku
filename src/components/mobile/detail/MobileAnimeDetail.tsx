@@ -1094,7 +1094,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
           </button>
           {isTracked && (
             <span
-              className="flex h-11 w-11 items-center justify-center  border border-indigo-400/40 bg-indigo-500/15 text-indigo-300"
+              className="flex h-11 w-11 items-center justify-center border border-cobalt bg-cobalt text-on-accent"
               role="img"
               aria-label="Tracking new episode releases"
             >
@@ -1121,7 +1121,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
                 onClick={toggleAutoDl}
                 aria-pressed={autoDl}
                 aria-label="Auto-download new episodes"
-                className={iconBtn(autoDl, 'bg-indigo-500/20 text-indigo-300 border-indigo-400/50')}
+                className={iconBtn(autoDl, 'bg-cobalt/15 text-cobalt border-cobalt')}
               >
                 <DownloadCloud size={20} aria-hidden="true" />
               </button>
@@ -1331,7 +1331,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
                               EP {String(e.number).padStart(2, '0')}
                             </span>
                             {isNew && (
-                              <span className="rounded bg-emerald-500/90 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                              <span className="rounded bg-green px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
                                 NEW
                               </span>
                             )}

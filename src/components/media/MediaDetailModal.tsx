@@ -1831,14 +1831,14 @@ function MediaDetailModalDesktop({
             {/* Favorite button */}
             <button
               onClick={handleToggleFavorite}
-              className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
+              className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 border ${
                 isFavorite
                   ? 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
-                  : 'glass text-[var(--color-text-muted)] hover:text-ink'
+                  : 'border-rule text-[var(--color-text-muted)] hover:bg-[var(--color-hover)] hover:text-ink'
               }`}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             >
-              <Heart className={`w-5 h-5 sm:w-6 sm:h-6 ${isFavorite ? 'fill-current' : ''}`} />
+              <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
             </button>
             {/* Thumbs up/down feedback buttons */}
             {inLibrary && (
@@ -1848,15 +1848,15 @@ function MediaDetailModalDesktop({
                     e.stopPropagation()
                     handleFeedback('liked')
                   }}
-                  className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 cursor-pointer ${
+                  className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 cursor-pointer ${
                     feedback === 'liked'
-                      ? 'bg-emerald-500 text-white border border-emerald-400'
-                      : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
+                      ? 'bg-green text-white border border-green'
+                      : 'text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'liked' ? 'Remove like' : 'Like this anime'}
                 >
                   <ThumbsUp
-                    className={`w-5 h-5 sm:w-6 sm:h-6 ${feedback === 'liked' ? 'fill-current' : ''}`}
+                    className={`w-5 h-5 ${feedback === 'liked' ? 'fill-current' : ''}`}
                   />
                 </button>
                 <button
@@ -1864,15 +1864,15 @@ function MediaDetailModalDesktop({
                     e.stopPropagation()
                     handleFeedback('disliked')
                   }}
-                  className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 cursor-pointer ${
+                  className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 cursor-pointer ${
                     feedback === 'disliked'
                       ? 'bg-flag text-white border border-flag'
-                      : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
+                      : 'text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this anime'}
                 >
                   <ThumbsDown
-                    className={`w-5 h-5 sm:w-6 sm:h-6 ${feedback === 'disliked' ? 'fill-current' : ''}`}
+                    className={`w-5 h-5 ${feedback === 'disliked' ? 'fill-current' : ''}`}
                   />
                 </button>
               </>
@@ -1880,20 +1880,20 @@ function MediaDetailModalDesktop({
             {/* Release tracking indicator */}
             {isTracked && (
               <div
-                className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 bg-indigo-500 text-white rounded-lg transition-all border border-indigo-400"
+                className="flex items-center justify-center w-11 h-11 bg-cobalt text-on-accent border border-cobalt"
                 title="Tracking new episode releases"
               >
-                <Bell className="w-5 h-5 sm:w-6 sm:h-6" />
+                <Bell className="w-5 h-5" />
               </div>
             )}
             {/* Auto-download toggle (in-library only; this modal is anime-only) */}
             {inLibrary && (
               <button
                 onClick={handleToggleAutoDownload}
-                className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 border ${
+                className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 border ${
                   autoDownload
-                    ? 'bg-sky-500/20 text-sky-300 border-sky-400/60'
-                    : 'bg-[var(--color-raised)] text-[var(--color-text-muted)] border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
+                    ? 'bg-cobalt/15 text-cobalt border-cobalt'
+                    : 'text-[var(--color-text-muted)] border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
                 }`}
                 aria-label={
                   autoDownload ? 'Disable auto-download' : 'Enable auto-download for new episodes'
@@ -1904,7 +1904,7 @@ function MediaDetailModalDesktop({
                     : 'Auto-download new episodes'
                 }
               >
-                <DownloadCloud className="w-5 h-5 sm:w-6 sm:h-6" />
+                <DownloadCloud className="w-5 h-5" />
               </button>
             )}
             {/* Next episode timer */}
@@ -2025,7 +2025,7 @@ function MediaDetailModalDesktop({
                     <button
                       ref={tagButtonRef}
                       onClick={() => setShowTagSelector(!showTagSelector)}
-                      className="flex items-center gap-1.5 px-2.5 py-1 text-xs bg-ink/10 hover:bg-ink/20 rounded-full transition-colors border border-ink/20"
+                      className="flex items-center gap-1.5 min-h-[32px] px-2.5 text-xs font-semibold border border-rule-strong text-ink hover:bg-hover transition-colors"
                     >
                       <Tags className="w-3 h-3" />
                       <span>{mediaTags.length > 0 ? 'Edit' : 'Add Tags'}</span>
@@ -2575,7 +2575,7 @@ function MediaDetailModalDesktop({
                                     details.last_update_end,
                                     details.broadcast_interval
                                   ) && (
-                                    <div className="absolute bottom-2 right-2 px-2 py-0.5 bg-emerald-500/90 backdrop-blur-sm rounded text-[10px] font-bold uppercase tracking-wide text-white group-hover:opacity-0 transition-opacity">
+                                    <div className="absolute bottom-2 right-2 px-2 py-0.5 bg-green backdrop-blur-sm rounded text-[10px] font-bold uppercase tracking-wide text-white group-hover:opacity-0 transition-opacity">
                                       NEW
                                     </div>
                                   )}

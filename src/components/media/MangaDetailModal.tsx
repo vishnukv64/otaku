@@ -945,10 +945,10 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
             {/* Favorite button */}
             <button
               onClick={handleToggleFavorite}
-              className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
+              className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 border ${
                 isFavorite
                   ? 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
-                  : 'glass text-[var(--color-text-muted)] hover:text-ink'
+                  : 'border-rule text-[var(--color-text-muted)] hover:bg-[var(--color-hover)] hover:text-ink'
               }`}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             >
@@ -962,10 +962,10 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                     e.stopPropagation()
                     handleFeedback('liked')
                   }}
-                  className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
+                  className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 border ${
                     feedback === 'liked'
-                      ? 'bg-emerald-500 text-white border-emerald-400'
-                      : 'glass text-[var(--color-text-muted)] hover:text-ink'
+                      ? 'bg-green text-white border-green'
+                      : 'border-rule text-[var(--color-text-muted)] hover:bg-[var(--color-hover)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'liked' ? 'Remove like' : 'Like this manga'}
                 >
@@ -976,10 +976,10 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                     e.stopPropagation()
                     handleFeedback('disliked')
                   }}
-                  className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
+                  className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 border ${
                     feedback === 'disliked'
                       ? 'bg-flag text-white border-flag'
-                      : 'glass text-[var(--color-text-muted)] hover:text-ink'
+                      : 'border-rule text-[var(--color-text-muted)] hover:bg-[var(--color-hover)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this manga'}
                 >
@@ -991,7 +991,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
             {/* Release tracking indicator */}
             {isTracked && (
               <div
-                className="flex items-center justify-center w-10 h-10 bg-indigo-500 text-white rounded-[var(--radius-md)] border border-indigo-400"
+                className="flex items-center justify-center w-11 h-11 bg-cobalt text-on-accent border border-cobalt"
                 title="Tracking new chapter releases"
               >
                 <Bell size={18} />
@@ -1007,7 +1007,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                   <button
                     ref={tagButtonRef}
                     onClick={() => setShowTagSelector(!showTagSelector)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium glass rounded-[var(--radius-md)] text-[var(--color-text-muted)] hover:text-ink transition-colors"
+                    className="flex items-center gap-1.5 min-h-[32px] px-2.5 text-xs font-semibold border border-rule-strong text-ink hover:bg-hover transition-colors"
                   >
                     <Tags size={14} />
                     <span>{mediaTags.length > 0 ? 'Tags' : 'Add Tags'}</span>
@@ -1307,7 +1307,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                                       details?.last_update_end,
                                       details?.broadcast_interval
                                     ) && (
-                                      <span className="px-1.5 py-0.5 bg-emerald-500/90 rounded text-[10px] font-bold uppercase tracking-wide text-white">
+                                      <span className="px-1.5 py-0.5 bg-green rounded text-[10px] font-bold uppercase tracking-wide text-white">
                                         NEW
                                       </span>
                                     )}

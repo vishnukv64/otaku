@@ -212,7 +212,7 @@ export function ProviderMatchPicker({
                 setDebounced(t)
               }}
               aria-pressed={query === t}
-              className={`min-h-9 max-w-full truncate rounded-full border px-3.5 text-[13px] ${
+              className={`min-h-9 max-w-full truncate border px-3.5 text-[13px] ${
                 query === t ? 'border-ink bg-ink font-semibold text-paper' : 'border-[var(--color-ink-3)]'
               }`}
             >

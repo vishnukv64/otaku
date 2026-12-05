@@ -147,7 +147,7 @@ export function NextEpisodeCountdown({
           <Clock className="w-3 h-3" />
           <span>Next Episode</span>
         </div>
-        <div className="flex items-center gap-2 text-emerald-400">
+        <div className="flex items-center gap-2 text-green">
           <Calendar className="w-4 h-4 flex-shrink-0" />
           <span className="text-sm font-medium">
             New episode available!

@@ -157,7 +157,7 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
 
             {rightBadge === 'tracking' && (
               <div
-                className="p-1.5 bg-indigo-500/90 rounded-md shadow-lg backdrop-blur-sm"
+                className="p-1.5 bg-cobalt rounded-md shadow-lg backdrop-blur-sm"
                 title="Tracking for new episodes"
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
@@ -180,7 +180,7 @@ export function MediaCard({ media, onClick, progress, status, rank }: MediaCardP
           {/* Latest Episode Badge (for airing anime) */}
           {showLatestEpisode && (
             <div
-              className="absolute top-1.5 left-1.5 px-2 py-1 bg-emerald-500/90 text-white text-[10px] font-semibold rounded-md shadow-lg backdrop-blur-sm"
+              className="absolute top-1.5 left-1.5 px-2 py-1 bg-green text-white text-[10px] font-semibold rounded-md shadow-lg backdrop-blur-sm"
               title={`Latest: Episode ${media.latest_episode}`}
             >
               EP {media.latest_episode} • {formatEpisodeDate(media.latest_episode_date!)}

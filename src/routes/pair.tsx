@@ -246,7 +246,7 @@ function PairPage() {
           <div className="md:grid md:grid-cols-2 md:items-start md:gap-[18px]">
           <div className="md:border md:border-rule md:bg-sheet md:pb-4">
           <section className="px-4 pt-2 md:pt-4">
-            <div className={`${card} flex items-center gap-3 p-4`}>
+            <div className={`${card} flex items-center gap-3 p-4 md:border-t-0 md:pt-0`}>
               <PairMac size={28} className="shrink-0 text-cobalt" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <div className="font-display text-[22px] leading-tight font-bold text-ink">{status?.devices.length ? 'Pair & sync' : 'Pair with your Mac'}</div>

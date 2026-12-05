@@ -193,7 +193,7 @@ export function GenreFilterBar({
                 Array.from({ length: 12 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-8 w-20 rounded-full bg-[var(--color-bg-secondary)] animate-pulse shrink-0"
+                    className="h-8 w-20 bg-[var(--color-bg-secondary)] animate-pulse shrink-0"
                   />
                 ))
               ) : (
@@ -203,12 +203,12 @@ export function GenreFilterBar({
                     <button
                       key={genre.id ?? genre.slug}
                       onClick={() => genre.id != null && onToggleGenre(genre.id)}
-                      className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                      className={`shrink-0 border px-3 py-1.5 text-sm font-semibold transition-colors ${
                         mobile ? 'min-h-[44px] flex items-center' : ''
                       } ${
                         isSelected
-                          ? 'bg-[var(--color-accent-primary)] text-on-accent'
-                          : 'bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]'
+                          ? 'border-ink bg-ink text-paper'
+                          : 'border-rule text-ink-2 hover:border-ink hover:text-ink'
                       }`}
                     >
                       {genre.name}
@@ -244,14 +244,14 @@ export function GenreFilterBar({
         <>
           <button
             onClick={() => setShowMobileFilters(true)}
-            className="w-full py-3 px-4 bg-[var(--color-bg-secondary)] border border-[var(--color-bg-hover)] rounded-lg text-sm text-[var(--color-text-primary)] flex items-center justify-between"
+            className="w-full min-h-[44px] px-4 border border-rule-strong text-sm font-semibold text-ink flex items-center justify-between"
           >
             <span className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4" />
               Filters
             </span>
             {activeFilterCount > 0 && (
-              <span className="bg-[var(--color-accent-primary)] text-on-accent text-xs px-2 py-0.5 rounded-full">
+              <span className="bg-cobalt text-on-accent text-xs px-2 py-0.5">
                 {activeFilterCount}
               </span>
             )}
