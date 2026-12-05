@@ -62,7 +62,7 @@ export function ReaderSettings({ isOpen, onClose }: ReaderSettingsProps) {
       ref={popoverRef}
       className={cn(
         'fixed top-[60px] right-5 z-[250]',
-        'bg-[rgba(14,14,14,0.97)]-[20px]',
+        'bg-[rgba(14,14,14,0.97)]',
         'border border-white/10 rounded-xl',
         'px-4 py-3',
         'min-w-[200px]',
