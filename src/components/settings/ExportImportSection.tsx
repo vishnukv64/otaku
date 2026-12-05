@@ -218,7 +218,7 @@ export function ExportImportSection() {
                 exportState === 'success'
                   ? 'bg-[var(--color-green)] text-on-accent'
                   : exportState === 'error'
-                    ? 'bg-flag text-on-accent'
+                    ? 'bg-flag text-white'
                     : 'bg-cobalt hover:bg-[var(--color-cobalt-hover)] text-on-accent'
               }
               disabled:opacity-50 disabled:cursor-not-allowed

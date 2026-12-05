@@ -740,7 +740,7 @@ export function MangaReader({
               <button
                 type="button"
                 onClick={() => onNextChapter?.()}
-                className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-1 rounded-xl bg-[var(--color-accent-primary)] text-sm font-semibold"
+                className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-1 rounded-xl bg-[var(--color-accent-primary)] text-sm font-semibold text-on-accent"
               >
                 Read Ch. {nextChapterInfo.number}
                 <ChevronRight size={16} />

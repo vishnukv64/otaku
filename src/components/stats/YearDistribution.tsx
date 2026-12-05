@@ -91,7 +91,7 @@ export function YearDistribution({ data }: YearDistributionProps) {
         <div className="flex items-center gap-1.5">
           <div
             className="w-3 h-3 rounded-sm"
-            style={{ backgroundColor: 'var(--color-info)' }}
+            style={{ backgroundColor: 'var(--color-ink-2)' }}
           />
           <span className="text-xs text-ink-2">Manga</span>
         </div>
@@ -129,7 +129,7 @@ export function YearDistribution({ data }: YearDistributionProps) {
                       className="h-full transition-all"
                       style={{
                         width: `${mangaPct}%`,
-                        backgroundColor: 'var(--color-info)',
+                        backgroundColor: 'var(--color-ink-2)',
                         minWidth: bucket.mangaCount > 0 ? '4px' : '0',
                       }}
                     />

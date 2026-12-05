@@ -17,7 +17,10 @@ interface RingSegment {
 function getSegments(cat: CompletionStatsCategory, hue: 'red' | 'indigo' = 'red'): RingSegment[] {
   const colors =
     hue === 'indigo'
-      ? { completed: 'var(--color-ink-2)', watching: 'var(--color-ink-2)' }
+      ? {
+          completed: 'var(--color-ink-2)',
+          watching: 'color-mix(in srgb, var(--color-ink-2) 55%, transparent)',
+        }
       : {
           completed: 'color-mix(in srgb, var(--color-cobalt) 90%, transparent)',
           watching: 'color-mix(in srgb, var(--color-cobalt) 55%, transparent)',

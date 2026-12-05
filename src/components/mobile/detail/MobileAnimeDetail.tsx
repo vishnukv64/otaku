@@ -1290,7 +1290,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
                               : 'border-[var(--color-text-muted)]'
                           }`}
                         >
-                          {selected.has(e.id) && <Check size={12} />}
+                          {selected.has(e.id) && <Check size={12} className="text-on-accent" />}
                         </span>
                       )}
                       <button

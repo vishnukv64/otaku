@@ -72,7 +72,7 @@ function Row({ r, checked, onSelect }: { r: SearchResult; checked: boolean; onSe
           checked ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]' : 'border-[var(--color-ink-3)]'
         }`}
       >
-        {checked && <span className="h-2 w-2 rounded-full bg-ink" />}
+        {checked && <span className="h-2 w-2 rounded-full bg-on-accent" />}
       </span>
     </button>
   )

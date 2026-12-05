@@ -262,7 +262,7 @@ export function HistoryPage() {
               <button type="button" onClick={() => setShowClearConfirm(false)} className={toolBtn()}>
                 Cancel
               </button>
-              <button type="button" onClick={handleClearAll} className="inline-flex min-h-[44px] items-center bg-flag px-4 text-[15px] font-semibold text-on-accent">
+              <button type="button" onClick={handleClearAll} className="inline-flex min-h-[44px] items-center bg-flag px-4 text-[15px] font-semibold text-white">
                 Clear history
               </button>
             </div>

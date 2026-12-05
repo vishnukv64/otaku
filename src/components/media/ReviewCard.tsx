@@ -55,7 +55,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
           </p>
         </div>
         {review.score != null && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-yellow-500/15 text-yellow-400 text-xs font-bold shrink-0">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--color-gold)_12%,transparent)] text-gold text-xs font-bold shrink-0">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b" stroke="none">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>

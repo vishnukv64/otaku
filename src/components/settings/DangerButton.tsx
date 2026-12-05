@@ -57,7 +57,7 @@ export function DangerButton({ onClick, label, confirmMessage, disabled }: Dange
           hover:opacity-90
           disabled:opacity-50
           disabled:cursor-not-allowed
-          text-on-accent
+          text-white
           
           px-3 sm:px-4
           py-1.5 sm:py-2
@@ -81,7 +81,7 @@ export function DangerButton({ onClick, label, confirmMessage, disabled }: Dange
               <button
                 onClick={handleConfirm}
                 disabled={isLoading}
-                className="flex-1 bg-flag hover:opacity-90 disabled:opacity-50 text-on-accent  px-3 py-2 text-sm font-medium transition-colors"
+                className="flex-1 bg-flag hover:opacity-90 disabled:opacity-50 text-white px-3 py-2 text-sm font-medium transition-colors"
               >
                 {isLoading ? 'Processing...' : 'Confirm'}
               </button>

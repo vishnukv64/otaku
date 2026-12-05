@@ -156,7 +156,7 @@ export function EpisodeList({
                             EP {episode.number}
                           </span>
                           {isCurrentEpisode && (
-                            <span className="px-2 py-0.5 bg-[var(--color-accent-primary)] text-xs font-bold rounded-full">
+                            <span className="px-2 py-0.5 bg-[var(--color-accent-primary)] text-on-accent text-xs font-bold rounded-full">
                               NOW
                             </span>
                           )}
