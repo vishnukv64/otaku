@@ -23,9 +23,10 @@ import {
 // Database key for all settings
 const DB_KEY_SETTINGS = 'app_settings'
 
-export type StreamingProviderMode = 'kaa' | 'allanime' | 'anikoto' | 'hstream'
+export type StreamingProviderMode = 'kaa' | 'anikoto' | 'hstream'
 
-const STREAMING_PROVIDER_MODES: StreamingProviderMode[] = ['kaa', 'allanime', 'anikoto', 'hstream']
+// A saved value outside this list (e.g. the removed 'allanime') falls back to the default on load.
+const STREAMING_PROVIDER_MODES: StreamingProviderMode[] = ['kaa', 'anikoto', 'hstream']
 
 // Bump when the default provider changes and existing installs should move to it once.
 const PROVIDER_DEFAULT_VERSION = 2

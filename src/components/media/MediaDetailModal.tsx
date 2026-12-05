@@ -48,7 +48,6 @@ import {
   jikanAnimeDetails,
   jikanSearchAnime,
   loadExtension,
-  resolveAllanimeId,
   isInLibrary,
   addToLibrary,
   removeFromLibrary,
@@ -93,7 +92,6 @@ import {
   type JikanEpisodeDetail,
   searchAnime,
 } from '@/utils/tauri-commands'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import { resolveProviderSlug } from '@/utils/providerMatch'
 import { ProviderMatchPicker } from '@/components/media/ProviderMatchPicker'
 import {
@@ -197,7 +195,6 @@ interface DownloadPickerState {
 
 interface MediaDetailModalProps {
   media: SearchResult
-  extensionId?: string
   isOpen: boolean
   onClose: () => void
   onMediaChange?: (media: SearchResult) => void
@@ -211,7 +208,6 @@ export function MediaDetailModal(props: MediaDetailModalProps) {
 
 function MediaDetailModalDesktop({
   media,
-  extensionId,
   isOpen,
   onClose,
   onMediaChange,
@@ -343,54 +339,28 @@ function MediaDetailModalDesktop({
           anikotoSiteBaseUrl,
           anikotoYotochanBaseUrl,
         })
-        if (slugExtension) {
-          const metadata = await loadExtension(slugExtension)
-          if (cancelled) return
-          setDownloadExtId(metadata.id)
-          const anikotoDetails = {
-            ...details,
-            native_name: details.native_name || media.native_name,
-            title_synonyms: Array.from(
-              new Set(
-                [
-                  ...(details.title_synonyms || []),
-                  ...(media.title_synonyms || []),
-                  media.native_name || '',
-                ].filter((value): value is string => Boolean(value))
-              )
-            ),
-          }
-          const match = await resolveProviderSlug(metadata.id, media.id, anikotoDetails, (query) =>
-            searchAnime(metadata.id, query, 1)
-          )
-          if (cancelled) return
-          if (match?.id) {
-            setDownloadProviderMediaId(match.id)
-            setBridgeFailed(false)
-          } else {
-            setBridgeFailed(true)
-          }
-          return
-        }
-
-        const metadata = extensionId ? { id: extensionId } : await loadExtension(ALLANIME_EXTENSION)
+        const metadata = await loadExtension(slugExtension)
         if (cancelled) return
         setDownloadExtId(metadata.id)
-        const id = await resolveAllanimeId(
-          details.title,
-          'anime',
-          media.id,
-          details.english_name,
-          details.year,
-          details.title_synonyms,
-          details.type,
-          details.episode_count,
-          details.native_name,
-          details.season?.quarter
+        const anikotoDetails = {
+          ...details,
+          native_name: details.native_name || media.native_name,
+          title_synonyms: Array.from(
+            new Set(
+              [
+                ...(details.title_synonyms || []),
+                ...(media.title_synonyms || []),
+                media.native_name || '',
+              ].filter((value): value is string => Boolean(value))
+            )
+          ),
+        }
+        const match = await resolveProviderSlug(metadata.id, media.id, anikotoDetails, (query) =>
+          searchAnime(metadata.id, query, 1)
         )
         if (cancelled) return
-        if (id) {
-          setDownloadProviderMediaId(id)
+        if (match?.id) {
+          setDownloadProviderMediaId(match.id)
           setBridgeFailed(false)
         } else {
           setBridgeFailed(true)
@@ -407,7 +377,6 @@ function MediaDetailModalDesktop({
     }
   }, [
     details,
-    extensionId,
     media.id,
     streamingProvider,
     anikotoApiBaseUrl,

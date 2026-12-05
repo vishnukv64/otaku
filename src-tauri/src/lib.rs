@@ -621,8 +621,6 @@ pub fn run() {
       jikan::commands::jikan_top_manga,
       jikan::commands::jikan_manga_details,
       jikan::commands::jikan_genres_manga,
-      jikan::commands::resolve_allanime_id,
-      jikan::commands::clear_allanime_mapping,
       jikan::commands::check_daily_schedule,
       // Migration (AllAnime → Jikan)
       commands::check_migration_needed,
