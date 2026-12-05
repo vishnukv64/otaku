@@ -203,6 +203,34 @@ function LibraryScreen() {
     loadLibrary()
   }, [activeTab, mediaFilter, nsfwFilter, selectedTagId, reloadKey])
 
+  // Per-tab counts (zine-library.html shows one on every tab, not just the open one).
+  const [tabCounts, setTabCounts] = useState<Record<string, number>>({})
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([
+      getLibraryWithMedia(),
+      mediaFilter === 'manga'
+        ? getDownloadedMangaWithMedia().then((d) => filterNsfwContent(d, () => undefined, nsfwFilter, (m) => m.title || '').length)
+        : getDownloadsWithMedia().then((d) => d.length),
+    ])
+      .then(([all, downloaded]) => {
+        if (cancelled) return
+        const mine = filterNsfwContent(
+          all.filter((e) => e.media.media_type === mediaFilter),
+          (e) => e.media.genres,
+          nsfwFilter,
+          (e) => `${e.media.title || ''} ${e.media.description || ''}`
+        )
+        const next: Record<string, number> = { all: mine.length, downloaded }
+        for (const e of mine) next[e.library_entry.status] = (next[e.library_entry.status] ?? 0) + 1
+        setTabCounts(next)
+      })
+      .catch((err) => console.error('Failed to load library counts:', err))
+    return () => {
+      cancelled = true
+    }
+  }, [mediaFilter, nsfwFilter, reloadKey])
+
   const handleMediaClick = (entry: LibraryEntryWithMedia) => {
     // Convert to SearchResult for modal
     const media: SearchResult = {
@@ -415,9 +443,15 @@ function LibraryScreen() {
   }
 
   const downloadedCount = mediaFilter === 'manga' ? downloadedManga.length : downloadedAnime.length
-  // Only the open tab's list is loaded, so only it can show a count.
+  // The open tab uses its loaded list; a tag filter narrows only that list, so other tabs hide their count then.
   const tabCount = (id: (typeof currentTabs)[number]['id']) =>
-    id !== activeTab ? 0 : id === 'downloaded' ? downloadedCount : library.length
+    id === activeTab
+      ? id === 'downloaded'
+        ? downloadedCount
+        : library.length
+      : selectedTagId !== null
+        ? 0
+        : (tabCounts[id] ?? 0)
   const noun = mediaFilter === 'manga' ? 'manga' : 'anime'
   const statusLabel = (s: string) =>
     s === 'plan_to_watch' || s === 'plan_to_read' ? 'Plan' : s === 'on_hold' ? 'On Hold' : s.charAt(0).toUpperCase() + s.slice(1)
