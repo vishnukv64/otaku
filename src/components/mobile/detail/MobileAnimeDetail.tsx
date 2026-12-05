@@ -43,7 +43,6 @@ import {
   jikanAnimeStatistics,
   jikanAnimeEpisodeDetail,
   loadExtension,
-  resolveAllanimeId,
   isInLibrary,
   addToLibrary,
   removeFromLibrary,
@@ -79,7 +78,6 @@ import {
   type JikanEpisodeDetail,
 } from '@/utils/tauri-commands'
 import type { SearchResult, MediaDetails, Episode } from '@/types/extension'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import { resolveProviderSlug } from '@/utils/providerMatch'
 import { ProviderMatchPicker } from '@/components/media/ProviderMatchPicker'
 import {
@@ -137,7 +135,6 @@ const hasWatched = (h?: WatchHistory) => !!h && (h.completed || h.progress_secon
 
 interface Props {
   media: SearchResult
-  extensionId?: string
   isOpen: boolean
   onClose: () => void
   onMediaChange?: (media: SearchResult) => void
@@ -149,7 +146,7 @@ interface Picker {
   episodes: Episode[]
 }
 
-export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMediaChange, onFeedbackChange }: Props) {
+export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFeedbackChange }: Props) {
   const navigate = useNavigate()
   const { getStatus, refresh: refreshMediaStatus } = useMediaStatusContext()
   const { isOnline } = useNetworkStatus()
@@ -399,49 +396,28 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
           anikotoSiteBaseUrl,
           anikotoYotochanBaseUrl,
         })
-        if (slugExt) {
-          const meta = await loadExtension(slugExt)
-          if (cancelled) return
-          setExtId(meta.id)
-          const match = await resolveProviderSlug(
-            meta.id,
-            media.id,
-            {
-              ...details,
-              native_name: details.native_name || media.native_name,
-              title_synonyms: Array.from(
-                new Set(
-                  [...(details.title_synonyms || []), ...(media.title_synonyms || []), media.native_name || ''].filter(
-                    (v): v is string => Boolean(v)
-                  )
-                )
-              ),
-            },
-            (q) => searchAnime(meta.id, q, 1)
-          )
-          if (cancelled) return
-          setPickedTitle(match?.manual ? match.title : null)
-          if (match?.id) setProviderMediaId(match.id)
-          else setBridgeFailed(true)
-          return
-        }
-        const meta = extensionId ? { id: extensionId } : await loadExtension(ALLANIME_EXTENSION)
+        const meta = await loadExtension(slugExt)
         if (cancelled) return
         setExtId(meta.id)
-        const id = await resolveAllanimeId(
-          details.title,
-          'anime',
+        const match = await resolveProviderSlug(
+          meta.id,
           media.id,
-          details.english_name,
-          details.year,
-          details.title_synonyms,
-          details.type,
-          details.episode_count,
-          details.native_name,
-          details.season?.quarter
+          {
+            ...details,
+            native_name: details.native_name || media.native_name,
+            title_synonyms: Array.from(
+              new Set(
+                [...(details.title_synonyms || []), ...(media.title_synonyms || []), media.native_name || ''].filter(
+                  (v): v is string => Boolean(v)
+                )
+              )
+            ),
+          },
+          (q) => searchAnime(meta.id, q, 1)
         )
         if (cancelled) return
-        if (id) setProviderMediaId(id)
+        setPickedTitle(match?.manual ? match.title : null)
+        if (match?.id) setProviderMediaId(match.id)
         else setBridgeFailed(true)
       } catch {
         if (!cancelled) setBridgeFailed(true)
@@ -450,7 +426,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
     return () => {
       cancelled = true
     }
-  }, [details, extensionId, media.id, streamingProvider, anikotoApiBaseUrl, anikotoSiteBaseUrl, anikotoYotochanBaseUrl, matchKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [details, media.id, streamingProvider, anikotoApiBaseUrl, anikotoSiteBaseUrl, anikotoYotochanBaseUrl, matchKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- library / feedback / tags ----
   useEffect(() => {
@@ -1716,7 +1692,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
         >
           Select episodes
         </SheetOption>
-        {extId && slugProviderExtension(streamingProvider, { anikotoApiBaseUrl, anikotoSiteBaseUrl, anikotoYotochanBaseUrl }) && (
+        {extId && (
           <SheetOption
             icon={<Search size={18} />}
             onClick={() => setSheet('match')}

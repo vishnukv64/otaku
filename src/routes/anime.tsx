@@ -3,7 +3,6 @@ import { useEffect, useState, useRef, useCallback } from 'react'
 import { Loader2, AlertCircle, Star, Tag as TagIcon, Search, X } from 'lucide-react'
 import { useMediaStore } from '@/store/mediaStore'
 import {
-  loadExtension,
   jikanTopAnime,
   jikanSeasonNow,
   jikanSeason,
@@ -25,7 +24,6 @@ import { BrowseHeader } from '@/components/browse/BrowseHeader'
 import { ActiveFilterChips } from '@/components/browse/ActiveFilterChips'
 import type { BrowseFilters, NavItem } from '@/components/browse/BrowseSidebar'
 import type { FilterChip } from '@/components/browse/ActiveFilterChips'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut'
 import { useMediaStatusContext } from '@/contexts/MediaStatusContext'
 import { useJikanQuery, CACHE_TTL } from '@/hooks/useJikanQuery'
@@ -61,7 +59,6 @@ function AnimeScreen() {
   const loadMoreRef = useRef<HTMLDivElement>(null)
   const seasonLoadMoreRef = useRef<HTMLDivElement>(null)
   const genreLoadMoreRef = useRef<HTMLDivElement>(null)
-  const [allanimeExtId, setAllanimeExtId] = useState<string | null>(null)
   const [searchInput, setSearchInput] = useState('')
   const [selectedMedia, setSelectedMedia] = useState<SearchResult | null>(null)
 
@@ -236,13 +233,6 @@ function AnimeScreen() {
   const normalizedSearchInput = searchInput.trim()
   const isSearchStateForInput = searchQuery === normalizedSearchInput
   const visibleSearchError = isSearchStateForInput ? searchError : null
-
-  // Load AllAnime extension lazily in background (for modal downloads)
-  useEffect(() => {
-    loadExtension(ALLANIME_EXTENSION)
-      .then(metadata => setAllanimeExtId(metadata.id))
-      .catch(() => {})
-  }, [])
 
   // Load user's watching genres for personalized recommendations
   useEffect(() => {
@@ -1061,7 +1051,6 @@ function AnimeScreen() {
       {selectedMedia && (
         <MediaDetailModal
           media={selectedMedia}
-          extensionId={allanimeExtId || undefined}
           isOpen={true}
           onClose={() => {
             setSelectedMedia(null)

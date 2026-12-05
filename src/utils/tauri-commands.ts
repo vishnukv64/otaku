@@ -2759,46 +2759,6 @@ export async function jikanMangaDetails(malId: number): Promise<MangaDetails> {
   return await invoke('jikan_manga_details', { malId })
 }
 
-/**
- * Resolve an AllAnime ID from a title and MAL ID
- * Uses fuzzy matching to find the corresponding AllAnime entry
- * @param title - Media title
- * @param mediaType - Type of media ("anime" or "manga")
- * @param malId - MyAnimeList ID as string
- * @param englishTitle - Optional English title for better matching
- * @param year - Optional year for disambiguation
- * @returns The resolved AllAnime ID, or null if not found
- */
-export async function resolveAllanimeId(
-  title: string,
-  mediaType: string,
-  malId: string,
-  englishTitle?: string,
-  year?: number,
-  synonyms?: string[],
-  animeType?: string,
-  episodeCount?: number,
-  titleJapanese?: string,
-  season?: string,
-): Promise<string | null> {
-  return await invoke('resolve_allanime_id', {
-    title,
-    englishTitle,
-    titleJapanese,
-    mediaType,
-    year,
-    season,
-    malId,
-    synonyms,
-    animeType,
-    episodeCount,
-  })
-}
-
-export async function clearAllanimeMapping(malId: string): Promise<void> {
-  return await invoke('clear_allanime_mapping', { malId })
-}
-
 // ==================== Migration (AllAnime → Jikan) ====================
 
 export interface MigrationProgress {

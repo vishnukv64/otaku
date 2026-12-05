@@ -29,8 +29,6 @@ import { useMobileLayout } from '@/hooks/useMobileLayout'
 import {
   jikanAnimeDetails,
   loadExtension,
-  resolveAllanimeId,
-  clearAllanimeMapping,
   getVideoSources,
   searchAnime,
   saveMediaDetails,
@@ -50,7 +48,6 @@ import {
   getBatchWatchProgress,
   isEpisodeDownloaded,
 } from '@/utils/tauri-commands'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import type { MediaDetails, VideoSources } from '@/types/extension'
 import { toastInfo } from '@/utils/notify'
 import { isAndroid, isIOS } from '@/utils/platform'
@@ -108,8 +105,6 @@ function WatchPage() {
   const [resumeTime, setResumeTime] = useState<number>(0)
   const [isLegacyLocalTsDownload, setIsLegacyLocalTsDownload] = useState(false)
   const [videoServerInfo, setVideoServerInfo] = useState<VideoServerUrls | null>(null)
-  const [allanimeExtId, setAllanimeExtId] = useState<string | null>(null)
-  const [allanimeId, setAllanimeId] = useState<string | null>(null)
   const [anikotoExtId, setAnikotoExtId] = useState<string | null>(null)
   const [anikotoSlug, setAnikotoSlug] = useState<string | null>(null)
   const [anikotoResolveError, setAnikotoResolveError] = useState<string | null>(null)
@@ -288,8 +283,6 @@ function WatchPage() {
       setDetails(result)
       // `details` state is not updated yet in this closure: decide from the fresh result.
       const streamingProvider = providerForMedia(selectedProvider, extendedCatalog, result)
-      setAllanimeExtId(null)
-      setAllanimeId(null)
       setAnikotoExtId(null)
       setAnikotoSlug(null)
       setAnikotoResolveError(null)
@@ -298,42 +291,6 @@ function WatchPage() {
 
       try {
         // Load only the selected provider. No automatic fallback.
-        if (streamingProvider === 'allanime') {
-          try {
-            const metadata = await loadExtension(ALLANIME_EXTENSION)
-            setAllanimeExtId(metadata.id)
-            console.log('[Watch] Resolving AllAnime ID for:', {
-              title: result.title,
-              english_name: result.english_name,
-              synonyms: result.title_synonyms,
-              type: result.type,
-              episode_count: result.episode_count,
-              year: result.year,
-              malId,
-            })
-            const resolvedId = await resolveAllanimeId(
-              result.title,
-              'anime',
-              malId,
-              result.english_name,
-              result.year,
-              result.title_synonyms,
-              result.type,
-              result.episode_count,
-              result.native_name,
-              result.season?.quarter
-            )
-            console.log('[Watch] Resolved AllAnime ID:', resolvedId)
-            if (resolvedId) {
-              setAllanimeId(resolvedId)
-            } else {
-              console.warn('[Watch] Could not resolve AllAnime ID for:', result.title)
-            }
-          } catch (err) {
-            console.warn('[Watch] Failed to load AllAnime extension:', err)
-          }
-        }
-
         const slugExtension = slugProviderExtension(streamingProvider, {
           anikotoApiBaseUrl,
           anikotoSiteBaseUrl,
@@ -372,21 +329,19 @@ function WatchPage() {
             return `${name} search failed: ${msg}`
           }
         }
-        if (slugExtension) {
-          let failure = await resolveOn(slugExtension, providerName)
-          // Restricted titles hstream does not carry: try the fallback provider.
-          if (failure && streamingProvider === 'hstream') {
-            const fallbackFailure = await resolveOn(
-              FALLBACK_PROVIDER.extension,
-              FALLBACK_PROVIDER.label
-            )
-            if (!fallbackFailure) {
-              setUsingFallback(true)
-              failure = null
-            }
+        let failure = await resolveOn(slugExtension, providerName)
+        // Restricted titles hstream does not carry: try the fallback provider.
+        if (failure && streamingProvider === 'hstream') {
+          const fallbackFailure = await resolveOn(
+            FALLBACK_PROVIDER.extension,
+            FALLBACK_PROVIDER.label
+          )
+          if (!fallbackFailure) {
+            setUsingFallback(true)
+            failure = null
           }
-          setAnikotoResolveError(failure)
         }
+        setAnikotoResolveError(failure)
       } finally {
         setProvidersResolved(true)
       }
@@ -625,12 +580,11 @@ function WatchPage() {
         // Fetch streaming sources if no local source was loaded
         if (!localSourceLoaded) {
           setIsLegacyLocalTsDownload(false)
-          const canUseAllAnime = streamingProvider === 'allanime' && !!allanimeExtId && !!allanimeId
-          const canUseAnikoto = streamingProvider !== 'allanime' && !!anikotoExtId && !!anikotoSlug
+          const canUseProvider = !!anikotoExtId && !!anikotoSlug
 
-          if (!canUseAllAnime && !canUseAnikoto) {
+          if (!canUseProvider) {
             if (providersResolved) {
-              if (anikotoResolveError && streamingProvider !== 'allanime') {
+              if (anikotoResolveError) {
                 throw new Error(
                   `${streamingProviderLabel(streamingProvider)} provider failed: ${anikotoResolveError}`
                 )
@@ -644,47 +598,10 @@ function WatchPage() {
             return
           }
 
-          let result: VideoSources | null = null
-
-          if (canUseAllAnime) {
-            // Build AllAnime episode ID: {allanimeId}::{episodeNumber}
-            const allanimeEpisodeId = `${allanimeId}::${currentEpisode.number}`
-            result = await getVideoSources(allanimeExtId, allanimeEpisodeId)
-
-            // If no valid sources, the cached AllAnime ID may be wrong - clear and re-resolve
-            const hasValidSources = result.sources.some((s) => s.url && s.url.length > 0)
-            if (!hasValidSources && malId && details) {
-              console.warn(
-                '[Watch] No valid AllAnime sources - clearing stale mapping and re-resolving'
-              )
-              await clearAllanimeMapping(malId)
-              const freshId = await resolveAllanimeId(
-                details.title,
-                'anime',
-                malId,
-                details.english_name,
-                details.year,
-                details.title_synonyms,
-                details.type,
-                details.episode_count,
-                details.native_name,
-                details.season?.quarter
-              )
-              if (freshId && freshId !== allanimeId) {
-                setAllanimeId(freshId)
-                const freshEpisodeId = `${freshId}::${currentEpisode.number}`
-                result = await getVideoSources(allanimeExtId, freshEpisodeId)
-              }
-            }
-          }
-
-          if (canUseAnikoto) {
-            const anikotoEpisodeId = `${anikotoSlug}::${currentEpisode.number}`
-            result = await getVideoSources(anikotoExtId, anikotoEpisodeId)
-          }
+          const result = await getVideoSources(anikotoExtId, `${anikotoSlug}::${currentEpisode.number}`)
 
           const hasFinalPlayableSources =
-            result?.sources.some((s) => s.url && s.url.length > 0) ?? false
+            result.sources.some((s) => s.url && s.url.length > 0)
           if (!hasFinalPlayableSources) {
             const providerName = streamingProviderLabel(streamingProvider)
             throw new Error(
@@ -712,7 +629,7 @@ function WatchPage() {
         setError(msg)
         didComplete = true
       } finally {
-        // Only clear loading if we actually finished (not waiting for allanimeId)
+        // Only clear loading if we actually finished (not waiting for the provider match)
         if (didComplete) {
           setLoading(false)
         }
@@ -731,8 +648,6 @@ function WatchPage() {
     malId,
     rawDetails,
     videoServerInfo,
-    allanimeExtId,
-    allanimeId,
     anikotoExtId,
     anikotoSlug,
     anikotoResolveError,

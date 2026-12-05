@@ -5,11 +5,11 @@
 // all database references. Archives unmatched entries for potential manual recovery.
 
 use crate::jikan::anime::extract_image_url;
-use crate::jikan::bridge::title_similarity;
 use crate::jikan::client::JIKAN;
 use crate::jikan::types::*;
 use serde::{Deserialize, Serialize};
 use sqlx::{Row, SqlitePool};
+use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter};
 
@@ -370,9 +370,8 @@ fn search_jikan_anime(query: &str) -> Result<Vec<JikanSearchData>, String> {
 /// Runs the entire operation in one transaction:
 /// 1. Insert new media row with Jikan metadata
 /// 2. Reparent all child table references
-/// 3. Save bridge mapping
-/// 4. Record in migration archive
-/// 5. Delete old media row
+/// 3. Record in migration archive
+/// 4. Delete old media row
 async fn migrate_single_entry(
     pool: &SqlitePool,
     entry: &PendingEntry,
@@ -518,19 +517,7 @@ async fn migrate_single_entry(
         .await
         .map_err(|e| format!("Failed to update tracker_mappings: {}", e))?;
 
-    // 3. Save bridge mapping for future AllAnime lookups
-    sqlx::query(
-        "INSERT OR REPLACE INTO id_mappings (mal_id, allanime_id, media_type, title) VALUES (?, ?, ?, ?)",
-    )
-    .bind(mal_id)
-    .bind(old_id)
-    .bind(&entry.media_type)
-    .bind(&entry.title)
-    .execute(&mut *tx)
-    .await
-    .map_err(|e| format!("Failed to save id_mapping: {}", e))?;
-
-    // 4. Record in migration archive
+    // 3. Record in migration archive
     sqlx::query(
         r#"
         INSERT OR REPLACE INTO migration_archive (
@@ -833,4 +820,42 @@ async fn serialize_children(pool: &SqlitePool, media_id: &str) -> Result<Option<
     });
 
     Ok(Some(children.to_string()))
+}
+
+/// Compute a title similarity score (case-insensitive).
+///
+/// Returns 1.0 for exact matches, length-ratio-scaled score for substring
+/// containment (penalizes short substrings inside long titles), and Jaccard
+/// word similarity otherwise.
+pub fn title_similarity(a: &str, b: &str) -> f64 {
+    let a_lower = a.to_lowercase();
+    let b_lower = b.to_lowercase();
+
+    if a_lower == b_lower {
+        return 1.0;
+    }
+
+    // Substring containment — scale by length ratio so short substrings
+    // inside long titles don't score nearly as high as near-exact matches.
+    // e.g. "another" in "in another world..." → ratio 7/42 ≈ 0.17 → 0.8*sqrt(0.17) ≈ 0.33
+    // vs.  "naruto" in "naruto shippuden"   → ratio 6/17 ≈ 0.35 → 0.8*sqrt(0.35) ≈ 0.47
+    if a_lower.contains(&b_lower) || b_lower.contains(&a_lower) {
+        let shorter = a_lower.len().min(b_lower.len()) as f64;
+        let longer = a_lower.len().max(b_lower.len()) as f64;
+        if longer > 0.0 {
+            return 0.8 * (shorter / longer).sqrt();
+        }
+        return 0.8;
+    }
+
+    let a_words: HashSet<&str> = a_lower.split_whitespace().collect();
+    let b_words: HashSet<&str> = b_lower.split_whitespace().collect();
+    let intersection = a_words.intersection(&b_words).count() as f64;
+    let union = a_words.union(&b_words).count() as f64;
+
+    if union == 0.0 {
+        0.0
+    } else {
+        intersection / union
+    }
 }

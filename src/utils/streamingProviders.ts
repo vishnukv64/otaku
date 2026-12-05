@@ -6,7 +6,6 @@ import type { StreamingProviderMode } from '@/store/settingsStore'
 
 const ALL_PROVIDERS: { value: StreamingProviderMode; label: string; extended?: boolean }[] = [
   { value: 'kaa', label: 'KickAssAnime' },
-  { value: 'allanime', label: 'AllAnime' },
   { value: 'anikoto', label: 'Anikoto' },
   { value: 'hstream', label: 'hstream.moe', extended: true },
 ]
@@ -56,22 +55,15 @@ interface AnikotoUrls {
 }
 
 /**
- * Extension code for providers matched by title search, whose episode ids are
- * "{slug}::{episodeNumber}". AllAnime resolves through the MAL bridge instead,
- * so it returns null.
+ * Extension code for a provider; every provider is matched by title search and
+ * uses episode ids "{slug}::{episodeNumber}".
  */
-export function slugProviderExtension(
-  provider: StreamingProviderMode,
-  urls: AnikotoUrls
-): string | null {
+export function slugProviderExtension(provider: StreamingProviderMode, urls: AnikotoUrls): string {
   if (provider === 'kaa') return KAA_EXTENSION
   if (provider === 'hstream') return HSTREAM_EXTENSION
-  if (provider === 'anikoto') {
-    return createAnikotoExtension({
-      apiBaseUrl: urls.anikotoApiBaseUrl,
-      siteBaseUrl: urls.anikotoSiteBaseUrl,
-      yotochanBaseUrl: urls.anikotoYotochanBaseUrl,
-    })
-  }
-  return null
+  return createAnikotoExtension({
+    apiBaseUrl: urls.anikotoApiBaseUrl,
+    siteBaseUrl: urls.anikotoSiteBaseUrl,
+    yotochanBaseUrl: urls.anikotoYotochanBaseUrl,
+  })
 }

@@ -13,13 +13,12 @@ import { useEffect, useRef, useState, useCallback, type ReactNode } from 'react'
 import { AlertCircle, Download, Tv, BookOpen, Check, Heart, ListChecks, RotateCw } from 'lucide-react'
 import { PageHead, Seg, toolBtn } from '@/components/you/PageHead'
 import { formatBytes } from '@/components/mobile/you/ui'
-import { getLibraryWithMedia, loadExtension, getDownloadsWithMedia, getDownloadedMangaWithMedia, getLibraryTagsWithCounts, getLibraryByTag, type LibraryEntryWithMedia, type LibraryStatus, type DownloadWithMedia, type DownloadedMangaWithMedia, type LibraryTagWithCount } from '@/utils/tauri-commands'
+import { getLibraryWithMedia, getDownloadsWithMedia, getDownloadedMangaWithMedia, getLibraryTagsWithCounts, getLibraryByTag, type LibraryEntryWithMedia, type LibraryStatus, type DownloadWithMedia, type DownloadedMangaWithMedia, type LibraryTagWithCount } from '@/utils/tauri-commands'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
 import { MediaCard } from '@/components/media/MediaCard'
 import { MediaDetailModal } from '@/components/media/MediaDetailModal'
 import { MangaDetailModal } from '@/components/media/MangaDetailModal'
 import { TagDropdown, TagManager, BulkActionBar } from '@/components/library'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import type { SearchResult } from '@/types/extension'
 import { useSettingsStore } from '@/store/settingsStore'
 import { isMobile } from '@/utils/platform'
@@ -65,7 +64,6 @@ const MANGA_TABS: { id: LibraryStatus | 'all' | 'downloaded'; label: string }[] 
 function LibraryScreen() {
   const gridDensity = useSettingsStore((state) => state.gridDensity)
   const nsfwFilter = useSettingsStore((state) => state.nsfwFilter)
-  const [extensionId, setExtensionId] = useState<string | null>(null)
   const [mangaExtensionIds, setMangaExtensionIds] = useState<Partial<MangaExtensionIds>>({})
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>('anime')
   const [activeTab, setActiveTab] = useState<LibraryStatus | 'all' | 'downloaded'>('watching')
@@ -106,15 +104,8 @@ function LibraryScreen() {
   useEffect(() => {
     const initExtensions = async () => {
       try {
-        const animeMetadata = await loadExtension(ALLANIME_EXTENSION)
-        setExtensionId(animeMetadata.id)
-
-        try {
-          const mangaMetadata = await loadBundledMangaExtensions()
-          setMangaExtensionIds(mangaMetadata)
-        } catch (mangaErr) {
-          console.error('Failed to load manga extension:', mangaErr)
-        }
+        const mangaMetadata = await loadBundledMangaExtensions()
+        setMangaExtensionIds(mangaMetadata)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load extension')
       }
@@ -325,8 +316,8 @@ function LibraryScreen() {
           onOpenDownloaded={handleDownloadedClick}
           onOpenDownloadedManga={handleDownloadedMangaClick}
         />
-        {selectedMedia && selectedMediaType === 'anime' && extensionId && (
-          <MediaDetailModal media={selectedMedia} extensionId={extensionId} isOpen={isModalOpen} onClose={handleCloseModal} onMediaChange={setSelectedMedia} />
+        {selectedMedia && selectedMediaType === 'anime' && (
+          <MediaDetailModal media={selectedMedia} isOpen={isModalOpen} onClose={handleCloseModal} onMediaChange={setSelectedMedia} />
         )}
         {selectedMedia && selectedMediaType === 'manga' && selectedMangaExtensionId && (
           <MangaDetailModal manga={selectedMedia} extensionId={selectedMangaExtensionId} onClose={handleCloseModal} />
@@ -569,10 +560,9 @@ function LibraryScreen() {
       )}
 
       {/* Media Detail Modal */}
-      {selectedMedia && selectedMediaType === 'anime' && extensionId && (
+      {selectedMedia && selectedMediaType === 'anime' && (
         <MediaDetailModal
           media={selectedMedia}
-          extensionId={extensionId}
           isOpen={isModalOpen}
           onClose={handleCloseModal}
           onMediaChange={setSelectedMedia}

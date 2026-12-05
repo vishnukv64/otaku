@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { loadExtension, jikanTopAnime, jikanSeasonNow, jikanSeasonUpcoming, jikanWatchEpisodesPopular, getContentRecommendations, getSimilarToWatched, getUserTopGenres, jikanGenresAnime, jikanSearchAnimeFiltered } from '@/utils/tauri-commands'
+import { jikanTopAnime, jikanSeasonNow, jikanSeasonUpcoming, jikanWatchEpisodesPopular, getContentRecommendations, getSimilarToWatched, getUserTopGenres, jikanGenresAnime, jikanSearchAnimeFiltered } from '@/utils/tauri-commands'
 import type { RecommendationEntry, SimilarToGroup } from '@/utils/tauri-commands'
 import { MediaCarousel } from '@/components/media/MediaCarousel'
 import { HeroSection } from '@/components/media/HeroSection'
@@ -12,7 +12,6 @@ import { MediaDetailModal } from '@/components/media/MediaDetailModal'
 import { ContinueWatchingSection } from '@/components/media/ContinueWatchingSection'
 import { ContinueReadingSection } from '@/components/media/ContinueReadingSection'
 import { RecommendationCarousel, SimilarToCarousel } from '@/components/home/RecommendationCarousel'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import { useJikanQuery, CACHE_TTL } from '@/hooks/useJikanQuery'
 import type { SearchResult } from '@/types/extension'
 import { Link } from '@tanstack/react-router'
@@ -27,7 +26,6 @@ export const Route = createFileRoute('/')({
 function HomeScreen() {
   const mobile = isMobile()
   const { isOnline } = useNetworkStatus()
-  const [allanimeExtensionId, setAllanimeExtensionId] = useState<string | null>(null)
 
   const [featuredAnime, setFeaturedAnime] = useState<SearchResult | null>(null)
   const [featuredIndex, setFeaturedIndex] = useState(0)
@@ -59,13 +57,6 @@ function HomeScreen() {
   const [genreDiscoverItems, setGenreDiscoverItems] = useState<SearchResult[]>([])
   const [genreDiscoverTitle, setGenreDiscoverTitle] = useState('')
   const [genreDiscoverLoading, setGenreDiscoverLoading] = useState(true)
-
-  // Load AllAnime extension lazily in background (for ContinueWatching and modal)
-  useEffect(() => {
-    loadExtension(ALLANIME_EXTENSION)
-      .then(metadata => setAllanimeExtensionId(metadata.id))
-      .catch(() => {})
-  }, [])
 
   // Fetch personalized recommendations (fire-and-forget, errors silenced)
   useEffect(() => {
@@ -288,7 +279,7 @@ function HomeScreen() {
         )}
 
         {/* Continue Watching Section */}
-        <ContinueWatchingSection extensionId={allanimeExtensionId || undefined} />
+        <ContinueWatchingSection />
 
         {/* Continue Reading Section */}
         <ContinueReadingSection />
@@ -349,7 +340,6 @@ function HomeScreen() {
       {selectedMedia && (
         <MediaDetailModal
           media={selectedMedia}
-          extensionId={allanimeExtensionId || undefined}
           isOpen={isModalOpen}
           onClose={handleCloseModal}
           onMediaChange={setSelectedMedia}

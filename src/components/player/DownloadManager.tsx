@@ -20,8 +20,6 @@ import { isMobile } from '@/utils/platform'
 import { ConfirmSheet, Segmented } from '@/components/mobile/you/ui'
 import { BottomSheet, SheetOption } from '@/components/ui/BottomSheet'
 
-// Extension ID for AllAnime - used for navigation to watch page
-
 const DOWNLOAD_PROGRESS_EVENT = 'download-progress'
 const CHAPTER_DOWNLOAD_PROGRESS_EVENT = 'chapter-download-progress'
 

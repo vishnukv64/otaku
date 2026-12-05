@@ -11,34 +11,23 @@ import { useNavigate } from '@tanstack/react-router'
 import { Play, X, Info, MoreVertical, SkipForward, Check, List } from 'lucide-react'
 import { RowHeader, RowSection } from './RowHeader'
 import { ResumeRow, ResumeSkeleton } from './ResumeRow'
-import { getContinueWatchingWithDetails, removeFromContinueWatching, saveWatchProgress, loadExtension, type ContinueWatchingEntry } from '@/utils/tauri-commands'
+import { getContinueWatchingWithDetails, removeFromContinueWatching, saveWatchProgress, type ContinueWatchingEntry } from '@/utils/tauri-commands'
 import { useSettingsStore } from '@/store/settingsStore'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
 import { MediaDetailModal } from './MediaDetailModal'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import type { SearchResult } from '@/types/extension'
 import { notifySuccess, notifyError } from '@/utils/notify'
 import { isMobile } from '@/utils/platform'
 import { BottomSheet, SheetOption } from '@/components/ui/BottomSheet'
 
-interface ContinueWatchingSectionProps {
-  extensionId?: string
-}
 
-export function ContinueWatchingSection({ extensionId }: ContinueWatchingSectionProps) {
+export function ContinueWatchingSection() {
   const nsfwFilter = useSettingsStore((state) => state.nsfwFilter)
   const [continueWatching, setContinueWatching] = useState<ContinueWatchingEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedMedia, setSelectedMedia] = useState<SearchResult | null>(null)
   const [menuEntry, setMenuEntry] = useState<ContinueWatchingEntry | null>(null)
-  const [allanimeExtId, setAllanimeExtId] = useState<string | null>(extensionId || null)
   const navigate = useNavigate()
-
-  useEffect(() => {
-    if (!allanimeExtId) {
-      loadExtension(ALLANIME_EXTENSION).then(meta => setAllanimeExtId(meta.id)).catch(() => {})
-    }
-  }, [allanimeExtId])
 
   useEffect(() => {
     const loadContinueWatching = async () => {
@@ -256,7 +245,6 @@ export function ContinueWatchingSection({ extensionId }: ContinueWatchingSection
       {selectedMedia && (
         <MediaDetailModal
           media={selectedMedia}
-          extensionId={allanimeExtId || undefined}
           isOpen={true}
           onClose={() => setSelectedMedia(null)}
           onMediaChange={setSelectedMedia}
