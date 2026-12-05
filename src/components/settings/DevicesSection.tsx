@@ -144,7 +144,7 @@ export function DevicesSection() {
           </div>
           <div className="flex gap-2">
             <button
-              className={`${btn} !bg-cobalt`}
+              className={`${btn} !bg-cobalt !text-on-accent`}
               onClick={() => void run(() => syncApprovePair(true)).then(() => setRequest(null))}
             >
               Approve

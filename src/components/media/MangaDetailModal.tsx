@@ -1132,7 +1132,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                         <div className="text-[0.65rem] font-bold text-[var(--color-text-muted)] uppercase tracking-[0.08em] mb-0.5">
                           Score
                         </div>
-                        <div className="text-sm font-medium text-yellow-400">
+                        <div className="text-sm font-medium text-gold">
                           ★ {details.rating.toFixed(2)}
                         </div>
                       </div>
@@ -1217,7 +1217,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                             ? 'bg-green-600 text-white cursor-default'
                             : isDownloadingAll
                               ? 'bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] cursor-wait'
-                              : 'bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-secondary)] text-on-accent'
+                              : 'bg-[var(--color-accent-primary)] hover:bg-cobalt-hover text-on-accent'
                         }`}
                       >
                         {isDownloadingAll ? (
@@ -1347,7 +1347,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                               {chapterReadSet.has(chapter.id) ? (
                                 <button
                                   onClick={(e) => handleToggleChapterRead(e, chapter)}
-                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-blue-600/90 hover:bg-flag/90 rounded text-[10px] font-bold flex items-center gap-1 transition-colors z-10"
+                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-blue-600/90 hover:bg-flag/90 rounded text-[10px] font-bold text-white flex items-center gap-1 transition-colors z-10"
                                   title="Click to mark as unread"
                                 >
                                   <Check className="w-3 h-3" />
@@ -1356,7 +1356,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                               ) : (
                                 <button
                                   onClick={(e) => handleToggleChapterRead(e, chapter)}
-                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-black/60 hover:bg-blue-600 rounded text-[10px] font-bold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all z-10"
+                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-black/60 hover:bg-blue-600 rounded text-[10px] font-bold text-white flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all z-10"
                                   title="Mark as read"
                                 >
                                   <Check className="w-3 h-3" />

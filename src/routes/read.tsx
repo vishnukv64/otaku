@@ -404,7 +404,7 @@ function ReadPage() {
               <button
                 type="button"
                 onClick={() => setReloadKey((k) => k + 1)}
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[var(--color-accent-primary)] px-5 text-sm font-semibold"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[var(--color-accent-primary)] px-5 text-sm font-semibold text-on-accent"
               >
                 {isMobile() && <RefreshCw size={16} aria-hidden="true" />}
                 Retry

@@ -72,7 +72,7 @@ function Dot({ state }: { state: string }) {
     state === 'synced'
       ? 'bg-[var(--color-green)]'
       : state === 'error'
-        ? 'bg-cobalt'
+        ? 'bg-flag'
         : state === 'idle'
           ? 'bg-ink-3'
           : 'bg-[var(--color-warn)]'
@@ -544,7 +544,7 @@ function Detail({ d, onBack, onRemote }: { d: SyncDevice; onBack: () => void; on
         </button>
       )}
       <button
-        className={`${ghostBtn} !text-cobalt`}
+        className={`${ghostBtn} !text-flag`}
         onClick={() => setConfirm(true)}
       >
         Unpair {d.role === 'mac' ? 'this Mac' : 'this phone'}
@@ -559,7 +559,7 @@ function Detail({ d, onBack, onRemote }: { d: SyncDevice; onBack: () => void; on
               Cancel
             </button>
             <button
-              className={`${primaryBtn}`}
+              className={`${primaryBtn} !bg-flag !text-white`}
               onClick={() =>
                 void syncUnpair(d.id)
                   .then(() => {

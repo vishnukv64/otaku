@@ -1219,7 +1219,7 @@ function DownloadItem({
           {quality && (
             <span className={`inline-flex px-[7px] py-[2px] rounded-[var(--radius-sm)] font-mono text-[0.6rem] font-semibold border ${
               quality === '720p'
-                ? 'bg-yellow-400/10 text-yellow-400 border-yellow-400/20'
+                ? 'bg-transparent text-gold border-gold'
                 : 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-rule-strong)]'
             }`}>
               {quality}
@@ -1246,7 +1246,7 @@ function DownloadItem({
             </span>
           )}
           {download.status === 'paused' && (
-            <span className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-yellow-400">
+            <span className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-gold">
               <Pause size={10} /> Paused
             </span>
           )}

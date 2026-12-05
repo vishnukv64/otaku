@@ -1560,7 +1560,7 @@ function MediaDetailModalDesktop({
                 type="button"
                 onClick={startPickerDownloads}
                 disabled={downloadPickerLoading || downloadStarting || !activeDownloadChoice}
-                className="px-4 py-2 rounded-lg bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-secondary)] disabled:opacity-50 flex items-center gap-2"
+                className="px-4 py-2 rounded-lg bg-[var(--color-accent-primary)] hover:bg-cobalt-hover text-on-accent disabled:opacity-50 flex items-center gap-2"
               >
                 {downloadStarting && <Loader2 className="w-4 h-4 animate-spin" />}
                 Start Download
@@ -2263,7 +2263,7 @@ function MediaDetailModalDesktop({
                                 downloadProviderResolving ||
                                 bridgeFailed
                               }
-                              className="px-2 sm:px-3 py-1.5 bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-secondary)] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
+                              className="px-2 sm:px-3 py-1.5 bg-[var(--color-accent-primary)] hover:bg-cobalt-hover text-on-accent disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
                             >
                               <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                               Download ({selectedEpisodes.size})
@@ -2284,7 +2284,7 @@ function MediaDetailModalDesktop({
                             <button
                               onClick={handleDownloadAll}
                               disabled={downloadProviderResolving || bridgeFailed}
-                              className="px-2 sm:px-3 py-1.5 bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-secondary)] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
+                              className="px-2 sm:px-3 py-1.5 bg-[var(--color-accent-primary)] hover:bg-cobalt-hover text-on-accent disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
                             >
                               <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                               Download All
