@@ -677,9 +677,9 @@ export function MangaReader({
             )
             return (
               <>
-                {zone(rtl ? 'bg-black/45' : 'bg-black/45', ChevronLeft, rtl ? 'Next' : 'Previous', 'left 30%')}
+                {zone('bg-black/45', ChevronLeft, rtl ? 'Next' : 'Previous', 'left 30%')}
                 {zone('border-x border-dashed border-[var(--color-ink-3)] bg-black/35', Hand, 'Show / hide controls', 'centre 40%')}
-                {zone(rtl ? 'bg-black/45' : 'bg-black/45', ChevronRight, rtl ? 'Previous' : 'Next', 'right 30%')}
+                {zone('bg-black/45', ChevronRight, rtl ? 'Previous' : 'Next', 'right 30%')}
               </>
             )
           })()}

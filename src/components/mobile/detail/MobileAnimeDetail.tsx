@@ -236,7 +236,7 @@ export function MobileAnimeDetail({ media, extensionId, isOpen, onClose, onMedia
   })
 
   const kaa = useProviderExtras(extId, providerMediaId)
-  const { src: coverSrc } = useProxiedImage(kaa?.banner_url || details?.cover_url || media.cover_url || '')
+  const { src: coverSrc } = useProxiedImage(details?.cover_url || media.cover_url || '')
 
   // ---- reset on media change ----
   useEffect(() => {
