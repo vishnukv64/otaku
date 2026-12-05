@@ -70,7 +70,7 @@ export function ChapterList({
       <div
         className={cn(
           'fixed right-0 top-0 bottom-0 w-[300px] z-[300]',
-          'bg-[rgba(14,14,14,0.97)]-[20px]',
+          'bg-[rgba(14,14,14,0.97)]',
           'border-l border-white/[0.08]',
           'flex flex-col',
           'transition-transform duration-[350ms] [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
