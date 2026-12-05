@@ -211,7 +211,12 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder="Search anime & manga..."
-                  aria-label="Search anime & manga" className="w-full pl-12 pr-14 py-4 bg-transparent font-display text-[22px] text-ink placeholder:text-ink-3 focus:outline-none"
+                  aria-label="Search anime & manga"
+                  role="combobox"
+                  aria-expanded={results.length > 0}
+                  aria-controls="spotlight-results"
+                  aria-activedescendant={results.length > 0 ? `spotlight-option-${selectedIndex}` : undefined}
+                  className="w-full pl-12 pr-14 py-4 bg-transparent font-display text-[22px] text-ink placeholder:text-ink-3 focus:outline-none"
                   autoComplete="off"
                   autoCorrect="off"
                   autoCapitalize="off"
@@ -239,12 +244,13 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
 
               {/* Results */}
               {query && (
-                <div ref={resultsRef} className="max-h-[50vh] overflow-y-auto" role="listbox" aria-label="Results">
+                <div className="max-h-[50vh] overflow-y-auto">
                   {results.length > 0 ? (
-                    <div>
+                    <div ref={resultsRef} id="spotlight-results" role="listbox" aria-label="Results">
                       {results.map((result, index) => (
                         <button
                           key={`${result.mediaType}-${result.id}`}
+                          id={`spotlight-option-${index}`}
                           onClick={() => handleSelectResult(result)}
                           onMouseEnter={() => setSelectedIndex(index)}
                           role="option"
@@ -317,7 +323,7 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
                     </div>
                   ) : !loading ? (
                     <div className="py-10 text-center font-display italic text-[17px] text-ink-2">
-                                            <p>No results found for "{query}"</p>
+                    <p>No results found for "{query}"</p>
                     </div>
                   ) : null}
                 </div>

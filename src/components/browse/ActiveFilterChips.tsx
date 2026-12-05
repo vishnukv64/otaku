@@ -26,7 +26,7 @@ export function ActiveFilterChips({ filters, onRemove, onClearAll }: ActiveFilte
       {filters.map((filter) => (
         <span
           key={filter.key}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full bg-[var(--color-current)] border border-cobalt text-[var(--color-accent-light)]"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full bg-sheet border border-cobalt text-[var(--color-accent-light)]"
         >
           {filter.label}
           <button
@@ -40,7 +40,7 @@ export function ActiveFilterChips({ filters, onRemove, onClearAll }: ActiveFilte
       ))}
       <button
         onClick={onClearAll}
-        className="text-xs font-semibold text-[var(--color-accent-light)] bg-[var(--color-current)] border border-cobalt rounded-full px-3 py-1 hover:bg-[var(--color-current)] hover:border-cobalt transition-all ml-1"
+        className="text-xs font-semibold text-[var(--color-accent-light)] bg-[var(--color-current)] border border-cobalt rounded-full px-3 py-1 hover:bg-hover transition-all ml-1"
       >
         Clear all
       </button>

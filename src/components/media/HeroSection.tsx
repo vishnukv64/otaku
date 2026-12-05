@@ -26,7 +26,7 @@ export function HeroSection({
   totalItems = 1,
   currentIndex = 0,
   onIndexChange,
-  onTrailerStateChange
+  onTrailerStateChange,
 }: HeroSectionProps) {
   const [showTrailer, setShowTrailer] = useState(false)
 
@@ -69,7 +69,9 @@ export function HeroSection({
         </h1>
         <p className="flex flex-wrap gap-x-3.5 gap-y-1 text-sm text-ink-3 mb-1.5">
           {hasRating && <span className="font-bold text-ink">★ {media.rating!.toFixed(1)}</span>}
-          {meta.map((m) => <span key={m}>{m}</span>)}
+          {meta.map((m) => (
+            <span key={m}>{m}</span>
+          ))}
         </p>
         {media.description && (
           <p className="font-display text-[22px] leading-[1.45] text-ink-2 max-w-[34ch] mt-3 mb-[22px] line-clamp-4">
@@ -104,19 +106,19 @@ export function HeroSection({
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)_120px] gap-3.5 items-end min-w-0">
-        <button
-          onClick={onMoreInfo}
-          aria-label={media.title}
+        <div
           data-theme="night"
-          className="relative block aspect-[3/4] max-h-[460px] w-full overflow-hidden bg-raised"
+          className="relative aspect-[3/4] max-h-[460px] w-full overflow-hidden bg-raised"
         >
-          {media.cover_url && (
-            <img
-              src={media.cover_url}
-              alt=""
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${showTrailer ? 'opacity-0' : 'opacity-100'}`}
-            />
-          )}
+          <button onClick={onMoreInfo} aria-label={media.title} className="absolute inset-0 block">
+            {media.cover_url && (
+              <img
+                src={media.cover_url}
+                alt=""
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${showTrailer ? 'opacity-0' : 'opacity-100'}`}
+              />
+            )}
+          </button>
           {showTrailer && trailerEmbedUrl && (
             <iframe
               src={trailerEmbedUrl}
@@ -126,21 +128,27 @@ export function HeroSection({
               title={`${media.title} trailer`}
             />
           )}
-        </button>
+        </div>
         <div className="text-[13px] text-ink-2">
           {hasRating && (
             <div className="border-t border-rule py-2">
-              <b className="block font-display text-[22px] leading-[1.05] text-ink">{media.rating!.toFixed(1)}</b>
+              <b className="block font-display text-[22px] leading-[1.05] text-ink">
+                {media.rating!.toFixed(1)}
+              </b>
               Score
             </div>
           )}
           <div className="border-t border-rule py-2">
-            <b className="block font-display text-[22px] leading-[1.05] text-ink">#{media.rank ?? currentIndex + 1}</b>
+            <b className="block font-display text-[22px] leading-[1.05] text-ink">
+              #{media.rank ?? currentIndex + 1}
+            </b>
             {media.rank ? 'Top rated' : 'Trending'}
           </div>
           {media.available_episodes ? (
             <div className="border-t border-rule py-2">
-              <b className="block font-display text-[22px] leading-[1.05] text-ink">{media.available_episodes}</b>
+              <b className="block font-display text-[22px] leading-[1.05] text-ink">
+                {media.available_episodes}
+              </b>
               Episodes
             </div>
           ) : media.year ? (
@@ -172,7 +180,9 @@ export function HeroSection({
               aria-label={`Go to slide ${index + 1}`}
               aria-current={index === currentIndex ? 'true' : undefined}
             >
-              <i className={`block w-2 h-2 rounded-full border border-ink ${index === currentIndex ? 'bg-ink' : ''}`} />
+              <i
+                className={`block w-2 h-2 rounded-full border border-ink ${index === currentIndex ? 'bg-ink' : ''}`}
+              />
             </button>
           ))}
         </div>

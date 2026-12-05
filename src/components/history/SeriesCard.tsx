@@ -104,7 +104,7 @@ export function SeriesCard({ summary, onEntryRemoved }: SeriesCardProps) {
   return (
     <div className="border border-rule bg-sheet overflow-hidden">
       {/* Card header */}
-      <div className="flex items-center gap-3 p-3 cursor-pointer hover:bg-sheet transition-colors" onClick={handleToggle}>
+      <div className="flex items-center gap-3 p-3 cursor-pointer hover:bg-hover transition-colors" onClick={handleToggle}>
         {/* Cover */}
         <div className="flex-shrink-0 w-14 h-20 overflow-hidden bg-[var(--color-panel)]">
           {coverSrc ? (

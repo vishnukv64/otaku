@@ -230,7 +230,7 @@ export function PeakHoursHeatmap() {
         {/* Tooltip */}
         {tooltip && (
           <div
-            className="absolute z-10 pointer-events-none  bg-hover border border-[var(--color-border,color-mix(in srgb, var(--color-ink) 8%, transparent))] px-3 py-2 text-sm"
+            className="absolute z-10 pointer-events-none bg-hover border border-rule px-3 py-2 text-sm"
             style={{ left: tooltip.x, top: tooltip.y, transform: 'translate(-50%, -100%)' }}
           >
             <p className="text-ink font-medium">{formatMinutes(tooltip.minutes)}</p>
