@@ -16,6 +16,7 @@ import {
   useProviderExtras,
   withProviderEpisodes,
 } from '@/utils/providerExtras'
+import { EpisodeThumb, SkeletonBar } from './EpisodeThumb'
 import { useEffect, useMemo, useState, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
@@ -323,6 +324,8 @@ function MediaDetailModalDesktop({
   const downloadProviderLabel = streamingProviderLabel(streamingProvider)
   const downloadProviderResolving =
     !!details && !bridgeFailed && (!downloadExtId || !downloadProviderMediaId)
+  // Stills and real titles come from the provider: skeleton tiles until it answers.
+  const episodeMetaPending = downloadProviderResolving || kaa === undefined
 
   useEffect(() => {
     if (!details) return
@@ -2346,6 +2349,24 @@ function MediaDetailModalDesktop({
                           (episodePage + 1) * EPISODES_PER_PAGE
                         )
                         .map((episode) => {
+                          if (episodeMetaPending)
+                            return (
+                              <div
+                                key={episode.id}
+                                aria-hidden="true"
+                                className="rounded-[var(--radius-md)] overflow-hidden bg-[var(--color-card)] border border-[var(--color-rule)]"
+                              >
+                                <div className="aspect-video shimmer-bg" />
+                                <div className="px-2.5 py-2">
+                                  <div className="flex h-[18px] items-center">
+                                    <SkeletonBar className="h-2.5 w-10" />
+                                  </div>
+                                  <div className="mt-0.5 flex h-[21px] items-center">
+                                    <SkeletonBar className="h-3 w-3/4" />
+                                  </div>
+                                </div>
+                              </div>
+                            )
                           const isUnaired = episode.aired
                             ? new Date(episode.aired) > new Date()
                             : false
@@ -2376,11 +2397,10 @@ function MediaDetailModalDesktop({
                               {/* Thumbnail or placeholder */}
                               <div className="relative aspect-video">
                                 {episode.thumbnail || details.cover_url ? (
-                                  <img
-                                    src={(episode.thumbnail || details.cover_url)!}
+                                  <EpisodeThumb
+                                    src={episode.thumbnail}
+                                    fallback={details.cover_url}
                                     alt={episode.title || `Episode ${episode.number}`}
-                                    className="w-full h-full object-cover"
-                                    loading="lazy"
                                   />
                                 ) : (
                                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-card)]">
