@@ -237,8 +237,15 @@ function PairPage() {
     }
     default:
       return (
-        <div className="mx-auto max-w-[640px] pb-10 md:pt-9">
-          <section className="px-4 pt-2">
+        // Phone: one column. Desktop (zine-pair.html): page head + two panes, devices | actions.
+        <div className="mx-auto max-w-[640px] pb-10 md:max-w-[1120px] md:px-14">
+          <header className="mb-[22px] hidden border-b-2 border-rule-strong pt-9 pb-[18px] md:block">
+            <h1 className="font-display text-[64px] leading-[0.95] font-bold tracking-[-0.025em] text-ink">Pair &amp; sync</h1>
+            <p className="mt-2 font-display text-[19px] text-ink-2 italic">Link this phone to Otaku on your Mac.</p>
+          </header>
+          <div className="md:grid md:grid-cols-2 md:items-start md:gap-[18px]">
+          <div className="md:border md:border-rule md:bg-sheet md:pb-4">
+          <section className="px-4 pt-2 md:pt-4">
             <div className={`${card} flex items-center gap-3 p-4`}>
               <PairMac size={28} className="shrink-0 text-cobalt" aria-hidden="true" />
               <div className="min-w-0 flex-1">
@@ -301,8 +308,9 @@ function PairPage() {
             ))}
             {!status?.devices.length && <p className="px-3.5 py-4 text-[14px] text-ink-2">No devices yet.</p>}
           </nav>
+          </div>
 
-          <div className="mx-4 mt-4 flex flex-col gap-3">
+          <div className="mx-4 mt-4 flex flex-col gap-3 md:mx-0 md:mt-0 md:border md:border-rule md:bg-sheet md:p-[18px]">
             {!mac && (
               <button className={primaryBtn} onClick={() => setStep({ s: 'permission' })}>
                 Scan QR from your Mac
@@ -319,6 +327,7 @@ function PairPage() {
             <Link to="/you" className="py-2 text-center text-[14px] text-ink-3">
               Back to You
             </Link>
+          </div>
           </div>
         </div>
       )
