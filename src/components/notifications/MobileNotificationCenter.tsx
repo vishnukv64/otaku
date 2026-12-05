@@ -27,7 +27,8 @@ import {
 import { BottomSheet, SheetOption } from '@/components/ui/BottomSheet'
 import { ConfirmSheet, ErrorState } from '@/components/mobile/you/ui'
 import { isMobile } from '@/utils/platform'
-import { PageHead, toolBtn } from '@/components/you/PageHead'
+import { PageHead } from '@/components/you/PageHead'
+import { toolBtn } from '@/components/you/toolBtn'
 import { SettingToggle } from '@/components/settings/SettingToggle'
 import { NotificationItem } from './NotificationItem'
 import {

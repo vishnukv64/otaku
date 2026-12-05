@@ -28,7 +28,7 @@ docs/
 
 ## 🎨 Design
 
-- **Color Scheme**: Black (#141414) and Red (#e50914) - matching the app theme
+- **Color Scheme**: Black (#141414) and Red (#e50914) for this landing page
 - **Typography**: Inter font family
 - **Responsive**: Mobile-first design with breakpoints at 640px, 1024px
 - **Animations**: Smooth fade-in effects and hover transitions

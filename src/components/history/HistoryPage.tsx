@@ -10,7 +10,8 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Search, Trash2, Loader2, LayoutList, LayoutGrid } from 'lucide-react'
-import { PageHead, Seg, toolBtn } from '@/components/you/PageHead'
+import { PageHead, Seg } from '@/components/you/PageHead'
+import { toolBtn } from '@/components/you/toolBtn'
 import {
   getAllHistory,
   getHistoryGroupedByMedia,

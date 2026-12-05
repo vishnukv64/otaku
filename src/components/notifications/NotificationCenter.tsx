@@ -17,7 +17,7 @@ import {
   getCachedMediaDetails,
   acknowledgeNewReleases,
 } from '@/utils/tauri-commands'
-import { toolBtn } from '@/components/you/PageHead'
+import { toolBtn } from '@/components/you/toolBtn'
 import { SettingToggle } from '@/components/settings/SettingToggle'
 import { NotificationItem } from './NotificationItem'
 import {
