@@ -27,7 +27,7 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Total favorites */}
             <div className="flex flex-col items-center gap-2 p-4  bg-[rgba(245,197,24,0.06)]">
-              <div className="text-[rgba(245,197,24,0.9)]">
+              <div className="text-gold">
                 <Heart size={22} fill="currentColor" />
               </div>
               <span className="text-2xl font-bold text-ink">{data!.total_favorites}</span>
@@ -61,7 +61,7 @@ export function FavoritesOverview({ data }: FavoritesOverviewProps) {
                 {data!.top_genres.map((genre) => (
                   <span
                     key={genre}
-                    className="px-2.5 py-1 rounded-full text-xs font-medium bg-[rgba(245,197,24,0.1)] text-[rgba(245,197,24,0.9)]"
+                    className="px-2.5 py-1 rounded-full text-xs font-medium bg-[color-mix(in_srgb,var(--color-gold)_10%,transparent)] text-gold"
                   >
                     {genre}
                   </span>

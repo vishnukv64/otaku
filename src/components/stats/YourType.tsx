@@ -14,7 +14,6 @@ interface YourTypeProps {
 interface OtakuType {
   name: string
   description: string
-  gradient: string
 }
 
 function deriveType(topGenre: string): OtakuType {
@@ -25,7 +24,6 @@ function deriveType(topGenre: string): OtakuType {
       name: 'The Thrill Seeker',
       description:
         'You live for the adrenaline rush. If there are no explosions in the first five minutes, you are already reaching for the next episode.',
-      gradient: 'var(--color-sheet)',
     }
   }
   if (g === 'romance' || g === 'drama') {
@@ -33,7 +31,6 @@ function deriveType(topGenre: string): OtakuType {
       name: 'The Romantic',
       description:
         'You feel every confession, every heartbreak, every lingering glance. Your tissue box is always within reach.',
-      gradient: 'var(--color-sheet)',
     }
   }
   if (g === 'comedy' || g === 'slice of life') {
@@ -41,7 +38,6 @@ function deriveType(topGenre: string): OtakuType {
       name: 'The Chill Vibes Enjoyer',
       description:
         'Why stress when you can laugh? You appreciate the beauty in everyday life and a good running gag.',
-      gradient: 'var(--color-sheet)',
     }
   }
   if (g === 'horror' || g === 'thriller' || g === 'mystery') {
@@ -49,7 +45,6 @@ function deriveType(topGenre: string): OtakuType {
       name: 'The Detective',
       description:
         'You are always three steps ahead, piecing together clues before the reveal. Nothing gets past you.',
-      gradient: 'var(--color-sheet)',
     }
   }
   if (g === 'fantasy' || g === 'sci-fi') {
@@ -57,7 +52,6 @@ function deriveType(topGenre: string): OtakuType {
       name: 'The World Builder',
       description:
         'Ordinary reality is overrated. You crave expansive lore, magic systems, and civilizations beyond imagination.',
-      gradient: 'var(--color-sheet)',
     }
   }
   if (g === 'sports') {
@@ -65,7 +59,6 @@ function deriveType(topGenre: string): OtakuType {
       name: 'The Competitor',
       description:
         'Win or lose, it is all about the grind. You find inspiration in every training arc and last-second comeback.',
-      gradient: 'var(--color-sheet)',
     }
   }
   if (g === 'music') {
@@ -73,7 +66,6 @@ function deriveType(topGenre: string): OtakuType {
       name: 'The Audiophile',
       description:
         'The soundtrack hits different. You can tell a great anime by its opening theme alone.',
-      gradient: 'var(--color-sheet)',
     }
   }
 
@@ -81,7 +73,6 @@ function deriveType(topGenre: string): OtakuType {
     name: 'The Eclectic',
     description:
       'You refuse to be boxed in. From shonen to seinen, mecha to iyashikei — your taste knows no bounds.',
-    gradient: 'var(--color-sheet)',
   }
 }
 
@@ -95,10 +86,10 @@ export function YourType({ topGenres, scores }: YourTypeProps) {
   if (!topGenres || topGenres.length === 0) {
     return (
       <div className="border border-rule bg-sheet p-6">
-        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Your Otaku Type</h2>
-        <p className="text-sm text-ink-3 mt-2">
-          Watch or read more to discover your type!
-        </p>
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">
+          Your Otaku Type
+        </h2>
+        <p className="text-sm text-ink-3 mt-2">Watch or read more to discover your type!</p>
       </div>
     )
   }
@@ -108,10 +99,7 @@ export function YourType({ topGenres, scores }: YourTypeProps) {
   const top3 = topGenres.slice(0, 3).map((g) => g.genre)
 
   return (
-    <div
-      className="border border-rule p-6 relative overflow-hidden"
-      style={{ background: otakuType.gradient }}
-    >
+    <div className="border border-rule bg-sheet p-6 relative overflow-hidden">
       {/* Decorative sparkle pattern */}
       <div className="absolute top-4 right-4 text-ink/[0.06]">
         <Sparkles size={80} strokeWidth={1} />
@@ -132,9 +120,7 @@ export function YourType({ topGenres, scores }: YourTypeProps) {
         </h2>
 
         {/* Description */}
-        <p className="text-sm text-ink-2 leading-relaxed max-w-md">
-          {otakuType.description}
-        </p>
+        <p className="text-sm text-ink-2 leading-relaxed max-w-md">{otakuType.description}</p>
       </div>
 
       {/* Top genres */}
@@ -157,8 +143,8 @@ export function YourType({ topGenres, scores }: YourTypeProps) {
         <div className="relative mt-4">
           <p className="text-xs text-ink-3">
             You rate{' '}
-            <span className="text-ink font-semibold">{scores.average_score.toFixed(1)}</span>{' '}
-            on average —{' '}
+            <span className="text-ink font-semibold">{scores.average_score.toFixed(1)}</span> on
+            average —{' '}
             <span className="text-ink font-semibold">{getCriticLabel(scores.average_score)}</span>{' '}
             critic
           </p>

@@ -84,7 +84,7 @@ export function ScheduleCard({ anime, libraryStatus, onClick }: ScheduleCardProp
   const countdown = formatCountdown(nextBroadcast)
   const libBadge = libraryStatus ? STATUS_LABELS[libraryStatus] : null
   const meta = [
-    anime.available_episodes ? `EP ${anime.available_episodes}` : null,
+    anime.available_episodes ? `${anime.available_episodes} EP` : null,
     anime.rating ? `★ ${anime.rating.toFixed(1)}` : null,
     anime.studios?.[0] ?? null,
   ].filter(Boolean)

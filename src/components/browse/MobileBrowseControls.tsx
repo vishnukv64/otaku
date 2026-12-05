@@ -93,7 +93,7 @@ export function MobileBrowseControls({
         >
           <SlidersHorizontal size={16} /> Filters
           {count > 0 && (
-            <span className="rounded-full bg-[var(--color-accent-primary)] px-1.5 text-xs font-semibold">{count}</span>
+            <span className="rounded-full bg-[var(--color-accent-primary)] px-1.5 text-xs font-semibold text-on-accent">{count}</span>
           )}
         </button>
         <button

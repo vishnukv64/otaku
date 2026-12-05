@@ -9,7 +9,7 @@
 
 import { displayTitle } from '@/utils/mediaHelpers'
 import { createFileRoute } from '@tanstack/react-router'
-import { useEffect, useState, useCallback, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useCallback, type ReactNode } from 'react'
 import { AlertCircle, Download, Tv, BookOpen, Check, Heart, ListChecks, RotateCw } from 'lucide-react'
 import { PageHead, Seg, toolBtn } from '@/components/you/PageHead'
 import { formatBytes } from '@/components/mobile/you/ui'
@@ -31,6 +31,16 @@ export const Route = createFileRoute('/library')({
 })
 
 type MediaFilter = 'all' | 'anime' | 'manga'
+
+/** The library rule every list and count shares: this media type, minus NSFW titles. */
+function visibleEntries(entries: LibraryEntryWithMedia[], mediaFilter: MediaFilter, nsfwFilter: boolean) {
+  return filterNsfwContent(
+    mediaFilter === 'all' ? entries : entries.filter((e) => e.media.media_type === mediaFilter),
+    (e) => e.media.genres,
+    nsfwFilter,
+    (e) => `${e.media.title || ''} ${e.media.description || ''}`
+  )
+}
 
 const ANIME_TABS: { id: LibraryStatus | 'all' | 'downloaded'; label: string }[] = [
   { id: 'watching', label: 'Watching' },
@@ -74,6 +84,12 @@ function LibraryScreen() {
   const [selectedTagId, setSelectedTagId] = useState<number | null>(null)
   const [showTagManager, setShowTagManager] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
+  // A refresh after an edit keeps the grid on screen instead of flashing the loader.
+  const quietReload = useRef(false)
+  const refresh = useCallback(() => {
+    quietReload.current = true
+    setReloadKey((k) => k + 1)
+  }, [])
 
   // Multi-select state
   const [selectionMode, setSelectionMode] = useState(false)
@@ -135,7 +151,8 @@ function LibraryScreen() {
   // Load library for active tab, media filter, and tag filter
   useEffect(() => {
     const loadLibrary = async () => {
-      setLoading(true)
+      if (!quietReload.current) setLoading(true)
+      quietReload.current = false
       setError(null)
       try {
         if (activeTab === 'downloaded') {
@@ -155,43 +172,10 @@ function LibraryScreen() {
             setDownloadedAnime(downloads)
           }
         } else if (selectedTagId !== null) {
-          // Load library filtered by tag
-          const results = await getLibraryByTag(selectedTagId)
-
-          // Filter by media type
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-
-          // Filter out NSFW content using genres and title keywords
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-
-          setLibrary(filtered)
+          setLibrary(visibleEntries(await getLibraryByTag(selectedTagId), mediaFilter, nsfwFilter))
         } else {
-          // Load from library by status
           const results = await getLibraryWithMedia(activeTab === 'all' ? undefined : activeTab)
-
-          // Filter by media type
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-
-          // Filter out NSFW content using genres and title keywords
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-
-          setLibrary(filtered)
+          setLibrary(visibleEntries(results, mediaFilter, nsfwFilter))
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load library')
@@ -206,6 +190,7 @@ function LibraryScreen() {
   // Per-tab counts (zine-library.html shows one on every tab, not just the open one).
   const [tabCounts, setTabCounts] = useState<Record<string, number>>({})
   useEffect(() => {
+    if (isMobile()) return // the phone chip row counts only the open tab
     let cancelled = false
     Promise.all([
       getLibraryWithMedia(),
@@ -215,12 +200,7 @@ function LibraryScreen() {
     ])
       .then(([all, downloaded]) => {
         if (cancelled) return
-        const mine = filterNsfwContent(
-          all.filter((e) => e.media.media_type === mediaFilter),
-          (e) => e.media.genres,
-          nsfwFilter,
-          (e) => `${e.media.title || ''} ${e.media.description || ''}`
-        )
+        const mine = visibleEntries(all, mediaFilter, nsfwFilter)
         const next: Record<string, number> = { all: mine.length, downloaded }
         for (const e of mine) next[e.library_entry.status] = (next[e.library_entry.status] ?? 0) + 1
         setTabCounts(next)
@@ -277,60 +257,9 @@ function LibraryScreen() {
     setIsModalOpen(false)
     setSelectedMedia(null)
     setSelectedMangaExtensionId(null)
-    // Reload library and tags to reflect any changes
-    const loadLibrary = async () => {
-      try {
-        // Reload tags in case they were modified
-        await loadTags()
-
-        if (activeTab === 'downloaded') {
-          if (mediaFilter === 'manga') {
-            const downloads = await getDownloadedMangaWithMedia()
-            const filtered = filterNsfwContent(
-              downloads,
-              () => undefined,
-              nsfwFilter,
-              manga => manga.title || ''
-            )
-            setDownloadedManga(filtered)
-          } else {
-            const downloads = await getDownloadsWithMedia()
-            setDownloadedAnime(downloads)
-          }
-        } else if (selectedTagId !== null) {
-          // Reload by tag filter
-          const results = await getLibraryByTag(selectedTagId)
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-          setLibrary(filtered)
-        } else {
-          const results = await getLibraryWithMedia(activeTab === 'all' ? undefined : activeTab)
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-          // Filter out NSFW content using genres and title keywords
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-          setLibrary(filtered)
-        }
-      } catch (err) {
-        console.error('Failed to reload library:', err)
-      }
-    }
-    loadLibrary()
+    // The modal may have changed status, tags or downloads: refresh list, counts and tags.
+    void loadTags()
+    refresh()
   }
 
   // Selection handlers
@@ -356,44 +285,8 @@ function LibraryScreen() {
   }
 
   const handleBulkActionComplete = async () => {
-    // Reload library and tags
+    refresh()
     await loadTags()
-    // Trigger a re-fetch by toggling a dependency
-    const loadLibraryData = async () => {
-      try {
-        if (selectedTagId !== null) {
-          const results = await getLibraryByTag(selectedTagId)
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-          setLibrary(filtered)
-        } else {
-          const status = activeTab === 'all' || activeTab === 'downloaded' ? undefined : activeTab
-          const results = await getLibraryWithMedia(status)
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-          setLibrary(filtered)
-        }
-      } catch (err) {
-        console.error('Failed to reload library:', err)
-      }
-    }
-    await loadLibraryData()
   }
 
   // Get appropriate tabs based on media filter

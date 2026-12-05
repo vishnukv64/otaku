@@ -8,6 +8,7 @@ import { isReleaseSummaryNotification } from '@/components/notifications/Release
 import { useNotificationStore } from '@/store/notificationStore'
 import { Lockup } from '@/components/ui/Logo'
 import { isMobile } from '@/utils/platform'
+import { getCurrentAnimeSeason } from '@/utils/mediaHelpers'
 
 const navItems = [
   { name: 'Home', path: '/' },
@@ -19,27 +20,13 @@ const navItems = [
   { name: 'Stats', path: '/stats' },
 ]
 
-const SEASONS = [
-  'Winter',
-  'Winter',
-  'Winter',
-  'Spring',
-  'Spring',
-  'Spring',
-  'Summer',
-  'Summer',
-  'Summer',
-  'Fall',
-  'Fall',
-  'Fall',
-]
-
 /** "Friday 4 December · Fall 2026 season", the masthead dateline. */
 function dateline(d = new Date()): string {
   const day = d
     .toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
     .replace(',', '')
-  return `${day} · ${SEASONS[d.getMonth()]} ${d.getFullYear()} season`
+  const { season, year } = getCurrentAnimeSeason(d)
+  return `${day} · ${season} ${year} season`
 }
 
 const toolButton =
