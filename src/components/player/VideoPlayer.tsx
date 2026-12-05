@@ -1341,6 +1341,7 @@ export function VideoPlayer({
             await deleteEpisodeDownload(mId, epNum)
             notifySuccess(title, `Episode ${epNum} auto-deleted after watching`, {
               metadata: { media_id: mId },
+              native: true,
             })
           } catch {
             // Silently fail if episode wasn't downloaded
