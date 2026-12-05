@@ -215,7 +215,11 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
       setError(null)
 
       try {
-        const result: MangaDetails = await getMangaDetails(extensionId, resolvedMangaId, !nsfwFilter)
+        const result: MangaDetails = await getMangaDetails(
+          extensionId,
+          resolvedMangaId,
+          !nsfwFilter
+        )
 
         setDetails(result)
 
@@ -448,9 +452,9 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
     if (!details || !manga) return false
 
     try {
-        const mediaEntry: MediaEntry = {
-          id: manga.id,
-          extension_id: extensionId,
+      const mediaEntry: MediaEntry = {
+        id: manga.id,
+        extension_id: extensionId,
         title: details.title,
         english_name: details.english_name,
         native_name: details.native_name,
@@ -518,9 +522,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
       const chapterCount = sourceChapters.length
       if (chapterCount > 0) {
         try {
-          const latestCh = sourceChapters.reduce((max, ch) =>
-            ch.number > max.number ? ch : max
-          )
+          const latestCh = sourceChapters.reduce((max, ch) => (ch.number > max.number ? ch : max))
           await initializeReleaseTrackingV2(
             manga.id,
             extensionId,
@@ -579,9 +581,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
         const chapterCount = sourceChapters.length
         if (chapterCount > 0) {
           try {
-            const latestCh = sourceChapters.reduce((max, ch) =>
-              ch.number > max.number ? ch : max
-            )
+            const latestCh = sourceChapters.reduce((max, ch) => (ch.number > max.number ? ch : max))
             await initializeReleaseTrackingV2(
               manga.id,
               extensionId,
@@ -983,7 +983,9 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this manga'}
                 >
-                  <ThumbsDown className={`w-5 h-5 ${feedback === 'disliked' ? 'fill-current' : ''}`} />
+                  <ThumbsDown
+                    className={`w-5 h-5 ${feedback === 'disliked' ? 'fill-current' : ''}`}
+                  />
                 </button>
               </>
             )}
@@ -1371,7 +1373,6 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                   )}
                 </div>
               )}
-
             </div>
           </div>
         </>

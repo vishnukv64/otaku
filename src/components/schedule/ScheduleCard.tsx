@@ -6,8 +6,13 @@ export function getNextBroadcastDate(broadcastDay?: string, broadcastTime?: stri
   if (!broadcastDay || !broadcastTime) return null
 
   const dayMap: Record<string, number> = {
-    Sundays: 0, Mondays: 1, Tuesdays: 2, Wednesdays: 3,
-    Thursdays: 4, Fridays: 5, Saturdays: 6,
+    Sundays: 0,
+    Mondays: 1,
+    Tuesdays: 2,
+    Wednesdays: 3,
+    Thursdays: 4,
+    Fridays: 5,
+    Saturdays: 6,
   }
   const targetDayUTC = dayMap[broadcastDay]
   if (targetDayUTC === undefined) return null
@@ -34,7 +39,11 @@ export function getNextBroadcastDate(broadcastDay?: string, broadcastTime?: stri
 }
 
 /** Format countdown for display */
-export function formatCountdown(targetDate: Date | null): { text: string; isPast: boolean; isAiring: boolean } {
+export function formatCountdown(targetDate: Date | null): {
+  text: string
+  isPast: boolean
+  isAiring: boolean
+} {
   if (!targetDate) return { text: '', isPast: false, isAiring: false }
 
   const now = Date.now()
@@ -92,18 +101,30 @@ export function ScheduleCard({ anime, libraryStatus, onClick }: ScheduleCardProp
   return (
     <button type="button" onClick={onClick} className="group w-full min-w-0 text-left">
       <div className="relative aspect-[2/3] overflow-hidden bg-raised">
-        {coverSrc && <img src={coverSrc} alt="" className="h-full w-full object-cover" loading="lazy" />}
+        {coverSrc && (
+          <img src={coverSrc} alt="" className="h-full w-full object-cover" loading="lazy" />
+        )}
         {libBadge && (
-          <span className="absolute bottom-2 left-2 bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">{libBadge}</span>
+          <span className="absolute bottom-2 left-2 bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">
+            {libBadge}
+          </span>
         )}
         {anime.media_type && (
-          <span className="absolute top-0 right-0 bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">{anime.media_type}</span>
+          <span className="absolute top-0 right-0 bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">
+            {anime.media_type}
+          </span>
         )}
       </div>
       {countdown.text && (
-        <p className={`mt-2 font-display text-[15px] italic ${countdown.isAiring ? 'font-semibold text-cobalt' : 'text-ink-2'}`}>{countdown.text}</p>
+        <p
+          className={`mt-2 font-display text-[15px] italic ${countdown.isAiring ? 'font-semibold text-cobalt' : 'text-ink-2'}`}
+        >
+          {countdown.text}
+        </p>
       )}
-      <h3 className="mt-0.5 line-clamp-2 font-display text-[18px] leading-tight font-semibold text-ink group-hover:underline">{anime.title}</h3>
+      <h3 className="mt-0.5 line-clamp-2 font-display text-[18px] leading-tight font-semibold text-ink group-hover:underline">
+        {anime.title}
+      </h3>
       {meta.length > 0 && <p className="mt-1 text-[13px] text-ink-3">{meta.join(' · ')}</p>}
     </button>
   )

@@ -34,9 +34,7 @@ export function CharacterGrid({ characters, loading }: CharacterGridProps) {
 
   if (characters.length === 0) {
     return (
-      <p className="text-center py-8 text-[var(--color-text-muted)]">
-        No character data available
-      </p>
+      <p className="text-center py-8 text-[var(--color-text-muted)]">No character data available</p>
     )
   }
 
@@ -71,9 +69,7 @@ export function CharacterGrid({ characters, loading }: CharacterGridProps) {
                 {entry.character.name}
               </p>
               {entry.role && (
-                <p className="text-[0.7rem] text-[var(--color-text-muted)]">
-                  {entry.role}
-                </p>
+                <p className="text-[0.7rem] text-[var(--color-text-muted)]">{entry.role}</p>
               )}
             </div>
           )
@@ -82,7 +78,7 @@ export function CharacterGrid({ characters, loading }: CharacterGridProps) {
       {hasMore && (
         <div className="flex justify-center mt-6">
           <button
-            onClick={() => setPage(p => p + 1)}
+            onClick={() => setPage((p) => p + 1)}
             className="px-5 py-2 rounded-full text-sm font-medium bg-[var(--color-raised)] border border-[var(--color-rule)] text-[var(--color-text-secondary)] hover:text-ink hover:border-[var(--color-accent-primary)] transition-all"
           >
             Load More Characters

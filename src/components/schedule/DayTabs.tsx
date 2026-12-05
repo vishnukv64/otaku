@@ -30,7 +30,12 @@ export function DayTabs({ activeDay, onDayChange, counts }: DayTabsProps): JSX.E
   }, [activeDay])
 
   return (
-    <div ref={scrollRef} role="tablist" aria-label="Day" className="scrollbar-hide mb-[18px] flex gap-1 overflow-x-auto border-b border-rule">
+    <div
+      ref={scrollRef}
+      role="tablist"
+      aria-label="Day"
+      className="scrollbar-hide mb-[18px] flex gap-1 overflow-x-auto border-b border-rule"
+    >
       {DAYS.map((day, i) => {
         const isActive = day === activeDay
         const isToday = day === todayKey
@@ -45,7 +50,9 @@ export function DayTabs({ activeDay, onDayChange, counts }: DayTabsProps): JSX.E
             aria-selected={isActive}
             onClick={() => onDayChange(day)}
             className={`inline-flex min-h-[46px] shrink-0 items-center gap-1.5 px-3.5 text-[15px] font-semibold whitespace-nowrap ${
-              isActive ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]' : 'text-ink-2 hover:text-ink'
+              isActive
+                ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]'
+                : 'text-ink-2 hover:text-ink'
             }`}
           >
             {DAY_LABELS[i]}

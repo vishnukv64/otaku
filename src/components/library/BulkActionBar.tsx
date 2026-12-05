@@ -71,7 +71,10 @@ export function BulkActionBar({
     setActionType('status')
     try {
       await bulkUpdateLibraryStatus(Array.from(selectedIds), status)
-      notifySuccess('Status Updated', `Updated ${selectedCount} items to "${statuses.find(s => s.id === status)?.label}"`)
+      notifySuccess(
+        'Status Updated',
+        `Updated ${selectedCount} items to "${statuses.find((s) => s.id === status)?.label}"`
+      )
       onClearSelection()
       onActionComplete()
     } catch (error) {
@@ -119,7 +122,9 @@ export function BulkActionBar({
   }
 
   const handleRemoveFromLibrary = async () => {
-    const confirmed = await ask(`Remove ${selectedCount} items from your library?`, { kind: 'warning' })
+    const confirmed = await ask(`Remove ${selectedCount} items from your library?`, {
+      kind: 'warning',
+    })
     if (!confirmed) return
 
     setLoading(true)
@@ -204,9 +209,7 @@ export function BulkActionBar({
           {showTagMenu && (
             <div className="absolute bottom-full left-0 mb-2 w-56 bg-paper  border border-rule overflow-hidden">
               {tags.length === 0 ? (
-                <div className="px-4 py-3 text-sm text-ink-3">
-                  No tags created yet
-                </div>
+                <div className="px-4 py-3 text-sm text-ink-3">No tags created yet</div>
               ) : (
                 <>
                   <div className="px-3 py-2 text-xs font-medium text-ink-3 border-b border-rule">

@@ -24,9 +24,13 @@ export function BrowseHeader({ title, resultCount, sortBy, onSortChange }: Brows
   return (
     <div className="flex items-start justify-between gap-3 flex-wrap">
       <div>
-        <h1 className="font-display font-bold text-ink text-[34px] leading-tight tracking-[-0.01em]">{title}</h1>
+        <h1 className="font-display font-bold text-ink text-[34px] leading-tight tracking-[-0.01em]">
+          {title}
+        </h1>
         {resultCount != null && resultCount > 0 && (
-          <p className="text-[13px] text-ink-3 mt-1">Showing {resultCount.toLocaleString()} results</p>
+          <p className="text-[13px] text-ink-3 mt-1">
+            Showing {resultCount.toLocaleString()} results
+          </p>
         )}
       </div>
 

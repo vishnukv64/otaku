@@ -21,7 +21,9 @@ export function savePendingReturn(type: 'anime' | 'manga', data: PendingReturnMe
   // Also persist to sessionStorage as a page-reload fallback
   try {
     sessionStorage.setItem(`otaku_return_${type}`, JSON.stringify(data))
-  } catch { /* quota exceeded or unavailable — module var is enough */ }
+  } catch {
+    /* quota exceeded or unavailable — module var is enough */
+  }
 }
 
 /**
@@ -51,7 +53,9 @@ export function consumePendingReturn(type: 'anime' | 'manga'): PendingReturnMedi
       sessionStorage.removeItem(`otaku_return_${type}`)
       return JSON.parse(saved)
     }
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 
   return null
 }

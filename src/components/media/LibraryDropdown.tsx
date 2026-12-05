@@ -119,7 +119,13 @@ export function LibraryDropdown({
           ) : (
             <Check size={16} />
           )}
-          <span>{isOnTrack ? 'On Track' : shownStatus ? statusLabels[shownStatus] || 'In Library' : 'In Library'}</span>
+          <span>
+            {isOnTrack
+              ? 'On Track'
+              : shownStatus
+                ? statusLabels[shownStatus] || 'In Library'
+                : 'In Library'}
+          </span>
           <ChevronDown size={14} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
 
@@ -174,11 +180,7 @@ export function LibraryDropdown({
         disabled={loading}
         className="flex min-h-[44px] items-center gap-2 px-4 text-sm font-semibold rounded-[var(--radius-md)] transition-all duration-150 border glass text-ink hover:bg-[var(--color-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {loading ? (
-          <Loader2 size={16} className="animate-spin" />
-        ) : (
-          <Plus size={16} />
-        )}
+        {loading ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
         <span>My List</span>
         <ChevronDown size={14} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>

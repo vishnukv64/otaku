@@ -14,7 +14,14 @@ interface BottomSheetProps {
   footer?: ReactNode
 }
 
-export function BottomSheet({ isOpen, onClose, children, maxHeight = '88vh', title, footer }: BottomSheetProps) {
+export function BottomSheet({
+  isOpen,
+  onClose,
+  children,
+  maxHeight = '88vh',
+  title,
+  footer,
+}: BottomSheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const [dragY, setDragY] = useState(0)
@@ -46,7 +53,9 @@ export function BottomSheet({ isOpen, onClose, children, maxHeight = '88vh', tit
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden'
-      return () => { document.body.style.overflow = '' }
+      return () => {
+        document.body.style.overflow = ''
+      }
     }
   }, [isOpen])
 
@@ -181,11 +190,7 @@ export function SheetOption({
       onClick={onClick}
       disabled={disabled}
       className={`flex min-h-[52px] w-full items-center gap-3 border-b border-rule px-[18px] text-left text-[15px] last:border-b-0 active:bg-hover disabled:opacity-40 ${
-        destructive
-          ? 'text-flag'
-          : checked
-            ? 'font-semibold text-ink'
-            : 'text-ink'
+        destructive ? 'text-flag' : checked ? 'font-semibold text-ink' : 'text-ink'
       }`}
     >
       {checked !== undefined && (

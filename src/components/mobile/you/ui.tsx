@@ -18,10 +18,7 @@ export function Segmented<T extends string>({
   className?: string
 }) {
   return (
-    <div
-      role="tablist"
-      className={`flex border border-ink ${className}`}
-    >
+    <div role="tablist" className={`flex border border-ink ${className}`}>
       {options.map((o) => (
         <button
           key={o.id}
@@ -51,7 +48,10 @@ export function ChipRow<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div className="scrollbar-hide -mx-4 flex gap-1 overflow-x-auto border-b border-rule px-4" role="tablist">
+    <div
+      className="scrollbar-hide -mx-4 flex gap-1 overflow-x-auto border-b border-rule px-4"
+      role="tablist"
+    >
       {options.map((o) => (
         <button
           key={o.id}
@@ -196,15 +196,19 @@ export function useLongPress(onLong: () => void) {
 }
 
 /** iOS grouped-list container + row used by Settings and sheets. */
-export function Group({ title, children, footer }: { title?: string; children: ReactNode; footer?: string }) {
+export function Group({
+  title,
+  children,
+  footer,
+}: {
+  title?: string
+  children: ReactNode
+  footer?: string
+}) {
   return (
     <section className="mb-5">
-      {title && (
-        <h3 className="px-4 pb-1.5 font-display text-[15px] italic text-ink-3">{title}</h3>
-      )}
-      <div className="overflow-hidden border-y border-rule bg-sheet">
-        {children}
-      </div>
+      {title && <h3 className="px-4 pb-1.5 font-display text-[15px] italic text-ink-3">{title}</h3>}
+      <div className="overflow-hidden border-y border-rule bg-sheet">{children}</div>
       {footer && <p className="px-4 pt-1.5 text-xs text-ink-3">{footer}</p>}
     </section>
   )

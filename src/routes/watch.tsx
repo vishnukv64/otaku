@@ -117,7 +117,10 @@ function WatchPage() {
   const details = useMemo(
     () =>
       rawDetails && providerExtras?.episodes?.length
-        ? { ...rawDetails, episodes: withProviderEpisodes(rawDetails.episodes, providerExtras.episodes) }
+        ? {
+            ...rawDetails,
+            episodes: withProviderEpisodes(rawDetails.episodes, providerExtras.episodes),
+          }
         : rawDetails,
     [rawDetails, providerExtras]
   )
@@ -598,10 +601,12 @@ function WatchPage() {
             return
           }
 
-          const result = await getVideoSources(anikotoExtId, `${anikotoSlug}::${currentEpisode.number}`)
+          const result = await getVideoSources(
+            anikotoExtId,
+            `${anikotoSlug}::${currentEpisode.number}`
+          )
 
-          const hasFinalPlayableSources =
-            result.sources.some((s) => s.url && s.url.length > 0)
+          const hasFinalPlayableSources = result.sources.some((s) => s.url && s.url.length > 0)
           if (!hasFinalPlayableSources) {
             const providerName = streamingProviderLabel(streamingProvider)
             throw new Error(
@@ -720,14 +725,15 @@ function WatchPage() {
     updateSettings({ streamingProvider: alternateProvider })
   }
   // Restricted titles are pinned to hstream, so switching would do nothing: no button.
-  const providerSwitchButton = streamingProvider !== selectedProvider ? null : (
-    <button
-      onClick={switchProvider}
-      className="mt-4 min-h-[44px] rounded-[var(--radius-sm)] bg-cobalt px-4 text-sm font-semibold text-on-accent hover:bg-cobalt-hover"
-    >
-      Try {alternateProviderLabel}
-    </button>
-  )
+  const providerSwitchButton =
+    streamingProvider !== selectedProvider ? null : (
+      <button
+        onClick={switchProvider}
+        className="mt-4 min-h-[44px] rounded-[var(--radius-sm)] bg-cobalt px-4 text-sm font-semibold text-on-accent hover:bg-cobalt-hover"
+      >
+        Try {alternateProviderLabel}
+      </button>
+    )
   const initialPlaybackTime = getInitialPlaybackTime(resumeTime, {
     isLegacyTsDownload: isLegacyLocalTsDownload,
   })
@@ -741,7 +747,10 @@ function WatchPage() {
       // Fixed column: the video stays on top and only the details/episode list scroll.
       // (Document scrolling is unreliable in the iOS WebView, so the list could not be
       // scrolled while a video was playing.)
-      <div className="fixed inset-0 flex flex-col bg-paper text-ink" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <div
+        className="fixed inset-0 flex flex-col bg-paper text-ink"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
         {/* Video area — 16:9 */}
         <div className="w-full aspect-video shrink-0 bg-black">
           {loading && (
@@ -781,9 +790,7 @@ function WatchPage() {
           {!loading && !error && sources && sources.sources.length === 0 && (
             <div className="w-full h-full flex flex-col items-center justify-center text-center text-ink p-4">
               <p className="font-display text-lg font-bold mb-1">No Video Sources</p>
-              <p className="text-sm text-ink-2">
-                No streaming sources available.
-              </p>
+              <p className="text-sm text-ink-2">No streaming sources available.</p>
               {providerSwitchButton}
             </div>
           )}
@@ -796,7 +803,9 @@ function WatchPage() {
         >
           {details && (
             <div className="mb-3">
-              <h1 className="font-display text-[22px] font-bold leading-tight text-ink">{details.title}</h1>
+              <h1 className="font-display text-[22px] font-bold leading-tight text-ink">
+                {details.title}
+              </h1>
               {currentEpisode && (
                 <p className="mt-1 font-display text-[15px] italic text-ink-2">
                   Episode {currentEpisode.number}
@@ -814,7 +823,9 @@ function WatchPage() {
                 className="mt-3 flex min-h-[48px] w-full items-center justify-between border border-rule bg-sheet px-4 text-left text-sm text-ink"
               >
                 <span className="truncate">
-                  {usingFallback ? FALLBACK_PROVIDER.label : streamingProviderLabel(streamingProvider)}
+                  {usingFallback
+                    ? FALLBACK_PROVIDER.label
+                    : streamingProviderLabel(streamingProvider)}
                   {sources?.sources[0]
                     ? ` · ${[sources.sources[0].server, sources.sources[0].audio_type && audioModeLabel(sources.sources[0].audio_locale ?? sources.sources[0].audio_type), sources.sources[0].type.toUpperCase()].filter(Boolean).join(' · ')}`
                     : ''}
@@ -829,7 +840,9 @@ function WatchPage() {
             <button
               type="button"
               onClick={() =>
-                document.getElementById('watch-episodes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                document
+                  .getElementById('watch-episodes')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }
               className="flex min-h-[56px] flex-col items-center justify-center gap-1 active:bg-hover"
             >
@@ -953,7 +966,9 @@ function WatchPage() {
                     key={ep.id}
                     onClick={() => handleEpisodeSelect(ep.id)}
                     className={`flex min-h-[72px] w-full items-center gap-3 border-t border-rule py-2 pl-2 pr-1 text-left ${
-                      cur ? 'shadow-[inset_3px_0_0_var(--color-cobalt)] bg-[var(--color-current)]' : ''
+                      cur
+                        ? 'shadow-[inset_3px_0_0_var(--color-cobalt)] bg-[var(--color-current)]'
+                        : ''
                     }`}
                   >
                     <div className="relative aspect-video w-[104px] shrink-0 overflow-hidden bg-raised">
@@ -972,10 +987,7 @@ function WatchPage() {
                       )}
                       {pct > 0 && (
                         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-black/40">
-                          <i
-                            className="block h-full bg-cobalt"
-                            style={{ width: `${pct}%` }}
-                          />
+                          <i className="block h-full bg-cobalt" style={{ width: `${pct}%` }} />
                         </div>
                       )}
                     </div>
@@ -983,9 +995,7 @@ function WatchPage() {
                       <b className="line-clamp-2 font-display text-[15px] font-bold text-ink">
                         {ep.number}. {ep.title || `Episode ${ep.number}`}
                       </b>
-                      <small
-                        className={`block text-xs ${cur ? 'text-cobalt' : 'text-ink-2'}`}
-                      >
+                      <small className={`block text-xs ${cur ? 'text-cobalt' : 'text-ink-2'}`}>
                         {status}
                       </small>
                     </div>
@@ -1063,9 +1073,7 @@ function WatchPage() {
       {!loading && !error && sources && sources.sources.length === 0 && (
         <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
           <p className="font-display text-2xl font-bold mb-2">No Video Sources Available</p>
-          <p className="text-ink-2">
-            This episode does not have any available streaming sources.
-          </p>
+          <p className="text-ink-2">This episode does not have any available streaming sources.</p>
           {providerSwitchButton}
         </div>
       )}

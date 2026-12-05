@@ -54,9 +54,7 @@ export function Toast({ id, type, title, message, duration = 4000, onClose }: To
 
         <div className="flex-1 min-w-0">
           <h4 className="font-semibold text-sm mb-0.5">{title}</h4>
-          {message && (
-            <p className="text-xs text-[var(--color-text-secondary)]">{message}</p>
-          )}
+          {message && <p className="text-xs text-[var(--color-text-secondary)]">{message}</p>}
         </div>
 
         <button

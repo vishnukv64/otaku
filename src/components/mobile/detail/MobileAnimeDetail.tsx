@@ -126,7 +126,13 @@ const STATUS_LABEL: Record<LibraryStatus, string> = {
   reading: 'Reading',
   plan_to_read: 'Plan to Read',
 }
-const ANIME_STATUSES: LibraryStatus[] = ['watching', 'completed', 'on_hold', 'dropped', 'plan_to_watch']
+const ANIME_STATUSES: LibraryStatus[] = [
+  'watching',
+  'completed',
+  'on_hold',
+  'dropped',
+  'plan_to_watch',
+]
 
 const isAiring = (s?: string) =>
   !!s && ['releasing', 'ongoing', 'airing', 'currently airing'].includes(s.toLowerCase())
@@ -146,7 +152,13 @@ interface Picker {
   episodes: Episode[]
 }
 
-export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFeedbackChange }: Props) {
+export function MobileAnimeDetail({
+  media,
+  isOpen,
+  onClose,
+  onMediaChange,
+  onFeedbackChange,
+}: Props) {
   const navigate = useNavigate()
   const { getStatus, refresh: refreshMediaStatus } = useMediaStatusContext()
   const { isOnline } = useNetworkStatus()
@@ -215,7 +227,10 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
   const providerPinned = streamingProvider !== selectedProvider
   const tryAnotherProvider = providerPinned
     ? undefined
-    : () => updateSettings({ streamingProvider: nextStreamingProvider(streamingProvider, extendedCatalog) })
+    : () =>
+        updateSettings({
+          streamingProvider: nextStreamingProvider(streamingProvider, extendedCatalog),
+        })
   const providerResolving = !!details && !bridgeFailed && (!extId || !providerMediaId)
 
   // download picker
@@ -289,17 +304,26 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
             rating: m.rating,
             episode_count: m.episode_count,
             episode_duration: m.episode_duration,
-            season: m.season_quarter && m.season_year ? { quarter: m.season_quarter, year: m.season_year } : undefined,
+            season:
+              m.season_quarter && m.season_year
+                ? { quarter: m.season_quarter, year: m.season_year }
+                : undefined,
             aired_start: m.aired_start_year
               ? { year: m.aired_start_year, month: m.aired_start_month, date: m.aired_start_date }
               : undefined,
             genres: m.genres ? JSON.parse(m.genres) : [],
-            episodes: cached.episodes.map((e) => ({ id: e.id, number: e.number, title: e.title, thumbnail: e.thumbnail_url })),
+            episodes: cached.episodes.map((e) => ({
+              id: e.id,
+              number: e.number,
+              title: e.title,
+              thumbnail: e.thumbnail_url,
+            })),
           })
           setLoading(false)
           hadCache = true
           const dl = new Set<number>()
-          for (const e of cached.episodes) if (await isEpisodeDownloaded(media.id, e.number)) dl.add(e.number)
+          for (const e of cached.episodes)
+            if (await isEpisodeDownloaded(media.id, e.number)) dl.add(e.number)
           if (!aborted) setDownloaded(dl)
         }
       } catch {
@@ -363,7 +387,8 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
           console.error('Failed to save media/episode details:', e)
         }
         const dl = new Set<number>()
-        for (const e of r.episodes) if (await isEpisodeDownloaded(media.id, e.number)) dl.add(e.number)
+        for (const e of r.episodes)
+          if (await isEpisodeDownloaded(media.id, e.number)) dl.add(e.number)
         if (!aborted) setDownloaded(dl)
       } catch (err) {
         if (aborted) return
@@ -407,9 +432,11 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
             native_name: details.native_name || media.native_name,
             title_synonyms: Array.from(
               new Set(
-                [...(details.title_synonyms || []), ...(media.title_synonyms || []), media.native_name || ''].filter(
-                  (v): v is string => Boolean(v)
-                )
+                [
+                  ...(details.title_synonyms || []),
+                  ...(media.title_synonyms || []),
+                  media.native_name || '',
+                ].filter((v): v is string => Boolean(v))
               )
             ),
           },
@@ -426,7 +453,16 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
     return () => {
       cancelled = true
     }
-  }, [details, media.id, streamingProvider, anikotoApiBaseUrl, anikotoSiteBaseUrl, anikotoYotochanBaseUrl, matchKey]) // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    details,
+    media.id,
+    streamingProvider,
+    anikotoApiBaseUrl,
+    anikotoSiteBaseUrl,
+    anikotoYotochanBaseUrl,
+    matchKey,
+  ])
 
   // ---- library / feedback / tags ----
   useEffect(() => {
@@ -514,7 +550,10 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
     }
   }, [tab, isOpen, details, media.id])
 
-  const episodes = useMemo(() => withProviderEpisodes(details?.episodes ?? [], kaa?.episodes), [details, kaa])
+  const episodes = useMemo(
+    () => withProviderEpisodes(details?.episodes ?? [], kaa?.episodes),
+    [details, kaa]
+  )
   const lastEp = useMemo(() => episodes.reduce((m, e) => Math.max(m, e.number), 0), [episodes])
   const ranges = useMemo(() => chunkRanges(episodes.length, RANGE_SIZE), [episodes.length])
   const range = ranges[Math.min(rangeIdx, Math.max(0, ranges.length - 1))]
@@ -524,7 +563,9 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
   useEffect(() => {
     if (!details || history.size === 0) return
     const lastId = returnedFromPlayer.current && lastWatchedEpisodeId(history.values())
-    const i = details.episodes.findIndex((e) => (lastId ? e.id === lastId : !history.get(e.id)?.completed))
+    const i = details.episodes.findIndex((e) =>
+      lastId ? e.id === lastId : !history.get(e.id)?.completed
+    )
     if (i >= 0) setRangeIdx(Math.floor(i / RANGE_SIZE))
   }, [history, details])
 
@@ -559,7 +600,9 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
   const offlineEpisodes = isOnline ? episodes : episodes.filter((e) => downloaded.has(e.number))
   // Stills and real titles come from the provider: skeleton rows until it answers.
   const episodeMetaPending = isOnline && (providerResolving || kaa === undefined)
-  const pageEpisodes = (isOnline ? episodes.slice((range?.start ?? 1) - 1, range?.end ?? 0) : offlineEpisodes)
+  const pageEpisodes = isOnline
+    ? episodes.slice((range?.start ?? 1) - 1, range?.end ?? 0)
+    : offlineEpisodes
   const isUnavailable = (e: Episode) => !!e.aired && new Date(e.aired).getTime() > Date.now()
 
   // ---- actions (same commands as the modal) ----
@@ -577,7 +620,15 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
     if (!details || episodes.length === 0) return
     try {
       const latest = episodes.reduce((m, e) => (e.number > m.number ? e : m))
-      await initializeReleaseTrackingV2(media.id, extId || 'jikan', 'anime', episodes.length, latest.number, latest.id, status)
+      await initializeReleaseTrackingV2(
+        media.id,
+        extId || 'jikan',
+        'anime',
+        episodes.length,
+        latest.number,
+        latest.id,
+        status
+      )
     } catch (e) {
       console.error('Failed to initialize release tracking:', e)
     }
@@ -627,7 +678,11 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
       }
       const fav = await toggleFavorite(media.id)
       setIsFavorite(fav)
-      notifySuccess(media.title, fav ? 'Added to your favorites' : 'Removed from your favorites', coverMeta())
+      notifySuccess(
+        media.title,
+        fav ? 'Added to your favorites' : 'Removed from your favorites',
+        coverMeta()
+      )
       refreshMediaStatus()
     } catch (e) {
       console.error('Failed to toggle favorite:', e)
@@ -641,7 +696,10 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
     setAutoDl(next)
     try {
       await setAutoDownload(media.id, next)
-      toastSuccess('Auto-download', next ? 'New episodes will download automatically.' : 'Auto-download disabled.')
+      toastSuccess(
+        'Auto-download',
+        next ? 'New episodes will download automatically.' : 'Auto-download disabled.'
+      )
     } catch (e) {
       console.error('Failed to update auto-download:', e)
       setAutoDl(!next)
@@ -746,7 +804,9 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
       )
       return
     }
-    const eligible = eps.filter((e) => !downloaded.has(e.number) && !downloadingEpisodes.has(e.number))
+    const eligible = eps.filter(
+      (e) => !downloaded.has(e.number) && !downloadingEpisodes.has(e.number)
+    )
     if (eligible.length === 0) {
       notifyInfo(details.title, 'Selected episodes are already downloaded or downloading', {
         source: 'download',
@@ -842,8 +902,10 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
           `Started downloading ${ok} episode${ok > 1 ? 's' : ''}${skipped ? ` (${skipped} already downloaded)` : ''}`,
           meta
         )
-      else if (skipped > 0) notifyInfo(details.title, `All ${skipped} selected episodes are already downloaded`, meta)
-      if (fail > 0) notifyError(details.title, `Failed to start ${fail} download${fail > 1 ? 's' : ''}`)
+      else if (skipped > 0)
+        notifyInfo(details.title, `All ${skipped} selected episodes are already downloaded`, meta)
+      if (fail > 0)
+        notifyError(details.title, `Failed to start ${fail} download${fail > 1 ? 's' : ''}`)
       setSheet(null)
       setPicker(null)
       exitSelect()
@@ -909,10 +971,15 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
           )}
           <h2 className="text-lg font-semibold">Couldn’t load this anime</h2>
           <p className="text-sm text-[var(--color-text-secondary)]">
-            {isOnline ? error || 'Something went wrong.' : 'You’re offline and nothing is saved for this title.'}
+            {isOnline
+              ? error || 'Something went wrong.'
+              : 'You’re offline and nothing is saved for this title.'}
           </p>
           <div className="mt-2 flex gap-3">
-            <button className="btn btn-primary min-h-11 px-5" onClick={() => setReloadKey((k) => k + 1)}>
+            <button
+              className="btn btn-primary min-h-11 px-5"
+              onClick={() => setReloadKey((k) => k + 1)}
+            >
               Retry
             </button>
             <button className="btn min-h-11 px-5" onClick={onClose}>
@@ -924,23 +991,28 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
     )
   }
 
-  const label = 'text-[0.65rem] font-bold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+  const label =
+    'text-[0.65rem] font-bold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
   const iconBtn = (on: boolean, cls = '') =>
     `flex h-11 w-11 items-center justify-center border transition-colors ${
       on ? cls : 'border-rule text-ink-2'
     }`
-  const statusOk = details.status && details.status.toLowerCase() !== 'unknown' ? details.status : ''
+  const statusOk =
+    details.status && details.status.toLowerCase() !== 'unknown' ? details.status : ''
   const epCount = details.episode_count || episodes.length
   const kaaInfo = [
     audioSummary(kaa?.audio_locales),
-    kaa?.broadcast && isAiring(details.status) ? formatBroadcast(kaa.broadcast.day, kaa.broadcast.time) : '',
+    kaa?.broadcast && isAiring(details.status)
+      ? formatBroadcast(kaa.broadcast.day, kaa.broadcast.time)
+      : '',
     details.aired_start ? '' : formatDateRange(kaa?.start_date, kaa?.end_date),
   ].filter(Boolean)
   const kaaCountdown = kaa?.broadcast ? countdownFromBroadcast(kaa.broadcast) : null
 
   const subs = choicesForAudioTab(choices, 'sub')
   const dubs = choicesForAudioTab(choices, 'dub')
-  const activeAudio = choicesForAudioTab(choices, audioTab).length > 0 ? audioTab : subs.length > 0 ? 'sub' : 'dub'
+  const activeAudio =
+    choicesForAudioTab(choices, audioTab).length > 0 ? audioTab : subs.length > 0 ? 'sub' : 'dub'
   const visibleChoices = choicesForAudioTab(choices, activeAudio)
   const activeChoice = choices.find((c) => c.key === choiceKey)
   const subOptions = subtitleChoices(activeChoice?.subtitles || [])
@@ -948,11 +1020,7 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
   const primary = (() => {
     if (episodes.length === 0) return null
     const n = resumeEp
-    const text = finished
-      ? 'Watch again'
-      : lastWatched
-        ? `Continue EP ${n!.number}`
-        : 'Watch Now'
+    const text = finished ? 'Watch again' : lastWatched ? `Continue EP ${n!.number}` : 'Watch Now'
     return { text, ep: finished ? episodes[0]! : n! }
   })()
 
@@ -967,13 +1035,17 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
           <h1 className="font-display text-[30px] font-bold leading-[0.98] tracking-[-0.02em] text-ink">
             {details.english_name || details.title}
           </h1>
-          {details.native_name && <p className="mt-1 font-display text-sm italic text-ink-3">{details.native_name}</p>}
+          {details.native_name && (
+            <p className="mt-1 font-display text-sm italic text-ink-3">{details.native_name}</p>
+          )}
         </div>
       </div>
       <div className="border-b border-rule px-4 py-3">
         <div>
           <div className="flex flex-wrap gap-1.5">
-            {details.rating ? <span className="chip chip-gold">★ {details.rating.toFixed(1)}</span> : null}
+            {details.rating ? (
+              <span className="chip chip-gold">★ {details.rating.toFixed(1)}</span>
+            ) : null}
             {details.type && <span className="chip">{details.type}</span>}
             {kaa?.age_rating && <span className="chip">{kaa.age_rating}</span>}
             {details.year ? <span className="chip">{details.year}</span> : null}
@@ -983,13 +1055,15 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
             {epCount ? <span className="chip">{epCount} eps</span> : null}
             {showNew && <span className="chip chip-green">NEW EP {media.latest_episode}</span>}
           </div>
-          {(kaaInfo.length > 0) && (
+          {kaaInfo.length > 0 && (
             <p className="mt-2 text-xs leading-relaxed text-ink-3">{kaaInfo.join(' · ')}</p>
           )}
           {details.genres.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {details.genres.slice(0, 5).map((g) => (
-                <span key={g} className="chip">{g}</span>
+                <span key={g} className="chip">
+                  {g}
+                </span>
               ))}
             </div>
           )}
@@ -1020,7 +1094,10 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
           <span className="flex-1">Couldn’t match this anime on {providerLabel}.</span>
           <div className="flex shrink-0 flex-col items-end">
             {extId && (
-              <button className="min-h-11 bg-cobalt px-3 font-semibold text-on-accent" onClick={() => setSheet('match')}>
+              <button
+                className="min-h-11 bg-cobalt px-3 font-semibold text-on-accent"
+                onClick={() => setSheet('match')}
+              >
                 Find on {providerLabel}
               </button>
             )}
@@ -1084,14 +1161,22 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
                 aria-label={feedback === 'liked' ? 'Remove like' : 'Like this anime'}
                 className={iconBtn(feedback === 'liked', 'bg-green text-white border-green')}
               >
-                <ThumbsUp size={20} className={feedback === 'liked' ? 'fill-current' : ''} aria-hidden="true" />
+                <ThumbsUp
+                  size={20}
+                  className={feedback === 'liked' ? 'fill-current' : ''}
+                  aria-hidden="true"
+                />
               </button>
               <button
                 onClick={() => sendFeedback('disliked')}
                 aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this anime'}
                 className={iconBtn(feedback === 'disliked', 'bg-flag text-white border-flag')}
               >
-                <ThumbsDown size={20} className={feedback === 'disliked' ? 'fill-current' : ''} aria-hidden="true" />
+                <ThumbsDown
+                  size={20}
+                  className={feedback === 'disliked' ? 'fill-current' : ''}
+                  aria-hidden="true"
+                />
               </button>
               <button
                 onClick={toggleAutoDl}
@@ -1117,26 +1202,33 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
           mediaId={media.id}
           isOpen={showTagSelector}
           onClose={() => setShowTagSelector(false)}
-          onTagsChange={() => getMediaTags(media.id).then(setTags).catch(() => {})}
+          onTagsChange={() =>
+            getMediaTags(media.id)
+              .then(setTags)
+              .catch(() => {})
+          }
           anchorRef={tagButtonRef}
         />
-        {isAiring(details.status) && ((details.last_update_end && details.broadcast_interval) || kaaCountdown) && (
-          <div className="flex items-center gap-2 border border-rule px-3 py-2.5">
-            <NextEpisodeCountdown
-              latestEpisodeDate={media.latest_episode_date}
-              lastUpdateEnd={details.last_update_end || kaaCountdown!.lastUpdateEnd}
-              broadcastInterval={details.broadcast_interval || kaaCountdown!.broadcastInterval}
-              status={details.status}
-            />
-          </div>
-        )}
+        {isAiring(details.status) &&
+          ((details.last_update_end && details.broadcast_interval) || kaaCountdown) && (
+            <div className="flex items-center gap-2 border border-rule px-3 py-2.5">
+              <NextEpisodeCountdown
+                latestEpisodeDate={media.latest_episode_date}
+                lastUpdateEnd={details.last_update_end || kaaCountdown!.lastUpdateEnd}
+                broadcastInterval={details.broadcast_interval || kaaCountdown!.broadcastInterval}
+                status={details.status}
+              />
+            </div>
+          )}
       </div>
 
       <div className="mt-3 px-4 pb-28">
         <DetailTabBar
           tabs={[
             { id: 'overview', label: 'Overview' },
-            ...(episodes.length > 0 ? [{ id: 'episodes', label: 'Episodes', count: episodes.length }] : []),
+            ...(episodes.length > 0
+              ? [{ id: 'episodes', label: 'Episodes', count: episodes.length }]
+              : []),
             { id: 'characters', label: 'Characters' },
             { id: 'reviews', label: 'Reviews' },
           ]}
@@ -1164,7 +1256,10 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
                       ? `${details.aired_start.month && details.aired_start.date ? `${details.aired_start.month}/${details.aired_start.date}/` : ''}${details.aired_start.year}`
                       : '',
                   ],
-                  ['Season', details.season ? `${details.season.quarter} ${details.season.year}` : ''],
+                  [
+                    'Season',
+                    details.season ? `${details.season.quarter} ${details.season.year}` : '',
+                  ],
                   ['Studio', details.studios?.map((s) => s.name).join(' / ') ?? ''],
                 ] as const
               )
@@ -1179,7 +1274,11 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
             {(statsLoading || (stats && Object.keys(stats).length > 0)) && (
               <>
                 <h3 className={`${label} mb-2`}>Scores</h3>
-                <ScoreDistribution statistics={stats ?? {}} loading={statsLoading} mediaType="anime" />
+                <ScoreDistribution
+                  statistics={stats ?? {}}
+                  loading={statsLoading}
+                  mediaType="anime"
+                />
               </>
             )}
           </div>
@@ -1189,7 +1288,9 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
           <div className="mt-4">
             <div className="mb-3 flex items-center gap-2">
               <h2 className="mr-auto text-base font-semibold">
-                {isOnline ? `Episodes (${episodes.length})` : `Downloaded (${offlineEpisodes.length})`}
+                {isOnline
+                  ? `Episodes (${episodes.length})`
+                  : `Downloaded (${offlineEpisodes.length})`}
               </h2>
               {isOnline && ranges.length > 1 && range && (
                 <button
@@ -1212,7 +1313,10 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
                 <span className="min-w-0 flex-1 truncate">
                   Playing from <b>{pickedTitle}</b> (your pick)
                 </span>
-                <button className="min-h-11 shrink-0 font-semibold text-[var(--color-accent-primary)]" onClick={() => setSheet('match')}>
+                <button
+                  className="min-h-11 shrink-0 font-semibold text-[var(--color-accent-primary)]"
+                  onClick={() => setSheet('match')}
+                >
                   Change
                 </button>
               </div>
@@ -1234,14 +1338,21 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
 
             {pageEpisodes.length === 0 ? (
               <p className="py-10 text-center text-sm text-[var(--color-text-muted)]">
-                {isOnline ? 'No episodes yet.' : 'No downloaded episodes. Reconnect to browse the rest.'}
+                {isOnline
+                  ? 'No episodes yet.'
+                  : 'No downloaded episodes. Reconnect to browse the rest.'}
               </p>
             ) : (
               <ul className="space-y-2">
                 {pageEpisodes.map((e) => {
                   if (episodeMetaPending)
                     return (
-                      <li key={e.id} data-episode-id={e.id} aria-hidden="true" className="flex items-center gap-3 border border-rule p-[7px]">
+                      <li
+                        key={e.id}
+                        data-episode-id={e.id}
+                        aria-hidden="true"
+                        className="flex items-center gap-3 border border-rule p-[7px]"
+                      >
                         <span className="block h-[54px] w-24 shrink-0 rounded-lg shimmer-bg" />
                         <span className="min-w-0 flex-1 space-y-2">
                           <SkeletonBar className="h-2.5 w-10" />
@@ -1254,13 +1365,21 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
                   const h = history.get(e.id)
                   const watched = !!h?.completed
                   const partial = !watched && (h?.progress_seconds ?? 0) > 0
-                  const pct = h?.duration ? Math.min(100, (h.progress_seconds / h.duration) * 100) : 0
+                  const pct = h?.duration
+                    ? Math.min(100, (h.progress_seconds / h.duration) * 100)
+                    : 0
                   const dl = downloadingEpisodes.get(e.number)
                   const isDl = downloaded.has(e.number)
                   const unavailable = isUnavailable(e)
                   const isNew =
                     isAiring(details.status) &&
-                    isRecentlyReleased(e.number, lastEp, undefined, details.last_update_end, details.broadcast_interval)
+                    isRecentlyReleased(
+                      e.number,
+                      lastEp,
+                      undefined,
+                      details.last_update_end,
+                      details.broadcast_interval
+                    )
                   return (
                     <li
                       key={e.id}
@@ -1311,13 +1430,29 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
                                 NEW
                               </span>
                             )}
-                            {watched && <CheckCircle size={14} className="text-blue-400" aria-label="Watched" />}
-                            {isDl && <CheckCircle size={14} className="text-green-500" aria-label="Downloaded" />}
+                            {watched && (
+                              <CheckCircle
+                                size={14}
+                                className="text-blue-400"
+                                aria-label="Watched"
+                              />
+                            )}
+                            {isDl && (
+                              <CheckCircle
+                                size={14}
+                                className="text-green-500"
+                                aria-label="Downloaded"
+                              />
+                            )}
                           </span>
-                          <span className="block truncate text-sm">{e.title || `Episode ${e.number}`}</span>
+                          <span className="block truncate text-sm">
+                            {e.title || `Episode ${e.number}`}
+                          </span>
                           <span
                             className={`block truncate text-xs ${
-                              dl?.status === 'failed' ? 'text-flag' : 'text-[var(--color-text-muted)]'
+                              dl?.status === 'failed'
+                                ? 'text-flag'
+                                : 'text-[var(--color-text-muted)]'
                             }`}
                           >
                             {unavailable
@@ -1385,10 +1520,17 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
                 >
                   <span className="block aspect-[2/3] overflow-hidden rounded-lg bg-[var(--color-bg-secondary)]">
                     {rec.media.cover_url && (
-                      <img src={rec.media.cover_url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      <img
+                        src={rec.media.cover_url}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
                     )}
                   </span>
-                  <span className="mt-1.5 line-clamp-2 text-xs font-medium leading-snug">{displayTitle(rec.media)}</span>
+                  <span className="mt-1.5 line-clamp-2 text-xs font-medium leading-snug">
+                    {displayTitle(rec.media)}
+                  </span>
                 </button>
               ))}
             </div>
@@ -1438,7 +1580,11 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
           <button
             className="min-h-11 px-2 text-sm text-[var(--color-text-secondary)]"
             onClick={() =>
-              setSelected(selected.size === pageEpisodes.length ? new Set() : new Set(pageEpisodes.map((e) => e.id)))
+              setSelected(
+                selected.size === pageEpisodes.length
+                  ? new Set()
+                  : new Set(pageEpisodes.map((e) => e.id))
+              )
             }
           >
             Select all
@@ -1450,14 +1596,22 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
           >
             <Download size={16} aria-hidden="true" /> Download
           </button>
-          <button aria-label="Cancel selection" className="flex h-11 w-11 items-center justify-center" onClick={exitSelect}>
+          <button
+            aria-label="Cancel selection"
+            className="flex h-11 w-11 items-center justify-center"
+            onClick={exitSelect}
+          >
             <X size={18} aria-hidden="true" />
           </button>
         </div>
       )}
 
       {/* Library status sheet */}
-      <BottomSheet isOpen={sheet === 'library'} onClose={() => setSheet(null)} title={inLibrary ? 'Library' : 'Add to Library'}>
+      <BottomSheet
+        isOpen={sheet === 'library'}
+        onClose={() => setSheet(null)}
+        title={inLibrary ? 'Library' : 'Add to Library'}
+      >
         {ANIME_STATUSES.map((s) => (
           <SheetOption
             key={s}
@@ -1520,7 +1674,11 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
               Watch EP {rowEp.number}
             </SheetOption>
             {downloaded.has(rowEp.number) ? (
-              <SheetOption destructive icon={<Trash2 size={18} />} onClick={() => setSheet('confirmDelete')}>
+              <SheetOption
+                destructive
+                icon={<Trash2 size={18} />}
+                onClick={() => setSheet('confirmDelete')}
+              >
                 Delete download
               </SheetOption>
             ) : (
@@ -1568,7 +1726,8 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
         <div className="px-4 py-3 text-sm">
           {epInfoLoading ? (
             <span className="flex items-center gap-2 text-[var(--color-text-muted)]">
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Loading episode info…
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Loading episode
+              info…
             </span>
           ) : epInfo?.synopsis ? (
             <p className="leading-relaxed text-[var(--color-text-secondary)]">{epInfo.synopsis}</p>
@@ -1600,7 +1759,8 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
         }
       >
         <p className="px-4 py-3 text-sm text-[var(--color-text-secondary)]">
-          Remove the saved file for {details.title} EP {rowEp?.number} from this phone. You can download it again later.
+          Remove the saved file for {details.title} EP {rowEp?.number} from this phone. You can
+          download it again later.
         </p>
       </BottomSheet>
 
@@ -1608,10 +1768,18 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
       <BottomSheet
         isOpen={sheet === 'download'}
         onClose={() => !starting && setSheet(null)}
-        title={picker ? `Download ${picker.episodes.length} episode${picker.episodes.length > 1 ? 's' : ''}` : ''}
+        title={
+          picker
+            ? `Download ${picker.episodes.length} episode${picker.episodes.length > 1 ? 's' : ''}`
+            : ''
+        }
         footer={
           <>
-            <button className="btn min-h-11 flex-1" disabled={starting} onClick={() => setSheet(null)}>
+            <button
+              className="btn min-h-11 flex-1"
+              disabled={starting}
+              onClick={() => setSheet(null)}
+            >
               Cancel
             </button>
             <button
@@ -1626,7 +1794,8 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
       >
         {pickerLoading ? (
           <p className="flex items-center gap-2 px-4 py-6 text-sm text-[var(--color-text-muted)]">
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Finding sources on {providerLabel}…
+            <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Finding sources on{' '}
+            {providerLabel}…
           </p>
         ) : (
           <div className="pb-2">
@@ -1644,7 +1813,9 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
                       }
                     }}
                     className={`min-h-11 flex-1  text-sm font-medium ${
-                      activeAudio === t ? 'bg-[var(--color-accent-primary)] text-on-accent' : 'glass'
+                      activeAudio === t
+                        ? 'bg-[var(--color-accent-primary)] text-on-accent'
+                        : 'glass'
                     }`}
                   >
                     {t === 'sub' ? 'Sub' : 'Dub'}
@@ -1669,7 +1840,11 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
               <>
                 <p className={`${label} px-4 pb-1 pt-3`}>Subtitles</p>
                 {subOptions.map((o) => (
-                  <SheetOption key={o.key} checked={o.key === subKey} onClick={() => setSubKey(o.key)}>
+                  <SheetOption
+                    key={o.key}
+                    checked={o.key === subKey}
+                    onClick={() => setSubKey(o.key)}
+                  >
                     {o.label}
                   </SheetOption>
                 ))}
@@ -1693,10 +1868,7 @@ export function MobileAnimeDetail({ media, isOpen, onClose, onMediaChange, onFee
           Select episodes
         </SheetOption>
         {extId && (
-          <SheetOption
-            icon={<Search size={18} />}
-            onClick={() => setSheet('match')}
-          >
+          <SheetOption icon={<Search size={18} />} onClick={() => setSheet('match')}>
             Change {providerLabel} match
           </SheetOption>
         )}

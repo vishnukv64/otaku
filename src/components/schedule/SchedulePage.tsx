@@ -46,61 +46,67 @@ export function SchedulePage(): JSX.Element {
   const abortRef = useRef(0)
   const nsfwFilter = useSettingsStore((s) => s.nsfwFilter)
 
-  const fetchDay = useCallback(async (day: DayKey, page: number = 1) => {
-    const token = ++abortRef.current
-    if (page === 1) setLoading(true)
-    else setLoadingMore(true)
+  const fetchDay = useCallback(
+    async (day: DayKey, page: number = 1) => {
+      const token = ++abortRef.current
+      if (page === 1) setLoading(true)
+      else setLoadingMore(true)
 
-    try {
-      const data = await jikanSchedules(day, page, nsfwFilter)
-      if (token !== abortRef.current) return
+      try {
+        const data = await jikanSchedules(day, page, nsfwFilter)
+        if (token !== abortRef.current) return
 
-      const results = filterNsfwContent(
-        data.results,
-        (item) => item.genres ?? [],
-        nsfwFilter,
-        (item) => item.title
-      )
+        const results = filterNsfwContent(
+          data.results,
+          (item) => item.genres ?? [],
+          nsfwFilter,
+          (item) => item.title
+        )
 
-      // Batch check library status
-      const statuses: Record<string, string | null> = {}
-      await Promise.all(
-        results.map(async (anime) => {
-          try {
-            const entry = await getLibraryEntry(anime.id)
-            statuses[anime.id] = entry?.status ?? null
-          } catch {
-            statuses[anime.id] = null
+        // Batch check library status
+        const statuses: Record<string, string | null> = {}
+        await Promise.all(
+          results.map(async (anime) => {
+            try {
+              const entry = await getLibraryEntry(anime.id)
+              statuses[anime.id] = entry?.status ?? null
+            } catch {
+              statuses[anime.id] = null
+            }
+          })
+        )
+
+        if (token !== abortRef.current) return
+
+        setDayCache((prev) => {
+          const existing = prev[day]
+          if (page === 1) {
+            return {
+              ...prev,
+              [day]: { results, hasNextPage: data.has_next_page, page, libraryStatuses: statuses },
+            }
+          }
+          return {
+            ...prev,
+            [day]: {
+              results: [...(existing?.results ?? []), ...results],
+              hasNextPage: data.has_next_page,
+              page,
+              libraryStatuses: { ...(existing?.libraryStatuses ?? {}), ...statuses },
+            },
           }
         })
-      )
-
-      if (token !== abortRef.current) return
-
-      setDayCache((prev) => {
-        const existing = prev[day]
-        if (page === 1) {
-          return { ...prev, [day]: { results, hasNextPage: data.has_next_page, page, libraryStatuses: statuses } }
+      } catch (err) {
+        console.error(`Failed to fetch schedule for ${day}:`, err)
+      } finally {
+        if (token === abortRef.current) {
+          setLoading(false)
+          setLoadingMore(false)
         }
-        return {
-          ...prev,
-          [day]: {
-            results: [...(existing?.results ?? []), ...results],
-            hasNextPage: data.has_next_page,
-            page,
-            libraryStatuses: { ...(existing?.libraryStatuses ?? {}), ...statuses },
-          },
-        }
-      })
-    } catch (err) {
-      console.error(`Failed to fetch schedule for ${day}:`, err)
-    } finally {
-      if (token === abortRef.current) {
-        setLoading(false)
-        setLoadingMore(false)
       }
-    }
-  }, [nsfwFilter])
+    },
+    [nsfwFilter]
+  )
 
   useEffect(() => {
     if (!dayCache[activeDay]) {
@@ -144,7 +150,10 @@ export function SchedulePage(): JSX.Element {
               <option value="library">My Library</option>
               <option value="watching">Watching Only</option>
             </select>
-            <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-ink-2" aria-hidden="true" />
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-ink-2"
+              aria-hidden="true"
+            />
           </div>
         </PageHead>
         <DayTabs activeDay={activeDay} onDayChange={setActiveDay} counts={dayCounts} />
@@ -170,16 +179,8 @@ export function SchedulePage(): JSX.Element {
             </div>
             {dayData?.hasNextPage && filterMode === 'all' && (
               <div className="mt-8 flex justify-center">
-                <button
-                  onClick={handleLoadMore}
-                  disabled={loadingMore}
-                  className={toolBtn()}
-                >
-                  {loadingMore ? (
-                    <Loader2 className="w-4 h-4 animate-spin mx-auto" />
-                  ) : (
-                    'Load More'
-                  )}
+                <button onClick={handleLoadMore} disabled={loadingMore} className={toolBtn()}>
+                  {loadingMore ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : 'Load More'}
                 </button>
               </div>
             )}
@@ -203,7 +204,7 @@ function SkeletonGrid(): JSX.Element {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] items-start gap-x-[18px] gap-y-[26px]">
       {Array.from({ length: 12 }).map((_, i) => (
-        <div key={i} >
+        <div key={i}>
           <div className="aspect-[2/3] bg-raised" />
           <div className="mt-2.5 h-3 bg-raised w-3/4" />
           <div className="mt-1.5 h-2.5 bg-raised w-1/2" />

@@ -65,9 +65,7 @@ function MilestoneCard({ milestone }: { milestone: Milestone }) {
       </div>
 
       {/* Description */}
-      <p className="text-xs text-ink-3 mb-3 line-clamp-2">
-        {milestone.description}
-      </p>
+      <p className="text-xs text-ink-3 mb-3 line-clamp-2">{milestone.description}</p>
 
       {/* Progress bar */}
       <div className="w-full h-1.5 rounded-full bg-hover overflow-hidden">
@@ -87,7 +85,9 @@ function MilestoneCard({ milestone }: { milestone: Milestone }) {
           color: achieved ? 'var(--color-gold)' : 'var(--color-text-muted)',
         }}
       >
-        {achieved ? 'Achieved!' : `${milestone.current.toLocaleString()} / ${milestone.target.toLocaleString()}`}
+        {achieved
+          ? 'Achieved!'
+          : `${milestone.current.toLocaleString()} / ${milestone.target.toLocaleString()}`}
       </p>
     </div>
   )

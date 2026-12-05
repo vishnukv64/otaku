@@ -5,7 +5,17 @@ import { isReleaseSummaryNotification } from '@/components/notifications/Release
 
 // Phone tab bar (mock: zine-home.html). Settings lives in the You hub, together with
 // History, Stats, Downloads, Schedule and Notifications, so those routes highlight You.
-const YOU_PATHS = ['/you', '/settings', '/history', '/stats', '/downloads', '/schedule', '/notifications', '/logs', '/pair']
+const YOU_PATHS = [
+  '/you',
+  '/settings',
+  '/history',
+  '/stats',
+  '/downloads',
+  '/schedule',
+  '/notifications',
+  '/logs',
+  '/pair',
+]
 
 const tabs = [
   { name: 'Home', path: '/', icon: House },
@@ -24,7 +34,9 @@ function isTabActive(path: string, currentPath: string): boolean {
 export function BottomTabBar() {
   const currentPath = useRouterState({ select: (s) => s.location.pathname })
   const unread = useNotificationStore(
-    (s) => s.notifications.filter((n) => !n.read && !n.dismissed && !isReleaseSummaryNotification(n)).length
+    (s) =>
+      s.notifications.filter((n) => !n.read && !n.dismissed && !isReleaseSummaryNotification(n))
+        .length
   )
 
   return (
@@ -49,11 +61,7 @@ export function BottomTabBar() {
               }`}
             >
               <span className="relative">
-                <Icon
-                  size={23}
-                  className={active ? 'text-cobalt' : undefined}
-                  aria-hidden="true"
-                />
+                <Icon size={23} className={active ? 'text-cobalt' : undefined} aria-hidden="true" />
                 {badge > 0 && (
                   <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-flag text-white text-[10px] font-bold leading-4 text-center border-2 border-paper box-content">
                     {badge > 99 ? '99+' : badge}

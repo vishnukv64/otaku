@@ -48,7 +48,9 @@ export function Top10Section({ items, onItemClick }: Top10SectionProps) {
     <div className="mb-10 group/carousel overflow-visible">
       {/* Section Header */}
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold font-display border-l-[3px] border-[var(--color-accent-primary)] pl-3 max-sm:border-l-0 max-sm:pl-0 max-sm:text-[19px]">Top 10 Anime</h2>
+        <h2 className="text-xl font-bold font-display border-l-[3px] border-[var(--color-accent-primary)] pl-3 max-sm:border-l-0 max-sm:pl-0 max-sm:text-[19px]">
+          Top 10 Anime
+        </h2>
         <Link
           to="/anime"
           className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] transition-colors flex items-center gap-1"
@@ -85,8 +87,16 @@ export function Top10Section({ items, onItemClick }: Top10SectionProps) {
         {/* Embla Viewport */}
         {/* Phone: native snap scroll (smooth, axis-locked by iOS); desktop: Embla. */}
         <div
-          className={mobile ? 'scrollbar-hide -mx-4 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-px-4 snap-x snap-mandatory' : 'overflow-x-hidden'}
-          style={mobile ? { WebkitOverflowScrolling: 'touch' } : { overflowY: 'clip', touchAction: 'pan-y pinch-zoom' }}
+          className={
+            mobile
+              ? 'scrollbar-hide -mx-4 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-px-4 snap-x snap-mandatory'
+              : 'overflow-x-hidden'
+          }
+          style={
+            mobile
+              ? { WebkitOverflowScrolling: 'touch' }
+              : { overflowY: 'clip', touchAction: 'pan-y pinch-zoom' }
+          }
           ref={mobile ? undefined : emblaRef}
         >
           <div className={`flex gap-3 py-2 ${mobile ? 'w-max px-4' : ''}`}>
@@ -97,7 +107,7 @@ export function Top10Section({ items, onItemClick }: Top10SectionProps) {
               return (
                 <button
                   key={item.id}
-                  className={`flex-[0_0_130px] ${mobile ? "snap-start" : ""} cursor-pointer relative overflow-visible rounded-[var(--radius-md)] group/rank transition-transform duration-300 hover:-translate-y-1`}
+                  className={`flex-[0_0_130px] ${mobile ? 'snap-start' : ''} cursor-pointer relative overflow-visible rounded-[var(--radius-md)] group/rank transition-transform duration-300 hover:-translate-y-1`}
                   onClick={() => onItemClick?.(item)}
                   {...press.handlers}
                   onTouchStartCapture={() => setPressed(item)}
@@ -122,7 +132,13 @@ export function Top10Section({ items, onItemClick }: Top10SectionProps) {
                       </h3>
                       {item.rating != null && item.rating > 0 && (
                         <span className="inline-flex items-center gap-0.5 mt-1 text-[0.6rem] font-semibold font-mono text-[var(--color-gold)]">
-                          <svg width="8" height="8" viewBox="0 0 24 24" fill="var(--color-gold)" stroke="none">
+                          <svg
+                            width="8"
+                            height="8"
+                            viewBox="0 0 24 24"
+                            fill="var(--color-gold)"
+                            stroke="none"
+                          >
                             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                           </svg>
                           {item.rating.toFixed(1)}
@@ -150,7 +166,12 @@ export function Top10Section({ items, onItemClick }: Top10SectionProps) {
         </div>
       </div>
       {press.open && pressed && (
-        <PosterQuickActions media={pressed} isOpen onClose={() => press.setOpen(false)} onDetails={() => onItemClick?.(pressed)} />
+        <PosterQuickActions
+          media={pressed}
+          isOpen
+          onClose={() => press.setOpen(false)}
+          onDetails={() => onItemClick?.(pressed)}
+        />
       )}
     </div>
   )

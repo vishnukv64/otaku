@@ -127,8 +127,7 @@ export function ReleaseCheckOverlay() {
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
       }`}
     >
-      <div
-        className="flex max-w-sm items-center gap-3 border-2 border-rule-strong bg-paper px-4 py-3">
+      <div className="flex max-w-sm items-center gap-3 border-2 border-rule-strong bg-paper px-4 py-3">
         {/* Spinner */}
         <div className="flex-shrink-0">
           <Loader2 className="w-5 h-5 text-cobalt animate-spin" />

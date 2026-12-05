@@ -41,7 +41,9 @@ function appBarVariant(pathname: string): Variant {
 
 function useUnreadCount(): number {
   return useNotificationStore(
-    (s) => s.notifications.filter((n) => !n.read && !n.dismissed && !isReleaseSummaryNotification(n)).length
+    (s) =>
+      s.notifications.filter((n) => !n.read && !n.dismissed && !isReleaseSummaryNotification(n))
+        .length
   )
 }
 
@@ -104,7 +106,9 @@ export function MobileAppBar({ onSearchClick }: { onSearchClick: () => void }) {
             >
               <ChevronLeft size={26} aria-hidden="true" />
             </button>
-            <h1 className="mr-auto truncate font-display text-[19px] font-bold text-ink">{variant.title}</h1>
+            <h1 className="mr-auto truncate font-display text-[19px] font-bold text-ink">
+              {variant.title}
+            </h1>
             {pathname === '/downloads' && (
               <button
                 type="button"

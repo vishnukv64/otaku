@@ -1,6 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { jikanTopAnime, jikanSeasonNow, jikanSeasonUpcoming, jikanWatchEpisodesPopular, getContentRecommendations, getSimilarToWatched, getUserTopGenres, jikanGenresAnime, jikanSearchAnimeFiltered } from '@/utils/tauri-commands'
+import {
+  jikanTopAnime,
+  jikanSeasonNow,
+  jikanSeasonUpcoming,
+  jikanWatchEpisodesPopular,
+  getContentRecommendations,
+  getSimilarToWatched,
+  getUserTopGenres,
+  jikanGenresAnime,
+  jikanSearchAnimeFiltered,
+} from '@/utils/tauri-commands'
 import type { RecommendationEntry, SimilarToGroup } from '@/utils/tauri-commands'
 import { MediaCarousel } from '@/components/media/MediaCarousel'
 import { HeroSection } from '@/components/media/HeroSection'
@@ -65,7 +75,7 @@ function HomeScreen() {
 
   // Genre-weighted discover: fetch user's top genres, map to MAL IDs, search Jikan
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       try {
         const profile = await getUserTopGenres(3)
         if (profile.top_genres.length === 0) return
@@ -138,7 +148,7 @@ function HomeScreen() {
   // Set initial featured anime when trending data arrives
   useEffect(() => {
     if (trending.data.length > 0 && !featuredAnime) {
-      setFeaturedAnime(trending.data[0]) // eslint-disable-line react-hooks/set-state-in-effect
+      setFeaturedAnime(trending.data[0])
     }
   }, [trending.data, featuredAnime])
 
@@ -148,7 +158,7 @@ function HomeScreen() {
 
     const interval = setInterval(() => {
       if (trailerPlayingRef.current) return
-      setFeaturedIndex(prevIndex => {
+      setFeaturedIndex((prevIndex) => {
         const nextIndex = (prevIndex + 1) % trending.data.length
         setFeaturedAnime(trending.data[nextIndex])
         return nextIndex
@@ -201,7 +211,8 @@ function HomeScreen() {
   }, mobile && isOnline)
 
   // First run: nothing watched yet, no recommendations
-  const firstRun = mobile && !recsLoading && recommendations.length === 0 && similarGroups.length === 0
+  const firstRun =
+    mobile && !recsLoading && recommendations.length === 0 && similarGroups.length === 0
 
   // Carousel sections config — maps hook results to titles
   const carousels = [
@@ -224,7 +235,10 @@ function HomeScreen() {
             <span className="flex items-center gap-2 text-sm text-ink-2">
               <WifiOff size={16} /> You’re offline. Showing downloads.
             </span>
-            <Link to="/downloads" className="min-h-[44px] content-center text-sm font-bold text-cobalt">
+            <Link
+              to="/downloads"
+              className="min-h-[44px] content-center text-sm font-bold text-cobalt"
+            >
               Downloads
             </Link>
           </div>
@@ -251,7 +265,9 @@ function HomeScreen() {
               totalItems={trending.data.length || 1}
               currentIndex={featuredIndex}
               onIndexChange={handleFeaturedIndexChange}
-              onTrailerStateChange={(playing) => { trailerPlayingRef.current = playing }}
+              onTrailerStateChange={(playing) => {
+                trailerPlayingRef.current = playing
+              }}
             />
           )
         ) : (
@@ -262,9 +278,12 @@ function HomeScreen() {
           <section className="mt-9 border-t-2 border-rule-strong pt-3">
             <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:gap-8 border border-ink bg-sheet px-6 py-6 sm:px-7">
               <div>
-                <h3 className="font-display text-[30px] font-bold leading-tight text-ink">Welcome to Otaku</h3>
+                <h3 className="font-display text-[30px] font-bold leading-tight text-ink">
+                  Welcome to Otaku
+                </h3>
                 <p className="mt-1 text-ink-2">
-                  Watch something or add titles to your library, and this page fills in with what to watch next.
+                  Watch something or add titles to your library, and this page fills in with what to
+                  watch next.
                 </p>
               </div>
               <Link
@@ -294,11 +313,7 @@ function HomeScreen() {
 
         {/* "Because you watched X" Carousels */}
         {similarGroups.map((group) => (
-          <SimilarToCarousel
-            key={group.source_id}
-            group={group}
-            onItemClick={handleMediaClick}
-          />
+          <SimilarToCarousel key={group.source_id} group={group} onItemClick={handleMediaClick} />
         ))}
 
         {/* Genre-weighted Discover */}
@@ -312,10 +327,7 @@ function HomeScreen() {
         )}
 
         {/* Top 10 Anime */}
-        <Top10Section
-          items={trending.data}
-          onItemClick={handleMediaClick}
-        />
+        <Top10Section items={trending.data} onItemClick={handleMediaClick} />
 
         {/* Content Carousels */}
         <div className="space-y-2 overflow-visible">

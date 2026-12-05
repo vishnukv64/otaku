@@ -2,15 +2,7 @@ import { useState, useEffect } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { open } from '@tauri-apps/plugin-dialog'
 import { listen } from '@tauri-apps/api/event'
-import {
-  Clock,
-  FolderOpen,
-  Loader2,
-  Trash2,
-  HardDrive,
-  RefreshCw,
-  History,
-} from 'lucide-react'
+import { Clock, FolderOpen, Loader2, Trash2, HardDrive, RefreshCw, History } from 'lucide-react'
 import { notifySuccess, notifyError } from '@/utils/notify'
 import { SettingSection } from './SettingSection'
 import { SettingRow } from './SettingRow'
@@ -241,10 +233,7 @@ export function AutoBackupSection() {
       {settings.enabled && (
         <>
           {/* Backup Interval */}
-          <SettingRow
-            label="Backup Frequency"
-            description="How often to create automatic backups"
-          >
+          <SettingRow label="Backup Frequency" description="How often to create automatic backups">
             <SettingDropdown
               value={String(settings.interval_hours)}
               options={[
@@ -301,9 +290,7 @@ export function AutoBackupSection() {
           <SettingRow
             label="Last Backup"
             description={
-              settings.last_backup
-                ? formatRelativeTime(settings.last_backup)
-                : 'No backup yet'
+              settings.last_backup ? formatRelativeTime(settings.last_backup) : 'No backup yet'
             }
           >
             <button
@@ -366,9 +353,7 @@ export function AutoBackupSection() {
                   "
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-ink truncate">
-                      {backup.file_name}
-                    </p>
+                    <p className="text-sm font-medium text-ink truncate">{backup.file_name}</p>
                     <div className="flex items-center gap-3 mt-1">
                       <span className="text-xs text-ink-3 flex items-center gap-1">
                         <Clock size={12} />

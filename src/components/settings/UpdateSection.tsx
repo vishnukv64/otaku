@@ -147,12 +147,8 @@ export function UpdateSection() {
             {/* Version info */}
             <div className="bg-sheet  p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-ink font-medium">
-                  v{updateInfo?.version} available
-                </span>
-                <span className="text-sm text-ink-2">
-                  Current: v{updateInfo?.currentVersion}
-                </span>
+                <span className="text-ink font-medium">v{updateInfo?.version} available</span>
+                <span className="text-sm text-ink-2">Current: v{updateInfo?.currentVersion}</span>
               </div>
 
               {updateInfo?.date && (
@@ -209,9 +205,7 @@ export function UpdateSection() {
         return (
           <div className="space-y-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-ink">
-                Downloading v{updateInfo?.version}...
-              </span>
+              <span className="text-ink">Downloading v{updateInfo?.version}...</span>
               <span className="text-ink-2">
                 {progress.total
                   ? `${formatBytes(progress.downloaded)} / ${formatBytes(progress.total)}`
@@ -227,9 +221,7 @@ export function UpdateSection() {
               />
             </div>
 
-            <div className="text-sm text-ink-2">
-              {progress.percentage}% complete
-            </div>
+            <div className="text-sm text-ink-2">{progress.percentage}% complete</div>
           </div>
         )
 
@@ -301,10 +293,7 @@ export function UpdateSection() {
   }
 
   return (
-    <SettingSection
-      title="Updates"
-      description="Check for and install application updates"
-    >
+    <SettingSection title="Updates" description="Check for and install application updates">
       <div className="py-2">{renderContent()}</div>
     </SettingSection>
   )

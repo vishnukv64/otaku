@@ -13,7 +13,7 @@ export function SettingSlider({
   max,
   step,
   onChange,
-  formatValue = (v) => String(v)
+  formatValue = (v) => String(v),
 }: SettingSliderProps) {
   // Calculate percentage for the filled track
   const percentage = ((value - min) / (max - min)) * 100
@@ -25,10 +25,7 @@ export function SettingSlider({
         <div className="absolute w-full h-1 bg-rule" />
 
         {/* Filled track */}
-        <div
-          className="absolute h-1 bg-cobalt"
-          style={{ width: `${percentage}%` }}
-        />
+        <div className="absolute h-1 bg-cobalt" style={{ width: `${percentage}%` }} />
 
         {/* Actual input (transparent, for interaction) */}
         <input

@@ -92,7 +92,8 @@ export function NextEpisodeCountdown({
   status,
 }: NextEpisodeCountdownProps) {
   // Only show for releasing/airing anime
-  const isAiring = status && ['releasing', 'ongoing', 'airing', 'currently airing'].includes(status.toLowerCase())
+  const isAiring =
+    status && ['releasing', 'ongoing', 'airing', 'currently airing'].includes(status.toLowerCase())
 
   // Calculate last episode air time - prioritize latestEpisodeDate
   // Note: We compute this before hooks to keep hook order consistent
@@ -149,9 +150,7 @@ export function NextEpisodeCountdown({
         </div>
         <div className="flex items-center gap-2 text-green">
           <Calendar className="w-4 h-4 flex-shrink-0" />
-          <span className="text-sm font-medium">
-            New episode available!
-          </span>
+          <span className="text-sm font-medium">New episode available!</span>
         </div>
       </div>
     )
@@ -176,9 +175,7 @@ export function NextEpisodeCountdown({
         <span>Next Episode</span>
       </div>
       <div className="flex items-center justify-between gap-4">
-        <span className="text-sm text-[var(--color-text-secondary)]">
-          {releaseDate}
-        </span>
+        <span className="text-sm text-[var(--color-text-secondary)]">{releaseDate}</span>
         <span className="font-mono text-xl font-bold text-blue-400 tracking-wide whitespace-nowrap">
           {countdownText}
         </span>

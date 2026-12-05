@@ -16,12 +16,7 @@ interface TagDropdownProps {
   onManageTags: () => void
 }
 
-export function TagDropdown({
-  tags,
-  selectedTagId,
-  onSelectTag,
-  onManageTags,
-}: TagDropdownProps) {
+export function TagDropdown({ tags, selectedTagId, onSelectTag, onManageTags }: TagDropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -38,26 +33,19 @@ export function TagDropdown({
   }, [])
 
   // Get selected tag info
-  const selectedTag = selectedTagId
-    ? tags.find(t => t.tag.id === selectedTagId)?.tag
-    : null
+  const selectedTag = selectedTagId ? tags.find((t) => t.tag.id === selectedTagId)?.tag : null
 
   return (
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={`flex items-center gap-2 px-4 py-2  font-medium transition-colors ${
-          selectedTagId
-            ? 'bg-ink text-paper'
-            : 'bg-sheet text-ink-2 hover:bg-hover'
+          selectedTagId ? 'bg-ink text-paper' : 'bg-sheet text-ink-2 hover:bg-hover'
         }`}
       >
         {selectedTag ? (
           <>
-            <span
-              className="w-3 h-3 rounded-full"
-              style={{ backgroundColor: selectedTag.color }}
-            />
+            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: selectedTag.color }} />
             <span>{selectedTag.name}</span>
           </>
         ) : (
@@ -78,9 +66,7 @@ export function TagDropdown({
               setIsOpen(false)
             }}
             className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
-              selectedTagId === null
-                ? 'bg-cobalt/20 text-cobalt'
-                : 'hover:bg-hover'
+              selectedTagId === null ? 'bg-cobalt/20 text-cobalt' : 'hover:bg-hover'
             }`}
           >
             <Tags className="w-4 h-4" />
@@ -101,9 +87,7 @@ export function TagDropdown({
                       setIsOpen(false)
                     }}
                     className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
-                      selectedTagId === tag.id
-                        ? 'bg-cobalt/20 text-cobalt'
-                        : 'hover:bg-hover'
+                      selectedTagId === tag.id ? 'bg-cobalt/20 text-cobalt' : 'hover:bg-hover'
                     }`}
                   >
                     <span
@@ -111,9 +95,7 @@ export function TagDropdown({
                       style={{ backgroundColor: tag.color }}
                     />
                     <span className="flex-1 truncate">{tag.name}</span>
-                    <span className="text-xs text-ink-3">
-                      {item_count}
-                    </span>
+                    <span className="text-xs text-ink-3">{item_count}</span>
                   </button>
                 ))}
               </div>

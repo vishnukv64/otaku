@@ -7,7 +7,15 @@
  */
 
 import { useState } from 'react'
-import { BookOpen, Calendar, ChevronDown, PanelLeftClose, PanelLeftOpen, Star, Tag as TagIcon } from 'lucide-react'
+import {
+  BookOpen,
+  Calendar,
+  ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Star,
+  Tag as TagIcon,
+} from 'lucide-react'
 import type { Tag } from '@/utils/tauri-commands'
 
 export interface BrowseFilters {
@@ -128,7 +136,9 @@ export function BrowseSidebar({
                     onClick={() => onNavChange(item.key)}
                     aria-current={on ? 'page' : undefined}
                     className={`flex items-center gap-3 min-h-[40px] px-2.5 text-left text-[15px] ${
-                      on ? 'bg-raised text-ink font-bold' : 'text-ink-2 hover:bg-hover hover:text-ink'
+                      on
+                        ? 'bg-raised text-ink font-bold'
+                        : 'text-ink-2 hover:bg-hover hover:text-ink'
                     }`}
                   >
                     <Icon size={18} />
@@ -140,7 +150,9 @@ export function BrowseSidebar({
 
             <div className="space-y-5">
               <div>
-                <label className={label} htmlFor="browse-year">Year</label>
+                <label className={label} htmlFor="browse-year">
+                  Year
+                </label>
                 <select
                   id="browse-year"
                   value={filters.year || ''}
@@ -165,7 +177,12 @@ export function BrowseSidebar({
                 <legend className={label}>Type</legend>
                 <div className="flex flex-wrap gap-1.5">
                   {types.map((type) => (
-                    <button key={type} onClick={() => toggleType(type)} aria-pressed={filters.types.includes(type)} className={chip(filters.types.includes(type))}>
+                    <button
+                      key={type}
+                      onClick={() => toggleType(type)}
+                      aria-pressed={filters.types.includes(type)}
+                      className={chip(filters.types.includes(type))}
+                    >
                       {type}
                     </button>
                   ))}
@@ -176,7 +193,12 @@ export function BrowseSidebar({
                 <legend className={label}>Status</legend>
                 <div className="flex flex-wrap gap-1.5">
                   {statuses.map((status) => (
-                    <button key={status} onClick={() => toggleStatus(status)} aria-pressed={filters.statuses.includes(status)} className={chip(filters.statuses.includes(status))}>
+                    <button
+                      key={status}
+                      onClick={() => toggleStatus(status)}
+                      aria-pressed={filters.statuses.includes(status)}
+                      className={chip(filters.statuses.includes(status))}
+                    >
                       {status}
                     </button>
                   ))}
@@ -205,7 +227,9 @@ export function BrowseSidebar({
                   max={10}
                   step={0.5}
                   value={filters.minScore}
-                  onChange={(e) => onFiltersChange({ ...filters, minScore: Number(e.target.value) })}
+                  onChange={(e) =>
+                    onFiltersChange({ ...filters, minScore: Number(e.target.value) })
+                  }
                   className="w-full accent-[var(--color-cobalt)]"
                 />
               </div>

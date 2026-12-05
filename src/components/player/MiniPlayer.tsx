@@ -24,7 +24,11 @@ function createProxyUrl(videoServer: VideoServerUrls, url: string, referrer?: st
   return `${videoServer.proxy_base_url}?token=${videoServer.token}&url=${encodeURIComponent(url)}${referrerParam}`
 }
 
-function createHlsProxyUrl(videoServer: VideoServerUrls, m3u8Url: string, referrer?: string): string {
+function createHlsProxyUrl(
+  videoServer: VideoServerUrls,
+  m3u8Url: string,
+  referrer?: string
+): string {
   const baseUrl = videoServer.proxy_base_url.replace(/\/proxy$/, '')
   const referrerParam = referrer ? `&referrer=${encodeURIComponent(referrer)}` : ''
   return `${baseUrl}/hls?token=${videoServer.token}&url=${encodeURIComponent(m3u8Url)}${referrerParam}`
@@ -66,7 +70,8 @@ export function MiniPlayer() {
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    const selectedIndex = data?.sourceSubtitles?.findIndex((track) => track.url === data.sourceSubtitleUrl) ?? -1
+    const selectedIndex =
+      data?.sourceSubtitles?.findIndex((track) => track.url === data.sourceSubtitleUrl) ?? -1
     Array.from(video.textTracks).forEach((track, index) => {
       track.mode = selectedIndex >= 0 && index === selectedIndex ? 'showing' : 'disabled'
     })
@@ -76,7 +81,9 @@ export function MiniPlayer() {
   const isInNativePip = useCallback(() => {
     if (document.pictureInPictureElement) return true
     const video = videoRef.current
-    return video ? (video as WebKitVideoElement).webkitPresentationMode === 'picture-in-picture' : false
+    return video
+      ? (video as WebKitVideoElement).webkitPresentationMode === 'picture-in-picture'
+      : false
   }, [])
 
   // Exit native PiP via whichever API is active

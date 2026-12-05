@@ -115,28 +115,26 @@ export function SetupWizard({ onComplete, onBack }: SetupWizardProps) {
         <p className="font-display italic text-base text-cobalt mb-3">
           Step {currentStep + 1} of {steps.length}
         </p>
-        <step.icon key={step.id} className="animate-onboarding-fade-up w-8 h-8 text-ink mb-3" aria-hidden="true" />
+        <step.icon
+          key={step.id}
+          className="animate-onboarding-fade-up w-8 h-8 text-ink mb-3"
+          aria-hidden="true"
+        />
 
         <h2 className="font-display text-[34px] font-bold leading-tight text-ink mb-2 text-center w-full border-b-2 border-rule-strong pb-3">
           {step.title}
         </h2>
 
-        <p className="text-sm text-ink-2 text-center mt-2 mb-8 max-w-xs">
-          {step.description}
-        </p>
+        <p className="text-sm text-ink-2 text-center mt-2 mb-8 max-w-xs">{step.description}</p>
 
         {/* Control widget per step */}
         <div className="w-full flex justify-center mb-10">
           {step.id === 'nsfw' && (
             <div className="flex items-center gap-4">
-              <span className="text-sm text-ink-2">
-                {nsfwFilter ? 'Enabled' : 'Disabled'}
-              </span>
+              <span className="text-sm text-ink-2">{nsfwFilter ? 'Enabled' : 'Disabled'}</span>
               <SettingToggle
                 value={nsfwFilter}
-                onChange={(v) =>
-                  useSettingsStore.getState().updateSettings({ nsfwFilter: v })
-                }
+                onChange={(v) => useSettingsStore.getState().updateSettings({ nsfwFilter: v })}
               />
             </div>
           )}
@@ -146,11 +144,9 @@ export function SetupWizard({ onComplete, onBack }: SetupWizardProps) {
               value={downloadQuality}
               options={qualityOptions}
               onChange={(v) =>
-                useSettingsStore
-                  .getState()
-                  .updateSettings({
-                    defaultDownloadQuality: v as SettingsStore['defaultDownloadQuality'],
-                  })
+                useSettingsStore.getState().updateSettings({
+                  defaultDownloadQuality: v as SettingsStore['defaultDownloadQuality'],
+                })
               }
             />
           )}
@@ -161,9 +157,7 @@ export function SetupWizard({ onComplete, onBack }: SetupWizardProps) {
                 <button
                   key={opt.value}
                   onClick={() =>
-                    useSettingsStore
-                      .getState()
-                      .updateSettings({ gridDensity: opt.value })
+                    useSettingsStore.getState().updateSettings({ gridDensity: opt.value })
                   }
                   aria-pressed={gridDensity === opt.value}
                   className={`flex flex-col items-center gap-2 p-4 border ${

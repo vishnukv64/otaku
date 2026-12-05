@@ -34,9 +34,7 @@ export function RatingComparison({ data }: RatingComparisonProps) {
         <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-1">
           You vs The Crowd
         </h2>
-        <p className="text-sm text-ink-2 mt-2">
-          Your ratings match the crowd!
-        </p>
+        <p className="text-sm text-ink-2 mt-2">Your ratings match the crowd!</p>
       </div>
     )
   }
@@ -47,9 +45,7 @@ export function RatingComparison({ data }: RatingComparisonProps) {
         <h2 className="font-display text-[22px] leading-tight font-bold text-ink">
           You vs The Crowd
         </h2>
-        <p className="text-sm text-ink-2 mt-0.5">
-          Where your taste diverges the most
-        </p>
+        <p className="text-sm text-ink-2 mt-0.5">Where your taste diverges the most</p>
       </div>
 
       <div className="space-y-2">
@@ -75,9 +71,7 @@ export function RatingComparison({ data }: RatingComparisonProps) {
               )}
 
               {/* Title */}
-              <span className="flex-1 text-sm text-ink truncate">
-                {entry.title}
-              </span>
+              <span className="flex-1 text-sm text-ink truncate">{entry.title}</span>
 
               {/* User score */}
               <span className="text-sm font-medium text-ink-2 w-10 text-right shrink-0">

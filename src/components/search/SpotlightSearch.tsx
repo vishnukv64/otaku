@@ -92,7 +92,7 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
         // is down) must not blank the other's results.
         const [animeSettled, mangaSettled] = await Promise.allSettled([
           jikanSearchAnime(query, 1, nsfwFilter),
-          jikanSearchManga(query, 1, nsfwFilter)
+          jikanSearchManga(query, 1, nsfwFilter),
         ])
         if (animeSettled.status === 'rejected' && mangaSettled.status === 'rejected') {
           throw animeSettled.reason
@@ -103,17 +103,27 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
 
         // Filter NSFW content on frontend as well
         // Filter NSFW using both genres and title keywords
-        const filteredAnime = filterNsfwContent(animeResults.results, (item) => item.genres, nsfwFilter, (item) => item.title)
-        const filteredManga = filterNsfwContent(mangaResults.results, (item) => item.genres, nsfwFilter, (item) => item.title)
+        const filteredAnime = filterNsfwContent(
+          animeResults.results,
+          (item) => item.genres,
+          nsfwFilter,
+          (item) => item.title
+        )
+        const filteredManga = filterNsfwContent(
+          mangaResults.results,
+          (item) => item.genres,
+          nsfwFilter,
+          (item) => item.title
+        )
 
         // Tag results with their media type
-        const taggedAnime: GlobalSearchResult[] = filteredAnime.slice(0, 5).map(r => ({
+        const taggedAnime: GlobalSearchResult[] = filteredAnime.slice(0, 5).map((r) => ({
           ...r,
-          mediaType: 'anime' as const
+          mediaType: 'anime' as const,
         }))
-        const taggedManga: GlobalSearchResult[] = filteredManga.slice(0, 5).map(r => ({
+        const taggedManga: GlobalSearchResult[] = filteredManga.slice(0, 5).map((r) => ({
           ...r,
-          mediaType: 'manga' as const
+          mediaType: 'manga' as const,
         }))
 
         // Interleave results (anime, manga, anime, manga...) for variety
@@ -190,15 +200,14 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
       {isOpen && (
         <>
           {/* Backdrop */}
-          <div
-            className="fixed inset-0 z-[100] bg-[rgba(21,21,26,.55)]"
-            onClick={onClose}
-          />
+          <div className="fixed inset-0 z-[100] bg-[rgba(21,21,26,.55)]" onClick={onClose} />
 
           {/* Spotlight Modal */}
           <div className="fixed inset-0 z-[101] flex items-start justify-center pt-[15vh] px-4">
             <div
-              role="dialog" aria-label="Search" className="w-full max-w-full sm:max-w-2xl bg-sheet text-ink border border-ink overflow-hidden"
+              role="dialog"
+              aria-label="Search"
+              className="w-full max-w-full sm:max-w-2xl bg-sheet text-ink border border-ink overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Search Input */}
@@ -215,7 +224,9 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
                   role="combobox"
                   aria-expanded={results.length > 0}
                   aria-controls="spotlight-results"
-                  aria-activedescendant={results.length > 0 ? `spotlight-option-${selectedIndex}` : undefined}
+                  aria-activedescendant={
+                    results.length > 0 ? `spotlight-option-${selectedIndex}` : undefined
+                  }
                   className="w-full pl-12 pr-14 py-4 bg-transparent font-display text-[22px] text-ink placeholder:text-ink-3 focus:outline-none"
                   autoComplete="off"
                   autoCorrect="off"
@@ -223,10 +234,7 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
                   spellCheck={false}
                 />
                 {loading ? (
-                  <Loader2
-                    className="absolute right-4 text-cobalt animate-spin"
-                    size={20}
-                  />
+                  <Loader2 className="absolute right-4 text-cobalt animate-spin" size={20} />
                 ) : query ? (
                   <button
                     onClick={() => setQuery('')}
@@ -246,7 +254,12 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
               {query && (
                 <div className="max-h-[50vh] overflow-y-auto">
                   {results.length > 0 ? (
-                    <div ref={resultsRef} id="spotlight-results" role="listbox" aria-label="Results">
+                    <div
+                      ref={resultsRef}
+                      id="spotlight-results"
+                      role="listbox"
+                      aria-label="Results"
+                    >
                       {results.map((result, index) => (
                         <button
                           key={`${result.mediaType}-${result.id}`}
@@ -256,7 +269,9 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
                           role="option"
                           aria-selected={index === selectedIndex}
                           className={`w-full flex items-center gap-4 px-4 py-2.5 text-left border-b border-rule ${
-                            index === selectedIndex ? 'bg-[var(--color-current)] shadow-[inset_3px_0_0_var(--color-cobalt)]' : 'hover:bg-hover'
+                            index === selectedIndex
+                              ? 'bg-[var(--color-current)] shadow-[inset_3px_0_0_var(--color-cobalt)]'
+                              : 'hover:bg-hover'
                           }`}
                         >
                           {/* Thumbnail */}
@@ -285,7 +300,10 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
                               {result.title}
                             </h3>
                             <div className="flex items-center gap-3 mt-0.5 text-xs text-ink-3">
-                              <span className="px-1 border border-ink text-[10px] font-bold text-ink" aria-label={result.mediaType === 'anime' ? 'Anime' : 'Manga'}>
+                              <span
+                                className="px-1 border border-ink text-[10px] font-bold text-ink"
+                                aria-label={result.mediaType === 'anime' ? 'Anime' : 'Manga'}
+                              >
                                 {result.mediaType === 'anime' ? 'A' : 'M'}
                               </span>
                               {result.year && <span>{result.year}</span>}
@@ -298,9 +316,7 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
                               {result.status && (
                                 <span
                                   className={`${
-                                    result.status.toLowerCase() === 'ongoing'
-                                      ? 'text-green'
-                                      : ''
+                                    result.status.toLowerCase() === 'ongoing' ? 'text-green' : ''
                                   }`}
                                 >
                                   {result.status}
@@ -313,9 +329,7 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
                           <ChevronRight
                             size={20}
                             className={`flex-shrink-0 ${
-                              index === selectedIndex
-                                ? 'text-cobalt'
-                                : 'text-ink-3'
+                              index === selectedIndex ? 'text-cobalt' : 'text-ink-3'
                             }`}
                           />
                         </button>
@@ -323,7 +337,7 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
                     </div>
                   ) : !loading ? (
                     <div className="py-10 text-center font-display italic text-[17px] text-ink-2">
-                    <p>No results found for "{query}"</p>
+                      <p>No results found for "{query}"</p>
                     </div>
                   ) : null}
                 </div>
@@ -332,7 +346,9 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
               {/* Empty State / Hint */}
               {!query && (
                 <div className="py-8 text-center">
-                  <p className="font-display italic text-[17px] text-ink-2">Start typing to search anime & manga</p>
+                  <p className="font-display italic text-[17px] text-ink-2">
+                    Start typing to search anime & manga
+                  </p>
                   <div className="mt-3 flex items-center justify-center gap-4 text-xs text-ink-3">
                     <span className="flex items-center gap-1">
                       <kbd className="px-1.5 py-0.5 font-mono border border-rule">↑↓</kbd>
@@ -360,16 +376,15 @@ function DesktopSpotlightSearch({ isOpen, onClose }: SpotlightSearchProps) {
           media={selectedMedia}
           isOpen={true}
           onClose={handleCloseMediaModal}
-          onMediaChange={(media) => setSelectedMedia(media ? { ...media, mediaType: 'anime' } : null)}
+          onMediaChange={(media) =>
+            setSelectedMedia(media ? { ...media, mediaType: 'anime' } : null)
+          }
         />
       )}
 
       {/* Manga Detail Modal */}
       {selectedMedia && selectedMedia.mediaType === 'manga' && (
-        <MangaDetailModal
-          manga={selectedMedia}
-          onClose={handleCloseMediaModal}
-        />
+        <MangaDetailModal manga={selectedMedia} onClose={handleCloseMediaModal} />
       )}
     </>
   )

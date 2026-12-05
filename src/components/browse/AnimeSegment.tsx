@@ -17,7 +17,11 @@ export function AnimeSegment({ active }: { active: 'discover' | 'schedule' }) {
       >
         Discover
       </Link>
-      <Link to="/schedule" aria-current={active === 'schedule' ? 'page' : undefined} className={`${base} ${active === 'schedule' ? on : off}`}>
+      <Link
+        to="/schedule"
+        aria-current={active === 'schedule' ? 'page' : undefined}
+        className={`${base} ${active === 'schedule' ? on : off}`}
+      >
         Schedule
       </Link>
     </nav>

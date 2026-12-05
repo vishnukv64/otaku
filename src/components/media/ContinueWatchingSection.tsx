@@ -11,7 +11,12 @@ import { useNavigate } from '@tanstack/react-router'
 import { Play, X, Info, MoreVertical, SkipForward, Check, List } from 'lucide-react'
 import { RowHeader, RowSection } from './RowHeader'
 import { ResumeRow, ResumeSkeleton } from './ResumeRow'
-import { getContinueWatchingWithDetails, removeFromContinueWatching, saveWatchProgress, type ContinueWatchingEntry } from '@/utils/tauri-commands'
+import {
+  getContinueWatchingWithDetails,
+  removeFromContinueWatching,
+  saveWatchProgress,
+  type ContinueWatchingEntry,
+} from '@/utils/tauri-commands'
 import { useSettingsStore } from '@/store/settingsStore'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
 import { MediaDetailModal } from './MediaDetailModal'
@@ -19,7 +24,6 @@ import type { SearchResult } from '@/types/extension'
 import { notifySuccess, notifyError } from '@/utils/notify'
 import { isMobile } from '@/utils/platform'
 import { BottomSheet, SheetOption } from '@/components/ui/BottomSheet'
-
 
 export function ContinueWatchingSection() {
   const nsfwFilter = useSettingsStore((state) => state.nsfwFilter)
@@ -36,9 +40,9 @@ export function ContinueWatchingSection() {
         // Filter out NSFW content using genres and title keywords
         const filtered = filterNsfwContent(
           results,
-          entry => entry.media.genres,
+          (entry) => entry.media.genres,
           nsfwFilter,
-          entry => entry.media.title
+          (entry) => entry.media.title
         )
         setContinueWatching(filtered)
       } catch (error) {
@@ -69,7 +73,7 @@ export function ContinueWatchingSection() {
 
   const handleRemove = async (e: React.MouseEvent, mediaId: string, title: string) => {
     e.stopPropagation() // Prevent card click
-    const entry = continueWatching.find(cw => cw.media.id === mediaId)
+    const entry = continueWatching.find((cw) => cw.media.id === mediaId)
     const cover = entry?.media.cover_url
     const meta = {
       metadata: {
@@ -79,7 +83,7 @@ export function ContinueWatchingSection() {
     }
     try {
       await removeFromContinueWatching(mediaId)
-      setContinueWatching(prev => prev.filter(entry => entry.media.id !== mediaId))
+      setContinueWatching((prev) => prev.filter((entry) => entry.media.id !== mediaId))
       notifySuccess('Removed', `Removed "${title}" from Continue Watching`, meta)
     } catch (error) {
       console.error('Failed to remove from continue watching:', error)
@@ -102,8 +106,17 @@ export function ContinueWatchingSection() {
 
   const markWatched = async (entry: ContinueWatchingEntry) => {
     try {
-      await saveWatchProgress(entry.media.id, entry.episode_id, entry.episode_number, entry.duration ?? 0, entry.duration ?? undefined, true)
-      setContinueWatching(prev => prev.map(e => (e.media.id === entry.media.id ? { ...e, completed: true } : e)))
+      await saveWatchProgress(
+        entry.media.id,
+        entry.episode_id,
+        entry.episode_number,
+        entry.duration ?? 0,
+        entry.duration ?? undefined,
+        true
+      )
+      setContinueWatching((prev) =>
+        prev.map((e) => (e.media.id === entry.media.id ? { ...e, completed: true } : e))
+      )
       notifySuccess('Marked watched', `EP ${entry.episode_number} of "${entry.media.title}"`)
     } catch (error) {
       console.error('Failed to mark watched:', error)
@@ -135,12 +148,22 @@ export function ContinueWatchingSection() {
         {continueWatching.slice(0, 8).map((entry) => {
           const media = toSearchResult(entry)
           const totalEpisodes = entry.media.episode_count
-          const progressPercent = entry.duration ? (entry.progress_seconds / entry.duration) * 100 : 0
+          const progressPercent = entry.duration
+            ? (entry.progress_seconds / entry.duration) * 100
+            : 0
           const left = entry.duration ? Math.max(0, entry.duration - entry.progress_seconds) : 0
-          const leftText = left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left` : null
+          const leftText =
+            left > 0
+              ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left`
+              : null
           const detail = entry.completed
             ? `Next: Episode ${entry.episode_number + 1}`
-            : [`Episode ${entry.episode_number}${totalEpisodes ? ` of ${totalEpisodes}` : ''}`, leftText].filter(Boolean).join(' · ')
+            : [
+                `Episode ${entry.episode_number}${totalEpisodes ? ` of ${totalEpisodes}` : ''}`,
+                leftText,
+              ]
+                .filter(Boolean)
+                .join(' · ')
 
           return (
             <ResumeRow
@@ -190,7 +213,11 @@ export function ContinueWatchingSection() {
       </div>
 
       {menuEntry && (
-        <BottomSheet isOpen onClose={() => setMenuEntry(null)} title={displayTitle(menuEntry.media)}>
+        <BottomSheet
+          isOpen
+          onClose={() => setMenuEntry(null)}
+          title={displayTitle(menuEntry.media)}
+        >
           <SheetOption
             icon={<Play size={20} />}
             onClick={() => {
@@ -232,7 +259,11 @@ export function ContinueWatchingSection() {
             destructive
             icon={<X size={20} />}
             onClick={() => {
-              void handleRemove({ stopPropagation: () => {} } as React.MouseEvent, menuEntry.media.id, menuEntry.media.title)
+              void handleRemove(
+                { stopPropagation: () => {} } as React.MouseEvent,
+                menuEntry.media.id,
+                menuEntry.media.title
+              )
               setMenuEntry(null)
             }}
           >

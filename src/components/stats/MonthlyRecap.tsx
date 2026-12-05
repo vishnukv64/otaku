@@ -84,9 +84,7 @@ export function MonthlyRecap({ data }: MonthlyRecapProps) {
 
       {/* Content */}
       {isEmpty ? (
-        <p className="text-sm text-ink-3">
-          No activity this month yet — start watching!
-        </p>
+        <p className="text-sm text-ink-3">No activity this month yet — start watching!</p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <StatTile
@@ -119,11 +117,7 @@ export function MonthlyRecap({ data }: MonthlyRecapProps) {
             iconColor="text-[var(--color-gold)]"
           />
           {data.top_genre && (
-            <StatTile
-              icon={<Tag size={15} />}
-              value={data.top_genre}
-              label="Top Genre"
-            />
+            <StatTile icon={<Tag size={15} />} value={data.top_genre} label="Top Genre" />
           )}
         </div>
       )}

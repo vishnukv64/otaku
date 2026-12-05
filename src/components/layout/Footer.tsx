@@ -21,7 +21,11 @@ export function Footer() {
     <footer className="mx-6 mt-8 border-t-2 border-rule-strong bg-paper min-[1100px]:mx-14">
       <div className="flex flex-wrap items-center justify-between gap-4 py-4">
         <div className="flex items-center gap-3">
-          <Link to="/" aria-label="Otaku home" className="text-lg hover:opacity-80 transition-opacity">
+          <Link
+            to="/"
+            aria-label="Otaku home"
+            className="text-lg hover:opacity-80 transition-opacity"
+          >
             <Lockup />
           </Link>
           <span className="text-xs text-ink-3">&copy; {currentYear}</span>
@@ -32,7 +36,9 @@ export function Footer() {
             Content provided by third-party extensions. For educational purposes only.
           </p>
           {appVersion && (
-            <span className="whitespace-nowrap font-mono text-[11px] text-ink-3">v{appVersion}</span>
+            <span className="whitespace-nowrap font-mono text-[11px] text-ink-3">
+              v{appVersion}
+            </span>
           )}
         </div>
       </div>

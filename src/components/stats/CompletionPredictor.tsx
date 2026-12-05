@@ -1,5 +1,9 @@
 import { Compass, Gauge, Target } from 'lucide-react'
-import type { ActivityPatterns, CompletionRateStats, TimeToCompletion as TimeToCompletionData } from '@/utils/tauri-commands'
+import type {
+  ActivityPatterns,
+  CompletionRateStats,
+  TimeToCompletion as TimeToCompletionData,
+} from '@/utils/tauri-commands'
 
 interface CompletionPredictorProps {
   timeToComplete: TimeToCompletionData | null
@@ -67,17 +71,25 @@ function PredictorTile({
   )
 }
 
-export function CompletionPredictor({ timeToComplete, completionRate, patterns }: CompletionPredictorProps) {
+export function CompletionPredictor({
+  timeToComplete,
+  completionRate,
+  patterns,
+}: CompletionPredictorProps) {
   const totalStarted = (completionRate?.anime_started ?? 0) + (completionRate?.manga_started ?? 0)
-  const totalCompleted = (completionRate?.anime_completed ?? 0) + (completionRate?.manga_completed ?? 0)
+  const totalCompleted =
+    (completionRate?.anime_completed ?? 0) + (completionRate?.manga_completed ?? 0)
   const completionPct = totalStarted > 0 ? (totalCompleted / totalStarted) * 100 : null
-  const avgDays = timeToComplete && timeToComplete.total_completed > 0 ? timeToComplete.avg_days : null
+  const avgDays =
+    timeToComplete && timeToComplete.total_completed > 0 ? timeToComplete.avg_days : null
   const monthlyProjection = avgDays && avgDays > 0 ? 30 / avgDays : null
 
   if (!avgDays && !completionPct && !patterns?.avg_daily_minutes) {
     return (
       <div className="border border-rule bg-sheet p-6">
-        <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-3">Completion Predictor</h2>
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-3">
+          Completion Predictor
+        </h2>
         <p className="text-sm text-ink-3">
           Finish a few series and build some activity history to unlock prediction insights.
         </p>
@@ -88,7 +100,9 @@ export function CompletionPredictor({ timeToComplete, completionRate, patterns }
   return (
     <div className="border border-rule bg-sheet p-6">
       <div className="mb-5">
-        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Completion Predictor</h2>
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">
+          Completion Predictor
+        </h2>
         <p className="mt-1 text-sm text-ink-3">
           A simple forecast built from your finish rate, completion speed, and daily rhythm.
         </p>

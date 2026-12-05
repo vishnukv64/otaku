@@ -36,14 +36,17 @@ function NotFoundPage() {
  */
 function ReturnDetailHost() {
   const router = useRouter()
-  const [open, setOpen] = useState<{ type: 'anime' | 'manga'; media: PendingReturnMedia } | null>(null)
+  const [open, setOpen] = useState<{ type: 'anime' | 'manga'; media: PendingReturnMedia } | null>(
+    null
+  )
 
   useEffect(
     () =>
       router.subscribe('onResolved', ({ fromLocation, toLocation }) => {
         // Playing from this root-level modal doesn't unmount it the way a route's own modal
         // would, so close it here or it stays layered over the player.
-        if (toLocation.pathname === '/watch' || toLocation.pathname === '/read') return setOpen(null)
+        if (toLocation.pathname === '/watch' || toLocation.pathname === '/read')
+          return setOpen(null)
         const played = playedAnimeId(fromLocation)
         // The detail fetches everything else by id; the title fills in once it loads.
         const anime = consumePendingReturn('anime') ?? (played ? { id: played, title: '' } : null)
@@ -155,7 +158,7 @@ function RootComponent() {
       <MiniPlayer />
       <ReturnDetailHost />
       <Toaster
-        position={isMobile() ? "top-center" : "bottom-right"}
+        position={isMobile() ? 'top-center' : 'bottom-right'}
         toastOptions={{
           // Default styling for all toasts
           style: {

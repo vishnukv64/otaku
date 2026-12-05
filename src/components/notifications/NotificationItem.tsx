@@ -66,7 +66,9 @@ export function NotificationItem({
   const mobile = isMobile()
   const category = getNotifCategory(notification)
   const badge = getBadgeConfig(category)
-  const thumbnail = coverUrl || (notification.metadata?.thumbnail || notification.metadata?.image) as string | undefined
+  const thumbnail =
+    coverUrl ||
+    ((notification.metadata?.thumbnail || notification.metadata?.image) as string | undefined)
   const { src: thumbnailSrc } = useProxiedImage(thumbnail || '')
   const isUnread = !notification.read
   const isRead = notification.read
@@ -97,11 +99,11 @@ export function NotificationItem({
       {/* Content */}
       <div className="flex-1 min-w-0">
         {/* Type badge */}
-        <span className={`font-display text-[13px] italic ${badge.className}`}>
-          {badge.label}
-        </span>
+        <span className={`font-display text-[13px] italic ${badge.className}`}>{badge.label}</span>
 
-        <div className={`font-display text-[17px] leading-snug ${isRead ? 'font-medium text-ink-2' : 'font-semibold text-ink'}`}>
+        <div
+          className={`font-display text-[17px] leading-snug ${isRead ? 'font-medium text-ink-2' : 'font-semibold text-ink'}`}
+        >
           {notification.title}
         </div>
 
@@ -111,9 +113,7 @@ export function NotificationItem({
           </p>
         )}
 
-        <div className="mt-1 text-xs text-ink-3">
-          {formatRelativeTime(notification.timestamp)}
-        </div>
+        <div className="mt-1 text-xs text-ink-3">{formatRelativeTime(notification.timestamp)}</div>
       </div>
 
       {/* Action button */}
@@ -144,11 +144,32 @@ export function NotificationItem({
           >
             <MoreHorizontal size={20} />
           </button>
-          <BottomSheet isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={notification.title}>
+          <BottomSheet
+            isOpen={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            title={notification.title}
+          >
             {!notification.read && (
-              <SheetOption icon={<Check size={18} />} onClick={() => { setMenuOpen(false); onMarkRead(notification.id) }}>Mark as read</SheetOption>
+              <SheetOption
+                icon={<Check size={18} />}
+                onClick={() => {
+                  setMenuOpen(false)
+                  onMarkRead(notification.id)
+                }}
+              >
+                Mark as read
+              </SheetOption>
             )}
-            <SheetOption destructive icon={<Trash2 size={18} />} onClick={() => { setMenuOpen(false); onDismiss(notification.id) }}>Delete</SheetOption>
+            <SheetOption
+              destructive
+              icon={<Trash2 size={18} />}
+              onClick={() => {
+                setMenuOpen(false)
+                onDismiss(notification.id)
+              }}
+            >
+              Delete
+            </SheetOption>
           </BottomSheet>
         </>
       ) : (

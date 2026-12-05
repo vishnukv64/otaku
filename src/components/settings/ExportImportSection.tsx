@@ -207,9 +207,9 @@ export function ExportImportSection() {
         description="Save all your library, watch history, and settings to a JSON file"
       >
         <button
-            onClick={handleExport}
-            disabled={exportState === 'exporting'}
-            className={`
+          onClick={handleExport}
+          disabled={exportState === 'exporting'}
+          className={`
               flex items-center gap-2
               px-4 py-2 
               font-medium
@@ -223,8 +223,8 @@ export function ExportImportSection() {
               }
               disabled:opacity-50 disabled:cursor-not-allowed
             `}
-          >
-            {exportState === 'exporting' ? (
+        >
+          {exportState === 'exporting' ? (
             <>
               <Loader2 size={16} className="animate-spin" />
               Exporting...
@@ -277,24 +277,18 @@ export function ExportImportSection() {
             <div className="bg-sheet  p-4 space-y-4">
               {/* File info */}
               <div className="space-y-1">
-                <h4 className="font-medium text-ink">
-                  Export File Details
-                </h4>
+                <h4 className="font-medium text-ink">Export File Details</h4>
                 <p className="text-sm text-ink-2">
                   Exported on: {formatDate(importData.exported_at)}
                 </p>
-                <p className="text-sm text-ink-2">
-                  App version: v{importData.app_version}
-                </p>
+                <p className="text-sm text-ink-2">App version: v{importData.app_version}</p>
               </div>
 
               {/* Data summary */}
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-ink-2">Library items:</span>
-                  <span className="text-ink font-medium">
-                    {importData.metadata.library_count}
-                  </span>
+                  <span className="text-ink font-medium">{importData.metadata.library_count}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-ink-2">Watch history:</span>
@@ -310,17 +304,13 @@ export function ExportImportSection() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-ink-2">Tags:</span>
-                  <span className="text-ink font-medium">
-                    {importData.metadata.tag_count}
-                  </span>
+                  <span className="text-ink font-medium">{importData.metadata.tag_count}</span>
                 </div>
               </div>
 
               {/* Import strategy */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-ink">
-                  Import Strategy
-                </label>
+                <label className="text-sm font-medium text-ink">Import Strategy</label>
                 <select
                   value={importOptions.strategy}
                   onChange={(e) =>
@@ -339,12 +329,8 @@ export function ExportImportSection() {
                   <option value="merge_keep_existing">
                     Merge - Keep existing data (Recommended)
                   </option>
-                  <option value="merge_prefer_import">
-                    Merge - Prefer imported data
-                  </option>
-                  <option value="replace_all">
-                    Replace all - Clear and import fresh
-                  </option>
+                  <option value="merge_prefer_import">Merge - Prefer imported data</option>
+                  <option value="replace_all">Replace all - Clear and import fresh</option>
                 </select>
                 <p className="text-xs text-ink-3">
                   {importOptions.strategy === 'merge_keep_existing'
@@ -415,7 +401,8 @@ export function ExportImportSection() {
                 {importResult.library_imported > 0 && (
                   <div className="text-ink-2">
                     Library: {importResult.library_imported} imported
-                    {importResult.library_skipped > 0 && `, ${importResult.library_skipped} skipped`}
+                    {importResult.library_skipped > 0 &&
+                      `, ${importResult.library_skipped} skipped`}
                   </div>
                 )}
                 {importResult.watch_history_imported > 0 && (
@@ -429,9 +416,7 @@ export function ExportImportSection() {
                   </div>
                 )}
                 {importResult.tags_imported > 0 && (
-                  <div className="text-ink-2">
-                    Tags: {importResult.tags_imported} imported
-                  </div>
+                  <div className="text-ink-2">Tags: {importResult.tags_imported} imported</div>
                 )}
               </div>
 

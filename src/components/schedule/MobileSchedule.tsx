@@ -4,7 +4,11 @@
  */
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Bell, BellOff, ChevronDown, Loader2, CalendarX, WifiOff } from 'lucide-react'
-import { jikanSchedules, getLibraryEntry, initializeReleaseTrackingV2 } from '@/utils/tauri-commands'
+import {
+  jikanSchedules,
+  getLibraryEntry,
+  initializeReleaseTrackingV2,
+} from '@/utils/tauri-commands'
 import type { SearchResult } from '@/types/extension'
 import { DayTabs, getTodayKey, type DayKey } from './DayTabs'
 import { getNextBroadcastDate, formatCountdown } from './ScheduleCard'
@@ -85,7 +89,12 @@ export function MobileSchedule(): JSX.Element {
       try {
         const data = await jikanSchedules(day, page, nsfwFilter)
         if (t !== token.current) return
-        const results = filterNsfwContent(data.results, (i) => i.genres ?? [], nsfwFilter, (i) => i.title)
+        const results = filterNsfwContent(
+          data.results,
+          (i) => i.genres ?? [],
+          nsfwFilter,
+          (i) => i.title
+        )
         const statuses: Record<string, string | null> = {}
         await Promise.all(
           results.map(async (a) => {
@@ -131,7 +140,9 @@ export function MobileSchedule(): JSX.Element {
   // call the detail screens use). There is no untrack command, so turning off only clears the local flag.
   const toggleNotify = (id: string) => {
     if (!notify.has(id)) {
-      initializeReleaseTrackingV2(id, 'jikan', 'anime', 0).catch((e) => console.error('Release tracking failed:', e))
+      initializeReleaseTrackingV2(id, 'jikan', 'anime', 0).catch((e) =>
+        console.error('Release tracking failed:', e)
+      )
     }
     setNotify((prev) => {
       const next = new Set(prev)
@@ -183,7 +194,9 @@ export function MobileSchedule(): JSX.Element {
           </div>
         ) : error && !dayData ? (
           <div className="flex flex-col items-center py-16 text-center">
-            <p className="font-display text-[22px] font-bold text-ink">Could not load the schedule</p>
+            <p className="font-display text-[22px] font-bold text-ink">
+              Could not load the schedule
+            </p>
             <p className="mt-1 text-sm text-ink-2">Check your connection and try again.</p>
             <button
               onClick={() => fetchDay(activeDay)}
@@ -269,19 +282,36 @@ function AiringCard({
         <div className="relative aspect-[2/3] overflow-hidden bg-raised">
           {src && <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />}
           {status && STATUS_LABELS[status] && (
-            <span className="absolute bottom-2 left-2 bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">{STATUS_LABELS[status]}</span>
+            <span className="absolute bottom-2 left-2 bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">
+              {STATUS_LABELS[status]}
+            </span>
           )}
           {anime.media_type && (
-            <span className="absolute top-0 right-0 bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">{anime.media_type}</span>
+            <span className="absolute top-0 right-0 bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">
+              {anime.media_type}
+            </span>
           )}
         </div>
         <div className="pt-2 pr-10">
           {cd.text && (
-            <p className={`font-display text-[14px] italic ${cd.isAiring ? 'font-semibold text-cobalt' : cd.isPast ? 'text-ink-3' : 'text-ink-2'}`}>{cd.text}</p>
+            <p
+              className={`font-display text-[14px] italic ${cd.isAiring ? 'font-semibold text-cobalt' : cd.isPast ? 'text-ink-3' : 'text-ink-2'}`}
+            >
+              {cd.text}
+            </p>
           )}
-          <h3 className="line-clamp-2 font-display text-[16px] leading-tight font-semibold text-ink">{anime.title}</h3>
+          <h3 className="line-clamp-2 font-display text-[16px] leading-tight font-semibold text-ink">
+            {anime.title}
+          </h3>
           <p className="mt-0.5 text-xs text-ink-3">
-            {[anime.latest_episode ? `EP ${anime.latest_episode}` : anime.available_episodes ? `${anime.available_episodes} EP` : null, anime.rating ? `★ ${anime.rating.toFixed(1)}` : null]
+            {[
+              anime.latest_episode
+                ? `EP ${anime.latest_episode}`
+                : anime.available_episodes
+                  ? `${anime.available_episodes} EP`
+                  : null,
+              anime.rating ? `★ ${anime.rating.toFixed(1)}` : null,
+            ]
               .filter(Boolean)
               .join(' · ')}
           </p>

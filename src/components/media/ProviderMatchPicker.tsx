@@ -4,7 +4,12 @@ import { AlertCircle, Search, SearchX, X } from 'lucide-react'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { useProxiedImage } from '@/hooks/useProxiedImage'
 import { searchAnime } from '@/utils/tauri-commands'
-import { matchTitles, rankMatches, setProviderMatch, type ProviderMatch } from '@/utils/providerMatch'
+import {
+  matchTitles,
+  rankMatches,
+  setProviderMatch,
+  type ProviderMatch,
+} from '@/utils/providerMatch'
 import type { MediaDetails, SearchResult } from '@/types/extension'
 
 interface Props {
@@ -38,7 +43,15 @@ function Poster({ url }: { url?: string }) {
   )
 }
 
-function Row({ r, checked, onSelect }: { r: SearchResult; checked: boolean; onSelect: () => void }) {
+function Row({
+  r,
+  checked,
+  onSelect,
+}: {
+  r: SearchResult
+  checked: boolean
+  onSelect: () => void
+}) {
   const pills = [
     r.media_type?.toUpperCase(),
     r.year ? String(r.year) : '',
@@ -58,18 +71,28 @@ function Row({ r, checked, onSelect }: { r: SearchResult; checked: boolean; onSe
     >
       <Poster url={r.cover_url} />
       <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 text-[15px] font-semibold leading-tight text-[var(--color-text-primary)]">{r.title}</div>
-        {alt && alt !== r.title && <div className="mt-0.5 truncate text-[12.5px] text-[var(--color-text-secondary)]">{alt}</div>}
+        <div className="line-clamp-2 text-[15px] font-semibold leading-tight text-[var(--color-text-primary)]">
+          {r.title}
+        </div>
+        {alt && alt !== r.title && (
+          <div className="mt-0.5 truncate text-[12.5px] text-[var(--color-text-secondary)]">
+            {alt}
+          </div>
+        )}
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {pills.map((p) => (
-            <span key={p} className="chip">{p}</span>
+            <span key={p} className="chip">
+              {p}
+            </span>
           ))}
         </div>
       </div>
       <span
         aria-hidden="true"
         className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 ${
-          checked ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]' : 'border-[var(--color-ink-3)]'
+          checked
+            ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]'
+            : 'border-[var(--color-ink-3)]'
         }`}
       >
         {checked && <span className="h-2 w-2 rounded-full bg-on-accent" />}
@@ -95,7 +118,17 @@ function Skeleton() {
   )
 }
 
-function Notice({ icon, title, text, children }: { icon: ReactNode; title: string; text: string; children: ReactNode }) {
+function Notice({
+  icon,
+  title,
+  text,
+  children,
+}: {
+  icon: ReactNode
+  title: string
+  text: string
+  children: ReactNode
+}) {
   return (
     <div className="flex flex-col items-center px-6 py-10 text-center">
       <div className="mb-3 text-[var(--color-text-muted)]">{icon}</div>
@@ -180,9 +213,13 @@ export function ProviderMatchPicker({
   }, [results, selected, extId, mediaId, onPicked, onClose])
 
   const { best, others } = rankMatches(details, results)
-  const row = (r: SearchResult) => <Row key={r.id} r={r} checked={selected === r.id} onSelect={() => setSelected(r.id)} />
+  const row = (r: SearchResult) => (
+    <Row key={r.id} r={r} checked={selected === r.id} onSelect={() => setSelected(r.id)} />
+  )
   const label = (text: string) => (
-    <div className="px-4 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">{text}</div>
+    <div className="px-4 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+      {text}
+    </div>
   )
 
   const body = (
@@ -196,7 +233,12 @@ export function ProviderMatchPicker({
           className="min-w-0 flex-1 bg-transparent text-[15px] outline-none"
         />
         {query && (
-          <button type="button" aria-label="Clear" onClick={() => setQuery('')} className="flex h-8 w-8 items-center justify-center">
+          <button
+            type="button"
+            aria-label="Clear"
+            onClick={() => setQuery('')}
+            className="flex h-8 w-8 items-center justify-center"
+          >
             <X size={16} aria-hidden="true" />
           </button>
         )}
@@ -213,7 +255,9 @@ export function ProviderMatchPicker({
               }}
               aria-pressed={query === t}
               className={`min-h-9 max-w-full truncate border px-3.5 text-[13px] ${
-                query === t ? 'border-ink bg-ink font-semibold text-paper' : 'border-[var(--color-ink-3)]'
+                query === t
+                  ? 'border-ink bg-ink font-semibold text-paper'
+                  : 'border-[var(--color-ink-3)]'
               }`}
             >
               {t}
@@ -228,7 +272,10 @@ export function ProviderMatchPicker({
           title={`Couldn't reach ${providerLabel}`}
           text="Check your connection and try again."
         >
-          <button className="btn btn-primary min-h-11 px-5" onClick={() => setRetryKey((k) => k + 1)}>
+          <button
+            className="btn btn-primary min-h-11 px-5"
+            onClick={() => setRetryKey((k) => k + 1)}
+          >
             Retry
           </button>
         </Notice>
@@ -302,7 +349,11 @@ export function ProviderMatchPicker({
       >
         <div className="flex items-center justify-between py-1.5 pl-[18px] pr-2">
           <h3 className="font-display text-lg font-bold">{title}</h3>
-          <button onClick={onClose} aria-label="Close" className="inline-flex h-11 w-11 items-center justify-center rounded-full">
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full"
+          >
             <X size={20} aria-hidden="true" />
           </button>
         </div>

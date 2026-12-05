@@ -8,7 +8,15 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import jsQR from 'jsqr'
-import { Camera, ChevronRight, FastForward, Pause, Play, SkipForward, Smartphone } from 'lucide-react'
+import {
+  Camera,
+  ChevronRight,
+  FastForward,
+  Pause,
+  Play,
+  SkipForward,
+  Smartphone,
+} from 'lucide-react'
 import { PairMac } from '@/components/ui/OtakuIcons'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SettingToggle } from '@/components/settings/SettingToggle'
@@ -51,12 +59,27 @@ type Step =
   | { s: 'remote'; id: string }
 
 const ERRORS: Record<string, { title: string; body: string }> = {
-  expired: { title: 'Code expired', body: 'Pairing codes last 2 minutes. Show a new QR on your Mac (Settings → Devices) and scan again.' },
-  relay_unreachable: { title: 'Can’t reach the relay', body: 'Check your connection. If your Mac is on the same Wi-Fi, pairing works over LAN without the relay.' },
-  wrong_account: { title: 'Wrong account', body: 'The relay refused this sign-in. Sign in to the same Praxis account on your Mac, then pair again.' },
+  expired: {
+    title: 'Code expired',
+    body: 'Pairing codes last 2 minutes. Show a new QR on your Mac (Settings → Devices) and scan again.',
+  },
+  relay_unreachable: {
+    title: 'Can’t reach the relay',
+    body: 'Check your connection. If your Mac is on the same Wi-Fi, pairing works over LAN without the relay.',
+  },
+  wrong_account: {
+    title: 'Wrong account',
+    body: 'The relay refused this sign-in. Sign in to the same Praxis account on your Mac, then pair again.',
+  },
   rejected: { title: 'Rejected on Mac', body: 'The pairing request was declined on your Mac.' },
-  version: { title: 'Update Otaku', body: 'The Mac and phone run incompatible versions. Update Otaku on both and try again.' },
-  unauthorized: { title: 'Code not valid', body: 'This pairing code was not accepted. Show a new QR on your Mac and scan again.' },
+  version: {
+    title: 'Update Otaku',
+    body: 'The Mac and phone run incompatible versions. Update Otaku on both and try again.',
+  },
+  unauthorized: {
+    title: 'Code not valid',
+    body: 'This pairing code was not accepted. Show a new QR on your Mac and scan again.',
+  },
 }
 
 const card = 'border-y border-rule'
@@ -79,15 +102,31 @@ function Dot({ state }: { state: string }) {
   return <span className={`inline-block h-2 w-2 rounded-full ${c}`} aria-hidden="true" />
 }
 
-function Screen({ title, sub, children, onBack }: { title: string; sub?: string; children: ReactNode; onBack?: () => void }) {
+function Screen({
+  title,
+  sub,
+  children,
+  onBack,
+}: {
+  title: string
+  sub?: string
+  children: ReactNode
+  onBack?: () => void
+}) {
   return (
     <div className="mx-auto max-w-[640px] px-4 pb-10 pt-2 md:pt-9">
       {onBack && (
-        <button type="button" onClick={onBack} className="mb-2 min-h-[44px] text-[15px] text-cobalt">
+        <button
+          type="button"
+          onClick={onBack}
+          className="mb-2 min-h-[44px] text-[15px] text-cobalt"
+        >
           ‹ Back
         </button>
       )}
-      <h1 className="border-b-2 border-rule-strong pb-2 font-display text-[30px] leading-tight font-bold text-ink md:text-[44px]">{title}</h1>
+      <h1 className="border-b-2 border-rule-strong pb-2 font-display text-[30px] leading-tight font-bold text-ink md:text-[44px]">
+        {title}
+      </h1>
       {sub && <p className="mt-2 mb-4 font-display text-[17px] text-ink-2 italic">{sub}</p>}
       <div className="mt-4 flex flex-col gap-3">{children}</div>
     </div>
@@ -105,8 +144,10 @@ function PairPage() {
     let dead = false
     void listen<PairState>('sync://pair-state', (e) => {
       const p = e.payload
-      if (p.state === 'connecting') setStep({ s: 'connecting', via: p.via ?? 'lan', waiting: false })
-      else if (p.state === 'waiting') setStep((cur) => (cur.s === 'connecting' ? { ...cur, waiting: true } : cur))
+      if (p.state === 'connecting')
+        setStep({ s: 'connecting', via: p.via ?? 'lan', waiting: false })
+      else if (p.state === 'waiting')
+        setStep((cur) => (cur.s === 'connecting' ? { ...cur, waiting: true } : cur))
       else if (p.state === 'paired') {
         setStep({ s: 'ready', name: p.name ?? 'your Mac' })
         void refresh()
@@ -123,7 +164,11 @@ function PairPage() {
   switch (step.s) {
     case 'permission':
       return (
-        <Screen title="Scan to pair" sub="Otaku needs your camera once, to read the QR code on your Mac." onBack={() => setStep({ s: 'list' })}>
+        <Screen
+          title="Scan to pair"
+          sub="Otaku needs your camera once, to read the QR code on your Mac."
+          onBack={() => setStep({ s: 'list' })}
+        >
           <div className={`${card} flex flex-col items-center gap-3 p-6 text-center`}>
             <Camera size={36} className="text-cobalt" aria-hidden="true" />
             <p className="text-[14px] text-ink-2">
@@ -171,7 +216,10 @@ function PairPage() {
       )
     case 'verify':
       return (
-        <Screen title="Do the words match?" sub={`Check these four words match the ones on ${step.scan.macName || 'your Mac'}.`}>
+        <Screen
+          title="Do the words match?"
+          sub={`Check these four words match the ones on ${step.scan.macName || 'your Mac'}.`}
+        >
           <Words words={step.scan.words} />
           <button className={primaryBtn} onClick={() => setStep({ s: 'name', scan: step.scan })}>
             They match
@@ -183,19 +231,32 @@ function PairPage() {
       )
     case 'mismatch':
       return (
-        <Screen title="Words don’t match" sub="Someone may be intercepting the pairing. Nothing was paired. Cancel on the Mac and start again.">
+        <Screen
+          title="Words don’t match"
+          sub="Someone may be intercepting the pairing. Nothing was paired. Cancel on the Mac and start again."
+        >
           <button className={primaryBtn} onClick={() => setStep({ s: 'list' })}>
             Done
           </button>
         </Screen>
       )
     case 'name':
-      return <NameStep scan={step.scan} defaultName={status?.deviceName ?? ''} onGo={() => setStep({ s: 'connecting', via: 'lan', waiting: false })} />
+      return (
+        <NameStep
+          scan={step.scan}
+          defaultName={status?.deviceName ?? ''}
+          onGo={() => setStep({ s: 'connecting', via: 'lan', waiting: false })}
+        />
+      )
     case 'connecting':
       return (
         <Screen
           title={step.waiting ? 'Waiting for your Mac' : 'Connecting…'}
-          sub={step.waiting ? 'Approve this phone on your Mac to finish pairing.' : `Trying ${step.via === 'lan' ? 'your Wi-Fi network' : 'the relay'}…`}
+          sub={
+            step.waiting
+              ? 'Approve this phone on your Mac to finish pairing.'
+              : `Trying ${step.via === 'lan' ? 'your Wi-Fi network' : 'the relay'}…`
+          }
         >
           <div className="flex justify-center py-8" role="status" aria-label="Connecting">
             <span className="h-10 w-10 animate-spin rounded-full border-[3px] border-rule border-t-cobalt" />
@@ -207,14 +268,20 @@ function PairPage() {
       )
     case 'ready':
       return (
-        <Screen title="You’re paired" sub={`Syncing with ${step.name}. Your history, library and reading progress merge in the background.`}>
+        <Screen
+          title="You’re paired"
+          sub={`Syncing with ${step.name}. Your history, library and reading progress merge in the background.`}
+        >
           <button className={primaryBtn} onClick={() => setStep({ s: 'list' })}>
             Done
           </button>
         </Screen>
       )
     case 'error': {
-      const e = ERRORS[step.code] ?? { title: 'Pairing failed', body: 'Something went wrong. Try again.' }
+      const e = ERRORS[step.code] ?? {
+        title: 'Pairing failed',
+        body: 'Something went wrong. Try again.',
+      }
       return (
         <Screen title={e.title} sub={e.body}>
           <button className={primaryBtn} onClick={() => setStep({ s: 'permission' })}>
@@ -228,8 +295,19 @@ function PairPage() {
     }
     case 'detail': {
       const d = status?.devices.find((x) => x.id === step.id)
-      if (!d) return <Screen title="Device removed" onBack={() => setStep({ s: 'list' })}>{null}</Screen>
-      return <Detail d={d} onBack={() => setStep({ s: 'list' })} onRemote={() => setStep({ s: 'remote', id: d.id })} />
+      if (!d)
+        return (
+          <Screen title="Device removed" onBack={() => setStep({ s: 'list' })}>
+            {null}
+          </Screen>
+        )
+      return (
+        <Detail
+          d={d}
+          onBack={() => setStep({ s: 'list' })}
+          onRemote={() => setStep({ s: 'remote', id: d.id })}
+        />
+      )
     }
     case 'remote': {
       const d = status?.devices.find((x) => x.id === step.id)
@@ -240,94 +318,114 @@ function PairPage() {
         // Phone: one column. Desktop (zine-pair.html): page head + two panes, devices | actions.
         <div className="mx-auto max-w-[640px] pb-10 md:max-w-[1120px] md:px-14">
           <header className="mb-[22px] hidden border-b-2 border-rule-strong pt-9 pb-[18px] md:block">
-            <h1 className="font-display text-[64px] leading-[0.95] font-bold tracking-[-0.025em] text-ink">Pair &amp; sync</h1>
-            <p className="mt-2 font-display text-[19px] text-ink-2 italic">Link this phone to Otaku on your Mac.</p>
+            <h1 className="font-display text-[64px] leading-[0.95] font-bold tracking-[-0.025em] text-ink">
+              Pair &amp; sync
+            </h1>
+            <p className="mt-2 font-display text-[19px] text-ink-2 italic">
+              Link this phone to Otaku on your Mac.
+            </p>
           </header>
           <div className="md:grid md:grid-cols-2 md:items-start md:gap-[18px]">
-          <div className="md:border md:border-rule md:bg-sheet md:pb-4">
-          <section className="px-4 pt-2 md:pt-4">
-            <div className={`${card} flex items-center gap-3 p-4 md:border-t-0 md:pt-0`}>
-              <PairMac size={28} className="shrink-0 text-cobalt" aria-hidden="true" />
-              <div className="min-w-0 flex-1">
-                <div className="font-display text-[22px] leading-tight font-bold text-ink">{status?.devices.length ? 'Pair & sync' : 'Pair with your Mac'}</div>
-                <div className="flex items-center gap-1.5 text-[13px] text-ink-3">
-                  {status && <Dot state={status.state} />}
-                  {status ? syncLabel(status) : error ? 'Couldn’t load your devices.' : 'Loading…'}
+            <div className="md:border md:border-rule md:bg-sheet md:pb-4">
+              <section className="px-4 pt-2 md:pt-4">
+                <div className={`${card} flex items-center gap-3 p-4 md:border-t-0 md:pt-0`}>
+                  <PairMac size={28} className="shrink-0 text-cobalt" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-display text-[22px] leading-tight font-bold text-ink">
+                      {status?.devices.length ? 'Pair & sync' : 'Pair with your Mac'}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[13px] text-ink-3">
+                      {status && <Dot state={status.state} />}
+                      {status
+                        ? syncLabel(status)
+                        : error
+                          ? 'Couldn’t load your devices.'
+                          : 'Loading…'}
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </section>
+
+              {error && !status && (
+                <div className="px-4 pt-3">
+                  <button className={ghostBtn} onClick={() => void refresh()}>
+                    Retry
+                  </button>
+                </div>
+              )}
+
+              {status && status.state === 'error' && (
+                <p className="mx-4 mt-3 border-l-2 border-flag py-2 pl-3.5 text-[13.5px] text-ink-2">
+                  {ERRORS[status.error ?? '']?.body ??
+                    'Can’t reach your Mac. Changes are queued and send when it is back.'}
+                </p>
+              )}
+
+              {status && status.conflicts.unseen > 0 && (
+                <button
+                  className={`${card} mx-4 mt-3 w-[calc(100%-2rem)] p-3.5 text-left`}
+                  onClick={() => void syncMarkConflictsSeen().then(refresh)}
+                >
+                  <div className="text-[15px] font-semibold text-ink">
+                    Synced, {status.conflicts.unseen} conflicts resolved
+                  </div>
+                  <div className="text-[13px] text-ink-3">
+                    Latest change wins per item; the overwritten value is kept 30 days. Tap to
+                    dismiss.
+                    {status.conflicts.byDevice.map((c) => ` ${c.device} kept ${c.count}.`)}
+                  </div>
+                </button>
+              )}
+
+              <h2 className="mx-4 mt-6 mb-2 font-display text-[19px] text-ink-2 italic">
+                Paired devices
+              </h2>
+              <nav className={`${card} mx-4`} aria-label="Paired devices">
+                {status?.devices.map((d) => (
+                  <button
+                    key={d.id}
+                    onClick={() => setStep({ s: 'detail', id: d.id })}
+                    className="flex min-h-[56px] w-full items-center gap-3 border-b border-rule px-3.5 py-2.5 text-left last:border-b-0 active:bg-hover"
+                  >
+                    {d.role === 'mac' ? (
+                      <PairMac size={20} aria-hidden="true" className="text-ink" />
+                    ) : (
+                      <Smartphone size={20} className="text-ink" aria-hidden="true" />
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-medium text-ink">
+                        {d.name}
+                      </span>
+                      <span className="block truncate text-[13px] text-ink-3">
+                        {d.connected ? 'Online' : 'Offline'} · synced {formatSynced(d.lastSynced)}
+                        {d.queued > 0 && ` · ${d.queued} queued`}
+                      </span>
+                    </span>
+                    <ChevronRight size={18} className="text-ink-3" aria-hidden="true" />
+                  </button>
+                ))}
+                {!status?.devices.length && (
+                  <p className="px-3.5 py-4 text-[14px] text-ink-2">No devices yet.</p>
+                )}
+              </nav>
             </div>
-          </section>
 
-          {error && !status && (
-            <div className="px-4 pt-3">
-              <button className={ghostBtn} onClick={() => void refresh()}>
-                Retry
-              </button>
+            <div className="mx-4 mt-4 flex flex-col gap-3 md:mx-0 md:mt-0 md:border md:border-rule md:bg-sheet md:p-[18px]">
+              {!mac && (
+                <button className={primaryBtn} onClick={() => setStep({ s: 'permission' })}>
+                  Scan QR from your Mac
+                </button>
+              )}
+              {!mac && (
+                <button className={ghostBtn} onClick={() => setStep({ s: 'code' })}>
+                  Enter code instead
+                </button>
+              )}
+              {status && status.devices.length > 0 && <StatsSplit />}
+              <Link to="/you" className="py-2 text-center text-[14px] text-ink-3">
+                Back to You
+              </Link>
             </div>
-          )}
-
-          {status && status.state === 'error' && (
-            <p className="mx-4 mt-3 border-l-2 border-flag py-2 pl-3.5 text-[13.5px] text-ink-2">
-              {ERRORS[status.error ?? '']?.body ?? 'Can’t reach your Mac. Changes are queued and send when it is back.'}
-            </p>
-          )}
-
-          {status && status.conflicts.unseen > 0 && (
-            <button
-              className={`${card} mx-4 mt-3 w-[calc(100%-2rem)] p-3.5 text-left`}
-              onClick={() => void syncMarkConflictsSeen().then(refresh)}
-            >
-              <div className="text-[15px] font-semibold text-ink">Synced, {status.conflicts.unseen} conflicts resolved</div>
-              <div className="text-[13px] text-ink-3">
-                Latest change wins per item; the overwritten value is kept 30 days. Tap to dismiss.
-                {status.conflicts.byDevice.map((c) => ` ${c.device} kept ${c.count}.`)}
-              </div>
-            </button>
-          )}
-
-          <h2 className="mx-4 mt-6 mb-2 font-display text-[19px] text-ink-2 italic">
-            Paired devices
-          </h2>
-          <nav className={`${card} mx-4`} aria-label="Paired devices">
-            {status?.devices.map((d) => (
-              <button
-                key={d.id}
-                onClick={() => setStep({ s: 'detail', id: d.id })}
-                className="flex min-h-[56px] w-full items-center gap-3 border-b border-rule px-3.5 py-2.5 text-left last:border-b-0 active:bg-hover"
-              >
-                {d.role === 'mac' ? <PairMac size={20} aria-hidden="true" className="text-ink" /> : <Smartphone size={20} className="text-ink" aria-hidden="true" />}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-medium text-ink">{d.name}</span>
-                  <span className="block truncate text-[13px] text-ink-3">
-                    {d.connected ? 'Online' : 'Offline'} · synced {formatSynced(d.lastSynced)}
-                    {d.queued > 0 && ` · ${d.queued} queued`}
-                  </span>
-                </span>
-                <ChevronRight size={18} className="text-ink-3" aria-hidden="true" />
-              </button>
-            ))}
-            {!status?.devices.length && <p className="px-3.5 py-4 text-[14px] text-ink-2">No devices yet.</p>}
-          </nav>
-          </div>
-
-          <div className="mx-4 mt-4 flex flex-col gap-3 md:mx-0 md:mt-0 md:border md:border-rule md:bg-sheet md:p-[18px]">
-            {!mac && (
-              <button className={primaryBtn} onClick={() => setStep({ s: 'permission' })}>
-                Scan QR from your Mac
-              </button>
-            )}
-            {!mac && (
-              <button className={ghostBtn} onClick={() => setStep({ s: 'code' })}>
-                Enter code instead
-              </button>
-            )}
-            {status && status.devices.length > 0 && (
-              <StatsSplit />
-            )}
-            <Link to="/you" className="py-2 text-center text-[14px] text-ink-3">
-              Back to You
-            </Link>
-          </div>
           </div>
         </div>
       )
@@ -336,7 +434,10 @@ function PairPage() {
 
 function Words({ words }: { words: string[] }) {
   return (
-    <div className={`${card} grid grid-cols-2 gap-3 p-5 text-center`} aria-label="Verification words">
+    <div
+      className={`${card} grid grid-cols-2 gap-3 p-5 text-center`}
+      aria-label="Verification words"
+    >
       {words.map((w, i) => (
         <span key={`${w}-${i}`} className="font-display text-[20px] font-bold text-ink">
           {w}
@@ -346,11 +447,29 @@ function Words({ words }: { words: string[] }) {
   )
 }
 
-function NameStep({ scan, defaultName, onGo }: { scan: ScanResult; defaultName: string; onGo: () => void }) {
+function NameStep({
+  scan,
+  defaultName,
+  onGo,
+}: {
+  scan: ScanResult
+  defaultName: string
+  onGo: () => void
+}) {
   const [name, setName] = useState(defaultName === 'My phone' ? '' : defaultName)
   return (
-    <Screen title="Name this phone" sub={`${scan.macName || 'Your Mac'} will show this name in its linked phones.`}>
-      <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Vishnu’s iPhone" maxLength={40} aria-label="Device name" />
+    <Screen
+      title="Name this phone"
+      sub={`${scan.macName || 'Your Mac'} will show this name in its linked phones.`}
+    >
+      <input
+        className={input}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="Vishnu’s iPhone"
+        maxLength={40}
+        aria-label="Device name"
+      />
       <button
         className={primaryBtn}
         disabled={!name.trim()}
@@ -379,8 +498,21 @@ function CodeEntry({
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   return (
-    <Screen title="Enter code" sub="Type the Mac’s address and the 6-digit code shown under the QR. Both phone and Mac need the same Wi-Fi." onBack={onBack}>
-      <input className={input} inputMode="decimal" value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="192.168.1.5:50123" aria-label="Mac address" autoCapitalize="off" autoCorrect="off" />
+    <Screen
+      title="Enter code"
+      sub="Type the Mac’s address and the 6-digit code shown under the QR. Both phone and Mac need the same Wi-Fi."
+      onBack={onBack}
+    >
+      <input
+        className={input}
+        inputMode="decimal"
+        value={addr}
+        onChange={(e) => setAddr(e.target.value)}
+        placeholder="192.168.1.5:50123"
+        aria-label="Mac address"
+        autoCapitalize="off"
+        autoCorrect="off"
+      />
       <input
         className={`${input} text-center font-display text-[24px] tracking-[0.3em]`}
         inputMode="numeric"
@@ -477,7 +609,11 @@ function Scanner({
 
   if (denied)
     return (
-      <Screen title="Camera access is off" sub="Allow the camera for Otaku in your phone’s Settings, or pair with the 6-digit code instead." onBack={onBack}>
+      <Screen
+        title="Camera access is off"
+        sub="Allow the camera for Otaku in your phone’s Settings, or pair with the 6-digit code instead."
+        onBack={onBack}
+      >
         <button className={primaryBtn} onClick={onCode}>
           Enter code instead
         </button>
@@ -485,9 +621,19 @@ function Scanner({
     )
 
   return (
-    <Screen title="Scan the QR" sub="On your Mac open Settings → Devices and show the code." onBack={onBack}>
+    <Screen
+      title="Scan the QR"
+      sub="On your Mac open Settings → Devices and show the code."
+      onBack={onBack}
+    >
       <div className="relative aspect-square overflow-hidden  bg-black">
-        <video ref={video} className="h-full w-full object-cover" playsInline muted aria-label="Camera preview" />
+        <video
+          ref={video}
+          className="h-full w-full object-cover"
+          playsInline
+          muted
+          aria-label="Camera preview"
+        />
         <canvas ref={canvas} className="hidden" />
         <div className="pointer-events-none absolute inset-8  border-2 border-white/70" />
       </div>
@@ -510,15 +656,32 @@ function Row({ label, sub, children }: { label: string; sub?: string; children: 
   )
 }
 
-function Detail({ d, onBack, onRemote }: { d: SyncDevice; onBack: () => void; onRemote: () => void }) {
+function Detail({
+  d,
+  onBack,
+  onRemote,
+}: {
+  d: SyncDevice
+  onBack: () => void
+  onRemote: () => void
+}) {
   const refresh = useSyncStore((s) => s.refresh)
   const [confirm, setConfirm] = useState(false)
   const set = (patch: Partial<Pick<SyncDevice, 'progress' | 'library' | 'reading'>>) =>
-    void syncSetToggles(d.id, { progress: d.progress, library: d.library, reading: d.reading, ...patch })
+    void syncSetToggles(d.id, {
+      progress: d.progress,
+      library: d.library,
+      reading: d.reading,
+      ...patch,
+    })
       .then(refresh)
       .catch((e) => notifyError('Sync', String(e)))
   return (
-    <Screen title={d.name} sub={`${d.connected ? 'Online' : 'Offline'} · synced ${formatSynced(d.lastSynced)}`} onBack={onBack}>
+    <Screen
+      title={d.name}
+      sub={`${d.connected ? 'Online' : 'Offline'} · synced ${formatSynced(d.lastSynced)}`}
+      onBack={onBack}
+    >
       <div className={card}>
         <Row label="Watch progress & history" sub={`${d.itemsIn + d.itemsOut} items exchanged`}>
           <SettingToggle value={d.progress} onChange={(v) => set({ progress: v })} />
@@ -543,10 +706,7 @@ function Detail({ d, onBack, onRemote }: { d: SyncDevice; onBack: () => void; on
           Use as remote
         </button>
       )}
-      <button
-        className={`${ghostBtn} !text-flag`}
-        onClick={() => setConfirm(true)}
-      >
+      <button className={`${ghostBtn} !text-flag`} onClick={() => setConfirm(true)}>
         Unpair {d.role === 'mac' ? 'this Mac' : 'this phone'}
       </button>
       <BottomSheet
@@ -576,7 +736,8 @@ function Detail({ d, onBack, onRemote }: { d: SyncDevice; onBack: () => void; on
         }
       >
         <p className="px-4 pb-4 text-[14px] text-ink-2">
-          Syncing with {d.name} stops and the room key is deleted. Your library and history stay on both devices.
+          Syncing with {d.name} stops and the room key is deleted. Your library and history stay on
+          both devices.
           {d.queued > 0 && ` ${d.queued} queued changes will not be sent.`}
         </p>
       </BottomSheet>
@@ -587,15 +748,24 @@ function Detail({ d, onBack, onRemote }: { d: SyncDevice; onBack: () => void; on
 function Remote({ d, onBack }: { d?: SyncDevice; onBack: () => void }) {
   const p = d?.presence
   const playing = p?.playing ?? false
-  const send = (a: Parameters<typeof syncRemote>[0], v?: number) => void syncRemote(a, v).catch((e) => notifyError('Sync', String(e)))
+  const send = (a: Parameters<typeof syncRemote>[0], v?: number) =>
+    void syncRemote(a, v).catch((e) => notifyError('Sync', String(e)))
   if (!d?.connected || !p?.title)
     return (
-      <Screen title="Nothing is playing on your Mac" sub="Start an episode on the Mac, or send one from this phone." onBack={onBack}>
+      <Screen
+        title="Nothing is playing on your Mac"
+        sub="Start an episode on the Mac, or send one from this phone."
+        onBack={onBack}
+      >
         {null}
       </Screen>
     )
   return (
-    <Screen title={p.title} sub={`${p.episodeNumber ? `EP ${p.episodeNumber} · ` : ''}Playing on ${d.name}`} onBack={onBack}>
+    <Screen
+      title={p.title}
+      sub={`${p.episodeNumber ? `EP ${p.episodeNumber} · ` : ''}Playing on ${d.name}`}
+      onBack={onBack}
+    >
       <input
         type="range"
         min={0}
@@ -606,17 +776,37 @@ function Remote({ d, onBack }: { d?: SyncDevice; onBack: () => void }) {
         className="w-full"
       />
       <div className="flex items-center justify-center gap-6">
-        <button className="h-14 w-14 bg-ink text-paper" aria-label={playing ? 'Pause' : 'Play'} onClick={() => send(playing ? 'pause' : 'play')}>
+        <button
+          className="h-14 w-14 bg-ink text-paper"
+          aria-label={playing ? 'Pause' : 'Play'}
+          onClick={() => send(playing ? 'pause' : 'play')}
+        >
           {playing ? <Pause className="mx-auto" /> : <Play className="mx-auto" />}
         </button>
-        <button className="h-12 w-12 border border-rule-strong text-ink" aria-label="Next episode" onClick={() => send('next')}>
+        <button
+          className="h-12 w-12 border border-rule-strong text-ink"
+          aria-label="Next episode"
+          onClick={() => send('next')}
+        >
           <SkipForward className="mx-auto" size={20} />
         </button>
-        <button className="h-12 w-12 border border-rule-strong text-ink" aria-label="Skip intro" onClick={() => send('skip-intro')}>
+        <button
+          className="h-12 w-12 border border-rule-strong text-ink"
+          aria-label="Skip intro"
+          onClick={() => send('skip-intro')}
+        >
           <FastForward className="mx-auto" size={20} />
         </button>
       </div>
-      <input type="range" min={0} max={100} defaultValue={100} onChange={(e) => send('volume', Number(e.target.value) / 100)} aria-label="Volume" className="w-full" />
+      <input
+        type="range"
+        min={0}
+        max={100}
+        defaultValue={100}
+        onChange={(e) => send('volume', Number(e.target.value) / 100)}
+        aria-label="Volume"
+        className="w-full"
+      />
     </Screen>
   )
 }
@@ -626,12 +816,18 @@ const weekAgo = () => new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10
 function StatsSplit() {
   const [devices, setDevices] = useState<DeviceStats[]>([])
   useEffect(() => {
-    void syncStats().then((r) => setDevices(r.devices)).catch(() => setDevices([]))
+    void syncStats()
+      .then((r) => setDevices(r.devices))
+      .catch(() => setDevices([]))
   }, [])
   const cut = weekAgo()
-  const secs = devices.map((d) => ({ d, s: d.days.filter((x) => x.day >= cut).reduce((a, x) => a + x.watch, 0) }))
+  const secs = devices.map((d) => ({
+    d,
+    s: d.days.filter((x) => x.day >= cut).reduce((a, x) => a + x.watch, 0),
+  }))
   const total = secs.reduce((a, x) => a + x.s, 0)
-  const fmt = (s: number) => `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`
+  const fmt = (s: number) =>
+    `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`
   if (!devices.length) return null
   return (
     <section className={`${card} p-4`} aria-label="Combined stats">
@@ -644,7 +840,10 @@ function StatsSplit() {
             <span>{fmt(s)}</span>
           </div>
           <div className="mt-1 h-1.5 overflow-hidden bg-raised">
-            <div className="h-full bg-cobalt" style={{ width: `${total ? (s / total) * 100 : 0}%` }} />
+            <div
+              className="h-full bg-cobalt"
+              style={{ width: `${total ? (s / total) * 100 : 0}%` }}
+            />
           </div>
         </div>
       ))}

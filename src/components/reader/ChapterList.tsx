@@ -35,7 +35,7 @@ export function ChapterList({
 
   // Filter by search
   const filteredChapters = searchQuery
-    ? sortedChapters.filter(ch => {
+    ? sortedChapters.filter((ch) => {
         const q = searchQuery.toLowerCase()
         return (
           `ch. ${ch.number}`.includes(q) ||
@@ -134,14 +134,16 @@ export function ChapterList({
               >
                 {/* Chapter info */}
                 <div className="flex-1 min-w-0">
-                  <div className={cn(
-                    'font-semibold text-[0.8125rem] truncate',
-                    isCurrent
-                      ? 'text-[var(--color-accent-light)]'
-                      : isRead
-                        ? 'text-[var(--color-text-muted)]'
-                        : 'text-white'
-                  )}>
+                  <div
+                    className={cn(
+                      'font-semibold text-[0.8125rem] truncate',
+                      isCurrent
+                        ? 'text-[var(--color-accent-light)]'
+                        : isRead
+                          ? 'text-[var(--color-text-muted)]'
+                          : 'text-white'
+                    )}
+                  >
                     Ch. {chapter.number}
                     {chapter.title && chapter.title !== `Chapter ${chapter.number}` && (
                       <> - {chapter.title}</>

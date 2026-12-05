@@ -12,13 +12,26 @@ const DAY_LABEL_WIDTH = 36
 const MIN_CELL = 10
 const MAX_CELL = 20
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const MONTH_NAMES = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+]
 
 interface DayCell {
-  date: string       // YYYY-MM-DD
+  date: string // YYYY-MM-DD
   minutes: number
   weekIdx: number
-  dayIdx: number     // 0=Mon … 6=Sun
+  dayIdx: number // 0=Mon … 6=Sun
 }
 
 function formatMinutes(minutes: number): string {
@@ -31,7 +44,12 @@ function formatMinutes(minutes: number): string {
 
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr + 'T00:00:00')
-  return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+  return d.toLocaleDateString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
 }
 
 function getCellColor(minutes: number, maxMinutes: number): string {
@@ -44,7 +62,11 @@ function getCellColor(minutes: number, maxMinutes: number): string {
   return 'color-mix(in srgb, var(--color-cobalt) 90%, transparent)'
 }
 
-function buildYearGrid(activityMap: Map<string, number>): { cells: DayCell[]; weeks: number; monthLabels: { label: string; weekIdx: number }[] } {
+function buildYearGrid(activityMap: Map<string, number>): {
+  cells: DayCell[]
+  weeks: number
+  monthLabels: { label: string; weekIdx: number }[]
+} {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
 
@@ -88,7 +110,12 @@ function buildYearGrid(activityMap: Map<string, number>): { cells: DayCell[]; we
 
 export function PeakHoursHeatmap() {
   const [activityMap, setActivityMap] = useState<Map<string, number> | null>(null)
-  const [tooltip, setTooltip] = useState<{ date: string; minutes: number; x: number; y: number } | null>(null)
+  const [tooltip, setTooltip] = useState<{
+    date: string
+    minutes: number
+    x: number
+    y: number
+  } | null>(null)
   const [containerWidth, setContainerWidth] = useState(0)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -120,9 +147,7 @@ export function PeakHoursHeatmap() {
     return (
       <div ref={containerRef} className="border border-rule bg-sheet p-8">
         <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Activity</h2>
-        <div className="h-32 flex items-center justify-center text-ink-3 text-sm">
-          Loading...
-        </div>
+        <div className="h-32 flex items-center justify-center text-ink-3 text-sm">Loading...</div>
       </div>
     )
   }
@@ -132,7 +157,9 @@ export function PeakHoursHeatmap() {
   const narrow = containerWidth > 0 && containerWidth < 640
   const skip = narrow ? Math.max(0, grid.weeks - 26) : 0
   const weeks = grid.weeks - skip
-  const cells = grid.cells.filter((c) => c.weekIdx >= skip).map((c) => ({ ...c, weekIdx: c.weekIdx - skip }))
+  const cells = grid.cells
+    .filter((c) => c.weekIdx >= skip)
+    .map((c) => ({ ...c, weekIdx: c.weekIdx - skip }))
   const monthLabels = grid.monthLabels
     .map((m) => ({ ...m, weekIdx: Math.max(0, m.weekIdx - skip) }))
     .filter((m, i, a) => i === a.length - 1 || a[i + 1].weekIdx > 0 || m.weekIdx > 0)
@@ -142,9 +169,13 @@ export function PeakHoursHeatmap() {
 
   // Dynamic cell size: fill available width
   const availableWidth = containerWidth - DAY_LABEL_WIDTH - (narrow ? 32 : 64) // p-4 sm:p-8 padding
-  const cell = containerWidth > 0
-    ? Math.max(narrow ? 6 : MIN_CELL, Math.min(MAX_CELL, Math.floor((availableWidth - (weeks - 1) * GAP) / weeks)))
-    : 14
+  const cell =
+    containerWidth > 0
+      ? Math.max(
+          narrow ? 6 : MIN_CELL,
+          Math.min(MAX_CELL, Math.floor((availableWidth - (weeks - 1) * GAP) / weeks))
+        )
+      : 14
   const step = cell + GAP
   const gridWidth = weeks * step - GAP
   const gridHeight = 7 * step - GAP
@@ -157,9 +188,7 @@ export function PeakHoursHeatmap() {
           <p className="text-sm text-ink-3 mt-1">
             {totalDays} active days in the last {narrow ? '6 months' : 'year'}
             {totalMinutes > 0 && (
-              <span className="ml-2 text-ink-3">
-                ({formatMinutes(totalMinutes)} total)
-              </span>
+              <span className="ml-2 text-ink-3">({formatMinutes(totalMinutes)} total)</span>
             )}
           </p>
         </div>
@@ -243,8 +272,18 @@ export function PeakHoursHeatmap() {
       <div className="flex items-center justify-end gap-2 mt-5 text-xs text-ink-3">
         <span>Less</span>
         <div className="flex gap-[3px]">
-          {['var(--color-raised)', 'color-mix(in srgb, var(--color-cobalt) 20%, transparent)', 'color-mix(in srgb, var(--color-cobalt) 40%, transparent)', 'color-mix(in srgb, var(--color-cobalt) 65%, transparent)', 'color-mix(in srgb, var(--color-cobalt) 90%, transparent)'].map((color) => (
-            <div key={color} className="rounded-[3px]" style={{ width: cell, height: cell, backgroundColor: color }} />
+          {[
+            'var(--color-raised)',
+            'color-mix(in srgb, var(--color-cobalt) 20%, transparent)',
+            'color-mix(in srgb, var(--color-cobalt) 40%, transparent)',
+            'color-mix(in srgb, var(--color-cobalt) 65%, transparent)',
+            'color-mix(in srgb, var(--color-cobalt) 90%, transparent)',
+          ].map((color) => (
+            <div
+              key={color}
+              className="rounded-[3px]"
+              style={{ width: cell, height: cell, backgroundColor: color }}
+            />
           ))}
         </div>
         <span>More</span>
