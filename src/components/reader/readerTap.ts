@@ -10,9 +10,7 @@ export const TAP_MAX_MS = 350
 export const SCROLL_SETTLE_MS = 250
 
 export function isTap(dx: number, dy: number, pressMs: number, sinceScrollMs: number): boolean {
-  return (
-    Math.hypot(dx, dy) < TAP_SLOP && pressMs <= TAP_MAX_MS && sinceScrollMs >= SCROLL_SETTLE_MS
-  )
+  return Math.hypot(dx, dy) < TAP_SLOP && pressMs <= TAP_MAX_MS && sinceScrollMs >= SCROLL_SETTLE_MS
 }
 
 export type ReaderTapAction = 'toggleControls' | 'next' | 'previous'
@@ -24,4 +22,22 @@ export function readerTapAction(
 ): ReaderTapAction {
   if (opts.scrollMode || !opts.tapToNavigate || zone === 'center') return 'toggleControls'
   return (zone === 'left') !== opts.rtl ? 'previous' : 'next'
+}
+
+/** A chapter swipe (scroll modes) must travel this far, mostly sideways, this fast. */
+export const SWIPE_MIN_DX = 80
+export const SWIPE_MAX_MS = 600
+/** Touches starting this close to the left edge belong to the iOS back-swipe. */
+export const SWIPE_EDGE = 20
+
+export type ChapterSwipe = 'next' | 'previous'
+
+/** Classify a one-finger drag as a chapter swipe: left = next, right = previous, RTL swaps. */
+export function chapterSwipe(
+  s: { startX: number; dx: number; dy: number; ms: number },
+  opts: { enabled: boolean; rtl: boolean }
+): ChapterSwipe | null {
+  if (!opts.enabled || s.startX < SWIPE_EDGE || s.ms > SWIPE_MAX_MS) return null
+  if (Math.abs(s.dx) < SWIPE_MIN_DX || Math.abs(s.dx) <= 2 * Math.abs(s.dy)) return null
+  return s.dx < 0 !== opts.rtl ? 'next' : 'previous'
 }
