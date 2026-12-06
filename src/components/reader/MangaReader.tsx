@@ -26,7 +26,7 @@ import { ReaderControls } from './ReaderControls'
 import { ReaderSettings } from './ReaderSettings'
 import { MobileChapterSheet, MobileReaderSettings } from './MobileReaderSheets'
 import { ChapterList } from './ChapterList'
-import { isTap, readerTapAction, TAP_SLOP } from './readerTap'
+import { chapterSwipe, isTap, readerTapAction, TAP_SLOP, type ChapterSwipe } from './readerTap'
 import { tapZone } from '@/hooks/usePlayerGestures'
 
 /** Taps on these never toggle the chrome or turn pages. */
@@ -582,6 +582,90 @@ export function MangaReader({
     }
   }, [setShowControls])
 
+  // Scroll modes: a deliberate one-finger horizontal swipe changes the chapter. Touch events only
+  // fire for fingers and pens, so a trackpad two-finger swipe never counts.
+  const chapterNavRef = useRef({
+    canGoToNextChapter,
+    canGoToPreviousChapter,
+    onNextChapter,
+    onPreviousChapter,
+  })
+  useEffect(() => {
+    chapterNavRef.current = {
+      canGoToNextChapter,
+      canGoToPreviousChapter,
+      onNextChapter,
+      onPreviousChapter,
+    }
+  }, [canGoToNextChapter, canGoToPreviousChapter, onNextChapter, onPreviousChapter])
+  const swipeLabelRef = useRef<HTMLDivElement>(null)
+  const [swipeHint, setSwipeHint] = useState<ChapterSwipe | null>(null)
+  useEffect(() => {
+    if (!isVerticalScrollMode) return
+    const container = containerRef.current
+    if (!container) return
+    let start: { x: number; y: number; t: number; left: number; top: number } | null = null
+    let hint: ChapterSwipe | null = null
+    const show = (h: ChapterSwipe | null) => {
+      if (h !== hint) setSwipeHint((hint = h))
+    }
+    const classify = (t: Touch) => {
+      if (!start) return null
+      const { swipeToNavigate, readingDirection } = useReaderStore.getState().settings
+      return chapterSwipe(
+        {
+          startX: start.x,
+          dx: t.clientX - start.x,
+          dy: t.clientY - start.y,
+          ms: performance.now() - start.t,
+        },
+        { enabled: swipeToNavigate, rtl: readingDirection === 'rtl' }
+      )
+    }
+    const reset = () => {
+      start = null
+      show(null)
+    }
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1 || (e.target instanceof Element && e.target.closest(NO_TAP)))
+        return reset()
+      const t = e.touches[0]
+      const r = container.getBoundingClientRect()
+      start = { x: t.clientX, y: t.clientY, t: performance.now(), left: r.left, top: r.top }
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (!start) return
+      if (e.touches.length !== 1) return reset() // pinch
+      const t = e.touches[0]
+      const h = classify(t)
+      const el = swipeLabelRef.current
+      if (el && h)
+        el.style.transform = `translate(${t.clientX - start.left}px, ${t.clientY - start.top}px)`
+      show(h)
+    }
+    const onTouchEnd = (e: TouchEvent) => {
+      const h = e.touches.length === 0 ? classify(e.changedTouches[0]) : null
+      reset()
+      const nav = chapterNavRef.current
+      if (h === 'next' && nav.canGoToNextChapter) nav.onNextChapter?.()
+      else if (h === 'previous' && nav.canGoToPreviousChapter) nav.onPreviousChapter?.()
+    }
+    container.addEventListener('touchstart', onTouchStart, { passive: true })
+    container.addEventListener('touchmove', onTouchMove, { passive: true })
+    container.addEventListener('touchend', onTouchEnd, { passive: true })
+    container.addEventListener('touchcancel', reset, { passive: true })
+    return () => {
+      container.removeEventListener('touchstart', onTouchStart)
+      container.removeEventListener('touchmove', onTouchMove)
+      container.removeEventListener('touchend', onTouchEnd)
+      container.removeEventListener('touchcancel', reset)
+      setSwipeHint(null)
+    }
+  }, [isVerticalScrollMode])
+  const swipeBlocked =
+    (swipeHint === 'next' && !canGoToNextChapter) ||
+    (swipeHint === 'previous' && !canGoToPreviousChapter)
+
   // Sync fullscreen state with document
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -604,12 +688,7 @@ export function MangaReader({
     if (e.target instanceof Element && e.target.closest(NO_TAP)) return
     const now = performance.now()
     if (
-      !isTap(
-        e.clientX - press.x,
-        e.clientY - press.y,
-        now - press.t,
-        now - lastScrollAtRef.current
-      )
+      !isTap(e.clientX - press.x, e.clientY - press.y, now - press.t, now - lastScrollAtRef.current)
     )
       return
     const rect = e.currentTarget.getBoundingClientRect()
@@ -690,18 +769,10 @@ export function MangaReader({
             )}
           >
             {leftPage && (
-              <DoublePageImage
-                image={leftPage}
-                fitMode={settings.fitMode}
-                zoom={settings.zoom}
-              />
+              <DoublePageImage image={leftPage} fitMode={settings.fitMode} zoom={settings.zoom} />
             )}
             {rightPage && (
-              <DoublePageImage
-                image={rightPage}
-                fitMode={settings.fitMode}
-                zoom={settings.zoom}
-              />
+              <DoublePageImage image={rightPage} fitMode={settings.fitMode} zoom={settings.zoom} />
             )}
           </div>
         )
@@ -739,6 +810,40 @@ export function MangaReader({
     >
       {/* Main content */}
       {renderContent()}
+
+      {/* Chapter-swipe label that follows the finger once a swipe would count */}
+      {isVerticalScrollMode && (
+        <div
+          ref={swipeLabelRef}
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute left-0 top-0 z-[160] transition-opacity duration-100',
+            swipeHint ? 'opacity-100' : 'opacity-0'
+          )}
+        >
+          <div
+            className={cn(
+              'whitespace-nowrap rounded-full border border-[var(--color-ink-3)] bg-[var(--color-sheet)] px-3 py-1.5 text-[13px] font-semibold',
+              swipeBlocked
+                ? 'text-[var(--color-text-secondary)]'
+                : 'text-[var(--color-text-primary)]',
+              swipeHint === 'previous'
+                ? '-translate-x-[calc(100%+16px)] -translate-y-1/2'
+                : 'translate-x-4 -translate-y-1/2'
+            )}
+          >
+            {swipeHint === 'next'
+              ? swipeBlocked
+                ? 'Last chapter'
+                : 'Next chapter ›'
+              : swipeHint === 'previous'
+                ? swipeBlocked
+                  ? 'First chapter'
+                  : '‹ Previous chapter'
+                : null}
+          </div>
+        </div>
+      )}
 
       {mobile && offline && showControls && (
         <div
