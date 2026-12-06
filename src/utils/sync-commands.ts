@@ -18,6 +18,8 @@ export interface SyncDevice {
   library: boolean
   reading: boolean
   lan: string
+  /** Live transport, null when not connected. */
+  via: 'lan' | 'relay' | null
   presence: PresenceData | null
 }
 
@@ -26,10 +28,27 @@ export interface PresenceData {
   mediaId?: string
   episodeId?: string
   episodeNumber?: number
+  episodeTitle?: string
+  /** Cover art for the remote and the "Playing on Mac" bar. */
+  poster?: string
   position?: number
   duration?: number
   playing?: boolean
+  /** 0..1 */
+  volume?: number
+  muted?: boolean
+  /** The player has an AniSkip segment (intro/outro) under the playhead. */
+  hasSkip?: boolean
+  /** Label of that segment, e.g. "Skip intro". */
+  skipLabel?: string
   kind?: 'anime' | 'manga'
+}
+
+/** Phone → Mac: start this on the Mac. */
+export interface HandoffData {
+  mediaId: string
+  episodeId?: string
+  position?: number
 }
 
 export interface SyncStatus {
@@ -82,7 +101,22 @@ export type PairState = {
   detail?: string
 }
 
-export type RemoteAction = 'play' | 'pause' | 'toggle' | 'seek' | 'next' | 'volume' | 'skip-intro' | 'fullscreen'
+export type RemoteAction =
+  | 'play'
+  | 'pause'
+  | 'toggle'
+  /** value: absolute seconds */
+  | 'seek'
+  /** value: relative seconds (±10) */
+  | 'seek-by'
+  | 'next'
+  | 'prev'
+  /** value: 0..1 */
+  | 'volume'
+  /** value: 1 mute, 0 unmute, omitted toggles */
+  | 'mute'
+  | 'skip-intro'
+  | 'fullscreen'
 
 export const syncStatus = () => invoke<SyncStatus>('sync_status')
 export const syncStartPairing = () => invoke<PairingInfo>('sync_start_pairing')
