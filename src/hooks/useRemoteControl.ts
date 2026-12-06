@@ -4,8 +4,10 @@
  */
 import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import { listen } from '@tauri-apps/api/event'
+import { useNavigate } from '@tanstack/react-router'
 import { syncSend, type PresenceData } from '@/utils/sync-commands'
-import { presenceDue } from '@/utils/remote'
+import { handoffSearch, presenceDue } from '@/utils/remote'
+import { isMobile } from '@/utils/platform'
 
 const send = (data: PresenceData | null) => syncSend('presence', data).catch(() => 0)
 
@@ -22,6 +24,26 @@ export function useRemoteControl(onRemote: RefObject<(msg: unknown) => void>): v
       off?.()
     }
   }, [onRemote])
+}
+
+/** Mac: a phone's "Play on Mac" opens the player at that episode and position. Mount once at the root. */
+export function useHandoffListener(): void {
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (isMobile()) return
+    let live = true
+    let off: (() => void) | undefined
+    listen<{ data: unknown }>('sync://handoff', (e) => {
+      const search = handoffSearch(e.payload?.data)
+      if (search) void navigate({ to: '/watch', search })
+    })
+      .then((fn) => (live ? (off = fn) : fn()))
+      .catch(() => {})
+    return () => {
+      live = false
+      off?.()
+    }
+  }, [navigate])
 }
 
 /**

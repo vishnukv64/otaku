@@ -6,6 +6,7 @@ import { MediaStatusProvider } from '@/contexts/MediaStatusContext'
 import { useNotificationEvents } from '@/hooks/useNotificationEvents'
 import { useAutoUpdateCheck } from '@/hooks/useAutoUpdateCheck'
 import { useDeeplinkListener } from '@/hooks/useDeeplinkListener'
+import { useHandoffListener } from '@/hooks/useRemoteControl'
 import { useThemeSync } from '@/hooks/useTheme'
 import { useSettingsStore } from '@/store/settingsStore'
 import { useReaderStore } from '@/store/readerStore'
@@ -124,6 +125,9 @@ function RootComponent() {
 
   // Listen for backend deeplink events (e.g. from tray icon clicks)
   useDeeplinkListener()
+
+  // A paired phone's "Play on Mac"
+  useHandoffListener()
 
   // <html data-theme> follows Settings > Appearance > Theme
   useThemeSync()

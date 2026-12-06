@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildPresence,
   fmtClock,
+  handoffSearch,
   presenceDue,
   remoteOp,
   remoteScreen,
@@ -150,6 +151,27 @@ describe('remoteScreen', () => {
   it('is playing when the Mac reports a title (paused included)', () => {
     expect(remoteScreen(playing, none)).toBe('playing')
     expect(remoteScreen({ connected: true, presence: { title: 'x', playing: false } }, none)).toBe('playing')
+  })
+})
+
+describe('handoffSearch', () => {
+  it('maps a handoff to the /watch search', () => {
+    expect(handoffSearch({ mediaId: '52991', episodeId: 'ep7', position: 662.8 })).toEqual({
+      malId: '52991',
+      episodeId: 'ep7',
+      t: 662,
+    })
+  })
+
+  it('drops empty or bad episode and position', () => {
+    expect(handoffSearch({ mediaId: '1', episodeId: '', position: 0 })).toEqual({ malId: '1', episodeId: undefined, t: undefined })
+    expect(handoffSearch({ mediaId: '1', position: Number.NaN })?.t).toBeUndefined()
+  })
+
+  it('is null without a media id', () => {
+    expect(handoffSearch(null)).toBeNull()
+    expect(handoffSearch({ episodeId: 'x' })).toBeNull()
+    expect(handoffSearch({ mediaId: 5 })).toBeNull()
   })
 })
 
