@@ -72,6 +72,8 @@ import {
 interface WatchSearch {
   malId: string
   episodeId?: string
+  /** Start here (seconds) instead of the saved progress: a phone's "Play on Mac". */
+  t?: number
 }
 
 const fmtMmSs = (t: number) =>
@@ -84,11 +86,12 @@ export const Route = createFileRoute('/watch')({
   validateSearch: (search: Record<string, unknown>): WatchSearch => ({
     malId: searchString(search.malId) ?? '',
     episodeId: searchString(search.episodeId),
+    t: typeof search.t === 'number' && search.t > 0 ? search.t : undefined,
   }),
 })
 
 function WatchPage() {
-  const { malId, episodeId: initialEpisodeId } = Route.useSearch()
+  const { malId, episodeId: initialEpisodeId, t: handoffTime } = Route.useSearch()
 
   // iOS: only the player may rotate; leaving it snaps the app back to portrait.
   useEffect(() => {
@@ -102,7 +105,7 @@ function WatchPage() {
   const [currentEpisodeId, setCurrentEpisodeId] = useState<string>(initialEpisodeId || '')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [resumeTime, setResumeTime] = useState<number>(0)
+  const [resumeTime, setResumeTime] = useState<number>(handoffTime ?? 0)
   const [isLegacyLocalTsDownload, setIsLegacyLocalTsDownload] = useState(false)
   const [videoServerInfo, setVideoServerInfo] = useState<VideoServerUrls | null>(null)
   const [anikotoExtId, setAnikotoExtId] = useState<string | null>(null)
@@ -124,10 +127,10 @@ function WatchPage() {
         : rawDetails,
     [rawDetails, providerExtras]
   )
-  const shownResumeToastRef = useRef<string | null>(null)
+  const shownResumeToastRef = useRef<string | null>(handoffTime ? (initialEpisodeId ?? null) : null)
   const shownOfflineToastRef = useRef<string | null>(null)
   /** When expanding from PiP, skip the DB resume time (pip time takes priority) */
-  const pipResumeOverrideRef = useRef(false)
+  const pipResumeOverrideRef = useRef(handoffTime !== undefined)
 
   // Check if we're expanding from PiP mini player
   const pipExpandTime = usePipStore((s) => s.expandTime)

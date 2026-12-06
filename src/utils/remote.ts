@@ -3,7 +3,7 @@
  * messages to player ops (remoteOp) and reports what it plays (presenceDue);
  * the phone picks which remote screen to show (remoteScreen).
  */
-import type { PresenceData, RemoteAction, SyncDevice } from './sync-commands'
+import type { HandoffData, PresenceData, RemoteAction, SyncDevice } from './sync-commands'
 
 export type PlayerOp =
   | { op: 'play' | 'pause' | 'toggle' | 'next' | 'prev' | 'fullscreen' }
@@ -131,6 +131,18 @@ export function remoteScreen(
   if (!mac.connected) return o.wasConnected ? 'reconnecting' : 'offline'
   if (o.sendFailed) return 'reconnecting'
   return mac.presence?.title ? 'playing' : 'idle'
+}
+
+/** `/watch` search for a `sync://handoff` payload; null when it names no media. */
+export function handoffSearch(data: unknown): { malId: string; episodeId?: string; t?: number } | null {
+  if (!data || typeof data !== 'object') return null
+  const { mediaId, episodeId, position } = data as Partial<HandoffData>
+  if (typeof mediaId !== 'string' || !mediaId) return null
+  return {
+    malId: mediaId,
+    episodeId: typeof episodeId === 'string' && episodeId ? episodeId : undefined,
+    t: typeof position === 'number' && position > 0 && Number.isFinite(position) ? Math.floor(position) : undefined,
+  }
 }
 
 /** 83 → "1:23", 3725 → "1:02:05". */
