@@ -112,7 +112,8 @@ export function ReaderControls({
     return (
       <>
         <div
-          className="fixed inset-x-0 top-0 z-[200] box-border flex h-14 items-center bg-[var(--color-overlay)]"
+          data-reader-chrome
+          className="fixed inset-x-0 top-0 z-[200] box-border flex h-14 items-center border-b border-[var(--color-rule)] bg-[var(--color-sheet)]"
           style={{
             paddingTop: 'var(--sat)',
             paddingLeft: 'max(4px, env(safe-area-inset-left))',
@@ -150,8 +151,9 @@ export function ReaderControls({
           </button>
         </div>
         <div
+          data-reader-chrome
           className={cn(
-            'fixed inset-x-0 bottom-0 z-[200] bg-[var(--color-overlay)]',
+            'fixed inset-x-0 bottom-0 z-[200] border-t border-[var(--color-rule)] bg-[var(--color-sheet)]',
             'box-border w-full min-w-0',
             landscape ? 'flex items-center gap-3.5 pt-2' : 'grid gap-2.5 pt-3'
           )}
@@ -255,10 +257,11 @@ export function ReaderControls({
     <>
       {/* ── Top Bar ──────────────────────────────────────── */}
       <div
+        data-reader-chrome
         className={cn(
           'fixed top-0 left-0 right-0 h-14 z-[200]',
           'flex items-center px-5 gap-3',
-          'bg-[rgba(10,10,10,0.92)]',
+          'bg-[var(--color-sheet)]',
           'border-b border-white/[0.08]',
           'transition-all duration-[350ms] ease-out'
         )}
@@ -321,9 +324,10 @@ export function ReaderControls({
 
       {/* ── Bottom Controls Bar ──────────────────────────── */}
       <div
+        data-reader-chrome
         className={cn(
           'fixed bottom-0 left-0 right-0 z-[200]',
-          'bg-[rgba(10,10,10,0.92)]',
+          'bg-[var(--color-sheet)]',
           'border-t border-white/[0.08]',
           'transition-all duration-[350ms] ease-out'
         )}

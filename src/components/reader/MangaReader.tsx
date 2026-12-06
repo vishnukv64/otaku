@@ -26,18 +26,21 @@ import { ReaderControls } from './ReaderControls'
 import { ReaderSettings } from './ReaderSettings'
 import { MobileChapterSheet, MobileReaderSettings } from './MobileReaderSheets'
 import { ChapterList } from './ChapterList'
+import { isTap, readerTapAction, TAP_SLOP } from './readerTap'
+import { tapZone } from '@/hooks/usePlayerGestures'
+
+/** Taps on these never toggle the chrome or turn pages. */
+const NO_TAP = 'button, a, input, select, textarea, [role="dialog"], [data-reader-chrome]'
 
 /** Sub-component for double-page mode images that proxies remote URLs */
 function DoublePageImage({
   image,
   fitMode,
   zoom,
-  onClick,
 }: {
   image: ChapterImage
   fitMode: string
   zoom: number
-  onClick: () => void
 }) {
   const { src, loading, error } = useProxiedImage(image.url)
 
@@ -70,7 +73,6 @@ function DoublePageImage({
           transformOrigin: 'center',
         }}
         draggable={false}
-        onClick={onClick}
       />
     </div>
   )
@@ -477,6 +479,7 @@ export function MangaReader({
         if (e.touches.length === 0) pinch = null
         return
       }
+      if (!useReaderStore.getState().settings.swipeToNavigate) return
       const deltaX = e.changedTouches[0].clientX - startX
       if (Math.abs(deltaX) < 50) return // ignore small swipes
       if (settings.readingDirection === 'rtl') {
@@ -517,21 +520,67 @@ export function MangaReader({
     }, 3000)
   }, [settingsOpen, chapterListOpen, setShowControls])
 
-  // Mouse movement shows controls
+  // A real mouse moving shows controls. Pointer type, not mousemove: WebKit fires compat
+  // mousemove on every touch tap, which re-showed the chrome a tap had just hidden.
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
 
-    const handleMouseMove = () => resetControlsTimer()
-    container.addEventListener('mousemove', handleMouseMove)
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') resetControlsTimer()
+    }
+    container.addEventListener('pointermove', handlePointerMove)
 
     return () => {
-      container.removeEventListener('mousemove', handleMouseMove)
+      container.removeEventListener('pointermove', handlePointerMove)
       if (hideControlsTimeoutRef.current) {
         clearTimeout(hideControlsTimeoutRef.current)
       }
     }
   }, [resetControlsTimer])
+
+  // Scrolling or swiping the pages hides the chrome; remember when content last scrolled so the
+  // tap that stops momentum is not taken as a toggle.
+  const lastScrollAtRef = useRef(0)
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+    let start: { x: number; y: number } | null = null
+    const inChrome = (t: EventTarget | null) => t instanceof Element && !!t.closest(NO_TAP)
+    const hide = () => {
+      if (useReaderStore.getState().showControls) setShowControls(false)
+    }
+    const onTouchStart = (e: TouchEvent) => {
+      start =
+        e.touches.length === 1 && !inChrome(e.target)
+          ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+          : null
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (!start || e.touches.length !== 1) return
+      const t = e.touches[0]
+      if (Math.hypot(t.clientX - start.x, t.clientY - start.y) >= TAP_SLOP) {
+        start = null
+        hide()
+      }
+    }
+    const onWheel = (e: WheelEvent) => {
+      if (!inChrome(e.target)) hide()
+    }
+    const onScroll = () => {
+      lastScrollAtRef.current = performance.now()
+    }
+    container.addEventListener('touchstart', onTouchStart, { passive: true })
+    container.addEventListener('touchmove', onTouchMove, { passive: true })
+    container.addEventListener('wheel', onWheel, { passive: true })
+    container.addEventListener('scroll', onScroll, { capture: true, passive: true })
+    return () => {
+      container.removeEventListener('touchstart', onTouchStart)
+      container.removeEventListener('touchmove', onTouchMove)
+      container.removeEventListener('wheel', onWheel)
+      container.removeEventListener('scroll', onScroll, { capture: true })
+    }
+  }, [setShowControls])
 
   // Sync fullscreen state with document
   useEffect(() => {
@@ -542,36 +591,39 @@ export function MangaReader({
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange)
   }, [setFullscreen])
 
-  // Handle page click zones
-  const handlePageClick = useCallback(
-    (zone: 'left' | 'center' | 'right') => {
-      if (!settings.tapToNavigate) {
-        setShowControls(!showControls)
-        return
-      }
-
-      if (zone === 'center') {
-        setShowControls(!showControls)
-        return
-      }
-
-      if (settings.readingDirection === 'rtl') {
-        if (zone === 'left') handleNextPage()
-        else handlePreviousPage()
-      } else {
-        if (zone === 'left') handlePreviousPage()
-        else handleNextPage()
-      }
-    },
-    [
-      settings.tapToNavigate,
-      settings.readingDirection,
-      showControls,
-      handleNextPage,
-      handlePreviousPage,
-      setShowControls,
-    ]
-  )
+  // One tap path for every mode: tell taps from scrolls/drags, then toggle or turn the page.
+  const pressRef = useRef<{ x: number; y: number; t: number } | null>(null)
+  const handlePointerDown = (e: React.PointerEvent) => {
+    pressRef.current =
+      e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null
+  }
+  const handlePointerUp = (e: React.PointerEvent) => {
+    const press = pressRef.current
+    pressRef.current = null
+    if (!press || settingsOpen || chapterListOpen) return
+    if (e.target instanceof Element && e.target.closest(NO_TAP)) return
+    const now = performance.now()
+    if (
+      !isTap(
+        e.clientX - press.x,
+        e.clientY - press.y,
+        now - press.t,
+        now - lastScrollAtRef.current
+      )
+    )
+      return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const action = readerTapAction(tapZone(e.clientX - rect.left, rect.width), {
+      scrollMode: isVerticalScrollMode,
+      tapToNavigate: settings.tapToNavigate,
+      rtl: settings.readingDirection === 'rtl',
+    })
+    if (action === 'toggleControls') {
+      if (hideControlsTimeoutRef.current) clearTimeout(hideControlsTimeoutRef.current)
+      setShowControls(!useReaderStore.getState().showControls)
+    } else if (action === 'next') handleNextPage()
+    else handlePreviousPage()
+  }
 
   // Auto-advance to next chapter
   useEffect(() => {
@@ -642,7 +694,6 @@ export function MangaReader({
                 image={leftPage}
                 fitMode={settings.fitMode}
                 zoom={settings.zoom}
-                onClick={() => handlePageClick('left')}
               />
             )}
             {rightPage && (
@@ -650,7 +701,6 @@ export function MangaReader({
                 image={rightPage}
                 fitMode={settings.fitMode}
                 zoom={settings.zoom}
-                onClick={() => handlePageClick('right')}
               />
             )}
           </div>
@@ -669,7 +719,6 @@ export function MangaReader({
             fitMode={settings.fitMode}
             zoom={settings.zoom}
             showPageNumber={settings.showPageNumbers && !showControls}
-            onClick={handlePageClick}
             className="flex-1"
           />
         )
@@ -680,6 +729,9 @@ export function MangaReader({
     <div
       ref={containerRef}
       className={cn('relative w-full h-full flex flex-col overflow-hidden', 'select-none')}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={() => (pressRef.current = null)}
       style={{
         backgroundColor: settings.backgroundColor,
         filter: `brightness(${settings.brightness})`,
@@ -915,9 +967,9 @@ export function MangaReader({
         </>
       )}
 
-      {/* Scroll progress bar — fixed 2px accent bar at top (mock: always visible) */}
-      {totalPages > 0 && (
-        <div className="fixed top-0 left-0 right-0 h-[2px] z-[999]">
+      {/* Progress hairline along the bottom edge (mock "Show progress bar"); never catches taps */}
+      {settings.showProgressBar && totalPages > 0 && (
+        <div className="pointer-events-none fixed bottom-0 left-0 right-0 h-[2px] z-[999]">
           <div
             className="h-full bg-cobalt transition-[width] duration-[60ms] linear"
             style={{ width: `${(currentPage / totalPages) * 100}%` }}
