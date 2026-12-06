@@ -31,6 +31,7 @@ import {
 import { useDownloadStatus } from '@/hooks/useDownloadStatus'
 import { PairMac } from '@/components/ui/OtakuIcons'
 import { useSyncStore } from '@/store/syncStore'
+import { PlayingOnMacBar } from '@/components/sync/PlayingOnMacBar'
 import { syncLabel } from '@/utils/sync-commands'
 import { useNotificationStore } from '@/store/notificationStore'
 import { isReleaseSummaryNotification } from '@/components/notifications/ReleaseRadarGroupCard'
@@ -281,6 +282,7 @@ function YouHub() {
         </div>
         <ApiStatusIndicator inline />
       </div>
+      <PlayingOnMacBar />
     </div>
   )
 }
