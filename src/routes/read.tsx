@@ -407,7 +407,9 @@ function ReadPage() {
   }
 
   return (
-    <div className="fixed inset-0 bg-paper text-ink z-50" style={{ paddingTop: '64px' }}>
+    // No top padding: the reader's brightness filter makes it the containing block for the
+    // `fixed` chrome, so any offset here pushed the top bar down the screen.
+    <div className="fixed inset-0 bg-paper text-ink z-50">
       {/* Reader Container */}
       <div className="w-full h-full">
         {loading && !isNsfwBlocked && (

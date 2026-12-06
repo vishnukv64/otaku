@@ -2,7 +2,7 @@
  * PageView - Single page display component with lazy loading
  */
 
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { Loader2, ImageOff, RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { FitMode } from '@/store/readerStore'
@@ -18,7 +18,6 @@ interface PageViewProps {
   showPageNumber?: boolean
   onLoad?: () => void
   onError?: () => void
-  onClick?: (zone: 'left' | 'center' | 'right') => void
   onRetry?: () => void
   className?: string
 }
@@ -32,7 +31,6 @@ export function PageView({
   showPageNumber = true,
   onLoad,
   onError,
-  onClick,
   onRetry,
   className,
 }: PageViewProps) {
@@ -42,7 +40,6 @@ export function PageView({
   // Track <img> element load state separately from proxy fetch state
   const [imgLoaded, setImgLoaded] = useState(false)
   const [imgError, setImgError] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
   const [prevImageUrl, setPrevImageUrl] = useState(imageUrl)
 
   // Reset img load state when URL changes (render-time state adjustment)
@@ -65,23 +62,6 @@ export function PageView({
   const handleError = () => {
     setImgError(true)
     onError?.()
-  }
-
-  const handleClick = (e: React.MouseEvent) => {
-    if (!containerRef.current || !onClick) return
-
-    const rect = containerRef.current.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const width = rect.width
-
-    // Divide into three zones
-    if (x < width * 0.3) {
-      onClick('left')
-    } else if (x > width * 0.7) {
-      onClick('right')
-    } else {
-      onClick('center')
-    }
   }
 
   const getFitStyle = (): React.CSSProperties => {
@@ -113,7 +93,6 @@ export function PageView({
 
   return (
     <div
-      ref={containerRef}
       className={cn(
         'relative flex items-center justify-center cursor-pointer',
         // Only add w-full h-full if no explicit sizing is passed
@@ -122,7 +101,6 @@ export function PageView({
         hasExplicitSizing && 'overflow-visible',
         className
       )}
-      onClick={handleClick}
     >
       {/* Loading state */}
       {loading && (
@@ -132,9 +110,11 @@ export function PageView({
             isMobile() ? 'bg-[rgba(42,42,42,0.5)]' : 'bg-muted/50'
           )}
         >
-          isMobile() ?{' '}
-          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[var(--color-surface)] border-t-[var(--color-accent-primary)]" />{' '}
-          : <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+          {isMobile() ? (
+            <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[var(--color-surface)] border-t-[var(--color-accent-primary)]" />
+          ) : (
+            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+          )}
         </div>
       )}
 
