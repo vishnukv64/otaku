@@ -85,6 +85,7 @@ struct Conn {
     tx: UnboundedSender<String>,
     key: [u8; 32],
     sent: i64,
+    lan: bool,
 }
 
 pub struct Engine {
@@ -430,7 +431,7 @@ impl Engine {
 
     async fn session(self: &Arc<Self>, link: &Link, role: Role, mut chan: Chan, pairing: Option<QrPayload>) -> Outcome {
         let id = self.next_conn.fetch_add(1, Ordering::SeqCst);
-        self.conns.lock().unwrap().insert(id, Conn { room: link.room.clone(), tx: chan.tx.clone(), key: link.key, sent: 0 });
+        self.conns.lock().unwrap().insert(id, Conn { room: link.room.clone(), tx: chan.tx.clone(), key: link.key, sent: 0, lan: chan.lan });
         self.notify();
         if role == Role::Guest {
             let hello = self.hello(link).await;
@@ -694,16 +695,17 @@ impl Engine {
 
     pub async fn status(&self) -> Value {
         let _ = store::stamp(&self.pool, &self.hlc, &self.dev_id).await;
-        let connected: Vec<String> = self.conns.lock().unwrap().values().map(|c| c.room.clone()).collect();
+        let connected: Vec<(String, bool)> = self.conns.lock().unwrap().values().map(|c| (c.room.clone(), c.lan)).collect();
         let presence = self.presence.lock().unwrap().clone();
         let mut devices = vec![];
         let mut queued = 0;
         for p in self.peers().await {
+            let via = connected.iter().filter(|(r, _)| *r == p.room_id).map(|&(_, lan)| if lan { "lan" } else { "relay" }).min();
             let q = store::queued(&self.pool, &p.id, p.acked_seq, p.toggles()).await;
             queued = queued.max(q);
             devices.push(json!({
                 "id": p.id, "name": p.name, "platform": p.platform, "role": p.role,
-                "connected": connected.contains(&p.room_id), "queued": q,
+                "connected": via.is_some(), "via": via, "queued": q,
                 "lastSynced": p.last_synced, "pairedAt": p.paired_at, "itemsIn": p.items_in, "itemsOut": p.items_out,
                 "progress": p.sync_progress != 0, "library": p.sync_library != 0, "reading": p.sync_reading != 0,
                 "lan": p.lan_addr, "presence": presence.get(&p.id),
@@ -856,7 +858,7 @@ mod tests {
     use super::*;
 
     fn conn(room: &str) -> Conn {
-        Conn { room: room.into(), tx: tokio::sync::mpsc::unbounded_channel().0, key: [0; 32], sent: 0 }
+        Conn { room: room.into(), tx: tokio::sync::mpsc::unbounded_channel().0, key: [0; 32], sent: 0, lan: false }
     }
 
     #[test]
