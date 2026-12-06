@@ -15,6 +15,8 @@
  */
 
 import { audioModeLabel } from '@/utils/providerExtras'
+import { buildPresence, remoteOp } from '@/utils/remote'
+import { usePresenceSender, useRemoteControl } from '@/hooks/useRemoteControl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import Hls from 'hls.js'
@@ -2023,6 +2025,74 @@ export function VideoPlayer({
     subtitleFontFamilies.system
 
   const activeSkip = useActiveSkip(mediaId, currentEpisode, duration, currentTime)
+
+  // Phone-as-remote: report what plays and act on commands from a paired phone.
+  usePresenceSender(
+    useMemo(
+      () =>
+        buildPresence({
+          title: animeTitle,
+          mediaId,
+          episodeId,
+          episodeNumber: currentEpisode,
+          episodeTitle,
+          poster: posterUrl,
+          position: currentTime,
+          duration,
+          playing: isPlaying,
+          volume,
+          muted: isMuted,
+          skipLabel: activeSkip?.label ?? null,
+        }),
+      [animeTitle, mediaId, episodeId, currentEpisode, episodeTitle, posterUrl, currentTime, duration, isPlaying, volume, isMuted, activeSkip]
+    )
+  )
+  const onRemote = useRef<(msg: unknown) => void>(() => {})
+  useEffect(() => {
+    onRemote.current = (msg) => {
+      const video = videoRef.current
+      if (!video) return
+      const op = remoteOp(msg, {
+        position: video.currentTime,
+        duration: Number.isFinite(video.duration) ? video.duration : 0,
+        muted: video.muted,
+        skipEnd: activeSkip?.end ?? null,
+      })
+      switch (op?.op) {
+        case 'play':
+          video.play().catch(() => {})
+          break
+        case 'pause':
+          video.pause()
+          break
+        case 'toggle':
+          togglePlay()
+          break
+        case 'seek':
+          seekToTime(op.to)
+          break
+        case 'next':
+          onNextEpisode?.()
+          break
+        case 'prev':
+          onPreviousEpisode?.()
+          break
+        case 'volume':
+          video.volume = op.level
+          video.muted = false
+          updatePlayerSettings({ volume: op.level, muted: false })
+          break
+        case 'mute':
+          video.muted = op.muted
+          updatePlayerSettings({ muted: op.muted })
+          break
+        case 'fullscreen':
+          void toggleFullscreen()
+          break
+      }
+    }
+  })
+  useRemoteControl(onRemote)
   const seekPreview = useSeekPreview(
     currentSource?.preview_vtt,
     videoServer ? (u) => createProxyUrl(videoServer, u, currentSource?.referrer) : null
