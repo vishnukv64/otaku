@@ -51,7 +51,13 @@ function groupByDate(entries: HistoryEntryType[]): Map<string, HistoryEntryType[
   return groups
 }
 
-export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRemoved }: TimelineViewProps) {
+export function TimelineView({
+  entries,
+  loading,
+  hasMore,
+  onLoadMore,
+  onEntryRemoved,
+}: TimelineViewProps) {
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   const handleIntersection = useCallback(
@@ -60,7 +66,7 @@ export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRem
         onLoadMore()
       }
     },
-    [hasMore, loading, onLoadMore],
+    [hasMore, loading, onLoadMore]
   )
 
   useEffect(() => {
@@ -78,15 +84,21 @@ export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRem
     return (
       <div className="flex flex-col items-center justify-center py-20">
         <div className="text-5xl mb-4">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-[var(--color-text-dim)]">
+          <svg
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            className="text-[var(--color-text-dim)]"
+          >
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>
         </div>
-        <h3 className="text-lg font-semibold text-[var(--color-text-secondary)] mb-1">
-          No history yet
-        </h3>
-        <p className="text-sm text-[var(--color-text-muted)] text-center max-w-xs">
+        <h3 className="text-lg font-semibold text-ink-2 mb-1">No history yet</h3>
+        <p className="text-sm text-ink-3 text-center max-w-xs">
           Start watching or reading to see your activity here
         </p>
       </div>
@@ -99,21 +111,16 @@ export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRem
     <div className="space-y-6">
       {Array.from(dateGroups.entries()).map(([label, groupEntries]) => (
         <div key={label}>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-2 px-3">
+          <h3 className="mb-1 border-b border-rule-strong pb-1.5 font-display text-[22px] leading-tight font-bold text-ink">
             {label}
           </h3>
           <div className="space-y-0.5">
             {groupEntries.map((entry) => {
-              const key = entry.type === 'watch'
-                ? `w-${entry.media.id}-${entry.episode_id}`
-                : `r-${entry.media.id}-${entry.chapter_id}`
-              return (
-                <HistoryEntry
-                  key={key}
-                  entry={entry}
-                  onRemoved={onEntryRemoved}
-                />
-              )
+              const key =
+                entry.type === 'watch'
+                  ? `w-${entry.media.id}-${entry.episode_id}`
+                  : `r-${entry.media.id}-${entry.chapter_id}`
+              return <HistoryEntry key={key} entry={entry} onRemoved={onEntryRemoved} />
             })}
           </div>
         </div>
@@ -124,7 +131,7 @@ export function TimelineView({ entries, loading, hasMore, onLoadMore, onEntryRem
 
       {loading && (
         <div className="flex justify-center py-6">
-          <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent-primary)]" />
+          <Loader2 className="w-6 h-6 animate-spin text-cobalt" />
         </div>
       )}
     </div>

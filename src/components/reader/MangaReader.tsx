@@ -26,24 +26,30 @@ import { ReaderControls } from './ReaderControls'
 import { ReaderSettings } from './ReaderSettings'
 import { MobileChapterSheet, MobileReaderSettings } from './MobileReaderSheets'
 import { ChapterList } from './ChapterList'
+import { chapterSwipe, isTap, readerTapAction, TAP_SLOP, type ChapterSwipe } from './readerTap'
+import { tapZone } from '@/hooks/usePlayerGestures'
+
+/** Taps on these never toggle the chrome or turn pages. */
+const NO_TAP = 'button, a, input, select, textarea, [role="dialog"], [data-reader-chrome]'
 
 /** Sub-component for double-page mode images that proxies remote URLs */
 function DoublePageImage({
   image,
   fitMode,
   zoom,
-  onClick,
 }: {
   image: ChapterImage
   fitMode: string
   zoom: number
-  onClick: () => void
 }) {
   const { src, loading, error } = useProxiedImage(image.url)
 
   if (loading) {
     return (
-      <div className="h-full flex items-center justify-center" style={{ width: 'calc(50vw - 1rem)' }}>
+      <div
+        className="h-full flex items-center justify-center"
+        style={{ width: 'calc(50vw - 1rem)' }}
+      >
         <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     )
@@ -67,7 +73,6 @@ function DoublePageImage({
           transformOrigin: 'center',
         }}
         draggable={false}
-        onClick={onClick}
       />
     </div>
   )
@@ -260,7 +265,16 @@ export function MangaReader({
     // Debounce save to avoid too many writes
     const timeoutId = setTimeout(saveProgress, 500) // Reduced to 500ms for faster saves
     return () => clearTimeout(timeoutId)
-  }, [mangaId, chapterId, currentChapter, currentPage, totalPages, settings.markReadThreshold, wasMarkedComplete, refreshMediaStatus])
+  }, [
+    mangaId,
+    chapterId,
+    currentChapter,
+    currentPage,
+    totalPages,
+    settings.markReadThreshold,
+    wasMarkedComplete,
+    refreshMediaStatus,
+  ])
 
   // Save progress immediately when component unmounts
   useEffect(() => {
@@ -281,7 +295,7 @@ export function MangaReader({
           cPage,
           tPages,
           cPage >= tPages * (threshold / 100)
-        ).catch(err => console.error('Failed to save reading progress on unmount:', err))
+        ).catch((err) => console.error('Failed to save reading progress on unmount:', err))
       }
 
       // Refresh media status when leaving reader so badges update
@@ -291,13 +305,14 @@ export function MangaReader({
 
   // On mobile, double only works in landscape
   const effectiveReadingMode = mobile
-    ? ((settings.readingMode === 'double' && !isLandscape)
-        ? 'single'
-        : settings.readingMode)
+    ? settings.readingMode === 'double' && !isLandscape
+      ? 'single'
+      : settings.readingMode
     : settings.readingMode
 
   // Check if current mode is vertical scroll (webtoon or vertical)
-  const isVerticalScrollMode = effectiveReadingMode === 'vertical' || effectiveReadingMode === 'webtoon'
+  const isVerticalScrollMode =
+    effectiveReadingMode === 'vertical' || effectiveReadingMode === 'webtoon'
 
   // Clear image preload cache when chapter changes
   useEffect(() => {
@@ -313,13 +328,15 @@ export function MangaReader({
 
     for (let i = 1; i <= count; i++) {
       const targetPage = currentPage + i
-      const img = images.find(im => im.page === targetPage) || images[targetPage - 1]
+      const img = images.find((im) => im.page === targetPage) || images[targetPage - 1]
       if (img?.url) pagesToPreload.push(img.url)
     }
 
     // Fire-and-forget preload
-    console.log(`[MangaReader] preloading ${pagesToPreload.length} pages ahead of page ${currentPage}`)
-    pagesToPreload.forEach(url => {
+    console.log(
+      `[MangaReader] preloading ${pagesToPreload.length} pages ahead of page ${currentPage}`
+    )
+    pagesToPreload.forEach((url) => {
       preloadImage(url).catch(() => {})
     })
   }, [currentPage, images, settings.preloadPages])
@@ -444,25 +461,39 @@ export function MangaReader({
     let startX = 0
     let pinch: { dist: number; zoom: number } | null = null
     const dist = (e: TouchEvent) =>
-      Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY)
+      Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      )
     const onTouchStart = (e: TouchEvent) => {
       startX = e.touches[0].clientX
-      if (e.touches.length === 2) pinch = { dist: dist(e), zoom: useReaderStore.getState().settings.zoom }
+      if (e.touches.length === 2)
+        pinch = { dist: dist(e), zoom: useReaderStore.getState().settings.zoom }
     }
     const onTouchMove = (e: TouchEvent) => {
-      if (pinch && e.touches.length === 2) useReaderStore.getState().setZoom(pinch.zoom * (dist(e) / pinch.dist))
+      if (pinch && e.touches.length === 2)
+        useReaderStore.getState().setZoom(pinch.zoom * (dist(e) / pinch.dist))
     }
     const onTouchEnd = (e: TouchEvent) => {
       if (pinch) {
         if (e.touches.length === 0) pinch = null
         return
       }
+      if (!useReaderStore.getState().settings.swipeToNavigate) return
       const deltaX = e.changedTouches[0].clientX - startX
       if (Math.abs(deltaX) < 50) return // ignore small swipes
       if (settings.readingDirection === 'rtl') {
-        if (deltaX > 0) { handleNextPage() } else { handlePreviousPage() }
+        if (deltaX > 0) {
+          handleNextPage()
+        } else {
+          handlePreviousPage()
+        }
       } else {
-        if (deltaX < 0) { handleNextPage() } else { handlePreviousPage() }
+        if (deltaX < 0) {
+          handleNextPage()
+        } else {
+          handlePreviousPage()
+        }
       }
     }
 
@@ -489,21 +520,151 @@ export function MangaReader({
     }, 3000)
   }, [settingsOpen, chapterListOpen, setShowControls])
 
-  // Mouse movement shows controls
+  // A real mouse moving shows controls. Pointer type, not mousemove: WebKit fires compat
+  // mousemove on every touch tap, which re-showed the chrome a tap had just hidden.
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
 
-    const handleMouseMove = () => resetControlsTimer()
-    container.addEventListener('mousemove', handleMouseMove)
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') resetControlsTimer()
+    }
+    container.addEventListener('pointermove', handlePointerMove)
 
     return () => {
-      container.removeEventListener('mousemove', handleMouseMove)
+      container.removeEventListener('pointermove', handlePointerMove)
       if (hideControlsTimeoutRef.current) {
         clearTimeout(hideControlsTimeoutRef.current)
       }
     }
   }, [resetControlsTimer])
+
+  // Scrolling or swiping the pages hides the chrome; remember when content last scrolled so the
+  // tap that stops momentum is not taken as a toggle.
+  const lastScrollAtRef = useRef(0)
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+    let start: { x: number; y: number } | null = null
+    const inChrome = (t: EventTarget | null) => t instanceof Element && !!t.closest(NO_TAP)
+    const hide = () => {
+      if (useReaderStore.getState().showControls) setShowControls(false)
+    }
+    const onTouchStart = (e: TouchEvent) => {
+      start =
+        e.touches.length === 1 && !inChrome(e.target)
+          ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+          : null
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (!start || e.touches.length !== 1) return
+      const t = e.touches[0]
+      if (Math.hypot(t.clientX - start.x, t.clientY - start.y) >= TAP_SLOP) {
+        start = null
+        hide()
+      }
+    }
+    const onWheel = (e: WheelEvent) => {
+      if (!inChrome(e.target)) hide()
+    }
+    const onScroll = () => {
+      lastScrollAtRef.current = performance.now()
+    }
+    container.addEventListener('touchstart', onTouchStart, { passive: true })
+    container.addEventListener('touchmove', onTouchMove, { passive: true })
+    container.addEventListener('wheel', onWheel, { passive: true })
+    container.addEventListener('scroll', onScroll, { capture: true, passive: true })
+    return () => {
+      container.removeEventListener('touchstart', onTouchStart)
+      container.removeEventListener('touchmove', onTouchMove)
+      container.removeEventListener('wheel', onWheel)
+      container.removeEventListener('scroll', onScroll, { capture: true })
+    }
+  }, [setShowControls])
+
+  // Scroll modes: a deliberate one-finger horizontal swipe changes the chapter. Touch events only
+  // fire for fingers and pens, so a trackpad two-finger swipe never counts.
+  const chapterNavRef = useRef({
+    canGoToNextChapter,
+    canGoToPreviousChapter,
+    onNextChapter,
+    onPreviousChapter,
+  })
+  useEffect(() => {
+    chapterNavRef.current = {
+      canGoToNextChapter,
+      canGoToPreviousChapter,
+      onNextChapter,
+      onPreviousChapter,
+    }
+  }, [canGoToNextChapter, canGoToPreviousChapter, onNextChapter, onPreviousChapter])
+  const swipeLabelRef = useRef<HTMLDivElement>(null)
+  const [swipeHint, setSwipeHint] = useState<ChapterSwipe | null>(null)
+  useEffect(() => {
+    if (!isVerticalScrollMode) return
+    const container = containerRef.current
+    if (!container) return
+    let start: { x: number; y: number; t: number; left: number; top: number } | null = null
+    let hint: ChapterSwipe | null = null
+    const show = (h: ChapterSwipe | null) => {
+      if (h !== hint) setSwipeHint((hint = h))
+    }
+    const classify = (t: Touch) => {
+      if (!start) return null
+      const { swipeToNavigate, readingDirection } = useReaderStore.getState().settings
+      return chapterSwipe(
+        {
+          startX: start.x,
+          dx: t.clientX - start.x,
+          dy: t.clientY - start.y,
+          ms: performance.now() - start.t,
+        },
+        { enabled: swipeToNavigate, rtl: readingDirection === 'rtl' }
+      )
+    }
+    const reset = () => {
+      start = null
+      show(null)
+    }
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1 || (e.target instanceof Element && e.target.closest(NO_TAP)))
+        return reset()
+      const t = e.touches[0]
+      const r = container.getBoundingClientRect()
+      start = { x: t.clientX, y: t.clientY, t: performance.now(), left: r.left, top: r.top }
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (!start) return
+      if (e.touches.length !== 1) return reset() // pinch
+      const t = e.touches[0]
+      const h = classify(t)
+      const el = swipeLabelRef.current
+      if (el && h)
+        el.style.transform = `translate(${t.clientX - start.left}px, ${t.clientY - start.top}px)`
+      show(h)
+    }
+    const onTouchEnd = (e: TouchEvent) => {
+      const h = e.touches.length === 0 ? classify(e.changedTouches[0]) : null
+      reset()
+      const nav = chapterNavRef.current
+      if (h === 'next' && nav.canGoToNextChapter) nav.onNextChapter?.()
+      else if (h === 'previous' && nav.canGoToPreviousChapter) nav.onPreviousChapter?.()
+    }
+    container.addEventListener('touchstart', onTouchStart, { passive: true })
+    container.addEventListener('touchmove', onTouchMove, { passive: true })
+    container.addEventListener('touchend', onTouchEnd, { passive: true })
+    container.addEventListener('touchcancel', reset, { passive: true })
+    return () => {
+      container.removeEventListener('touchstart', onTouchStart)
+      container.removeEventListener('touchmove', onTouchMove)
+      container.removeEventListener('touchend', onTouchEnd)
+      container.removeEventListener('touchcancel', reset)
+      setSwipeHint(null)
+    }
+  }, [isVerticalScrollMode])
+  const swipeBlocked =
+    (swipeHint === 'next' && !canGoToNextChapter) ||
+    (swipeHint === 'previous' && !canGoToPreviousChapter)
 
   // Sync fullscreen state with document
   useEffect(() => {
@@ -514,26 +675,34 @@ export function MangaReader({
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange)
   }, [setFullscreen])
 
-  // Handle page click zones
-  const handlePageClick = useCallback((zone: 'left' | 'center' | 'right') => {
-    if (!settings.tapToNavigate) {
-      setShowControls(!showControls)
+  // One tap path for every mode: tell taps from scrolls/drags, then toggle or turn the page.
+  const pressRef = useRef<{ x: number; y: number; t: number } | null>(null)
+  const handlePointerDown = (e: React.PointerEvent) => {
+    pressRef.current =
+      e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null
+  }
+  const handlePointerUp = (e: React.PointerEvent) => {
+    const press = pressRef.current
+    pressRef.current = null
+    if (!press || settingsOpen || chapterListOpen) return
+    if (e.target instanceof Element && e.target.closest(NO_TAP)) return
+    const now = performance.now()
+    if (
+      !isTap(e.clientX - press.x, e.clientY - press.y, now - press.t, now - lastScrollAtRef.current)
+    )
       return
-    }
-
-    if (zone === 'center') {
-      setShowControls(!showControls)
-      return
-    }
-
-    if (settings.readingDirection === 'rtl') {
-      if (zone === 'left') handleNextPage()
-      else handlePreviousPage()
-    } else {
-      if (zone === 'left') handlePreviousPage()
-      else handleNextPage()
-    }
-  }, [settings.tapToNavigate, settings.readingDirection, showControls, handleNextPage, handlePreviousPage, setShowControls])
+    const rect = e.currentTarget.getBoundingClientRect()
+    const action = readerTapAction(tapZone(e.clientX - rect.left, rect.width), {
+      scrollMode: isVerticalScrollMode,
+      tapToNavigate: settings.tapToNavigate,
+      rtl: settings.readingDirection === 'rtl',
+    })
+    if (action === 'toggleControls') {
+      if (hideControlsTimeoutRef.current) clearTimeout(hideControlsTimeoutRef.current)
+      setShowControls(!useReaderStore.getState().showControls)
+    } else if (action === 'next') handleNextPage()
+    else handlePreviousPage()
+  }
 
   // Auto-advance to next chapter
   useEffect(() => {
@@ -561,7 +730,7 @@ export function MangaReader({
       )
     }
 
-    const currentImage = images.find(img => img.page === currentPage) || images[currentPage - 1]
+    const currentImage = images.find((img) => img.page === currentPage) || images[currentPage - 1]
 
     switch (effectiveReadingMode) {
       case 'vertical':
@@ -581,33 +750,29 @@ export function MangaReader({
 
       case 'double': {
         // Show two pages side by side
-        const leftPage = settings.readingDirection === 'rtl'
-          ? images.find(img => img.page === currentPage + 1)
-          : currentImage
-        const rightPage = settings.readingDirection === 'rtl'
-          ? currentImage
-          : images.find(img => img.page === currentPage + 1)
+        const leftPage =
+          settings.readingDirection === 'rtl'
+            ? images.find((img) => img.page === currentPage + 1)
+            : currentImage
+        const rightPage =
+          settings.readingDirection === 'rtl'
+            ? currentImage
+            : images.find((img) => img.page === currentPage + 1)
 
         return (
-          <div className={cn(
-            mobile ? 'flex-1 flex items-center justify-center' : 'flex-1 flex items-center justify-center gap-2 p-2',
-            settings.fitMode === 'original' ? 'overflow-auto' : 'overflow-hidden'
-          )}>
+          <div
+            className={cn(
+              mobile
+                ? 'flex-1 flex items-center justify-center'
+                : 'flex-1 flex items-center justify-center gap-2 p-2',
+              settings.fitMode === 'original' ? 'overflow-auto' : 'overflow-hidden'
+            )}
+          >
             {leftPage && (
-              <DoublePageImage
-                image={leftPage}
-                fitMode={settings.fitMode}
-                zoom={settings.zoom}
-                onClick={() => handlePageClick('left')}
-              />
+              <DoublePageImage image={leftPage} fitMode={settings.fitMode} zoom={settings.zoom} />
             )}
             {rightPage && (
-              <DoublePageImage
-                image={rightPage}
-                fitMode={settings.fitMode}
-                zoom={settings.zoom}
-                onClick={() => handlePageClick('right')}
-              />
+              <DoublePageImage image={rightPage} fitMode={settings.fitMode} zoom={settings.zoom} />
             )}
           </div>
         )
@@ -625,7 +790,6 @@ export function MangaReader({
             fitMode={settings.fitMode}
             zoom={settings.zoom}
             showPageNumber={settings.showPageNumbers && !showControls}
-            onClick={handlePageClick}
             className="flex-1"
           />
         )
@@ -635,17 +799,57 @@ export function MangaReader({
   return (
     <div
       ref={containerRef}
-      className={cn(
-        'relative w-full h-full flex flex-col overflow-hidden',
-        'select-none'
-      )}
-      style={{ backgroundColor: settings.backgroundColor, filter: `brightness(${settings.brightness})` }}
+      className={cn('relative w-full h-full flex flex-col overflow-hidden', 'select-none')}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={() => (pressRef.current = null)}
+      style={{
+        backgroundColor: settings.backgroundColor,
+        filter: `brightness(${settings.brightness})`,
+      }}
     >
       {/* Main content */}
       {renderContent()}
 
+      {/* Chapter-swipe label that follows the finger once a swipe would count */}
+      {isVerticalScrollMode && (
+        <div
+          ref={swipeLabelRef}
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute left-0 top-0 z-[160] transition-opacity duration-100',
+            swipeHint ? 'opacity-100' : 'opacity-0'
+          )}
+        >
+          <div
+            className={cn(
+              'whitespace-nowrap rounded-full border border-[var(--color-ink-3)] bg-[var(--color-sheet)] px-3 py-1.5 text-[13px] font-semibold',
+              swipeBlocked
+                ? 'text-[var(--color-text-secondary)]'
+                : 'text-[var(--color-text-primary)]',
+              swipeHint === 'previous'
+                ? '-translate-x-[calc(100%+16px)] -translate-y-1/2'
+                : 'translate-x-4 -translate-y-1/2'
+            )}
+          >
+            {swipeHint === 'next'
+              ? swipeBlocked
+                ? 'Last chapter'
+                : 'Next chapter ›'
+              : swipeHint === 'previous'
+                ? swipeBlocked
+                  ? 'First chapter'
+                  : '‹ Previous chapter'
+                : null}
+          </div>
+        </div>
+      )}
+
       {mobile && offline && showControls && (
-        <div className="pointer-events-none absolute inset-x-3 z-[150] flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-glass-bg-hover)] px-3 py-2 text-[13px] text-[var(--color-text-primary)]" style={{ top: 'calc(var(--sat) + 64px)' }}>
+        <div
+          className="pointer-events-none absolute inset-x-3 z-[150] flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-hover)] px-3 py-2 text-[13px] text-[var(--color-text-primary)]"
+          style={{ top: 'calc(var(--sat) + 64px)' }}
+        >
           <WifiOff size={16} className="shrink-0 text-[var(--color-warn)]" aria-hidden="true" />
           You are offline. Reading from downloaded content.
         </div>
@@ -672,14 +876,21 @@ export function MangaReader({
               <div className={`flex flex-col items-center justify-center gap-2 px-1 ${cls}`}>
                 <Icon size={24} aria-hidden="true" />
                 {label}
-                <small className="text-[11.5px] font-medium text-[var(--color-text-secondary)]">{pos}</small>
+                <small className="text-[11.5px] font-medium text-[var(--color-text-secondary)]">
+                  {pos}
+                </small>
               </div>
             )
             return (
               <>
-                {zone(rtl ? 'bg-[rgba(70,211,105,0.35)]' : 'bg-[rgba(229,9,20,0.45)]', ChevronLeft, rtl ? 'Next' : 'Previous', 'left 30%')}
-                {zone('border-x border-dashed border-[var(--color-glass-border-hover)] bg-black/35', Hand, 'Show / hide controls', 'centre 40%')}
-                {zone(rtl ? 'bg-[rgba(229,9,20,0.45)]' : 'bg-[rgba(70,211,105,0.35)]', ChevronRight, rtl ? 'Previous' : 'Next', 'right 30%')}
+                {zone('bg-black/45', ChevronLeft, rtl ? 'Next' : 'Previous', 'left 30%')}
+                {zone(
+                  'border-x border-dashed border-[var(--color-ink-3)] bg-black/35',
+                  Hand,
+                  'Show / hide controls',
+                  'centre 40%'
+                )}
+                {zone('bg-black/45', ChevronRight, rtl ? 'Previous' : 'Next', 'right 30%')}
               </>
             )
           })()}
@@ -688,7 +899,10 @@ export function MangaReader({
 
       {/* Zoom tag (phone) */}
       {mobile && showControls && Math.abs(settings.zoom - 1) > 0.01 && (
-        <div className="absolute left-3 z-[150] inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-[5px] text-[13px] font-semibold text-white" style={{ top: 'calc(var(--sat) + 70px)' }}>
+        <div
+          className="absolute left-3 z-[150] inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-[5px] text-[13px] font-semibold text-white"
+          style={{ top: 'calc(var(--sat) + 70px)' }}
+        >
           <ZoomIn size={14} aria-hidden="true" />
           {Math.round(settings.zoom * 100)}%
         </div>
@@ -697,7 +911,8 @@ export function MangaReader({
       {/* Double-page pill with both pages (phone; chrome hidden) */}
       {mobile && effectiveReadingMode === 'double' && !showControls && totalPages > 0 && (
         <div className="pointer-events-none absolute bottom-2.5 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-sm font-medium text-white">
-          {currentPage < totalPages ? `${currentPage}–${currentPage + 1}` : currentPage} / {totalPages}
+          {currentPage < totalPages ? `${currentPage}–${currentPage + 1}` : currentPage} /{' '}
+          {totalPages}
         </div>
       )}
 
@@ -705,7 +920,7 @@ export function MangaReader({
       {mobile && showResume && !showZones && (
         <div
           role="status"
-          className="absolute inset-x-3 z-[150] flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-[var(--color-glass-border-hover)] bg-[#2b2b2b] px-3.5 py-3 text-[13.5px] shadow-md"
+          className="absolute inset-x-3 z-[150] flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-[var(--color-ink-3)] bg-[#2b2b2b] px-3.5 py-3 text-[13.5px] shadow-md"
           style={{ bottom: 'calc(var(--sab) + 60px)' }}
         >
           <Info size={18} className="shrink-0 text-[var(--color-info)]" aria-hidden="true" />
@@ -727,48 +942,62 @@ export function MangaReader({
       )}
 
       {/* End-of-chapter card (phone; mock reader.html "End of chapter") */}
-      {mobile && !isVerticalScrollMode && totalPages > 0 && currentPage >= totalPages && !showControls && (
-        <div className="absolute inset-x-4 bottom-6 z-10 rounded-2xl bg-black/85 p-4 text-white">
-          {canGoToNextChapter && nextChapterInfo ? (
-            <>
-              <div className="text-xs uppercase tracking-wide text-white/50">You finished Ch. {currentChapter}</div>
-              <h3 className="mt-1 font-display text-lg font-bold">Next: Ch. {nextChapterInfo.number}</h3>
-              <div className="text-xs text-white/60">
-                {[nextChapterInfo.title, nextChapterInfo.releaseDate].filter(Boolean).join(' · ')}
-              </div>
-              <div className="mt-2 text-xs text-white/50">Marks Ch. {currentChapter} read ({settings.markReadThreshold}% passed)</div>
-              <button
-                type="button"
-                onClick={() => onNextChapter?.()}
-                className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-1 rounded-xl bg-[var(--color-accent-primary)] text-sm font-semibold"
-              >
-                Read Ch. {nextChapterInfo.number}
-                <ChevronRight size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowControls(true)}
-                className="mt-2 min-h-[48px] w-full rounded-xl border border-white/20 text-sm font-semibold"
-              >
-                Stay on this page
-              </button>
-            </>
-          ) : (
-            <>
-              <div className="text-xs uppercase tracking-wide text-white/50">Ch. {currentChapter} · last available</div>
-              <h3 className="mt-1 font-display text-lg font-bold">You are all caught up</h3>
-              <div className="text-xs text-white/60">New chapters appear in your Library as they release.</div>
-              <button
-                type="button"
-                onClick={() => onGoBack?.()}
-                className="mt-3 min-h-[48px] w-full rounded-xl border border-white/20 text-sm font-semibold"
-              >
-                Back to details
-              </button>
-            </>
-          )}
-        </div>
-      )}
+      {mobile &&
+        !isVerticalScrollMode &&
+        totalPages > 0 &&
+        currentPage >= totalPages &&
+        !showControls && (
+          <div className="absolute inset-x-4 bottom-6 z-10 rounded-2xl bg-black/85 p-4 text-white">
+            {canGoToNextChapter && nextChapterInfo ? (
+              <>
+                <div className="text-xs uppercase tracking-wide text-white/50">
+                  You finished Ch. {currentChapter}
+                </div>
+                <h3 className="mt-1 font-display text-lg font-bold">
+                  Next: Ch. {nextChapterInfo.number}
+                </h3>
+                <div className="text-xs text-white/60">
+                  {[nextChapterInfo.title, nextChapterInfo.releaseDate].filter(Boolean).join(' · ')}
+                </div>
+                <div className="mt-2 text-xs text-white/50">
+                  Marks Ch. {currentChapter} read ({settings.markReadThreshold}% passed)
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNextChapter?.()}
+                  className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-1 rounded-xl bg-[var(--color-accent-primary)] text-sm font-semibold text-on-accent"
+                >
+                  Read Ch. {nextChapterInfo.number}
+                  <ChevronRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowControls(true)}
+                  className="mt-2 min-h-[48px] w-full rounded-xl border border-white/20 text-sm font-semibold"
+                >
+                  Stay on this page
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="text-xs uppercase tracking-wide text-white/50">
+                  Ch. {currentChapter} · last available
+                </div>
+                <h3 className="mt-1 font-display text-lg font-bold">You are all caught up</h3>
+                <div className="text-xs text-white/60">
+                  New chapters appear in your Library as they release.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onGoBack?.()}
+                  className="mt-3 min-h-[48px] w-full rounded-xl border border-white/20 text-sm font-semibold"
+                >
+                  Back to details
+                </button>
+              </>
+            )}
+          </div>
+        )}
 
       {/* Controls overlay */}
       {showControls && (
@@ -825,32 +1054,29 @@ export function MangaReader({
         </>
       ) : (
         <>
-      <ReaderSettings
-        isOpen={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-      />
+          <ReaderSettings isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
-      {/* Chapter list */}
-      <ChapterList
-        chapters={chapters}
-        currentChapterId={chapterId}
-        currentChapterNumber={currentChapter}
-        onChapterSelect={(id) => {
-          onChapterSelect?.(id)
-          setChapterListOpen(false)
-        }}
-        onClose={() => setChapterListOpen(false)}
-        isOpen={chapterListOpen}
-        readChapters={readChapters}
-      />
+          {/* Chapter list */}
+          <ChapterList
+            chapters={chapters}
+            currentChapterId={chapterId}
+            currentChapterNumber={currentChapter}
+            onChapterSelect={(id) => {
+              onChapterSelect?.(id)
+              setChapterListOpen(false)
+            }}
+            onClose={() => setChapterListOpen(false)}
+            isOpen={chapterListOpen}
+            readChapters={readChapters}
+          />
         </>
       )}
 
-      {/* Scroll progress bar — fixed 2px accent bar at top (mock: always visible) */}
-      {totalPages > 0 && (
-        <div className="fixed top-0 left-0 right-0 h-[2px] z-[999]">
+      {/* Progress hairline along the bottom edge (mock "Show progress bar"); never catches taps */}
+      {settings.showProgressBar && totalPages > 0 && (
+        <div className="pointer-events-none fixed bottom-0 left-0 right-0 h-[2px] z-[999]">
           <div
-            className="h-full bg-[#e50914] shadow-[0_0_8px_rgba(229,9,20,0.6)] transition-[width] duration-[60ms] linear"
+            className="h-full bg-cobalt transition-[width] duration-[60ms] linear"
             style={{ width: `${(currentPage / totalPages) * 100}%` }}
           />
         </div>

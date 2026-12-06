@@ -8,6 +8,7 @@
  */
 
 import type { SearchResult } from '@/types/extension'
+import { searchString } from '@/utils/mediaHelpers'
 
 export type PendingReturnMedia = SearchResult & {
   _returnExtensionId?: string
@@ -20,7 +21,20 @@ export function savePendingReturn(type: 'anime' | 'manga', data: PendingReturnMe
   // Also persist to sessionStorage as a page-reload fallback
   try {
     sessionStorage.setItem(`otaku_return_${type}`, JSON.stringify(data))
-  } catch { /* quota exceeded or unavailable — module var is enough */ }
+  } catch {
+    /* quota exceeded or unavailable — module var is enough */
+  }
+}
+
+/**
+ * The anime a /watch location was playing, so leaving the player can reopen its detail even when
+ * playback started outside it (Continue Watching, History, the mini player, notifications).
+ */
+export function playedAnimeId(
+  location: { pathname: string; search: Record<string, unknown> } | undefined
+): string | null {
+  if (location?.pathname !== '/watch') return null
+  return searchString(location.search.malId) ?? null
 }
 
 export function consumePendingReturn(type: 'anime' | 'manga'): PendingReturnMedia | null {
@@ -39,7 +53,9 @@ export function consumePendingReturn(type: 'anime' | 'manga'): PendingReturnMedi
       sessionStorage.removeItem(`otaku_return_${type}`)
       return JSON.parse(saved)
     }
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 
   return null
 }

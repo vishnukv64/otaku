@@ -1,7 +1,7 @@
 {
   "name": "otaku",
   "version": "1.6.5",
-  "description": "Cross-platform anime and manga viewer with Netflix-like UI",
+  "description": "Cross-platform anime and manga viewer",
   "private": true,
   "type": "module",
   "scripts": {

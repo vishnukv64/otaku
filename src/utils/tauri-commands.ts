@@ -13,7 +13,11 @@ import { invoke } from '@tauri-apps/api/core'
  * rejects with "state not managed"; callers took that as "not downloaded" and streamed
  * a downloaded episode. Retry that one error for a while; anything else throws at once.
  */
-export async function invokeWhenReady<T>(cmd: string, args?: Record<string, unknown>, timeoutMs = 20_000): Promise<T> {
+export async function invokeWhenReady<T>(
+  cmd: string,
+  args?: Record<string, unknown>,
+  timeoutMs = 20_000
+): Promise<T> {
   const deadline = Date.now() + timeoutMs
   for (;;) {
     try {
@@ -56,7 +60,7 @@ export function subscribeToApiStatus(listener: ApiStatusListener): () => void {
  * Report an API call result (internal use)
  */
 function reportApiStatus(type: 'anime' | 'manga', success: boolean, resultCount?: number) {
-  apiStatusListeners.forEach(listener => listener(type, success, resultCount))
+  apiStatusListeners.forEach((listener) => listener(type, success, resultCount))
 }
 
 /**
@@ -83,7 +87,12 @@ export async function searchAnime(
   allowAdult: boolean = false
 ): Promise<SearchResults> {
   try {
-    const result = await invoke<SearchResults>('search_anime', { extensionId, query, page, allowAdult })
+    const result = await invoke<SearchResults>('search_anime', {
+      extensionId,
+      query,
+      page,
+      allowAdult,
+    })
     reportApiStatus('anime', true, result.results?.length ?? 0)
     return result
   } catch (err) {
@@ -111,10 +120,7 @@ export async function getRecommendations(
  * @param animeId - Anime ID from search results
  * @returns Detailed anime information with episodes
  */
-export async function getAnimeDetails(
-  extensionId: string,
-  animeId: string
-): Promise<MediaDetails> {
+export async function getAnimeDetails(extensionId: string, animeId: string): Promise<MediaDetails> {
   return await invoke('get_anime_details', { extensionId, animeId })
 }
 
@@ -148,7 +154,13 @@ export async function discoverAnime(
   allowAdult: boolean = false
 ): Promise<SearchResults> {
   try {
-    const result = await invoke<SearchResults>('discover_anime', { extensionId, page, sortType, genres, allowAdult })
+    const result = await invoke<SearchResults>('discover_anime', {
+      extensionId,
+      page,
+      sortType,
+      genres,
+      allowAdult,
+    })
     reportApiStatus('anime', true, result.results?.length ?? 0)
     return result
   } catch (err) {
@@ -409,10 +421,7 @@ export interface TagsResult {
  * @param page - Page number (1-indexed)
  * @returns Tags result with genres and studios
  */
-export async function getTags(
-  extensionId: string,
-  page: number = 1
-): Promise<TagsResult> {
+export async function getTags(extensionId: string, page: number = 1): Promise<TagsResult> {
   return await invoke('get_tags', { extensionId, page })
 }
 
@@ -422,10 +431,7 @@ export async function getTags(
  * @param mediaId - Media ID from search results
  * @returns Detailed media information with episodes
  */
-export async function getMediaDetails(
-  extensionId: string,
-  mediaId: string
-): Promise<MediaDetails> {
+export async function getMediaDetails(extensionId: string, mediaId: string): Promise<MediaDetails> {
   return await getAnimeDetails(extensionId, mediaId)
 }
 
@@ -446,7 +452,12 @@ export async function searchManga(
   allowAdult: boolean = false
 ): Promise<SearchResults> {
   try {
-    const result = await invoke<SearchResults>('search_manga', { extensionId, query, page, allowAdult })
+    const result = await invoke<SearchResults>('search_manga', {
+      extensionId,
+      query,
+      page,
+      allowAdult,
+    })
     reportApiStatus('manga', true, result.results?.length ?? 0)
     return result
   } catch (err) {
@@ -500,7 +511,13 @@ export async function discoverManga(
   allowAdult: boolean = false
 ): Promise<SearchResults> {
   try {
-    const result = await invoke<SearchResults>('discover_manga', { extensionId, page, sortType, genres, allowAdult })
+    const result = await invoke<SearchResults>('discover_manga', {
+      extensionId,
+      page,
+      sortType,
+      genres,
+      allowAdult,
+    })
     reportApiStatus('manga', true, result.results?.length ?? 0)
     return result
   } catch (err) {
@@ -515,10 +532,7 @@ export async function discoverManga(
  * @param page - Page number (1-indexed)
  * @returns Tags result with genres
  */
-export async function getMangaTags(
-  extensionId: string,
-  page: number = 1
-): Promise<TagsResult> {
+export async function getMangaTags(extensionId: string, page: number = 1): Promise<TagsResult> {
   return await invoke('get_manga_tags', { extensionId, page })
 }
 
@@ -546,10 +560,7 @@ export async function listExtensions(): Promise<ExtensionMetadata[]> {
  * @param range - Optional HTTP Range header value (for seeking)
  * @returns Response body as Uint8Array
  */
-export async function proxyVideoRequest(
-  url: string,
-  range?: string
-): Promise<Uint8Array> {
+export async function proxyVideoRequest(url: string, range?: string): Promise<Uint8Array> {
   return await invoke('proxy_video_request', { url, range })
 }
 
@@ -651,7 +662,10 @@ export async function resumeDownload(downloadId: string): Promise<void> {
  * @param mediaId - Media ID
  * @param episodeNumber - Episode number
  */
-export async function isEpisodeDownloaded(mediaId: string, episodeNumber: number): Promise<boolean> {
+export async function isEpisodeDownloaded(
+  mediaId: string,
+  episodeNumber: number
+): Promise<boolean> {
   return await invokeWhenReady('is_episode_downloaded', { mediaId, episodeNumber })
 }
 
@@ -660,7 +674,10 @@ export async function isEpisodeDownloaded(mediaId: string, episodeNumber: number
  * @param mediaId - Media ID
  * @param episodeNumber - Episode number
  */
-export async function getEpisodeFilePath(mediaId: string, episodeNumber: number): Promise<string | null> {
+export async function getEpisodeFilePath(
+  mediaId: string,
+  episodeNumber: number
+): Promise<string | null> {
   return await invokeWhenReady('get_episode_file_path', { mediaId, episodeNumber })
 }
 
@@ -816,7 +833,9 @@ export async function getBatchWatchProgress(mediaId: string): Promise<WatchHisto
 /**
  * Get the most recent watch progress for a media (for Resume Watching feature)
  */
-export async function getLatestWatchProgressForMedia(mediaId: string): Promise<WatchHistory | null> {
+export async function getLatestWatchProgressForMedia(
+  mediaId: string
+): Promise<WatchHistory | null> {
   return await invoke('get_latest_watch_progress_for_media', { mediaId })
 }
 
@@ -887,7 +906,9 @@ export async function getBatchReadingProgress(mediaId: string): Promise<ReadingH
 /**
  * Get the most recent reading progress for a manga (for Resume Reading feature)
  */
-export async function getLatestReadingProgressForMedia(mediaId: string): Promise<ReadingHistory | null> {
+export async function getLatestReadingProgressForMedia(
+  mediaId: string
+): Promise<ReadingHistory | null> {
   return await invoke('get_latest_reading_progress_for_media', { mediaId })
 }
 
@@ -908,7 +929,14 @@ export async function removeFromContinueReadingManga(mediaId: string): Promise<v
 
 // ==================== Library Commands ====================
 
-export type LibraryStatus = 'watching' | 'completed' | 'on_hold' | 'dropped' | 'plan_to_watch' | 'reading' | 'plan_to_read'
+export type LibraryStatus =
+  | 'watching'
+  | 'completed'
+  | 'on_hold'
+  | 'dropped'
+  | 'plan_to_watch'
+  | 'reading'
+  | 'plan_to_read'
 
 export interface LibraryEntry {
   id: number
@@ -964,7 +992,9 @@ export async function getLibraryByStatus(status?: LibraryStatus): Promise<Librar
 /**
  * Get library entries with full media details by status
  */
-export async function getLibraryWithMedia(status?: LibraryStatus): Promise<LibraryEntryWithMedia[]> {
+export async function getLibraryWithMedia(
+  status?: LibraryStatus
+): Promise<LibraryEntryWithMedia[]> {
   return await invoke('get_library_with_media', { status: status || null })
 }
 
@@ -1114,7 +1144,10 @@ export async function bulkUnassignLibraryTag(mediaIds: string[], tagId: number):
  * @param mediaIds - Array of media IDs
  * @param status - New status
  */
-export async function bulkUpdateLibraryStatus(mediaIds: string[], status: LibraryStatus): Promise<void> {
+export async function bulkUpdateLibraryStatus(
+  mediaIds: string[],
+  status: LibraryStatus
+): Promise<void> {
   return await invoke('bulk_update_library_status', { mediaIds, status })
 }
 
@@ -1429,14 +1462,18 @@ export async function getCachedMediaDetails(mediaId: string): Promise<CachedMedi
 /**
  * Get continue watching with full media details
  */
-export async function getContinueWatchingWithDetails(limit: number = 20): Promise<ContinueWatchingEntry[]> {
+export async function getContinueWatchingWithDetails(
+  limit: number = 20
+): Promise<ContinueWatchingEntry[]> {
   return await invoke('get_continue_watching_with_details', { limit })
 }
 
 /**
  * Get continue reading with full media details
  */
-export async function getContinueReadingWithDetails(limit: number = 20): Promise<ContinueReadingEntry[]> {
+export async function getContinueReadingWithDetails(
+  limit: number = 20
+): Promise<ContinueReadingEntry[]> {
   return await invoke('get_continue_reading_with_details', { limit })
 }
 
@@ -1666,10 +1703,7 @@ export async function getChapterDownloadProgress(
  * @param mediaId - Media ID
  * @param chapterId - Chapter ID
  */
-export async function isChapterDownloaded(
-  mediaId: string,
-  chapterId: string
-): Promise<boolean> {
+export async function isChapterDownloaded(mediaId: string, chapterId: string): Promise<boolean> {
   return await invoke('is_chapter_downloaded', { mediaId, chapterId })
 }
 
@@ -1691,10 +1725,7 @@ export async function getDownloadedChapterImages(
  * @param mediaId - Media ID
  * @param chapterId - Chapter ID
  */
-export async function cancelChapterDownload(
-  mediaId: string,
-  chapterId: string
-): Promise<void> {
+export async function cancelChapterDownload(mediaId: string, chapterId: string): Promise<void> {
   return await invoke('cancel_chapter_download', { mediaId, chapterId })
 }
 
@@ -1703,10 +1734,7 @@ export async function cancelChapterDownload(
  * @param mediaId - Media ID
  * @param chapterId - Chapter ID
  */
-export async function deleteChapterDownload(
-  mediaId: string,
-  chapterId: string
-): Promise<void> {
+export async function deleteChapterDownload(mediaId: string, chapterId: string): Promise<void> {
   return await invoke('delete_chapter_download', { mediaId, chapterId })
 }
 
@@ -1728,9 +1756,7 @@ export async function clearFailedChapterDownloads(): Promise<void> {
  * List all chapter downloads for a manga
  * @param mediaId - Media ID
  */
-export async function listChapterDownloads(
-  mediaId: string
-): Promise<ChapterDownloadProgress[]> {
+export async function listChapterDownloads(mediaId: string): Promise<ChapterDownloadProgress[]> {
   return await invoke('list_chapter_downloads', { mediaId })
 }
 
@@ -2119,9 +2145,7 @@ export async function getReleaseTrackingStatus(mediaIds: string[]): Promise<stri
  * @param mediaIds - Array of media IDs to check
  * @returns Array of release states
  */
-export async function getMediaReleaseStates(
-  mediaIds: string[]
-): Promise<MediaReleaseState[]> {
+export async function getMediaReleaseStates(mediaIds: string[]): Promise<MediaReleaseState[]> {
   return await invoke('get_media_release_states', { mediaIds })
 }
 
@@ -2130,10 +2154,7 @@ export async function getMediaReleaseStates(
  * @param mediaId - Media ID to acknowledge
  * @param upToNumber - Optional episode/chapter number to acknowledge up to
  */
-export async function acknowledgeNewReleases(
-  mediaId: string,
-  upToNumber?: number
-): Promise<void> {
+export async function acknowledgeNewReleases(mediaId: string, upToNumber?: number): Promise<void> {
   return await invoke('acknowledge_new_releases', { mediaId, upToNumber })
 }
 
@@ -2155,9 +2176,7 @@ export async function getReleaseCheckHistory(
  * @param mediaId - Media ID to get debug info for
  * @returns Tracking debug info or null if not tracked
  */
-export async function getReleaseTrackingDebug(
-  mediaId: string
-): Promise<TrackingDebugInfo | null> {
+export async function getReleaseTrackingDebug(mediaId: string): Promise<TrackingDebugInfo | null> {
   return await invoke('get_release_tracking_debug', { mediaId })
 }
 
@@ -2251,9 +2270,7 @@ export async function saveDiscoverCache(
  * @param cacheKey - Unique cache key
  * @returns Cached discover results or null if not found
  */
-export async function getDiscoverCache(
-  cacheKey: string
-): Promise<DiscoverCacheEntry | null> {
+export async function getDiscoverCache(cacheKey: string): Promise<DiscoverCacheEntry | null> {
   return await invoke('get_discover_cache', { cacheKey })
 }
 
@@ -2398,10 +2415,7 @@ export async function jikanTopManga(
  * @param page - Page number (1-indexed)
  * @param sfw - Whether to filter out NSFW content
  */
-export async function jikanSeasonNow(
-  page: number,
-  sfw: boolean = true
-): Promise<SearchResults> {
+export async function jikanSeasonNow(page: number, sfw: boolean = true): Promise<SearchResults> {
   try {
     const result = await invoke<SearchResults>('jikan_season_now', { page, sfw })
     reportApiStatus('anime', true, result.results?.length ?? 0)
@@ -2472,7 +2486,10 @@ export interface JikanEpisodeDetail {
 /**
  * Get detailed info for a single episode (includes synopsis, duration)
  */
-export async function jikanAnimeEpisodeDetail(malId: number, episode: number): Promise<JikanEpisodeDetail> {
+export async function jikanAnimeEpisodeDetail(
+  malId: number,
+  episode: number
+): Promise<JikanEpisodeDetail> {
   return await invoke('jikan_anime_episode_detail', { malId, episode })
 }
 
@@ -2759,46 +2776,6 @@ export async function jikanMangaDetails(malId: number): Promise<MangaDetails> {
   return await invoke('jikan_manga_details', { malId })
 }
 
-/**
- * Resolve an AllAnime ID from a title and MAL ID
- * Uses fuzzy matching to find the corresponding AllAnime entry
- * @param title - Media title
- * @param mediaType - Type of media ("anime" or "manga")
- * @param malId - MyAnimeList ID as string
- * @param englishTitle - Optional English title for better matching
- * @param year - Optional year for disambiguation
- * @returns The resolved AllAnime ID, or null if not found
- */
-export async function resolveAllanimeId(
-  title: string,
-  mediaType: string,
-  malId: string,
-  englishTitle?: string,
-  year?: number,
-  synonyms?: string[],
-  animeType?: string,
-  episodeCount?: number,
-  titleJapanese?: string,
-  season?: string,
-): Promise<string | null> {
-  return await invoke('resolve_allanime_id', {
-    title,
-    englishTitle,
-    titleJapanese,
-    mediaType,
-    year,
-    season,
-    malId,
-    synonyms,
-    animeType,
-    episodeCount,
-  })
-}
-
-export async function clearAllanimeMapping(malId: string): Promise<void> {
-  return await invoke('clear_allanime_mapping', { malId })
-}
-
 // ==================== Migration (AllAnime → Jikan) ====================
 
 export interface MigrationProgress {
@@ -2863,17 +2840,11 @@ export async function getHistoryGroupedByMedia(
   })
 }
 
-export async function removeWatchHistoryEntry(
-  mediaId: string,
-  episodeId: string
-): Promise<void> {
+export async function removeWatchHistoryEntry(mediaId: string, episodeId: string): Promise<void> {
   return invoke<void>('remove_watch_history_entry', { mediaId, episodeId })
 }
 
-export async function removeReadingHistoryEntry(
-  mediaId: string,
-  chapterId: string
-): Promise<void> {
+export async function removeReadingHistoryEntry(mediaId: string, chapterId: string): Promise<void> {
   return invoke<void>('remove_reading_history_entry', { mediaId, chapterId })
 }
 
@@ -3028,7 +2999,10 @@ export interface MediaFeedback {
   sentiment: 'liked' | 'disliked'
 }
 
-export async function setMediaFeedback(mediaId: string, sentiment: 'liked' | 'disliked'): Promise<void> {
+export async function setMediaFeedback(
+  mediaId: string,
+  sentiment: 'liked' | 'disliked'
+): Promise<void> {
   return invoke('set_media_feedback', { mediaId, sentiment })
 }
 

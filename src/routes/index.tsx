@@ -1,6 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { loadExtension, jikanTopAnime, jikanSeasonNow, jikanSeasonUpcoming, jikanWatchEpisodesPopular, getContentRecommendations, getSimilarToWatched, getUserTopGenres, jikanGenresAnime, jikanSearchAnimeFiltered } from '@/utils/tauri-commands'
+import {
+  jikanTopAnime,
+  jikanSeasonNow,
+  jikanSeasonUpcoming,
+  jikanWatchEpisodesPopular,
+  getContentRecommendations,
+  getSimilarToWatched,
+  getUserTopGenres,
+  jikanGenresAnime,
+  jikanSearchAnimeFiltered,
+} from '@/utils/tauri-commands'
 import type { RecommendationEntry, SimilarToGroup } from '@/utils/tauri-commands'
 import { MediaCarousel } from '@/components/media/MediaCarousel'
 import { HeroSection } from '@/components/media/HeroSection'
@@ -10,13 +20,13 @@ import { Top10Section } from '@/components/media/Top10Section'
 import { isMobile } from '@/utils/platform'
 import { MediaDetailModal } from '@/components/media/MediaDetailModal'
 import { ContinueWatchingSection } from '@/components/media/ContinueWatchingSection'
+import { PlayingOnMacBar } from '@/components/sync/PlayingOnMacBar'
 import { ContinueReadingSection } from '@/components/media/ContinueReadingSection'
 import { RecommendationCarousel, SimilarToCarousel } from '@/components/home/RecommendationCarousel'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import { useJikanQuery, CACHE_TTL } from '@/hooks/useJikanQuery'
 import type { SearchResult } from '@/types/extension'
 import { Link } from '@tanstack/react-router'
-import { Loader2, WifiOff, Sparkles } from 'lucide-react'
+import { Loader2, WifiOff, Tv } from 'lucide-react'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
@@ -27,7 +37,6 @@ export const Route = createFileRoute('/')({
 function HomeScreen() {
   const mobile = isMobile()
   const { isOnline } = useNetworkStatus()
-  const [allanimeExtensionId, setAllanimeExtensionId] = useState<string | null>(null)
 
   const [featuredAnime, setFeaturedAnime] = useState<SearchResult | null>(null)
   const [featuredIndex, setFeaturedIndex] = useState(0)
@@ -60,13 +69,6 @@ function HomeScreen() {
   const [genreDiscoverTitle, setGenreDiscoverTitle] = useState('')
   const [genreDiscoverLoading, setGenreDiscoverLoading] = useState(true)
 
-  // Load AllAnime extension lazily in background (for ContinueWatching and modal)
-  useEffect(() => {
-    loadExtension(ALLANIME_EXTENSION)
-      .then(metadata => setAllanimeExtensionId(metadata.id))
-      .catch(() => {})
-  }, [])
-
   // Fetch personalized recommendations (fire-and-forget, errors silenced)
   useEffect(() => {
     void loadRecommendations()
@@ -74,7 +76,7 @@ function HomeScreen() {
 
   // Genre-weighted discover: fetch user's top genres, map to MAL IDs, search Jikan
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       try {
         const profile = await getUserTopGenres(3)
         if (profile.top_genres.length === 0) return
@@ -147,7 +149,7 @@ function HomeScreen() {
   // Set initial featured anime when trending data arrives
   useEffect(() => {
     if (trending.data.length > 0 && !featuredAnime) {
-      setFeaturedAnime(trending.data[0]) // eslint-disable-line react-hooks/set-state-in-effect
+      setFeaturedAnime(trending.data[0])
     }
   }, [trending.data, featuredAnime])
 
@@ -157,7 +159,7 @@ function HomeScreen() {
 
     const interval = setInterval(() => {
       if (trailerPlayingRef.current) return
-      setFeaturedIndex(prevIndex => {
+      setFeaturedIndex((prevIndex) => {
         const nextIndex = (prevIndex + 1) % trending.data.length
         setFeaturedAnime(trending.data[nextIndex])
         return nextIndex
@@ -210,7 +212,8 @@ function HomeScreen() {
   }, mobile && isOnline)
 
   // First run: nothing watched yet, no recommendations
-  const firstRun = mobile && !recsLoading && recommendations.length === 0 && similarGroups.length === 0
+  const firstRun =
+    mobile && !recsLoading && recommendations.length === 0 && similarGroups.length === 0
 
   // Carousel sections config — maps hook results to titles
   const carousels = [
@@ -221,25 +224,22 @@ function HomeScreen() {
   ]
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] pb-12 overflow-visible">
-      {/* Background Orbs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute rounded-full opacity-[0.12] animate-orb-float" style={{ width: 400, height: 400, background: '#e50914', filter: 'blur(80px)', top: '-10%', left: '-5%' }} />
-        <div className="absolute rounded-full opacity-[0.12] animate-orb-float" style={{ width: 300, height: 300, background: '#b20710', filter: 'blur(80px)', top: '40%', right: '-8%', animationDelay: '-3s' }} />
-        <div className="absolute rounded-full opacity-[0.12] animate-orb-float" style={{ width: 250, height: 250, background: '#8b0000', filter: 'blur(80px)', bottom: '-5%', left: '30%', animationDelay: '-5s' }} />
-      </div>
-      <div className="relative z-[1] px-4 sm:px-6 lg:px-8 3xl:px-12 pt-6 max-w-4k mx-auto overflow-visible">
+    <div className="relative min-h-[calc(100vh-4rem)] pb-12 overflow-visible bg-paper text-ink">
+      <div className="relative px-4 sm:px-6 lg:px-14 3xl:px-16 max-w-4k mx-auto overflow-visible">
         {mobile && (pull > 0 || refreshing) && (
           <div className="flex justify-center py-2" style={{ height: refreshing ? 40 : pull / 2 }}>
-            <Loader2 className={`h-5 w-5 text-[var(--color-accent-primary)] ${refreshing ? 'animate-spin' : ''}`} />
+            <Loader2 className={`h-5 w-5 text-cobalt ${refreshing ? 'animate-spin' : ''}`} />
           </div>
         )}
         {mobile && !isOnline && (
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] px-4 py-3">
-            <span className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
+          <div className="mt-4 flex items-center justify-between gap-3 border border-rule bg-sheet px-4 py-3">
+            <span className="flex items-center gap-2 text-sm text-ink-2">
               <WifiOff size={16} /> You’re offline. Showing downloads.
             </span>
-            <Link to="/downloads" className="min-h-[44px] content-center text-sm font-semibold text-[var(--color-accent-light)]">
+            <Link
+              to="/downloads"
+              className="min-h-[44px] content-center text-sm font-bold text-cobalt"
+            >
               Downloads
             </Link>
           </div>
@@ -266,7 +266,9 @@ function HomeScreen() {
               totalItems={trending.data.length || 1}
               currentIndex={featuredIndex}
               onIndexChange={handleFeaturedIndexChange}
-              onTrailerStateChange={(playing) => { trailerPlayingRef.current = playing }}
+              onTrailerStateChange={(playing) => {
+                trailerPlayingRef.current = playing
+              }}
             />
           )
         ) : (
@@ -274,23 +276,30 @@ function HomeScreen() {
         )}
 
         {firstRun && (
-          <div className="mb-8 rounded-[var(--radius-lg)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] p-5 text-center">
-            <Sparkles className="mx-auto mb-2 h-6 w-6 text-[var(--color-accent-light)]" />
-            <p className="font-display text-lg font-bold text-white">Welcome to Otaku</p>
-            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-              Watch something or add titles to your library and we’ll tailor this feed to you.
-            </p>
-            <Link
-              to="/anime"
-              className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-[var(--color-accent-primary)] px-6 text-sm font-semibold text-white"
-            >
-              Browse anime
-            </Link>
-          </div>
+          <section className="mt-9 border-t-2 border-rule-strong pt-3">
+            <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:gap-8 border border-ink bg-sheet px-6 py-6 sm:px-7">
+              <div>
+                <h3 className="font-display text-[30px] font-bold leading-tight text-ink">
+                  Welcome to Otaku
+                </h3>
+                <p className="mt-1 text-ink-2">
+                  Watch something or add titles to your library, and this page fills in with what to
+                  watch next.
+                </p>
+              </div>
+              <Link
+                to="/anime"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 bg-cobalt px-[18px] text-[15px] font-semibold text-on-accent hover:bg-cobalt-hover"
+              >
+                <Tv size={18} />
+                Browse anime
+              </Link>
+            </div>
+          </section>
         )}
 
         {/* Continue Watching Section */}
-        <ContinueWatchingSection extensionId={allanimeExtensionId || undefined} />
+        <ContinueWatchingSection />
 
         {/* Continue Reading Section */}
         <ContinueReadingSection />
@@ -305,11 +314,7 @@ function HomeScreen() {
 
         {/* "Because you watched X" Carousels */}
         {similarGroups.map((group) => (
-          <SimilarToCarousel
-            key={group.source_id}
-            group={group}
-            onItemClick={handleMediaClick}
-          />
+          <SimilarToCarousel key={group.source_id} group={group} onItemClick={handleMediaClick} />
         ))}
 
         {/* Genre-weighted Discover */}
@@ -323,10 +328,7 @@ function HomeScreen() {
         )}
 
         {/* Top 10 Anime */}
-        <Top10Section
-          items={trending.data}
-          onItemClick={handleMediaClick}
-        />
+        <Top10Section items={trending.data} onItemClick={handleMediaClick} />
 
         {/* Content Carousels */}
         <div className="space-y-2 overflow-visible">
@@ -347,11 +349,12 @@ function HomeScreen() {
         </div>
       </div>
 
+      <PlayingOnMacBar />
+
       {/* Media Detail Modal */}
       {selectedMedia && (
         <MediaDetailModal
           media={selectedMedia}
-          extensionId={allanimeExtensionId || undefined}
           isOpen={isModalOpen}
           onClose={handleCloseModal}
           onMediaChange={setSelectedMedia}

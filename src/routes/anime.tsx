@@ -3,7 +3,6 @@ import { useEffect, useState, useRef, useCallback } from 'react'
 import { Loader2, AlertCircle, Star, Tag as TagIcon, Search, X } from 'lucide-react'
 import { useMediaStore } from '@/store/mediaStore'
 import {
-  loadExtension,
   jikanTopAnime,
   jikanSeasonNow,
   jikanSeason,
@@ -25,7 +24,6 @@ import { BrowseHeader } from '@/components/browse/BrowseHeader'
 import { ActiveFilterChips } from '@/components/browse/ActiveFilterChips'
 import type { BrowseFilters, NavItem } from '@/components/browse/BrowseSidebar'
 import type { FilterChip } from '@/components/browse/ActiveFilterChips'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut'
 import { useMediaStatusContext } from '@/contexts/MediaStatusContext'
 import { useJikanQuery, CACHE_TTL } from '@/hooks/useJikanQuery'
@@ -33,30 +31,10 @@ import type { SearchResult } from '@/types/extension'
 import { useSettingsStore } from '@/store/settingsStore'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
 import { getDefaultMediaSortDirection, sortMediaResults } from '@/utils/mediaSort'
+import { getCurrentAnimeSeason } from '@/utils/mediaHelpers'
 
 // Debounce delay for instant search (ms)
 const SEARCH_DEBOUNCE_MS = 600
-
-/**
- * Calculate the current anime season based on date.
- * Anime seasons: Winter (Jan-Mar), Spring (Apr-Jun), Summer (Jul-Sep), Fall (Oct-Dec)
- */
-function getCurrentAnimeSeason(): { season: string; year: number } {
-  const now = new Date()
-  const month = now.getMonth() // 0-indexed
-  const year = now.getFullYear()
-
-  // Determine season based on month
-  if (month >= 0 && month <= 2) {
-    return { season: 'Winter', year }
-  } else if (month >= 3 && month <= 5) {
-    return { season: 'Spring', year }
-  } else if (month >= 6 && month <= 8) {
-    return { season: 'Summer', year }
-  } else {
-    return { season: 'Fall', year }
-  }
-}
 
 export const Route = createFileRoute('/anime')({
   component: AnimeScreen,
@@ -81,7 +59,6 @@ function AnimeScreen() {
   const loadMoreRef = useRef<HTMLDivElement>(null)
   const seasonLoadMoreRef = useRef<HTMLDivElement>(null)
   const genreLoadMoreRef = useRef<HTMLDivElement>(null)
-  const [allanimeExtId, setAllanimeExtId] = useState<string | null>(null)
   const [searchInput, setSearchInput] = useState('')
   const [selectedMedia, setSelectedMedia] = useState<SearchResult | null>(null)
 
@@ -130,7 +107,12 @@ function AnimeScreen() {
   const [animeGenres, setAnimeGenres] = useState<Tag[]>([])
   const [genresLoading, setGenresLoading] = useState(false)
   const [selectedGenreIds, setSelectedGenreIds] = useState<Set<number>>(new Set())
-  const [genreFilters, setGenreFilters] = useState({ orderBy: '', sort: 'desc', status: '', type: '' })
+  const [genreFilters, setGenreFilters] = useState({
+    orderBy: '',
+    sort: 'desc',
+    status: '',
+    type: '',
+  })
   const [genreResults, setGenreResults] = useState<SearchResult[]>([])
   const [genreResultsLoading, setGenreResultsLoading] = useState(false)
   const [genrePage, setGenrePage] = useState(1)
@@ -180,7 +162,11 @@ function AnimeScreen() {
     activeFilterChips.push({ key: `status:${s}`, label: s, group: 'status' })
   }
   if (sidebarFilters.minScore > 0) {
-    activeFilterChips.push({ key: 'score', label: `Score >= ${sidebarFilters.minScore}`, group: 'score' })
+    activeFilterChips.push({
+      key: 'score',
+      label: `Score >= ${sidebarFilters.minScore}`,
+      group: 'score',
+    })
   }
   for (const gId of sidebarFilters.genres) {
     const genre = animeGenres.find((g) => g.id === gId)
@@ -218,11 +204,12 @@ function AnimeScreen() {
 
   // Detect when sidebar filters are active (beyond defaults)
   const isBrowseSortActive = sidebarFilters.orderBy !== defaultFilters.orderBy
-  const hasActiveFilters = sidebarFilters.types.length > 0
-    || sidebarFilters.statuses.length > 0
-    || sidebarFilters.genres.size > 0
-    || sidebarFilters.minScore > 0
-    || isBrowseSortActive
+  const hasActiveFilters =
+    sidebarFilters.types.length > 0 ||
+    sidebarFilters.statuses.length > 0 ||
+    sidebarFilters.genres.size > 0 ||
+    sidebarFilters.minScore > 0 ||
+    isBrowseSortActive
 
   // Filtered browse state (used when hasActiveFilters on browse/season tabs)
   const [filteredBrowseItems, setFilteredBrowseItems] = useState<SearchResult[]>([])
@@ -249,20 +236,18 @@ function AnimeScreen() {
 
   // Filter and sort visible search results so the header control never becomes a no-op.
   const searchResults = sortMediaResults(
-    filterNsfwContent(rawSearchResults, (item) => item.genres, nsfwFilter, (item) => item.title),
+    filterNsfwContent(
+      rawSearchResults,
+      (item) => item.genres,
+      nsfwFilter,
+      (item) => item.title
+    ),
     sidebarFilters.orderBy,
     sidebarFilters.sort === 'asc' ? 'asc' : 'desc'
   )
   const normalizedSearchInput = searchInput.trim()
   const isSearchStateForInput = searchQuery === normalizedSearchInput
   const visibleSearchError = isSearchStateForInput ? searchError : null
-
-  // Load AllAnime extension lazily in background (for modal downloads)
-  useEffect(() => {
-    loadExtension(ALLANIME_EXTENSION)
-      .then(metadata => setAllanimeExtId(metadata.id))
-      .catch(() => {})
-  }, [])
 
   // Load user's watching genres for personalized recommendations
   useEffect(() => {
@@ -275,7 +260,7 @@ function AnimeScreen() {
           setHasWatchHistory(true)
 
           const genreCounts = new Map<string, number>()
-          continueWatching.forEach(entry => {
+          continueWatching.forEach((entry) => {
             console.log('[Anime] Entry genres for', entry.media.title, ':', entry.media.genres)
             if (entry.media.genres) {
               try {
@@ -286,7 +271,7 @@ function AnimeScreen() {
                   })
                 }
               } catch {
-                entry.media.genres.split(',').forEach(g => {
+                entry.media.genres.split(',').forEach((g) => {
                   const genre = g.trim()
                   genreCounts.set(genre, (genreCounts.get(genre) || 0) + 1)
                 })
@@ -299,7 +284,12 @@ function AnimeScreen() {
             .slice(0, 4)
             .map(([genre]) => genre)
 
-          console.log('[Anime] Top genres from watch history:', sortedGenres, 'counts:', Object.fromEntries(genreCounts))
+          console.log(
+            '[Anime] Top genres from watch history:',
+            sortedGenres,
+            'counts:',
+            Object.fromEntries(genreCounts)
+          )
           setUserWatchingGenres(sortedGenres)
         }
       } catch (err) {
@@ -327,7 +317,7 @@ function AnimeScreen() {
     setCurrentPage(1)
     browseSeenIdsRef.current.clear()
     // Populate seen IDs from hook data
-    browseAnime.data.forEach(item => browseSeenIdsRef.current.add(item.id))
+    browseAnime.data.forEach((item) => browseSeenIdsRef.current.add(item.id))
   }, [browseAnime.data, browseAnime.hasNextPage])
 
   // Combined browse items: hook page 1 + extra pages
@@ -336,14 +326,16 @@ function AnimeScreen() {
   const hasNextPage = browseHasNextPage
 
   // === SEASON TAB: SWR hook for page 1 ===
-  const isCurrentSeason = selectedYear === currentSeasonInfo.year &&
+  const isCurrentSeason =
+    selectedYear === currentSeasonInfo.year &&
     selectedSeason === currentSeasonInfo.season.toLowerCase()
 
   const seasonAnime = useJikanQuery({
     cacheKey: `anime:season:${selectedYear}:${selectedSeason}:sfw=${nsfwFilter}`,
-    fetcher: () => isCurrentSeason
-      ? jikanSeasonNow(1, nsfwFilter)
-      : jikanSeason(selectedYear, selectedSeason, 1, nsfwFilter),
+    fetcher: () =>
+      isCurrentSeason
+        ? jikanSeasonNow(1, nsfwFilter)
+        : jikanSeason(selectedYear, selectedSeason, 1, nsfwFilter),
     ttlSeconds: isCurrentSeason ? CACHE_TTL.AIRING : CACHE_TTL.SEASON_ARCHIVE,
     mediaType: 'anime',
     enabled: activeTab === 'season',
@@ -355,26 +347,40 @@ function AnimeScreen() {
     setSeasonExtraItems([])
     setFullSeasonPage(1)
     fullSeasonSeenIdsRef.current.clear()
-    seasonAnime.data.forEach(item => fullSeasonSeenIdsRef.current.add(item.id))
+    seasonAnime.data.forEach((item) => fullSeasonSeenIdsRef.current.add(item.id))
   }, [seasonAnime.data, seasonAnime.hasNextPage])
 
   // Combined season items: hook page 1 + extra pages, sorted by rating
-  const fullSeasonAnimeRaw = [...seasonAnime.data, ...seasonExtraItems]
-    .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+  const fullSeasonAnimeRaw = [...seasonAnime.data, ...seasonExtraItems].sort(
+    (a, b) => (b.rating || 0) - (a.rating || 0)
+  )
   // Apply client-side filtering when sidebar filters are active on season tab
   const fullSeasonAnime = hasActiveFilters
-    ? fullSeasonAnimeRaw.filter(item => {
-        if (sidebarFilters.types.length > 0 && item.media_type && !sidebarFilters.types.some(t => t.toLowerCase() === item.media_type!.toLowerCase())) return false
-        if (sidebarFilters.statuses.length > 0 && item.status && !sidebarFilters.statuses.some(s => s.toLowerCase() === item.status!.toLowerCase())) return false
+    ? fullSeasonAnimeRaw.filter((item) => {
+        if (
+          sidebarFilters.types.length > 0 &&
+          item.media_type &&
+          !sidebarFilters.types.some((t) => t.toLowerCase() === item.media_type!.toLowerCase())
+        )
+          return false
+        if (
+          sidebarFilters.statuses.length > 0 &&
+          item.status &&
+          !sidebarFilters.statuses.some((s) => s.toLowerCase() === item.status!.toLowerCase())
+        )
+          return false
         if (sidebarFilters.genres.size > 0 && item.genres) {
-          const itemGenres = item.genres.map(g => g.toLowerCase())
-          const filterGenreNames = Array.from(sidebarFilters.genres).map(id => {
-            const genre = animeGenres.find(ag => ag.id === id)
-            return genre?.name.toLowerCase() || ''
-          }).filter(Boolean)
-          if (!filterGenreNames.some(fg => itemGenres.includes(fg))) return false
+          const itemGenres = item.genres.map((g) => g.toLowerCase())
+          const filterGenreNames = Array.from(sidebarFilters.genres)
+            .map((id) => {
+              const genre = animeGenres.find((ag) => ag.id === id)
+              return genre?.name.toLowerCase() || ''
+            })
+            .filter(Boolean)
+          if (!filterGenreNames.some((fg) => itemGenres.includes(fg))) return false
         }
-        if (sidebarFilters.minScore > 0 && (item.rating || 0) < sidebarFilters.minScore) return false
+        if (sidebarFilters.minScore > 0 && (item.rating || 0) < sidebarFilters.minScore)
+          return false
         return true
       })
     : fullSeasonAnimeRaw
@@ -389,13 +395,13 @@ function AnimeScreen() {
       const nextPage = currentPage + 1
       const results = await jikanTopAnime(nextPage, undefined, 'favorite', nsfwFilter)
 
-      const newResults = results.results.filter(item => {
+      const newResults = results.results.filter((item) => {
         if (browseSeenIdsRef.current.has(item.id)) return false
         browseSeenIdsRef.current.add(item.id)
         return true
       })
 
-      setBrowseExtraItems(prev => [...prev, ...newResults])
+      setBrowseExtraItems((prev) => [...prev, ...newResults])
       setCurrentPage(nextPage)
       setBrowseHasNextPage(results.has_next_page)
     } catch (err) {
@@ -416,13 +422,13 @@ function AnimeScreen() {
         ? await jikanSeasonNow(nextPage, nsfwFilter)
         : await jikanSeason(selectedYear, selectedSeason, nextPage, nsfwFilter)
 
-      const newResults = result.results.filter(item => {
+      const newResults = result.results.filter((item) => {
         if (fullSeasonSeenIdsRef.current.has(item.id)) return false
         fullSeasonSeenIdsRef.current.add(item.id)
         return true
       })
 
-      setSeasonExtraItems(prev => [...prev, ...newResults])
+      setSeasonExtraItems((prev) => [...prev, ...newResults])
       setFullSeasonPage(nextPage)
       setFullSeasonHasNextPage(result.has_next_page)
     } catch (err) {
@@ -430,7 +436,15 @@ function AnimeScreen() {
     } finally {
       setFullSeasonLoadingMore(false)
     }
-  }, [fullSeasonPage, fullSeasonHasNextPage, fullSeasonLoadingMore, nsfwFilter, selectedYear, selectedSeason, isCurrentSeason])
+  }, [
+    fullSeasonPage,
+    fullSeasonHasNextPage,
+    fullSeasonLoadingMore,
+    nsfwFilter,
+    selectedYear,
+    selectedSeason,
+    isCurrentSeason,
+  ])
 
   // === FILTERED BROWSE: Fetch when sidebar filters are active on browse tab ===
   useEffect(() => {
@@ -454,13 +468,18 @@ function AnimeScreen() {
       animeType: sidebarFilters.types[0] || undefined,
       minScore: sidebarFilters.minScore > 0 ? String(sidebarFilters.minScore) : undefined,
     })
-      .then(result => {
-        const filtered = filterNsfwContent(result.results, (item) => item.genres, nsfwFilter, (item) => item.title)
-        filtered.forEach(item => filteredBrowseSeenRef.current.add(item.id))
+      .then((result) => {
+        const filtered = filterNsfwContent(
+          result.results,
+          (item) => item.genres,
+          nsfwFilter,
+          (item) => item.title
+        )
+        filtered.forEach((item) => filteredBrowseSeenRef.current.add(item.id))
         setFilteredBrowseItems(filtered)
         setFilteredBrowseHasNext(result.has_next_page)
       })
-      .catch(err => {
+      .catch((err) => {
         console.error('Filtered browse failed:', err)
         setFilteredBrowseError(true)
       })
@@ -484,12 +503,12 @@ function AnimeScreen() {
         animeType: sidebarFilters.types[0] || undefined,
         minScore: sidebarFilters.minScore > 0 ? String(sidebarFilters.minScore) : undefined,
       })
-      const newItems = result.results.filter(item => {
+      const newItems = result.results.filter((item) => {
         if (filteredBrowseSeenRef.current.has(item.id)) return false
         filteredBrowseSeenRef.current.add(item.id)
         return true
       })
-      setFilteredBrowseItems(prev => [...prev, ...newItems])
+      setFilteredBrowseItems((prev) => [...prev, ...newItems])
       setFilteredBrowsePage(nextPage)
       setFilteredBrowseHasNext(result.has_next_page)
     } catch (err) {
@@ -497,14 +516,25 @@ function AnimeScreen() {
     } finally {
       setFilteredBrowseLoadingMore(false)
     }
-  }, [filteredBrowsePage, filteredBrowseHasNext, filteredBrowseLoadingMore, sidebarFilters, nsfwFilter])
+  }, [
+    filteredBrowsePage,
+    filteredBrowseHasNext,
+    filteredBrowseLoadingMore,
+    sidebarFilters,
+    nsfwFilter,
+  ])
 
   // Filtered browse intersection observer
   useEffect(() => {
     if (activeTab !== 'browse' || !hasActiveFilters) return
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && filteredBrowseHasNext && !filteredBrowseLoadingMore && !filteredBrowseLoading) {
+        if (
+          entries[0].isIntersecting &&
+          filteredBrowseHasNext &&
+          !filteredBrowseLoadingMore &&
+          !filteredBrowseLoading
+        ) {
           loadMoreFilteredBrowse()
         }
       },
@@ -512,22 +542,34 @@ function AnimeScreen() {
     )
     if (filteredBrowseLoadMoreRef.current) observer.observe(filteredBrowseLoadMoreRef.current)
     return () => observer.disconnect()
-  }, [activeTab, hasActiveFilters, filteredBrowseHasNext, filteredBrowseLoadingMore, filteredBrowseLoading, loadMoreFilteredBrowse])
+  }, [
+    activeTab,
+    hasActiveFilters,
+    filteredBrowseHasNext,
+    filteredBrowseLoadingMore,
+    filteredBrowseLoading,
+    loadMoreFilteredBrowse,
+  ])
 
   // === Fetch genres list (eagerly, for sidebar) ===
   useEffect(() => {
     if (animeGenres.length > 0) return
     setGenresLoading(true)
     jikanGenresAnime()
-      .then(result => setAnimeGenres(result.genres))
-      .catch(err => console.error('Failed to load anime genres:', err))
+      .then((result) => setAnimeGenres(result.genres))
+      .catch((err) => console.error('Failed to load anime genres:', err))
       .finally(() => setGenresLoading(false))
   }, [animeGenres.length])
 
   // Genre tab: fetch results when genres/filters change
   useEffect(() => {
     if (activeTab !== 'genres') return
-    if (selectedGenreIds.size === 0 && !genreFilters.orderBy && !genreFilters.status && !genreFilters.type) {
+    if (
+      selectedGenreIds.size === 0 &&
+      !genreFilters.orderBy &&
+      !genreFilters.status &&
+      !genreFilters.type
+    ) {
       setGenreResults([])
       setGenreHasNextPage(false)
       return
@@ -548,8 +590,13 @@ function AnimeScreen() {
           status: genreFilters.status || undefined,
           animeType: genreFilters.type || undefined,
         })
-        const filtered = filterNsfwContent(result.results, (item) => item.genres, nsfwFilter, (item) => item.title)
-        filtered.forEach(item => genreSeenIdsRef.current.add(item.id))
+        const filtered = filterNsfwContent(
+          result.results,
+          (item) => item.genres,
+          nsfwFilter,
+          (item) => item.title
+        )
+        filtered.forEach((item) => genreSeenIdsRef.current.add(item.id))
         setGenreResults(filtered)
         setGenreHasNextPage(result.has_next_page)
       } catch (err) {
@@ -580,13 +627,13 @@ function AnimeScreen() {
         animeType: genreFilters.type || undefined,
       })
 
-      const newResults = result.results.filter(item => {
+      const newResults = result.results.filter((item) => {
         if (genreSeenIdsRef.current.has(item.id)) return false
         genreSeenIdsRef.current.add(item.id)
         return true
       })
 
-      setGenreResults(prev => [...prev, ...newResults])
+      setGenreResults((prev) => [...prev, ...newResults])
       setGenrePage(nextPage)
       setGenreHasNextPage(result.has_next_page)
     } catch (err) {
@@ -602,7 +649,12 @@ function AnimeScreen() {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && browseHasNextPage && !loadingMore && !recommendationsLoading) {
+        if (
+          entries[0].isIntersecting &&
+          browseHasNextPage &&
+          !loadingMore &&
+          !recommendationsLoading
+        ) {
           loadMoreRecommendations()
         }
       },
@@ -622,7 +674,12 @@ function AnimeScreen() {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && fullSeasonHasNextPage && !fullSeasonLoadingMore && !fullSeasonLoading) {
+        if (
+          entries[0].isIntersecting &&
+          fullSeasonHasNextPage &&
+          !fullSeasonLoadingMore &&
+          !fullSeasonLoading
+        ) {
           loadMoreSeasonAnime()
         }
       },
@@ -634,7 +691,13 @@ function AnimeScreen() {
     }
 
     return () => observer.disconnect()
-  }, [activeTab, fullSeasonHasNextPage, fullSeasonLoadingMore, fullSeasonLoading, loadMoreSeasonAnime])
+  }, [
+    activeTab,
+    fullSeasonHasNextPage,
+    fullSeasonLoadingMore,
+    fullSeasonLoading,
+    loadMoreSeasonAnime,
+  ])
 
   // Intersection observer for genre tab infinite scroll
   useEffect(() => {
@@ -642,7 +705,12 @@ function AnimeScreen() {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && genreHasNextPage && !genreLoadingMore && !genreResultsLoading) {
+        if (
+          entries[0].isIntersecting &&
+          genreHasNextPage &&
+          !genreLoadingMore &&
+          !genreResultsLoading
+        ) {
           loadMoreGenreResults()
         }
       },
@@ -694,35 +762,45 @@ function AnimeScreen() {
   // Count items for header
   const currentResultCount = (() => {
     if (searchInput) return searchResults.length
-    if (activeTab === 'browse') return hasActiveFilters ? filteredBrowseItems.length : recommendations.length
+    if (activeTab === 'browse')
+      return hasActiveFilters ? filteredBrowseItems.length : recommendations.length
     if (activeTab === 'season') return fullSeasonAnime.length
     if (activeTab === 'genres') return genreResults.length
     return 0
   })()
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex">
+    <div
+      className={`mx-auto flex min-h-[calc(100vh-4rem)] max-w-4k bg-paper text-ink ${mobile ? '' : 'px-6 lg:px-14'}`}
+    >
       {/* Sidebar */}
-      {!mobile && <BrowseSidebar
-        collapsed={sidebarCollapsed}
-        onToggle={() => setSidebarCollapsed((p) => !p)}
-        activeNav={sidebarNav}
-        onNavChange={handleSidebarNav}
-        filters={sidebarFilters}
-        onFiltersChange={setSidebarFilters}
-        onReset={handleClearAllChips}
-        mediaType="anime"
-        genres={animeGenres}
-        genresLoading={genresLoading}
-        yearOptions={sidebarYearOptions}
-      />}
+      {!mobile && (
+        <BrowseSidebar
+          collapsed={sidebarCollapsed}
+          onToggle={() => setSidebarCollapsed((p) => !p)}
+          activeNav={sidebarNav}
+          onNavChange={handleSidebarNav}
+          filters={sidebarFilters}
+          onFiltersChange={setSidebarFilters}
+          onReset={handleClearAllChips}
+          mediaType="anime"
+          genres={animeGenres}
+          genresLoading={genresLoading}
+          yearOptions={sidebarYearOptions}
+        />
+      )}
 
       {/* Main Content */}
-      <main className={`flex-1 min-w-0 pb-3 ${mobile ? 'px-4' : 'px-7'}`}>
-        {mobile && <div className="-mx-4 pt-2"><AnimeSegment active="discover" /></div>}
+      <main className={`flex-1 min-w-0 pb-3 ${mobile ? 'px-4' : 'pl-8 pt-6'}`}>
+        {mobile && (
+          <div className="-mx-4">
+            <AnimeSegment active="discover" />
+          </div>
+        )}
         {mobile && !isOnline && (
-          <div className="mb-3 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] px-3 py-2 text-xs text-[var(--color-text-secondary)]">
-            <WifiOff size={14} /> You’re offline. Browsing needs a connection — showing what was loaded.
+          <div className="mb-3 flex items-center gap-2 border border-rule bg-sheet px-3 py-2 text-xs text-[var(--color-text-secondary)]">
+            <WifiOff size={14} /> You’re offline. Browsing needs a connection — showing what was
+            loaded.
           </div>
         )}
         {/* Browse Header */}
@@ -740,16 +818,16 @@ function AnimeScreen() {
             resultCount={currentResultCount}
           />
         ) : (
-        <BrowseHeader
-          title={headerTitle}
-          resultCount={currentResultCount}
-          sortBy={sidebarFilters.orderBy || 'popularity'}
-          onSortChange={handleHeaderSortChange}
-        />
+          <BrowseHeader
+            title={headerTitle}
+            resultCount={currentResultCount}
+            sortBy={sidebarFilters.orderBy || 'popularity'}
+            onSortChange={handleHeaderSortChange}
+          />
         )}
 
         {/* Search Bar */}
-        <div className="relative mt-3 mb-3">
+        <div className="relative mt-4 mb-3 max-w-[520px]">
           {searchLoading ? (
             <Loader2
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-accent-primary)] animate-spin"
@@ -768,13 +846,16 @@ function AnimeScreen() {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search for anime..."
             aria-label="Search anime"
-            className="w-full pl-10 pr-10 py-2.5 bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-md)] text-sm text-white placeholder-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-accent-primary)] transition-colors"
+            className="w-full min-h-[44px] pl-10 pr-10 bg-sheet border border-rule text-[15px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink"
           />
           {searchInput && (
             <button
               type="button"
-              onClick={() => { setSearchInput(''); clearSearch() }}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-white transition-colors"
+              onClick={() => {
+                setSearchInput('')
+                clearSearch()
+              }}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-ink transition-colors"
               aria-label="Clear search"
             >
               <X size={16} />
@@ -817,20 +898,24 @@ function AnimeScreen() {
             )}
 
             {/* No Results */}
-            {!searchLoading && searchResults.length === 0 && !visibleSearchError && isSearchStateForInput && searchQuery && (
-              <div className="text-center py-12">
-                <p className="text-lg text-[var(--color-text-secondary)]">
-                  No results found for "{searchQuery}"
-                </p>
-              </div>
-            )}
+            {!searchLoading &&
+              searchResults.length === 0 &&
+              !visibleSearchError &&
+              isSearchStateForInput &&
+              searchQuery && (
+                <div className="text-center py-12">
+                  <p className="text-lg text-[var(--color-text-secondary)]">
+                    No results found for "{searchQuery}"
+                  </p>
+                </div>
+              )}
           </div>
         ) : (
           <div className="mt-4">
             {/* Tab Content */}
-            {activeTab === 'browse' && (
+            {activeTab === 'browse' &&
               // ========== BROWSE TAB ==========
-              hasActiveFilters ? (
+              (hasActiveFilters ? (
                 // Filtered browse mode
                 <div>
                   {filteredBrowseLoading ? (
@@ -850,7 +935,10 @@ function AnimeScreen() {
                         ))}
                       </div>
 
-                      <div ref={filteredBrowseLoadMoreRef} className="py-8 flex items-center justify-center">
+                      <div
+                        ref={filteredBrowseLoadMoreRef}
+                        className="py-8 flex items-center justify-center"
+                      >
                         {filteredBrowseLoadingMore && (
                           <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent-primary)]" />
                         )}
@@ -864,7 +952,12 @@ function AnimeScreen() {
                   ) : filteredBrowseError ? (
                     <div className="text-center py-12">
                       <p className="text-[var(--color-text-secondary)]">Couldn’t load anime.</p>
-                      <button onClick={() => setFilteredRetry((n) => n + 1)} className="mt-4 min-h-[44px] rounded-full bg-[var(--color-accent-primary)] px-6 text-sm font-semibold text-white">Retry</button>
+                      <button
+                        onClick={() => setFilteredRetry((n) => n + 1)}
+                        className="mt-4 min-h-[44px] border border-ink px-5 text-sm font-semibold text-ink hover:bg-hover"
+                      >
+                        Retry
+                      </button>
                     </div>
                   ) : (
                     <div className="text-center py-12">
@@ -912,13 +1005,17 @@ function AnimeScreen() {
                         {browseAnime.error ? 'Couldn’t load anime.' : 'No anime found'}
                       </p>
                       {browseAnime.error && (
-                        <button onClick={() => void browseAnime.refetch()} className="mt-4 min-h-[44px] rounded-full bg-[var(--color-accent-primary)] px-6 text-sm font-semibold text-white">Retry</button>
+                        <button
+                          onClick={() => void browseAnime.refetch()}
+                          className="mt-4 min-h-[44px] border border-ink px-5 text-sm font-semibold text-ink hover:bg-hover"
+                        >
+                          Retry
+                        </button>
                       )}
                     </div>
                   )}
                 </div>
-              )
-            )}
+              ))}
 
             {activeTab === 'season' && (
               // ========== SEASON TAB ==========
@@ -926,14 +1023,15 @@ function AnimeScreen() {
                 <div className="flex flex-wrap items-center gap-3 mb-6">
                   {/* Season Chips */}
                   <div className="flex gap-1.5">
-                    {seasonOptions.map(s => (
+                    {seasonOptions.map((s) => (
                       <button
                         key={s}
                         onClick={() => setSelectedSeason(s)}
-                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
+                        aria-pressed={selectedSeason === s}
+                        className={`min-h-[36px] px-3 text-sm font-semibold border ${
                           selectedSeason === s
-                            ? 'bg-[var(--color-accent-primary)] text-white shadow-[0_0_12px_rgba(229,9,20,0.3)]'
-                            : 'text-[var(--color-text-secondary)] border border-[var(--color-glass-border)] hover:text-white hover:border-[var(--color-glass-border-hover)]'
+                            ? 'bg-ink text-paper border-ink'
+                            : 'border-rule text-ink hover:border-ink'
                         }`}
                       >
                         {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -945,10 +1043,12 @@ function AnimeScreen() {
                   <select
                     value={selectedYear}
                     onChange={(e) => setSelectedYear(Number(e.target.value))}
-                    className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-md)] px-3 py-1.5 text-sm text-white focus:outline-none focus:border-[var(--color-accent-primary)] transition-colors"
+                    className="min-h-[36px] bg-sheet border border-rule px-3 text-sm text-ink focus:outline-none focus:border-ink"
                   >
-                    {yearOptions.map(y => (
-                      <option key={y} value={y}>{y}</option>
+                    {yearOptions.map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
                     ))}
                   </select>
 
@@ -983,7 +1083,9 @@ function AnimeScreen() {
                       )}
                       {!fullSeasonHasNextPage && fullSeasonAnime.length > 0 && (
                         <p className="text-sm text-[var(--color-text-muted)]">
-                          All {fullSeasonAnime.length} anime from {selectedSeason.charAt(0).toUpperCase() + selectedSeason.slice(1)} {selectedYear} loaded
+                          All {fullSeasonAnime.length} anime from{' '}
+                          {selectedSeason.charAt(0).toUpperCase() + selectedSeason.slice(1)}{' '}
+                          {selectedYear} loaded
                         </p>
                       )}
                     </div>
@@ -991,7 +1093,9 @@ function AnimeScreen() {
                 ) : (
                   <div className="text-center py-12">
                     <p className="text-[var(--color-text-secondary)]">
-                      No anime found for {selectedSeason.charAt(0).toUpperCase() + selectedSeason.slice(1)} {selectedYear}
+                      No anime found for{' '}
+                      {selectedSeason.charAt(0).toUpperCase() + selectedSeason.slice(1)}{' '}
+                      {selectedYear}
                     </p>
                   </div>
                 )}
@@ -1005,7 +1109,7 @@ function AnimeScreen() {
                   genres={animeGenres}
                   selectedGenreIds={selectedGenreIds}
                   onToggleGenre={(id) => {
-                    setSelectedGenreIds(prev => {
+                    setSelectedGenreIds((prev) => {
                       const next = new Set(prev)
                       if (next.has(id)) {
                         next.delete(id)
@@ -1055,7 +1159,10 @@ function AnimeScreen() {
                         )}
                       </div>
                     </div>
-                  ) : selectedGenreIds.size > 0 || genreFilters.orderBy || genreFilters.status || genreFilters.type ? (
+                  ) : selectedGenreIds.size > 0 ||
+                    genreFilters.orderBy ||
+                    genreFilters.status ||
+                    genreFilters.type ? (
                     <div className="text-center py-12">
                       <p className="text-[var(--color-text-secondary)]">
                         No anime found matching the selected filters
@@ -1080,7 +1187,6 @@ function AnimeScreen() {
       {selectedMedia && (
         <MediaDetailModal
           media={selectedMedia}
-          extensionId={allanimeExtId || undefined}
           isOpen={true}
           onClose={() => {
             setSelectedMedia(null)

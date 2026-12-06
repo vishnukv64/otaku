@@ -12,6 +12,8 @@ use tokio_tungstenite::tungstenite::{client::IntoClientRequest, http::HeaderValu
 pub struct Chan {
     pub tx: UnboundedSender<String>,
     pub rx: UnboundedReceiver<String>,
+    /// Direct LAN socket (vs. the relay).
+    pub lan: bool,
 }
 
 #[derive(Debug)]
@@ -72,7 +74,7 @@ where
             }
         }
     });
-    Chan { tx: out_tx, rx: in_rx }
+    Chan { tx: out_tx, rx: in_rx, lan: false }
 }
 
 /// Relay dial: Bearer token, wait for {"relay":"admitted"} (mirrors collab/relay.go).
@@ -121,7 +123,7 @@ pub async fn dial_lan(addr: &str, room: &str, write_token: &str) -> Result<Chan,
         .await
         .map_err(|_| DialError::Unreachable("lan timeout".into()))?
         .map_err(|e| DialError::Unreachable(e.to_string()))?;
-    Ok(pump(ws, None))
+    Ok(Chan { lan: true, ..pump(ws, None) })
 }
 
 /// Adapt an axum WebSocket (LAN route) to a Chan.
@@ -145,7 +147,7 @@ pub fn axum_chan(ws: axum::extract::ws::WebSocket) -> Chan {
             }
         }
     });
-    Chan { tx: out_tx, rx: in_rx }
+    Chan { tx: out_tx, rx: in_rx, lan: true }
 }
 
 /// Best LAN address to advertise: the interface the OS would route to the internet

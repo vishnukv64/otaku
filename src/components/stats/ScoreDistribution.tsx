@@ -11,11 +11,11 @@ interface ScoreDistributionProps {
 export function ScoreDistribution({ data }: ScoreDistributionProps) {
   if (!data) {
     return (
-      <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-6">
+      <div className="border border-rule bg-sheet p-6">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">
           Your Ratings
         </h2>
-        <p className="text-sm text-[var(--color-text-muted)]">No rating data available yet.</p>
+        <p className="text-sm text-ink-3">No rating data available yet.</p>
       </div>
     )
   }
@@ -30,8 +30,10 @@ export function ScoreDistribution({ data }: ScoreDistributionProps) {
   const maxCount = Math.max(...scores.map((s) => s.count), 1)
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-      <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-6">Your Ratings</h2>
+    <div className="border border-rule bg-sheet p-6">
+      <h2 className="font-display text-[22px] leading-tight font-bold text-ink mb-6">
+        Your Ratings
+      </h2>
 
       {/* Bar chart */}
       <div className="flex items-end justify-between gap-2" style={{ height: 180 }}>
@@ -43,42 +45,33 @@ export function ScoreDistribution({ data }: ScoreDistributionProps) {
           return (
             <div key={score} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
               {/* Count label above bar */}
-              <span className="text-xs font-medium text-[var(--color-text-tertiary)]">
-                {count > 0 ? count : ''}
-              </span>
+              <span className="text-xs font-medium text-ink-3">{count > 0 ? count : ''}</span>
 
               {/* Bar */}
               <div
                 className="w-full rounded-t-md transition-all duration-300"
                 style={{
                   height: `${Math.max(heightPct, count > 0 ? 4 : 1)}%`,
-                  backgroundColor: `rgba(229, 9, 20, ${opacity})`,
+                  backgroundColor: `color-mix(in srgb, var(--color-cobalt) ${Math.round(opacity * 100)}%, transparent)`,
                   minHeight: 4,
                 }}
               />
 
               {/* Score label below bar */}
-              <span className="text-xs font-medium text-[var(--color-text-secondary)] mt-1">
-                {score}
-              </span>
+              <span className="text-xs font-medium text-ink-2 mt-1">{score}</span>
             </div>
           )
         })}
       </div>
 
       {/* Summary row */}
-      <div className="flex items-center justify-between mt-5 pt-4 border-t border-[var(--color-surface-hover)]">
-        <span className="text-sm text-[var(--color-text-secondary)]">
-          Average:{' '}
-          <span className="font-semibold text-[var(--color-text-primary)]">
-            {data.average_score.toFixed(1)}
-          </span>
+      <div className="flex items-center justify-between mt-5 pt-4 border-t border-hover">
+        <span className="text-sm text-ink-2">
+          Average: <span className="font-semibold text-ink">{data.average_score.toFixed(1)}</span>
         </span>
-        <span className="text-sm text-[var(--color-text-secondary)]">
+        <span className="text-sm text-ink-2">
           Total Rated:{' '}
-          <span className="font-semibold text-[var(--color-text-primary)]">
-            {data.total_rated.toLocaleString()}
-          </span>
+          <span className="font-semibold text-ink">{data.total_rated.toLocaleString()}</span>
         </span>
       </div>
     </div>

@@ -107,19 +107,27 @@ export function ReaderControls({
     const mobBtn =
       'flex h-11 w-[42px] shrink-0 items-center justify-center text-[var(--color-text-primary)]'
     const chBtn =
-      'inline-flex min-h-11 min-w-11 max-w-[30%] shrink items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-[var(--radius-md)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg-hover)] px-2 text-[13px] font-semibold text-[var(--color-text-primary)] disabled:opacity-40'
+      'inline-flex min-h-11 min-w-11 max-w-[30%] shrink items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-[var(--radius-md)] border border-[var(--color-rule)] bg-[var(--color-hover)] px-2 text-[13px] font-semibold text-[var(--color-text-primary)] disabled:opacity-40'
     const pct = totalPages > 1 ? ((currentPage - 1) / (totalPages - 1)) * 100 : 0
     return (
       <>
         <div
-          className="fixed inset-x-0 top-0 z-[200] box-border flex h-14 items-center bg-[var(--color-overlay)]"
-          style={{ paddingTop: 'var(--sat)', paddingLeft: 'max(4px, env(safe-area-inset-left))', paddingRight: 'max(4px, env(safe-area-inset-right))', height: `calc(${landscape ? 48 : 56}px + var(--sat))` }}
+          data-reader-chrome
+          className="fixed inset-x-0 top-0 z-[200] box-border flex h-14 items-center border-b border-[var(--color-rule)] bg-[var(--color-sheet)]"
+          style={{
+            paddingTop: 'var(--sat)',
+            paddingLeft: 'max(4px, env(safe-area-inset-left))',
+            paddingRight: 'max(4px, env(safe-area-inset-right))',
+            height: `calc(${landscape ? 48 : 56}px + var(--sat))`,
+          }}
         >
           <button onClick={onGoBack} aria-label="Back to details" className={mobBtn}>
             <ChevronLeft size={20} />
           </button>
           <div className="min-w-0 flex-1 px-1">
-            <b className="block truncate font-display text-[15px] leading-tight text-[var(--color-text-primary)]">{mangaTitle || 'Manga'}</b>
+            <b className="block truncate font-display text-[15px] leading-tight text-[var(--color-text-primary)]">
+              {mangaTitle || 'Manga'}
+            </b>
             <span className="block truncate text-xs text-[var(--color-text-secondary)]">
               Ch. {currentChapterNumber || '-'}
               {chapterTitle ? ` · ${chapterTitle}` : ''}
@@ -143,8 +151,9 @@ export function ReaderControls({
           </button>
         </div>
         <div
+          data-reader-chrome
           className={cn(
-            'fixed inset-x-0 bottom-0 z-[200] bg-[var(--color-overlay)]',
+            'fixed inset-x-0 bottom-0 z-[200] border-t border-[var(--color-rule)] bg-[var(--color-sheet)]',
             'box-border w-full min-w-0',
             landscape ? 'flex items-center gap-3.5 pt-2' : 'grid gap-2.5 pt-3'
           )}
@@ -154,7 +163,12 @@ export function ReaderControls({
             paddingRight: `max(${landscape ? 20 : 14}px, env(safe-area-inset-right))`,
           }}
         >
-          <div className={cn('flex min-w-0 items-center gap-2.5 text-[13px] text-[var(--color-text-secondary)]', landscape && 'flex-1')}>
+          <div
+            className={cn(
+              'flex min-w-0 items-center gap-2.5 text-[13px] text-[var(--color-text-secondary)]',
+              landscape && 'flex-1'
+            )}
+          >
             <span className="min-w-[3ch] text-right">1</span>
             <input
               type="range"
@@ -164,19 +178,44 @@ export function ReaderControls({
               value={currentPage}
               onChange={(e) => onPageChange?.(Number(e.target.value))}
               className="mx-3.5 h-1 min-w-0 flex-1 accent-[var(--color-accent-primary)]"
-              style={{ background: `linear-gradient(to right, var(--color-accent-primary) ${pct}%, var(--color-surface) ${pct}%)` }}
+              style={{
+                background: `linear-gradient(to right, var(--color-accent-primary) ${pct}%, var(--color-surface) ${pct}%)`,
+              }}
             />
             <span className="min-w-[3ch]">{totalPages}</span>
           </div>
-          <div className={cn('-mt-0.5 text-center text-sm font-semibold text-[var(--color-text-primary)]', landscape && 'hidden')}>
+          <div
+            className={cn(
+              '-mt-0.5 text-center text-sm font-semibold text-[var(--color-text-primary)]',
+              landscape && 'hidden'
+            )}
+          >
             {currentPage} / {totalPages}
           </div>
-          <div className={cn('flex min-w-0 items-center justify-between', landscape ? 'gap-3' : 'gap-2')}>
-            <button onClick={onPreviousChapter} disabled={!hasPreviousChapter} aria-label="Previous chapter" className={chBtn}>
+          <div
+            className={cn(
+              'flex min-w-0 items-center justify-between',
+              landscape ? 'gap-3' : 'gap-2'
+            )}
+          >
+            <button
+              onClick={onPreviousChapter}
+              disabled={!hasPreviousChapter}
+              aria-label="Previous chapter"
+              className={chBtn}
+            >
               <SkipBack size={16} className="shrink-0" />
-              <span className="truncate">{hasPreviousChapter && previousChapterNumber ? `Ch. ${previousChapterNumber}` : 'Prev'}</span>
+              <span className="truncate">
+                {hasPreviousChapter && previousChapterNumber
+                  ? `Ch. ${previousChapterNumber}`
+                  : 'Prev'}
+              </span>
             </button>
-            <div role="group" aria-label="Reading mode" className="flex shrink-0 rounded-[var(--radius-md)] border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] p-0.5">
+            <div
+              role="group"
+              aria-label="Reading mode"
+              className="flex shrink-0 rounded-[var(--radius-md)] border border-[var(--color-rule)] bg-[var(--color-raised)] p-0.5"
+            >
               {[
                 { label: 'Page', mode: 'single' as const, on: !scroll, Icon: ReaderPagedLtr },
                 { label: 'Webtoon', mode: 'webtoon' as const, on: scroll, Icon: ReaderWebtoon },
@@ -188,15 +227,24 @@ export function ReaderControls({
                   onClick={() => onReadingModeChange?.(mode)}
                   className={cn(
                     'flex h-11 w-11 items-center justify-center rounded-md',
-                    on ? 'bg-[var(--color-surface)] text-[var(--color-accent-light)]' : 'text-[var(--color-text-secondary)]'
+                    on
+                      ? 'bg-[var(--color-surface)] text-[var(--color-accent-light)]'
+                      : 'text-[var(--color-text-secondary)]'
                   )}
                 >
                   <Icon size={20} />
                 </button>
               ))}
             </div>
-            <button onClick={onNextChapter} disabled={!hasNextChapter} aria-label="Next chapter" className={chBtn}>
-              <span className="truncate">{hasNextChapter && nextChapterNumber ? `Ch. ${nextChapterNumber}` : 'Next'}</span>
+            <button
+              onClick={onNextChapter}
+              disabled={!hasNextChapter}
+              aria-label="Next chapter"
+              className={chBtn}
+            >
+              <span className="truncate">
+                {hasNextChapter && nextChapterNumber ? `Ch. ${nextChapterNumber}` : 'Next'}
+              </span>
               <SkipForward size={16} className="shrink-0" />
             </button>
           </div>
@@ -209,20 +257,17 @@ export function ReaderControls({
     <>
       {/* ── Top Bar ──────────────────────────────────────── */}
       <div
+        data-reader-chrome
         className={cn(
           'fixed top-0 left-0 right-0 h-14 z-[200]',
           'flex items-center px-5 gap-3',
-          'bg-[rgba(10,10,10,0.92)] backdrop-blur-[12px]',
+          'bg-[var(--color-sheet)]',
           'border-b border-white/[0.08]',
           'transition-all duration-[350ms] ease-out'
         )}
       >
         {/* Back button */}
-        <button
-          onClick={onGoBack}
-          className={iconBtnClass}
-          title="Back to details"
-        >
+        <button onClick={onGoBack} className={iconBtnClass} title="Back to details">
           <ChevronLeft className="w-[18px] h-[18px]" />
         </button>
 
@@ -257,25 +302,21 @@ export function ReaderControls({
               onClick={onToggleBookmark}
               className={cn(
                 iconBtnClass,
-                isBookmarked && 'text-[var(--color-accent-light)] border-[rgba(229,9,20,0.3)] bg-[rgba(229,9,20,0.1)]'
+                isBookmarked &&
+                  'text-[var(--color-accent-light)] border-[var(--color-rule-strong)] bg-[var(--color-current)]'
               )}
               title="Bookmark"
             >
-              <Bookmark className="w-[18px] h-[18px]" fill={isBookmarked ? 'currentColor' : 'none'} />
+              <Bookmark
+                className="w-[18px] h-[18px]"
+                fill={isBookmarked ? 'currentColor' : 'none'}
+              />
             </button>
           )}
-          <button
-            onClick={onOpenChapterList}
-            className={iconBtnClass}
-            title="Chapter list"
-          >
+          <button onClick={onOpenChapterList} className={iconBtnClass} title="Chapter list">
             <List className="w-[18px] h-[18px]" />
           </button>
-          <button
-            onClick={onOpenSettings}
-            className={iconBtnClass}
-            title="Settings"
-          >
+          <button onClick={onOpenSettings} className={iconBtnClass} title="Settings">
             <Settings className="w-[18px] h-[18px]" />
           </button>
         </div>
@@ -283,9 +324,10 @@ export function ReaderControls({
 
       {/* ── Bottom Controls Bar ──────────────────────────── */}
       <div
+        data-reader-chrome
         className={cn(
           'fixed bottom-0 left-0 right-0 z-[200]',
-          'bg-[rgba(10,10,10,0.92)] backdrop-blur-[12px]',
+          'bg-[var(--color-sheet)]',
           'border-t border-white/[0.08]',
           'transition-all duration-[350ms] ease-out'
         )}
@@ -310,18 +352,30 @@ export function ReaderControls({
                   <button
                     onClick={onPreviousPage}
                     disabled={isScrollMode || currentPage <= 1}
-                    className={cn(ctrlBtnIconClass, (isScrollMode || currentPage <= 1) && 'opacity-30 pointer-events-none')}
+                    className={cn(
+                      ctrlBtnIconClass,
+                      (isScrollMode || currentPage <= 1) && 'opacity-30 pointer-events-none'
+                    )}
                     title="Previous page"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
-                  <span className={cn('font-mono-code text-xs whitespace-nowrap px-2', isScrollMode ? 'text-white/30' : 'text-white/50')}>
+                  <span
+                    className={cn(
+                      'font-mono-code text-xs whitespace-nowrap px-2',
+                      isScrollMode ? 'text-white/30' : 'text-white/50'
+                    )}
+                  >
                     Page {currentPage} of {totalPages}
                   </span>
                   <button
                     onClick={onNextPage}
                     disabled={isScrollMode || currentPage >= totalPages}
-                    className={cn(ctrlBtnIconClass, (isScrollMode || currentPage >= totalPages) && 'opacity-30 pointer-events-none')}
+                    className={cn(
+                      ctrlBtnIconClass,
+                      (isScrollMode || currentPage >= totalPages) &&
+                        'opacity-30 pointer-events-none'
+                    )}
                     title="Next page"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -348,8 +402,18 @@ export function ReaderControls({
                 title="Single Page"
               >
                 {/* Single page icon (rect) */}
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
-                  <rect x="5" y="2" width="14" height="20" rx="2"/>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="flex-shrink-0"
+                >
+                  <rect x="5" y="2" width="14" height="20" rx="2" />
                 </svg>
                 <span className="hidden sm:inline">Page</span>
               </ModePill>
@@ -370,9 +434,7 @@ export function ReaderControls({
               onClick={hasNextChapter ? onNextChapter : undefined}
               className={cn(ctrlBtnClass, !hasNextChapter && 'opacity-30 pointer-events-none')}
             >
-              {hasNextChapter && nextChapterNumber
-                ? `Ch. ${nextChapterNumber}`
-                : 'Next'}
+              {hasNextChapter && nextChapterNumber ? `Ch. ${nextChapterNumber}` : 'Next'}
               <ChevronRight className="w-3 h-3" strokeWidth={2.5} />
             </button>
           </div>
@@ -403,7 +465,7 @@ function ModePill({
         'border border-transparent bg-transparent text-white/45 text-[0.7rem] font-medium',
         'cursor-pointer transition-all duration-[120ms] whitespace-nowrap',
         'hover:text-white/80',
-        active && 'bg-[#e50914] text-white border-[#e50914] shadow-[0_0_10px_rgba(229,9,20,0.35)]'
+        active && 'bg-cobalt text-on-accent border-cobalt'
       )}
     >
       {children}

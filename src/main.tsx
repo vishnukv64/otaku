@@ -4,9 +4,12 @@ import { RouterProvider, createRouter } from '@tanstack/react-router'
 import './index.css'
 import { invoke } from '@tauri-apps/api/core'
 import { isIOS, isMobile } from '@/utils/platform'
+import { applyTheme, cachedThemePref } from '@/hooks/useTheme'
 
 // Import the generated route tree
 import { routeTree } from './routeTree.gen'
+
+applyTheme(cachedThemePref())
 
 if (isMobile()) {
   // No page pinch/double-tap zoom on phones; custom pinch handlers still get touch events.

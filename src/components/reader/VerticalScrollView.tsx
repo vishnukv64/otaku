@@ -46,9 +46,13 @@ function ScrollPageImageInner({
   onLoad: () => void
   onError: () => void
 }) {
-  const { src, loading: proxyLoading, error: proxyError } = useProxiedImage(
+  const {
+    src,
+    loading: proxyLoading,
+    error: proxyError,
+  } = useProxiedImage(
     image.url,
-    !shouldLoad, // skip proxying until image enters preload range
+    !shouldLoad // skip proxying until image enters preload range
   )
 
   const [imgLoaded, setImgLoaded] = useState(false)
@@ -73,7 +77,9 @@ function ScrollPageImageInner({
       <div
         className={cn(
           'flex flex-col items-center justify-center text-[var(--color-text-muted)]',
-          isMobile() ? 'my-[5px] h-[260px] gap-1.5 bg-[var(--color-surface)] px-5 text-[var(--color-text-secondary)]' : 'py-20'
+          isMobile()
+            ? 'my-[5px] h-[260px] gap-1.5 bg-[var(--color-surface)] px-5 text-[var(--color-text-secondary)]'
+            : 'py-20'
         )}
       >
         <ImageOff className="w-12 h-12 mb-2" />
@@ -82,7 +88,7 @@ function ScrollPageImageInner({
           <button
             type="button"
             onClick={onRetry}
-            className="mt-2 flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-glass-border-hover)] px-[18px] text-[15px] font-semibold text-white"
+            className="mt-2 flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-ink-3)] px-[18px] text-[15px] font-semibold text-white"
           >
             <RefreshCw size={16} aria-hidden="true" /> Retry
           </button>
@@ -98,7 +104,10 @@ function ScrollPageImageInner({
         {/* Loading spinner - shown while <img> element loads the blob */}
         {!isFullyLoaded && (
           <div
-            className={cn('flex items-center justify-center', isMobile() ? 'bg-[rgba(42,42,42,0.5)]' : 'bg-[var(--color-bg-secondary)]/30')}
+            className={cn(
+              'flex items-center justify-center',
+              isMobile() ? 'bg-[rgba(42,42,42,0.5)]' : 'bg-[var(--color-bg-secondary)]/30'
+            )}
             style={{ minHeight: isWebtoonMode ? '300px' : '50vh', width: '100%' }}
           >
             <Loader2 className="w-8 h-8 animate-spin text-[var(--color-accent-primary)]" />
@@ -125,7 +134,10 @@ function ScrollPageImageInner({
   // Proxy is loading or not started yet (skipped)
   return (
     <div
-      className={cn('w-full flex items-center justify-center', isMobile() ? 'bg-[rgba(42,42,42,0.5)]' : 'bg-[var(--color-bg-secondary)]/20')}
+      className={cn(
+        'w-full flex items-center justify-center',
+        isMobile() ? 'bg-[rgba(42,42,42,0.5)]' : 'bg-[var(--color-bg-secondary)]/20'
+      )}
       style={{
         aspectRatio: isWebtoonMode ? '3/4' : '2/3',
         maxHeight: isWebtoonMode ? '400px' : '100vh',
@@ -140,7 +152,9 @@ function ScrollPageImageInner({
   )
 }
 
-function ScrollPageImage(props: Omit<React.ComponentProps<typeof ScrollPageImageInner>, 'onRetry'>) {
+function ScrollPageImage(
+  props: Omit<React.ComponentProps<typeof ScrollPageImageInner>, 'onRetry'>
+) {
   const [attempt, setAttempt] = useState(0)
   return <ScrollPageImageInner key={attempt} {...props} onRetry={() => setAttempt((a) => a + 1)} />
 }
@@ -243,9 +257,12 @@ export function VerticalScrollView({
   }, [preloadCenter])
 
   // Memoize shouldLoadImage check
-  const shouldLoadImage = useCallback((page: number): boolean => {
-    return Math.abs(page - preloadCenter) <= preloadCount
-  }, [preloadCenter, preloadCount])
+  const shouldLoadImage = useCallback(
+    (page: number): boolean => {
+      return Math.abs(page - preloadCenter) <= preloadCount
+    },
+    [preloadCenter, preloadCount]
+  )
 
   // Check if we're in seamless webtoon mode (no gap between images)
   const isWebtoonMode = gap === 0
@@ -287,10 +304,7 @@ export function VerticalScrollView({
   return (
     <div
       ref={containerRef}
-      className={cn(
-        'w-full h-full overflow-y-auto overflow-x-hidden',
-        className
-      )}
+      className={cn('w-full h-full overflow-y-auto overflow-x-hidden', className)}
       style={{
         WebkitOverflowScrolling: 'touch', // Smooth momentum scrolling on iOS/macOS
         overscrollBehavior: 'contain', // Prevent scroll chaining
@@ -302,10 +316,7 @@ export function VerticalScrollView({
         Vertical mode: Use full width with centered images
       */}
       <div
-        className={cn(
-          'flex flex-col w-full',
-          isWebtoonMode ? 'mx-auto' : 'items-center'
-        )}
+        className={cn('flex flex-col w-full', isWebtoonMode ? 'mx-auto' : 'items-center')}
         style={{
           gap: `${gap}px`,
           maxWidth: isWebtoonMode ? `${WEBTOON_MAX_WIDTH}px` : undefined,
@@ -320,10 +331,7 @@ export function VerticalScrollView({
                 el.setAttribute('data-page', String(image.page))
               }
             }}
-            className={cn(
-              'relative',
-              isWebtoonMode ? 'w-full' : 'w-full flex justify-center'
-            )}
+            className={cn('relative', isWebtoonMode ? 'w-full' : 'w-full flex justify-center')}
           >
             <ScrollPageImage
               image={image}

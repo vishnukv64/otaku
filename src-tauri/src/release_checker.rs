@@ -935,7 +935,7 @@ async fn fetch_episode_info(
     media: &EligibleMedia,
 ) -> Result<EpisodeInfo> {
     // If media_id is a MAL ID (integer), use Jikan API directly.
-    // Post-migration anime uses MAL IDs; pre-migration anime uses AllAnime alphanumeric IDs.
+    // Anime rows use MAL IDs (the startup migration rewrites legacy alphanumeric IDs).
     if media.media_type == "anime" {
         if let Ok(mal_id) = media.media_id.parse::<i64>() {
             log::debug!("Using Jikan API for anime release check: MAL ID {}", mal_id);
@@ -959,7 +959,7 @@ async fn fetch_episode_info(
         }
     }
 
-    // Fallback: use extension system (manga, pre-migration anime with AllAnime IDs)
+    // Fallback: use extension system (manga; legacy non-numeric anime IDs fail with "Extension not found")
     // Get NSFW filter setting BEFORE acquiring lock to avoid holding lock across await
     // nsfwFilter=true means "hide adult content", so allow_adult should be !nsfwFilter
     let nsfw_filter = get_nsfw_filter_setting(pool).await;

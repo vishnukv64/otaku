@@ -16,6 +16,7 @@ import {
   useProviderExtras,
   withProviderEpisodes,
 } from '@/utils/providerExtras'
+import { EpisodeThumb, SkeletonBar } from './EpisodeThumb'
 import { useEffect, useMemo, useState, useRef } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
@@ -47,7 +48,6 @@ import {
   jikanAnimeDetails,
   jikanSearchAnime,
   loadExtension,
-  resolveAllanimeId,
   isInLibrary,
   addToLibrary,
   removeFromLibrary,
@@ -92,7 +92,6 @@ import {
   type JikanEpisodeDetail,
   searchAnime,
 } from '@/utils/tauri-commands'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import { resolveProviderSlug } from '@/utils/providerMatch'
 import { ProviderMatchPicker } from '@/components/media/ProviderMatchPicker'
 import {
@@ -102,6 +101,11 @@ import {
   providerForMedia,
 } from '@/utils/streamingProviders'
 import { savePendingReturn } from '@/utils/return-media'
+import {
+  lastWatchedEpisodeId,
+  scrollToEpisode,
+  takeDetailIntent,
+} from '@/components/mobile/detail/intent'
 import { TagSelector, TagChips } from '@/components/library'
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut'
 import { useDownloadEvents } from '@/hooks/useDownloadEvents'
@@ -195,7 +199,6 @@ interface DownloadPickerState {
 
 interface MediaDetailModalProps {
   media: SearchResult
-  extensionId?: string
   isOpen: boolean
   onClose: () => void
   onMediaChange?: (media: SearchResult) => void
@@ -209,7 +212,6 @@ export function MediaDetailModal(props: MediaDetailModalProps) {
 
 function MediaDetailModalDesktop({
   media,
-  extensionId,
   isOpen,
   onClose,
   onMediaChange,
@@ -309,11 +311,19 @@ function MediaDetailModalDesktop({
   const kaa = useProviderExtras(downloadExtId, downloadProviderMediaId)
   const kaaCountdown = kaa?.broadcast ? countdownFromBroadcast(kaa.broadcast) : null
   // Grid view: provider stills and real titles over MAL's bare "Episode N".
-  const gridEpisodes = useMemo(() => withProviderEpisodes(details?.episodes ?? [], kaa?.episodes), [details, kaa])
+  const gridEpisodes = useMemo(
+    () => withProviderEpisodes(details?.episodes ?? [], kaa?.episodes),
+    [details, kaa]
+  )
   const kaaFacts = (
     [
       ['Audio', audioSummary(kaa?.audio_locales)],
-      ['Airs', kaa?.broadcast && details && isAiring(details.status) ? formatBroadcast(kaa.broadcast.day, kaa.broadcast.time) : ''],
+      [
+        'Airs',
+        kaa?.broadcast && details && isAiring(details.status)
+          ? formatBroadcast(kaa.broadcast.day, kaa.broadcast.time)
+          : '',
+      ],
       ['Dates', details?.aired_start ? '' : formatDateRange(kaa?.start_date, kaa?.end_date)],
     ] as [string, string][]
   ).filter(([, v]) => v)
@@ -323,6 +333,8 @@ function MediaDetailModalDesktop({
   const downloadProviderLabel = streamingProviderLabel(streamingProvider)
   const downloadProviderResolving =
     !!details && !bridgeFailed && (!downloadExtId || !downloadProviderMediaId)
+  // Stills and real titles come from the provider: skeleton tiles until it answers.
+  const episodeMetaPending = downloadProviderResolving || kaa === undefined
 
   useEffect(() => {
     if (!details) return
@@ -339,54 +351,28 @@ function MediaDetailModalDesktop({
           anikotoSiteBaseUrl,
           anikotoYotochanBaseUrl,
         })
-        if (slugExtension) {
-          const metadata = await loadExtension(slugExtension)
-          if (cancelled) return
-          setDownloadExtId(metadata.id)
-          const anikotoDetails = {
-            ...details,
-            native_name: details.native_name || media.native_name,
-            title_synonyms: Array.from(
-              new Set(
-                [
-                  ...(details.title_synonyms || []),
-                  ...(media.title_synonyms || []),
-                  media.native_name || '',
-                ].filter((value): value is string => Boolean(value))
-              )
-            ),
-          }
-          const match = await resolveProviderSlug(metadata.id, media.id, anikotoDetails, (query) =>
-            searchAnime(metadata.id, query, 1)
-          )
-          if (cancelled) return
-          if (match?.id) {
-            setDownloadProviderMediaId(match.id)
-            setBridgeFailed(false)
-          } else {
-            setBridgeFailed(true)
-          }
-          return
-        }
-
-        const metadata = extensionId ? { id: extensionId } : await loadExtension(ALLANIME_EXTENSION)
+        const metadata = await loadExtension(slugExtension)
         if (cancelled) return
         setDownloadExtId(metadata.id)
-        const id = await resolveAllanimeId(
-          details.title,
-          'anime',
-          media.id,
-          details.english_name,
-          details.year,
-          details.title_synonyms,
-          details.type,
-          details.episode_count,
-          details.native_name,
-          details.season?.quarter
+        const anikotoDetails = {
+          ...details,
+          native_name: details.native_name || media.native_name,
+          title_synonyms: Array.from(
+            new Set(
+              [
+                ...(details.title_synonyms || []),
+                ...(media.title_synonyms || []),
+                media.native_name || '',
+              ].filter((value): value is string => Boolean(value))
+            )
+          ),
+        }
+        const match = await resolveProviderSlug(metadata.id, media.id, anikotoDetails, (query) =>
+          searchAnime(metadata.id, query, 1)
         )
         if (cancelled) return
-        if (id) {
-          setDownloadProviderMediaId(id)
+        if (match?.id) {
+          setDownloadProviderMediaId(match.id)
           setBridgeFailed(false)
         } else {
           setBridgeFailed(true)
@@ -403,7 +389,6 @@ function MediaDetailModalDesktop({
     }
   }, [
     details,
-    extensionId,
     media.id,
     streamingProvider,
     anikotoApiBaseUrl,
@@ -572,7 +557,8 @@ function MediaDetailModalDesktop({
   }
 
   const openDownloadPicker = async (episodes: Episode[], mode: DownloadPickerState['mode']) => {
-    if (!ensureDownloadProviderReady() || !details || !downloadExtId || !downloadProviderMediaId) return
+    if (!ensureDownloadProviderReady() || !details || !downloadExtId || !downloadProviderMediaId)
+      return
 
     const eligibleEpisodes = episodes.filter(
       (episode) =>
@@ -604,9 +590,15 @@ function MediaDetailModalDesktop({
         return
       }
 
-      const choices = await buildDownloadSourceChoices(videoSources.sources, videoSources.subtitles || [])
+      const choices = await buildDownloadSourceChoices(
+        videoSources.sources,
+        videoSources.subtitles || []
+      )
       if (choices.length === 0) {
-        notifyError('Download Failed', `No downloadable variants found for Episode ${firstEpisode.number}`)
+        notifyError(
+          'Download Failed',
+          `No downloadable variants found for Episode ${firstEpisode.number}`
+        )
         setDownloadPicker(null)
         return
       }
@@ -616,7 +608,10 @@ function MediaDetailModalDesktop({
       const subtitleOptions = subtitleChoices(defaultChoice.subtitles)
       const englishSubtitle = subtitleOptions.find((option) => {
         const label = option.label.toLowerCase()
-        return option.subtitle && (label.includes('english') || option.subtitle.language?.toLowerCase() === 'en')
+        return (
+          option.subtitle &&
+          (label.includes('english') || option.subtitle.language?.toLowerCase() === 'en')
+        )
       })
       setDownloadChoices(choices)
       setSelectedDownloadAudioTab(defaultTab)
@@ -633,7 +628,9 @@ function MediaDetailModalDesktop({
 
   const startPickerDownloads = async () => {
     if (!downloadPicker || !details || !downloadExtId || !downloadProviderMediaId) return
-    const selectedChoice = downloadChoices.find((choice) => choice.key === selectedDownloadChoiceKey)
+    const selectedChoice = downloadChoices.find(
+      (choice) => choice.key === selectedDownloadChoiceKey
+    )
     if (!selectedChoice) {
       notifyError('Download Failed', 'Choose a video source before downloading')
       return
@@ -657,7 +654,10 @@ function MediaDetailModalDesktop({
 
           const providerEpisodeId = `${downloadProviderMediaId}::${episode.number}`
           const sources = await getVideoSources(downloadExtId, providerEpisodeId)
-          const choices = await buildDownloadSourceChoices(sources.sources || [], sources.subtitles || [])
+          const choices = await buildDownloadSourceChoices(
+            sources.sources || [],
+            sources.subtitles || []
+          )
           const choice = findMatchingDownloadChoice(choices, selectedChoice)
           if (!choice) {
             failCount++
@@ -706,7 +706,10 @@ function MediaDetailModalDesktop({
         })
       }
       if (failCount > 0) {
-        notifyError(details.title, `Failed to start ${failCount} download${failCount > 1 ? 's' : ''}`)
+        notifyError(
+          details.title,
+          `Failed to start ${failCount} download${failCount > 1 ? 's' : ''}`
+        )
       }
 
       setDownloadPicker(null)
@@ -968,6 +971,24 @@ function MediaDetailModalDesktop({
     setCompletionRecs([])
     loadedTabsRef.current = new Set()
   }, [media.id])
+
+  // Back from the player: open on Episodes at the episode watched last. Declared after the reset
+  // effect so it wins when both run for a new media.
+  const returnedFromPlayer = useRef(false)
+  const scrollToLastWatched = useRef(false)
+  useEffect(() => {
+    if (!isOpen) return
+    const intent = takeDetailIntent(media.id)
+    if (intent?.fromPlayer) setActiveTab('episodes')
+    returnedFromPlayer.current = scrollToLastWatched.current = !!intent?.fromPlayer
+  }, [isOpen, media.id])
+
+  // Re-runs as history, the page and the tiles render, until the tile is on screen.
+  useEffect(() => {
+    if (!scrollToLastWatched.current || activeTab !== 'episodes') return
+    const id = lastWatchedEpisodeId(episodeWatchHistory.values())
+    if (id && scrollToEpisode(id)) scrollToLastWatched.current = false
+  })
 
   // If anime has no episodes, default to characters tab
   useEffect(() => {
@@ -1248,15 +1269,16 @@ function MediaDetailModalDesktop({
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [isOpen, details])
 
-  // Auto-navigate to the page containing the first unwatched episode
+  // Auto-navigate to the page containing the first unwatched episode, or, back from the player,
+  // the episode watched last
   useEffect(() => {
     if (!details || episodeWatchHistory.size === 0) return
-    // Find the first episode that hasn't been completed
-    const firstUnwatchedIndex = details.episodes.findIndex(
-      (ep) => !episodeWatchHistory.get(ep.id)?.completed
+    const lastId = returnedFromPlayer.current && lastWatchedEpisodeId(episodeWatchHistory.values())
+    const index = details.episodes.findIndex((ep) =>
+      lastId ? ep.id === lastId : !episodeWatchHistory.get(ep.id)?.completed
     )
-    if (firstUnwatchedIndex >= 0) {
-      setEpisodePage(Math.floor(firstUnwatchedIndex / EPISODES_PER_PAGE))
+    if (index >= 0) {
+      setEpisodePage(Math.floor(index / EPISODES_PER_PAGE))
     }
   }, [episodeWatchHistory, details])
 
@@ -1422,9 +1444,12 @@ function MediaDetailModalDesktop({
   const subDownloadChoices = choicesForAudioTab(downloadChoices, 'sub')
   const dubDownloadChoices = choicesForAudioTab(downloadChoices, 'dub')
   const hasBothDownloadAudioTabs = subDownloadChoices.length > 0 && dubDownloadChoices.length > 0
-  const activeDownloadAudioTab = choicesForAudioTab(downloadChoices, selectedDownloadAudioTab).length > 0
-    ? selectedDownloadAudioTab
-    : subDownloadChoices.length > 0 ? 'sub' : 'dub'
+  const activeDownloadAudioTab =
+    choicesForAudioTab(downloadChoices, selectedDownloadAudioTab).length > 0
+      ? selectedDownloadAudioTab
+      : subDownloadChoices.length > 0
+        ? 'sub'
+        : 'dub'
   const visibleDownloadChoices = choicesForAudioTab(downloadChoices, activeDownloadAudioTab)
   const activeDownloadChoice = downloadChoices.find(
     (choice) => choice.key === selectedDownloadChoiceKey
@@ -1435,7 +1460,10 @@ function MediaDetailModalDesktop({
     const options = subtitleChoices(choice.subtitles)
     const english = options.find((option) => {
       const label = option.label.toLowerCase()
-      return option.subtitle && (label.includes('english') || option.subtitle.language?.toLowerCase() === 'en')
+      return (
+        option.subtitle &&
+        (label.includes('english') || option.subtitle.language?.toLowerCase() === 'en')
+      )
     })
     setSelectedDownloadSubtitleKey(english?.key || 'off')
   }
@@ -1444,18 +1472,19 @@ function MediaDetailModalDesktop({
     <>
       {downloadPicker && (
         <div className="fixed inset-0 z-[260] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-[560px] rounded-xl border border-[var(--color-glass-border)] bg-[var(--color-panel)] shadow-2xl">
-            <div className="flex items-start justify-between gap-4 p-5 border-b border-[var(--color-glass-border)]">
+          <div className="w-full max-w-[560px] rounded-xl border border-[var(--color-rule)] bg-[var(--color-panel)] shadow-2xl">
+            <div className="flex items-start justify-between gap-4 p-5 border-b border-[var(--color-rule)]">
               <div>
-                <h3 className="text-xl font-bold text-white">Download Options</h3>
+                <h3 className="text-xl font-bold text-ink">Download Options</h3>
                 <p className="text-sm text-[var(--color-text-muted)] mt-1">
-                  {downloadPicker.episodes.length} episode{downloadPicker.episodes.length === 1 ? '' : 's'} selected
+                  {downloadPicker.episodes.length} episode
+                  {downloadPicker.episodes.length === 1 ? '' : 's'} selected
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setDownloadPicker(null)}
-                className="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center"
+                className="w-9 h-9 rounded-full hover:bg-ink/10 flex items-center justify-center"
                 disabled={downloadStarting}
               >
                 <X size={18} />
@@ -1475,7 +1504,7 @@ function MediaDetailModalDesktop({
                       Video
                     </div>
                     {hasBothDownloadAudioTabs && (
-                      <div className="grid grid-cols-2 gap-1 rounded-lg bg-white/5 p-1 mb-3">
+                      <div className="grid grid-cols-2 gap-1 rounded-lg bg-ink/5 p-1 mb-3">
                         {(['sub', 'dub'] as const).map((tab) => (
                           <button
                             key={tab}
@@ -1488,8 +1517,8 @@ function MediaDetailModalDesktop({
                             }}
                             className={`px-3 py-2 rounded-md text-sm font-semibold transition-colors ${
                               activeDownloadAudioTab === tab
-                                ? 'bg-[var(--color-accent-primary)] text-white'
-                                : 'text-[var(--color-text-muted)] hover:text-white hover:bg-white/10'
+                                ? 'bg-[var(--color-accent-primary)] text-on-accent'
+                                : 'text-[var(--color-text-muted)] hover:text-ink hover:bg-ink/10'
                             }`}
                           >
                             {tab === 'sub' ? 'Sub' : 'Dub'}
@@ -1506,14 +1535,16 @@ function MediaDetailModalDesktop({
                           className={`w-full rounded-lg border px-4 py-3 text-left transition-colors ${
                             selectedDownloadChoiceKey === choice.key
                               ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]/12'
-                              : 'border-[var(--color-glass-border)] bg-white/[0.03] hover:bg-white/[0.07]'
+                              : 'border-[var(--color-rule)] bg-ink/[0.03] hover:bg-ink/[0.07]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-3">
-                            <span className="font-semibold text-white">
+                            <span className="font-semibold text-ink">
                               {audioTypeLabel(choice.audioType)} · {choice.quality}
                             </span>
-                            <span className="text-xs text-[var(--color-text-muted)]">{choice.server}</span>
+                            <span className="text-xs text-[var(--color-text-muted)]">
+                              {choice.server}
+                            </span>
                           </div>
                         </button>
                       ))}
@@ -1531,7 +1562,7 @@ function MediaDetailModalDesktop({
                       id="download-subtitle-select"
                       value={selectedDownloadSubtitleKey}
                       onChange={(event) => setSelectedDownloadSubtitleKey(event.target.value)}
-                      className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-glass-border)] rounded-lg px-3 py-2 text-sm text-white"
+                      className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-rule)] rounded-lg px-3 py-2 text-sm text-ink"
                     >
                       {activeSubtitleOptions.map((option) => (
                         <option key={option.key} value={option.key}>
@@ -1544,12 +1575,12 @@ function MediaDetailModalDesktop({
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-3 p-5 border-t border-[var(--color-glass-border)]">
+            <div className="flex items-center justify-end gap-3 p-5 border-t border-[var(--color-rule)]">
               <button
                 type="button"
                 onClick={() => setDownloadPicker(null)}
                 disabled={downloadStarting}
-                className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-ink/10 hover:bg-ink/15 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -1557,7 +1588,7 @@ function MediaDetailModalDesktop({
                 type="button"
                 onClick={startPickerDownloads}
                 disabled={downloadPickerLoading || downloadStarting || !activeDownloadChoice}
-                className="px-4 py-2 rounded-lg bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-secondary)] disabled:opacity-50 flex items-center gap-2"
+                className="px-4 py-2 rounded-lg bg-[var(--color-accent-primary)] hover:bg-cobalt-hover text-on-accent disabled:opacity-50 flex items-center gap-2"
               >
                 {downloadStarting && <Loader2 className="w-4 h-4 animate-spin" />}
                 Start Download
@@ -1575,12 +1606,12 @@ function MediaDetailModalDesktop({
         <div className="py-20 px-8">
           <div className="max-w-md mx-auto text-center">
             {/* Error Icon */}
-            <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-red-500/10 flex items-center justify-center">
-              <WifiOff className="w-12 h-12 text-red-400" />
+            <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-flag/10 flex items-center justify-center">
+              <WifiOff className="w-12 h-12 text-flag" />
             </div>
 
             {/* Title */}
-            <h2 className="text-2xl font-bold mb-3 text-white">Unable to Load Details</h2>
+            <h2 className="text-2xl font-bold mb-3 text-ink">Unable to Load Details</h2>
 
             {/* Description */}
             <p className="text-[var(--color-text-secondary)] mb-6 leading-relaxed">
@@ -1612,7 +1643,7 @@ function MediaDetailModalDesktop({
                   />
                 )}
                 <div className="text-left flex-1 min-w-0">
-                  <p className="font-medium text-white truncate">{media.title}</p>
+                  <p className="font-medium text-ink truncate">{media.title}</p>
                   {media.year && (
                     <p className="text-sm text-[var(--color-text-secondary)]">{media.year}</p>
                   )}
@@ -1645,25 +1676,19 @@ function MediaDetailModalDesktop({
           )}
 
           {/* Banner */}
-          <div className="relative h-[280px] overflow-hidden rounded-t-xl">
-            {details.cover_url && (
-              <img
-                src={details.cover_url}
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-deep)] via-[var(--color-deep)]/80 to-transparent" />
-            <div
-              className="absolute inset-0 bg-gradient-to-r from-[var(--color-deep)] to-transparent"
-              style={{ opacity: 0.5 }}
-            />
+          {/* Zine detail head (zine-anime-detail.html): poster + serif title on paper, no banner scrim. */}
+          <div className="relative grid grid-cols-[120px_minmax(0,1fr)] md:grid-cols-[160px_minmax(0,1fr)] gap-6 px-5 md:px-7 pt-7 pb-5 border-b border-rule">
+            <div data-theme="night" className="aspect-[3/4] overflow-hidden bg-raised">
+              {details.cover_url && (
+                <img src={details.cover_url} alt="" className="w-full h-full object-cover" />
+              )}
+            </div>
 
             {/* Close button */}
             {!mobile && (
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 backdrop-blur-sm hover:bg-white/20 flex items-center justify-center transition-all border border-white/10"
+                className="absolute top-2 right-2 z-10 w-11 h-11 grid place-items-center text-ink hover:bg-hover"
                 aria-label="Close"
               >
                 <X size={18} strokeWidth={2.5} />
@@ -1671,15 +1696,12 @@ function MediaDetailModalDesktop({
             )}
 
             {/* Banner content */}
-            <div className="absolute bottom-0 left-0 right-0 px-7 pb-5">
-              <h1
-                className="font-['Space_Grotesk',sans-serif] text-2xl md:text-[2rem] font-extrabold text-white mb-2.5 leading-tight"
-                style={{ textShadow: '0 2px 8px rgba(0,0,0,0.7)' }}
-              >
+            <div className="min-w-0 self-end pr-10">
+              <h1 className="font-display text-[34px] md:text-[48px] font-bold text-ink mb-2 leading-[0.98] tracking-[-0.02em] [text-wrap:balance]">
                 {details.english_name || details.title}
               </h1>
               {details.english_name && details.title !== details.english_name && (
-                <p className="text-sm text-white/70 mb-2">{details.title}</p>
+                <p className="font-display italic text-base text-ink-3 mb-3">{details.title}</p>
               )}
               <div className="flex flex-wrap gap-2">
                 {details.type && <span className="chip">{details.type}</span>}
@@ -1709,7 +1731,7 @@ function MediaDetailModalDesktop({
           </div>
 
           {/* Action Bar */}
-          <div className="flex items-center gap-2.5 px-5 md:px-7 py-3.5 bg-[var(--color-deep)] border-b border-[var(--color-glass-border)] relative flex-wrap">
+          <div className="flex items-center gap-2.5 px-5 md:px-7 py-3.5 border-b border-rule relative flex-wrap">
             {details.episodes.length > 0 &&
               (() => {
                 // Determine which episode to play and button text
@@ -1762,10 +1784,8 @@ function MediaDetailModalDesktop({
                 return (
                   <button
                     onClick={() => handleWatch(episodeToPlay.id)}
-                    className={`flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-[var(--radius-md)] transition-all duration-150 shadow-[0_0_20px_rgba(229,9,20,0.3)] hover:shadow-[0_0_30px_rgba(229,9,20,0.45)] whitespace-nowrap text-sm ${
-                      isNewEpisode
-                        ? 'bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 shadow-emerald-500/30'
-                        : 'bg-[var(--color-accent-gradient)]'
+                    className={`flex items-center gap-2 px-5 py-2.5 text-on-accent font-semibold rounded-[var(--radius-md)] transition-all duration-150 whitespace-nowrap text-sm ${
+                      isNewEpisode ? 'bg-green' : 'bg-cobalt'
                     }`}
                   >
                     {isNewEpisode && <Sparkles size={16} />}
@@ -1819,14 +1839,14 @@ function MediaDetailModalDesktop({
             {/* Favorite button */}
             <button
               onClick={handleToggleFavorite}
-              className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
+              className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 border ${
                 isFavorite
-                  ? 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
-                  : 'glass text-[var(--color-text-muted)] hover:text-white'
+                  ? 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
+                  : 'border-rule text-[var(--color-text-muted)] hover:bg-[var(--color-hover)] hover:text-ink'
               }`}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             >
-              <Heart className={`w-5 h-5 sm:w-6 sm:h-6 ${isFavorite ? 'fill-current' : ''}`} />
+              <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
             </button>
             {/* Thumbs up/down feedback buttons */}
             {inLibrary && (
@@ -1836,31 +1856,29 @@ function MediaDetailModalDesktop({
                     e.stopPropagation()
                     handleFeedback('liked')
                   }}
-                  className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 cursor-pointer ${
+                  className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 cursor-pointer ${
                     feedback === 'liked'
-                      ? 'bg-emerald-500 text-white border border-emerald-400'
-                      : 'bg-[var(--color-glass-bg)] text-[var(--color-text-muted)] border border-[var(--color-glass-border)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white'
+                      ? 'bg-green text-white border border-green'
+                      : 'text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'liked' ? 'Remove like' : 'Like this anime'}
                 >
-                  <ThumbsUp
-                    className={`w-5 h-5 sm:w-6 sm:h-6 ${feedback === 'liked' ? 'fill-current' : ''}`}
-                  />
+                  <ThumbsUp className={`w-5 h-5 ${feedback === 'liked' ? 'fill-current' : ''}`} />
                 </button>
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
                     handleFeedback('disliked')
                   }}
-                  className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 cursor-pointer ${
+                  className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 cursor-pointer ${
                     feedback === 'disliked'
-                      ? 'bg-red-500 text-white border border-red-400'
-                      : 'bg-[var(--color-glass-bg)] text-[var(--color-text-muted)] border border-[var(--color-glass-border)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white'
+                      ? 'bg-flag text-white border border-flag'
+                      : 'text-[var(--color-text-muted)] border border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this anime'}
                 >
                   <ThumbsDown
-                    className={`w-5 h-5 sm:w-6 sm:h-6 ${feedback === 'disliked' ? 'fill-current' : ''}`}
+                    className={`w-5 h-5 ${feedback === 'disliked' ? 'fill-current' : ''}`}
                   />
                 </button>
               </>
@@ -1868,20 +1886,20 @@ function MediaDetailModalDesktop({
             {/* Release tracking indicator */}
             {isTracked && (
               <div
-                className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 bg-indigo-500 text-white rounded-lg transition-all border border-indigo-400"
+                className="flex items-center justify-center w-11 h-11 bg-cobalt text-on-accent border border-cobalt"
                 title="Tracking new episode releases"
               >
-                <Bell className="w-5 h-5 sm:w-6 sm:h-6" />
+                <Bell className="w-5 h-5" />
               </div>
             )}
             {/* Auto-download toggle (in-library only; this modal is anime-only) */}
             {inLibrary && (
               <button
                 onClick={handleToggleAutoDownload}
-                className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg transition-all duration-150 border ${
+                className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 border ${
                   autoDownload
-                    ? 'bg-sky-500/20 text-sky-300 border-sky-400/60'
-                    : 'bg-[var(--color-glass-bg)] text-[var(--color-text-muted)] border-[var(--color-glass-border)] hover:bg-[var(--color-glass-bg-hover)] hover:text-white'
+                    ? 'bg-cobalt/15 text-cobalt border-cobalt'
+                    : 'text-[var(--color-text-muted)] border-[var(--color-rule)] hover:bg-[var(--color-hover)] hover:text-ink'
                 }`}
                 aria-label={
                   autoDownload ? 'Disable auto-download' : 'Enable auto-download for new episodes'
@@ -1892,39 +1910,33 @@ function MediaDetailModalDesktop({
                     : 'Auto-download new episodes'
                 }
               >
-                <DownloadCloud className="w-5 h-5 sm:w-6 sm:h-6" />
+                <DownloadCloud className="w-5 h-5" />
               </button>
             )}
             {/* Next episode timer */}
-            {isAiring(details.status) && ((details.last_update_end && details.broadcast_interval) || kaaCountdown) && (
-              <div className="ml-auto hidden md:flex items-center">
-                <NextEpisodeCountdown
-                  latestEpisodeDate={media.latest_episode_date}
-                  lastUpdateEnd={details.last_update_end || kaaCountdown!.lastUpdateEnd}
-                  broadcastInterval={details.broadcast_interval || kaaCountdown!.broadcastInterval}
-                  status={details.status}
-                />
-              </div>
-            )}
+            {isAiring(details.status) &&
+              ((details.last_update_end && details.broadcast_interval) || kaaCountdown) && (
+                <div className="ml-auto hidden md:flex items-center">
+                  <NextEpisodeCountdown
+                    latestEpisodeDate={media.latest_episode_date}
+                    lastUpdateEnd={details.last_update_end || kaaCountdown!.lastUpdateEnd}
+                    broadcastInterval={
+                      details.broadcast_interval || kaaCountdown!.broadcastInterval
+                    }
+                    status={details.status}
+                  />
+                </div>
+              )}
           </div>
 
           {/* Two-Column Body */}
           <div className="flex flex-col md:flex-row">
             {/* Sidebar */}
-            <div className="hidden md:block w-[220px] shrink-0 p-5 border-r border-[var(--color-glass-border)]">
-              {/* Poster */}
-              {(kaa?.banner_url || details.cover_url) && (
-                <img
-                  src={kaa?.banner_url || details.cover_url}
-                  alt={details.title}
-                  className="w-full aspect-[2/3] rounded-lg object-cover shadow-xl"
-                />
-              )}
-
-              {/* Stats Grid */}
-              <div className="grid grid-cols-2 gap-2.5 mt-4">
-                <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
-                  <div className="font-['Space_Grotesk',sans-serif] font-bold text-[1.1rem] text-[var(--color-gold)]">
+            <div className="hidden md:block w-[220px] shrink-0 p-5 border-r border-[var(--color-rule)]">
+              {/* Stats Grid (the poster lives in the head; zine-anime-detail has no sidebar cover) */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-lg p-2.5 text-center">
+                  <div className="font-display font-bold text-[1.1rem] text-[var(--color-gold)]">
                     {details.rating ? details.rating.toFixed(2) : 'N/A'}
                   </div>
                   <div className="text-[0.65rem] text-[var(--color-text-muted)] uppercase tracking-[0.08em] mt-0.5">
@@ -1932,8 +1944,8 @@ function MediaDetailModalDesktop({
                   </div>
                 </div>
                 {details.rank && (
-                  <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
-                    <div className="font-['Space_Grotesk',sans-serif] font-bold text-[1.1rem] text-[var(--color-cyan)]">
+                  <div className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-lg p-2.5 text-center">
+                    <div className="font-display font-bold text-[1.1rem] text-[var(--color-cyan)]">
                       #{details.rank}
                     </div>
                     <div className="text-[0.65rem] text-[var(--color-text-muted)] uppercase tracking-[0.08em] mt-0.5">
@@ -1942,8 +1954,8 @@ function MediaDetailModalDesktop({
                   </div>
                 )}
                 {details.popularity && (
-                  <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
-                    <div className="font-['Space_Grotesk',sans-serif] font-bold text-[1.1rem]">
+                  <div className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-lg p-2.5 text-center">
+                    <div className="font-display font-bold text-[1.1rem]">
                       #{details.popularity}
                     </div>
                     <div className="text-[0.65rem] text-[var(--color-text-muted)] uppercase tracking-[0.08em] mt-0.5">
@@ -1951,8 +1963,8 @@ function MediaDetailModalDesktop({
                     </div>
                   </div>
                 )}
-                <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-lg p-2.5 text-center">
-                  <div className="font-['Space_Grotesk',sans-serif] font-bold text-[1.1rem]">
+                <div className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-lg p-2.5 text-center">
+                  <div className="font-display font-bold text-[1.1rem]">
                     {details.episodes.length || '?'}
                   </div>
                   <div className="text-[0.65rem] text-[var(--color-text-muted)] uppercase tracking-[0.08em] mt-0.5">
@@ -1970,7 +1982,7 @@ function MediaDetailModalDesktop({
                   {relatedAnime.slice(0, 3).map((anime) => (
                     <div
                       key={anime.id}
-                      className="flex gap-3 py-2 cursor-pointer hover:bg-white/[0.03] rounded-md px-1"
+                      className="flex gap-3 py-2 cursor-pointer hover:bg-ink/[0.03] rounded-md px-1"
                       onClick={() => onMediaChange?.(anime)}
                     >
                       {anime.cover_url && (
@@ -1981,7 +1993,7 @@ function MediaDetailModalDesktop({
                         />
                       )}
                       <div className="min-w-0">
-                        <p className="text-[0.8rem] font-semibold text-white line-clamp-2 leading-snug">
+                        <p className="text-[0.8rem] font-semibold text-ink line-clamp-2 leading-snug">
                           {anime.title}
                         </p>
                         {anime.year && (
@@ -2022,7 +2034,7 @@ function MediaDetailModalDesktop({
                     <button
                       ref={tagButtonRef}
                       onClick={() => setShowTagSelector(!showTagSelector)}
-                      className="flex items-center gap-1.5 px-2.5 py-1 text-xs bg-white/10 hover:bg-white/20 rounded-full transition-colors border border-white/20"
+                      className="flex items-center gap-1.5 min-h-[32px] px-2.5 text-xs font-semibold border border-rule-strong text-ink hover:bg-hover transition-colors"
                     >
                       <Tags className="w-3 h-3" />
                       <span>{mediaTags.length > 0 ? 'Edit' : 'Add Tags'}</span>
@@ -2122,7 +2134,9 @@ function MediaDetailModalDesktop({
                           <div className="text-[0.65rem] font-bold text-[var(--color-text-muted)] uppercase tracking-[0.08em] mb-0.5">
                             {label}
                           </div>
-                          <div className="text-sm font-medium text-[var(--color-text-primary)]">{value}</div>
+                          <div className="text-sm font-medium text-[var(--color-text-primary)]">
+                            {value}
+                          </div>
                         </div>
                       ))}
                       {details.season && (
@@ -2159,7 +2173,7 @@ function MediaDetailModalDesktop({
                         </span>
                         <button
                           onClick={() => setMatchOpen(true)}
-                          className="px-3 py-1.5 rounded-lg bg-[var(--color-accent-primary)] text-white text-sm font-medium"
+                          className="px-3 py-1.5 rounded-lg bg-[var(--color-accent-primary)] text-on-accent text-sm font-medium"
                         >
                           Find on {downloadProviderLabel}
                         </button>
@@ -2168,10 +2182,13 @@ function MediaDetailModalDesktop({
                           <button
                             onClick={() =>
                               updateSettings({
-                                streamingProvider: nextStreamingProvider(streamingProvider, extendedCatalog),
+                                streamingProvider: nextStreamingProvider(
+                                  streamingProvider,
+                                  extendedCatalog
+                                ),
                               })
                             }
-                            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-medium"
+                            className="px-3 py-1.5 rounded-lg bg-ink/10 hover:bg-ink/20 text-sm font-medium"
                           >
                             Try another provider
                           </button>
@@ -2190,7 +2207,13 @@ function MediaDetailModalDesktop({
                         onPicked={() => setMatchKey((k) => k + 1)}
                         onTryAnother={
                           streamingProvider === selectedProvider
-                            ? () => updateSettings({ streamingProvider: nextStreamingProvider(streamingProvider, extendedCatalog) })
+                            ? () =>
+                                updateSettings({
+                                  streamingProvider: nextStreamingProvider(
+                                    streamingProvider,
+                                    extendedCatalog
+                                  ),
+                                })
                             : undefined
                         }
                       />
@@ -2229,7 +2252,7 @@ function MediaDetailModalDesktop({
                                   ? deselectAllEpisodes
                                   : selectAllEpisodes
                               }
-                              className="px-2 sm:px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-xs sm:text-sm font-medium whitespace-nowrap"
+                              className="px-2 sm:px-3 py-1.5 bg-ink/10 hover:bg-ink/20 rounded-lg transition-colors text-xs sm:text-sm font-medium whitespace-nowrap"
                             >
                               {selectedEpisodes.size === details.episodes.length
                                 ? 'Deselect All'
@@ -2280,7 +2303,7 @@ function MediaDetailModalDesktop({
                                 downloadProviderResolving ||
                                 bridgeFailed
                               }
-                              className="px-2 sm:px-3 py-1.5 bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-secondary)] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
+                              className="px-2 sm:px-3 py-1.5 bg-[var(--color-accent-primary)] hover:bg-cobalt-hover text-on-accent disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
                             >
                               <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                               Download ({selectedEpisodes.size})
@@ -2290,7 +2313,7 @@ function MediaDetailModalDesktop({
                                 setSelectionMode(false)
                                 setSelectedEpisodes(new Set())
                               }}
-                              className="px-2 sm:px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-xs sm:text-sm font-medium whitespace-nowrap"
+                              className="px-2 sm:px-3 py-1.5 bg-ink/10 hover:bg-ink/20 rounded-lg transition-colors text-xs sm:text-sm font-medium whitespace-nowrap"
                             >
                               Cancel
                             </button>
@@ -2301,14 +2324,14 @@ function MediaDetailModalDesktop({
                             <button
                               onClick={handleDownloadAll}
                               disabled={downloadProviderResolving || bridgeFailed}
-                              className="px-2 sm:px-3 py-1.5 bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-secondary)] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
+                              className="px-2 sm:px-3 py-1.5 bg-[var(--color-accent-primary)] hover:bg-cobalt-hover text-on-accent disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
                             >
                               <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                               Download All
                             </button>
                             <button
                               onClick={() => setSelectionMode(true)}
-                              className="px-2 sm:px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
+                              className="px-2 sm:px-3 py-1.5 bg-ink/10 hover:bg-ink/20 rounded-lg transition-colors text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 whitespace-nowrap"
                             >
                               <CheckSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                               Select
@@ -2330,7 +2353,7 @@ function MediaDetailModalDesktop({
                           <button
                             onClick={() => setEpisodePage((p) => Math.max(0, p - 1))}
                             disabled={episodePage === 0}
-                            className="px-3 py-1.5 bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
+                            className="px-3 py-1.5 bg-ink/10 hover:bg-ink/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
                           >
                             Prev
                           </button>
@@ -2351,7 +2374,7 @@ function MediaDetailModalDesktop({
                               episodePage >=
                               Math.ceil(details.episodes.length / EPISODES_PER_PAGE) - 1
                             }
-                            className="px-3 py-1.5 bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
+                            className="px-3 py-1.5 bg-ink/10 hover:bg-ink/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
                           >
                             Next
                           </button>
@@ -2366,13 +2389,33 @@ function MediaDetailModalDesktop({
                           (episodePage + 1) * EPISODES_PER_PAGE
                         )
                         .map((episode) => {
+                          if (episodeMetaPending)
+                            return (
+                              <div
+                                key={episode.id}
+                                data-episode-id={episode.id}
+                                aria-hidden="true"
+                                className="rounded-[var(--radius-md)] overflow-hidden bg-[var(--color-card)] border border-[var(--color-rule)]"
+                              >
+                                <div className="aspect-video shimmer-bg" />
+                                <div className="px-2.5 py-2">
+                                  <div className="flex h-[18px] items-center">
+                                    <SkeletonBar className="h-2.5 w-10" />
+                                  </div>
+                                  <div className="mt-0.5 flex h-[21px] items-center">
+                                    <SkeletonBar className="h-3 w-3/4" />
+                                  </div>
+                                </div>
+                              </div>
+                            )
                           const isUnaired = episode.aired
                             ? new Date(episode.aired) > new Date()
                             : false
                           return (
                             <div
                               key={episode.id}
-                              className={`group relative rounded-[var(--radius-md)] overflow-hidden bg-[var(--color-card)] border border-[var(--color-glass-border)] transition-all duration-150 ${
+                              data-episode-id={episode.id}
+                              className={`group relative rounded-[var(--radius-md)] overflow-hidden bg-[var(--color-card)] border border-[var(--color-rule)] transition-all duration-150 ${
                                 isUnaired
                                   ? 'opacity-50 cursor-default'
                                   : bridgeFailed
@@ -2380,10 +2423,10 @@ function MediaDetailModalDesktop({
                                     : selectionMode
                                       ? `hover:border-[var(--color-accent-mid)] cursor-pointer ${
                                           selectedEpisodes.has(episode.id)
-                                            ? 'border-[var(--color-accent-primary)] shadow-[0_0_12px_rgba(229,9,20,0.2)]'
-                                            : 'hover:border-white/30'
+                                            ? 'border-[var(--color-accent-primary)]'
+                                            : 'hover:border-ink/30'
                                         }`
-                                      : 'hover:border-[var(--color-accent-mid)] hover:shadow-[0_0_12px_rgba(229,9,20,0.15)]'
+                                      : 'hover:border-[var(--color-accent-mid)]'
                               }`}
                               onClick={
                                 bridgeFailed || isUnaired
@@ -2394,13 +2437,13 @@ function MediaDetailModalDesktop({
                               }
                             >
                               {/* Thumbnail or placeholder */}
-                              <div className="relative aspect-video">
+                              {/* Overlay chips sit on the image: real white text in both themes */}
+                              <div className="relative aspect-video text-white">
                                 {episode.thumbnail || details.cover_url ? (
-                                  <img
-                                    src={(episode.thumbnail || details.cover_url)!}
+                                  <EpisodeThumb
+                                    src={episode.thumbnail}
+                                    fallback={details.cover_url}
                                     alt={episode.title || `Episode ${episode.number}`}
-                                    className="w-full h-full object-cover"
-                                    loading="lazy"
                                   />
                                 ) : (
                                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-card)]">
@@ -2464,7 +2507,7 @@ function MediaDetailModalDesktop({
                                     className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
                                     onClick={() => handleWatch(episode.id)}
                                   >
-                                    <div className="w-12 h-12 rounded-full bg-[var(--color-accent-primary)] flex items-center justify-center transform group-hover:scale-110 transition-transform">
+                                    <div className="w-12 h-12 rounded-full bg-[var(--color-accent-primary)] text-on-accent flex items-center justify-center transform group-hover:scale-110 transition-transform">
                                       <svg
                                         className="w-6 h-6 ml-0.5"
                                         fill="currentColor"
@@ -2490,7 +2533,7 @@ function MediaDetailModalDesktop({
                                             e.stopPropagation()
                                             handleDownloadEpisode(episode.id, episode.number)
                                           }}
-                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 hover:bg-[var(--color-accent-primary)] backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
+                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 hover:bg-[var(--color-accent-primary)] hover:text-on-accent backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
                                           title="Download episode"
                                         >
                                           <Download size={14} />
@@ -2504,7 +2547,7 @@ function MediaDetailModalDesktop({
                                             e.stopPropagation()
                                             handleDeleteEpisode(episode.number)
                                           }}
-                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 hover:bg-red-600 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
+                                          className="absolute top-2 right-2 w-7 h-7 rounded-md bg-black/70 hover:bg-flag backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
                                           title="Delete downloaded episode"
                                         >
                                           <Trash2 size={14} />
@@ -2552,7 +2595,7 @@ function MediaDetailModalDesktop({
                                     details.last_update_end,
                                     details.broadcast_interval
                                   ) && (
-                                    <div className="absolute bottom-2 right-2 px-2 py-0.5 bg-emerald-500/90 backdrop-blur-sm rounded text-[10px] font-bold uppercase tracking-wide text-white group-hover:opacity-0 transition-opacity">
+                                    <div className="absolute bottom-2 right-2 px-2 py-0.5 bg-green backdrop-blur-sm rounded text-[10px] font-bold uppercase tracking-wide text-white group-hover:opacity-0 transition-opacity">
                                       NEW
                                     </div>
                                   )}
@@ -2617,7 +2660,7 @@ function MediaDetailModalDesktop({
                                                 episode.number
                                               )
                                             }
-                                            className="absolute bottom-2 right-2 px-2 py-1 bg-blue-600/90 hover:bg-red-600/90 backdrop-blur-sm rounded-md text-xs font-bold flex items-center gap-1 transition-colors z-10"
+                                            className="absolute bottom-2 right-2 px-2 py-1 bg-blue-600/90 hover:bg-flag/90 backdrop-blur-sm rounded-md text-xs font-bold flex items-center gap-1 transition-colors z-10"
                                             title="Click to mark as unwatched"
                                           >
                                             <Check className="w-3 h-3" />
@@ -2654,7 +2697,7 @@ function MediaDetailModalDesktop({
                                 </p>
                                 {episode.title && (
                                   <p
-                                    className="text-[0.875rem] font-semibold text-white line-clamp-1 mt-0.5"
+                                    className="text-[0.875rem] font-semibold text-ink line-clamp-1 mt-0.5"
                                     style={{
                                       whiteSpace: 'nowrap',
                                       overflow: 'hidden',
@@ -2679,11 +2722,11 @@ function MediaDetailModalDesktop({
                     onClick={() => setEpisodeInfoTarget(null)}
                   >
                     <div
-                      className="relative w-full max-w-lg max-h-[80vh] overflow-y-auto bg-[var(--color-panel)] border border-[var(--color-glass-border)] rounded-t-2xl sm:rounded-[var(--radius-lg)] p-5 shadow-[var(--shadow-lg)]"
+                      className="relative w-full max-w-lg max-h-[80vh] overflow-y-auto bg-[var(--color-panel)] border border-[var(--color-rule)] rounded-t-2xl sm:rounded-[var(--radius-lg)] p-5 shadow-[var(--shadow-lg)]"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {/* Mobile grab handle */}
-                      <div className="sm:hidden w-10 h-1 bg-white/20 rounded-full mx-auto mb-4" />
+                      <div className="sm:hidden w-10 h-1 bg-ink/20 rounded-full mx-auto mb-4" />
                       {/* Header */}
                       <div className="flex items-start justify-between gap-3 mb-4">
                         <div>
@@ -2711,7 +2754,7 @@ function MediaDetailModalDesktop({
                         </div>
                         <button
                           onClick={() => setEpisodeInfoTarget(null)}
-                          className="shrink-0 p-1.5 rounded-lg hover:bg-white/10 transition-colors text-[var(--color-text-muted)]"
+                          className="shrink-0 p-1.5 rounded-lg hover:bg-ink/10 transition-colors text-[var(--color-text-muted)]"
                         >
                           <X size={16} />
                         </button>
@@ -2721,7 +2764,7 @@ function MediaDetailModalDesktop({
                       {episodeInfo && (
                         <div className="flex flex-wrap gap-2 mb-4">
                           {episodeInfo.aired && (
-                            <span className="px-2 py-0.5 bg-white/8 rounded text-xs text-[var(--color-text-secondary)]">
+                            <span className="px-2 py-0.5 bg-ink/8 rounded text-xs text-[var(--color-text-secondary)]">
                               {new Date(episodeInfo.aired).toLocaleDateString('en-US', {
                                 year: 'numeric',
                                 month: 'short',
@@ -2730,7 +2773,7 @@ function MediaDetailModalDesktop({
                             </span>
                           )}
                           {episodeInfo.duration && (
-                            <span className="px-2 py-0.5 bg-white/8 rounded text-xs text-[var(--color-text-secondary)]">
+                            <span className="px-2 py-0.5 bg-ink/8 rounded text-xs text-[var(--color-text-secondary)]">
                               {Math.floor(episodeInfo.duration / 60)} min
                             </span>
                           )}
@@ -2808,7 +2851,7 @@ function MediaDetailModalDesktop({
 
           {/* Post-completion recommendations */}
           {libraryStatus === 'completed' && completionRecs.length > 0 && (
-            <div className="px-5 md:px-7 py-5 border-t border-[var(--color-glass-border)]">
+            <div className="px-5 md:px-7 py-5 border-t border-[var(--color-rule)]">
               <div className="bg-[var(--color-surface-subtle)] rounded-[var(--radius-md)] p-4">
                 <h3 className="text-sm font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider mb-3">
                   What to watch next
@@ -2829,7 +2872,7 @@ function MediaDetailModalDesktop({
                         onMediaChange?.(asSearchResult)
                       }}
                     >
-                      <div className="aspect-[2/3] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)] border border-[var(--color-glass-border)] group-hover/rec:border-[var(--color-accent-mid)] transition-all">
+                      <div className="aspect-[2/3] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)] border border-[var(--color-rule)] group-hover/rec:border-[var(--color-accent-mid)] transition-all">
                         {rec.media.cover_url ? (
                           <img
                             src={rec.media.cover_url}
@@ -2843,7 +2886,7 @@ function MediaDetailModalDesktop({
                           </div>
                         )}
                       </div>
-                      <p className="text-xs font-medium text-[var(--color-text-secondary)] mt-1.5 line-clamp-2 leading-snug group-hover/rec:text-white transition-colors">
+                      <p className="text-xs font-medium text-[var(--color-text-secondary)] mt-1.5 line-clamp-2 leading-snug group-hover/rec:text-ink transition-colors">
                         {rec.media.title}
                       </p>
                     </div>
@@ -2864,7 +2907,7 @@ function MediaDetailModalDesktop({
         onClick={onClose}
       />
       <div className="relative min-h-screen flex items-start justify-center p-4 sm:p-6 lg:p-8">
-        <div className="relative bg-[var(--color-panel)] rounded-[var(--radius-lg)] max-w-[1000px] w-full my-8 shadow-[0_40px_120px_rgba(0,0,0,0.8),0_0_60px_var(--color-accent-glow,rgba(229,9,20,0.15))] animate-in slide-in-from-bottom-4 duration-500 border border-[var(--color-glass-border)]">
+        <div className="relative bg-[var(--color-panel)] rounded-[var(--radius-lg)] max-w-[1000px] w-full my-8 animate-in slide-in-from-bottom-4 duration-500 border border-[var(--color-rule)]">
           {modalContent}
         </div>
       </div>

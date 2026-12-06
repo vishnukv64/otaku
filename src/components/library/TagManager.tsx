@@ -131,18 +131,15 @@ export function TagManager({ isOpen, onClose, onTagsChange }: TagManagerProps) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(21,21,26,0.5)]">
       <div
-        className="bg-[var(--color-bg-primary)] rounded-xl shadow-2xl w-full max-w-md mx-4 max-h-[80vh] flex flex-col"
-        onClick={e => e.stopPropagation()}
+        className="bg-paper  w-full max-w-md mx-4 max-h-[80vh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-[var(--color-bg-hover)]">
+        <div className="flex items-center justify-between p-4 border-b border-rule">
           <h2 className="text-lg font-semibold">Manage Tags</h2>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-[var(--color-bg-hover)] transition-colors"
-          >
+          <button onClick={onClose} className="p-1.5  hover:bg-hover transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -151,24 +148,22 @@ export function TagManager({ isOpen, onClose, onTagsChange }: TagManagerProps) {
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* Create new tag */}
           <div className="space-y-3">
-            <label className="text-sm font-medium text-[var(--color-text-secondary)]">
-              Create New Tag
-            </label>
+            <label className="text-sm font-medium text-ink-2">Create New Tag</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={newTagName}
-                onChange={e => setNewTagName(e.target.value)}
+                onChange={(e) => setNewTagName(e.target.value)}
                 placeholder="Tag name"
-                className="flex-1 px-3 py-2 rounded-lg bg-[var(--color-bg-secondary)] border border-[var(--color-bg-hover)] focus:outline-none focus:border-[var(--color-accent-primary)] text-sm"
-                onKeyDown={e => {
+                className="flex-1 px-3 py-2  bg-sheet border border-rule focus:outline-none focus:border-cobalt text-sm"
+                onKeyDown={(e) => {
                   if (e.key === 'Enter') handleCreateTag()
                 }}
               />
               <button
                 onClick={handleCreateTag}
                 disabled={!newTagName.trim() || creating}
-                className="px-3 py-2 rounded-lg bg-[var(--color-accent-primary)] text-white font-medium hover:bg-[var(--color-accent-primary)]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-3 py-2  bg-ink text-paper font-medium hover:bg-cobalt/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {creating ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -180,12 +175,14 @@ export function TagManager({ isOpen, onClose, onTagsChange }: TagManagerProps) {
 
             {/* Color picker for new tag */}
             <div className="flex gap-2">
-              {TAG_COLORS.map(color => (
+              {TAG_COLORS.map((color) => (
                 <button
                   key={color}
                   onClick={() => setNewTagColor(color)}
                   className={`w-6 h-6 rounded-full transition-transform ${
-                    newTagColor === color ? 'ring-2 ring-offset-2 ring-offset-[var(--color-bg-primary)] ring-white scale-110' : ''
+                    newTagColor === color
+                      ? 'ring-2 ring-offset-2 ring-offset-paper ring-ink scale-110'
+                      : ''
                   }`}
                   style={{ backgroundColor: color }}
                 />
@@ -195,35 +192,30 @@ export function TagManager({ isOpen, onClose, onTagsChange }: TagManagerProps) {
 
           {/* Existing tags */}
           <div className="space-y-3">
-            <label className="text-sm font-medium text-[var(--color-text-secondary)]">
-              Your Tags ({tags.length})
-            </label>
+            <label className="text-sm font-medium text-ink-2">Your Tags ({tags.length})</label>
 
             {loading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent-primary)]" />
+                <Loader2 className="w-6 h-6 animate-spin text-cobalt" />
               </div>
             ) : tags.length === 0 ? (
-              <p className="text-center py-8 text-[var(--color-text-muted)]">
-                No tags yet. Create one above!
-              </p>
+              <p className="text-center py-8 text-ink-3">No tags yet. Create one above!</p>
             ) : (
               <div className="space-y-2">
                 {tags.map(({ tag, item_count }) => (
-                  <div
-                    key={tag.id}
-                    className="flex items-center gap-3 p-3 rounded-lg bg-[var(--color-bg-secondary)]"
-                  >
+                  <div key={tag.id} className="flex items-center gap-3 p-3  bg-sheet">
                     {editingTag === tag.id ? (
                       <>
                         {/* Editing mode */}
                         <div className="flex flex-wrap gap-1.5">
-                          {TAG_COLORS.map(color => (
+                          {TAG_COLORS.map((color) => (
                             <button
                               key={color}
                               onClick={() => setEditColor(color)}
                               className={`w-5 h-5 rounded-full transition-transform ${
-                                editColor === color ? 'ring-2 ring-offset-1 ring-offset-[var(--color-bg-secondary)] ring-white scale-110' : ''
+                                editColor === color
+                                  ? 'ring-2 ring-offset-1 ring-offset-sheet ring-ink scale-110'
+                                  : ''
                               }`}
                               style={{ backgroundColor: color }}
                             />
@@ -232,23 +224,23 @@ export function TagManager({ isOpen, onClose, onTagsChange }: TagManagerProps) {
                         <input
                           type="text"
                           value={editName}
-                          onChange={e => setEditName(e.target.value)}
-                          className="flex-1 px-2 py-1 rounded bg-[var(--color-bg-hover)] border border-transparent focus:outline-none focus:border-[var(--color-accent-primary)] text-sm"
+                          onChange={(e) => setEditName(e.target.value)}
+                          className="flex-1 px-2 py-1 rounded bg-hover border border-transparent focus:outline-none focus:border-cobalt text-sm"
                           autoFocus
-                          onKeyDown={e => {
+                          onKeyDown={(e) => {
                             if (e.key === 'Enter') handleSaveEdit()
                             if (e.key === 'Escape') handleCancelEdit()
                           }}
                         />
                         <button
                           onClick={handleSaveEdit}
-                          className="p-1.5 rounded-lg text-green-500 hover:bg-green-500/10 transition-colors"
+                          className="p-1.5  text-[var(--color-green)] hover:bg-[var(--color-green)]/10 transition-colors"
                         >
                           <Check className="w-4 h-4" />
                         </button>
                         <button
                           onClick={handleCancelEdit}
-                          className="p-1.5 rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-bg-hover)] transition-colors"
+                          className="p-1.5  text-ink-3 hover:bg-hover transition-colors"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -262,17 +254,17 @@ export function TagManager({ isOpen, onClose, onTagsChange }: TagManagerProps) {
                         />
                         <button
                           onClick={() => handleStartEdit(tag)}
-                          className="flex-1 text-left hover:text-[var(--color-accent-primary)] transition-colors"
+                          className="flex-1 text-left hover:text-cobalt transition-colors"
                         >
                           {tag.name}
                         </button>
-                        <span className="text-xs text-[var(--color-text-muted)] px-2">
+                        <span className="text-xs text-ink-3 px-2">
                           {item_count} {item_count === 1 ? 'item' : 'items'}
                         </span>
                         <button
                           onClick={() => handleDeleteTag(tag.id, tag.name)}
                           disabled={deletingTag === tag.id}
-                          className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                          className="p-1.5  text-flag hover:bg-flag/10 transition-colors disabled:opacity-50"
                         >
                           {deletingTag === tag.id ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -290,10 +282,10 @@ export function TagManager({ isOpen, onClose, onTagsChange }: TagManagerProps) {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-[var(--color-bg-hover)]">
+        <div className="p-4 border-t border-rule">
           <button
             onClick={onClose}
-            className="w-full py-2 rounded-lg bg-[var(--color-bg-secondary)] hover:bg-[var(--color-bg-hover)] transition-colors font-medium"
+            className="w-full py-2  bg-sheet hover:bg-hover transition-colors font-medium"
           >
             Done
           </button>

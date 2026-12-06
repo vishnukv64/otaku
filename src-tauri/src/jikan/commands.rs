@@ -1,7 +1,7 @@
 use crate::commands::AppState;
 use crate::extensions::types::*;
 use super::types::*;
-use super::{anime, bridge, manga};
+use super::{anime, manga};
 use tauri::State;
 
 // --- Anime Commands ---
@@ -311,73 +311,6 @@ pub async fn jikan_genres_manga() -> Result<TagsResult, String> {
     tokio::task::spawn_blocking(manga::genres_manga)
         .await
         .map_err(|e| format!("Task error: {}", e))?
-}
-
-// --- Bridge Command ---
-
-#[tauri::command]
-pub async fn resolve_allanime_id(
-    state: State<'_, AppState>,
-    title: String,
-    english_title: Option<String>,
-    title_japanese: Option<String>,
-    media_type: String,
-    year: Option<i32>,
-    season: Option<String>,
-    mal_id: String,
-    synonyms: Option<Vec<String>>,
-    anime_type: Option<String>,
-    episode_count: Option<i32>,
-) -> Result<Option<String>, String> {
-    // Check cache first
-    let pool = state.database.pool();
-    if let Some(cached) = bridge::get_cached_mapping(pool, &mal_id).await? {
-        log::info!("BRIDGE CACHE HIT: mal_id={} → allanime_id={}", mal_id, cached);
-        return Ok(Some(cached));
-    }
-    log::info!("BRIDGE CACHE MISS: mal_id={}, searching AllAnime for '{}'", mal_id, title);
-
-    let title_clone = title.clone();
-    let mal_clone = mal_id.clone();
-    let media_for_search = media_type.clone();
-    let media_for_cache = media_type.clone();
-    let synonyms_vec = synonyms.unwrap_or_default();
-
-    // Search AllAnime directly using inline GraphQL (no extension needed)
-    let result = tokio::task::spawn_blocking(move || {
-        let hints = bridge::MatchHints {
-            media_type: anime_type,
-            episode_count,
-        };
-        bridge::resolve_via_search(
-            &title_clone,
-            english_title.as_deref(),
-            title_japanese.as_deref(),
-            year,
-            season.as_deref(),
-            &media_for_search,
-            &synonyms_vec,
-            &hints,
-        )
-    })
-    .await
-    .map_err(|e| format!("Task error: {}", e))??;
-
-    // Cache the result (with match score)
-    if let Some((ref allanime_id, score)) = result {
-        bridge::save_mapping(pool, &mal_clone, allanime_id, &media_for_cache, &title, Some(score)).await?;
-    }
-
-    Ok(result.map(|(id, _)| id))
-}
-
-#[tauri::command]
-pub async fn clear_allanime_mapping(
-    state: State<'_, AppState>,
-    mal_id: String,
-) -> Result<(), String> {
-    let pool = state.database.pool();
-    bridge::delete_cached_mapping(pool, &mal_id).await
 }
 
 #[tauri::command]

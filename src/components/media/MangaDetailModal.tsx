@@ -215,7 +215,11 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
       setError(null)
 
       try {
-        const result: MangaDetails = await getMangaDetails(extensionId, resolvedMangaId, !nsfwFilter)
+        const result: MangaDetails = await getMangaDetails(
+          extensionId,
+          resolvedMangaId,
+          !nsfwFilter
+        )
 
         setDetails(result)
 
@@ -448,9 +452,9 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
     if (!details || !manga) return false
 
     try {
-        const mediaEntry: MediaEntry = {
-          id: manga.id,
-          extension_id: extensionId,
+      const mediaEntry: MediaEntry = {
+        id: manga.id,
+        extension_id: extensionId,
         title: details.title,
         english_name: details.english_name,
         native_name: details.native_name,
@@ -518,9 +522,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
       const chapterCount = sourceChapters.length
       if (chapterCount > 0) {
         try {
-          const latestCh = sourceChapters.reduce((max, ch) =>
-            ch.number > max.number ? ch : max
-          )
+          const latestCh = sourceChapters.reduce((max, ch) => (ch.number > max.number ? ch : max))
           await initializeReleaseTrackingV2(
             manga.id,
             extensionId,
@@ -579,9 +581,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
         const chapterCount = sourceChapters.length
         if (chapterCount > 0) {
           try {
-            const latestCh = sourceChapters.reduce((max, ch) =>
-              ch.number > max.number ? ch : max
-            )
+            const latestCh = sourceChapters.reduce((max, ch) => (ch.number > max.number ? ch : max))
             await initializeReleaseTrackingV2(
               manga.id,
               extensionId,
@@ -803,7 +803,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
               <X className="w-5 h-5 text-white" />
             </button>
           )}
-          <Info className="w-12 h-12 text-red-500 mx-auto mb-4" />
+          <Info className="w-12 h-12 text-flag mx-auto mb-4" />
           <p className="text-[var(--color-text-secondary)]">{error}</p>
         </div>
       )}
@@ -819,10 +819,10 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
               <X className="w-5 h-5 text-white" />
             </button>
           )}
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-500/20 flex items-center justify-center">
-            <X className="w-8 h-8 text-red-500" />
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-flag/20 flex items-center justify-center">
+            <X className="w-8 h-8 text-flag" />
           </div>
-          <h3 className="text-xl font-bold text-white mb-2">Content Blocked</h3>
+          <h3 className="text-xl font-bold text-ink mb-2">Content Blocked</h3>
           <p className="text-[var(--color-text-secondary)] max-w-md mx-auto mb-4">
             This manga contains adult content and has been blocked by your NSFW filter settings.
           </p>
@@ -836,25 +836,17 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
       {!loading && !error && details && !isNsfwBlocked && (
         <>
           {/* Banner */}
-          <div className="relative h-[280px] overflow-hidden rounded-t-xl">
-            {bannerSrc && (
-              <img
-                src={bannerSrc}
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-deep)] via-[var(--color-deep)]/80 to-transparent" />
-            <div
-              className="absolute inset-0 bg-gradient-to-r from-[var(--color-deep)] to-transparent"
-              style={{ opacity: 0.5 }}
-            />
+          {/* Zine detail head (zine-anime-detail.html): poster + serif title on paper, no banner scrim. */}
+          <div className="relative grid grid-cols-[120px_minmax(0,1fr)] md:grid-cols-[160px_minmax(0,1fr)] gap-6 px-5 md:px-7 pt-7 pb-5 border-b border-rule">
+            <div data-theme="night" className="aspect-[3/4] overflow-hidden bg-raised">
+              {bannerSrc && <img src={bannerSrc} alt="" className="w-full h-full object-cover" />}
+            </div>
 
             {/* Close button */}
             {!mobile && (
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 backdrop-blur-sm hover:bg-white/20 flex items-center justify-center transition-all border border-white/10"
+                className="absolute top-2 right-2 z-10 w-11 h-11 grid place-items-center text-ink hover:bg-hover"
                 aria-label="Close"
               >
                 <X size={18} strokeWidth={2.5} />
@@ -862,15 +854,12 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
             )}
 
             {/* Banner content */}
-            <div className="absolute bottom-0 left-0 right-0 px-7 pb-5">
-              <h1
-                className="font-['Space_Grotesk',sans-serif] text-2xl md:text-[2rem] font-extrabold text-white mb-2.5 leading-tight"
-                style={{ textShadow: '0 2px 8px rgba(0,0,0,0.7)' }}
-              >
+            <div className="min-w-0 self-end pr-10">
+              <h1 className="font-display text-[34px] md:text-[48px] font-bold text-ink mb-2 leading-[0.98] tracking-[-0.02em] [text-wrap:balance]">
                 {details.english_name || details.title}
               </h1>
               {details.english_name && details.title !== details.english_name && (
-                <p className="text-sm text-white/70 mb-2">{details.title}</p>
+                <p className="font-display italic text-base text-ink-3 mb-3">{details.title}</p>
               )}
               <div className="flex flex-wrap gap-2">
                 {details.type && <span className="chip">{details.type}</span>}
@@ -904,12 +893,12 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
           </div>
 
           {/* Action Bar */}
-          <div className="flex items-center gap-2.5 px-5 md:px-7 py-3.5 bg-[var(--color-deep)] border-b border-[var(--color-glass-border)] relative flex-wrap">
+          <div className="flex items-center gap-2.5 px-5 md:px-7 py-3.5 border-b border-rule relative flex-wrap">
             {/* Read / Continue Reading button */}
             {readingProgress ? (
               <button
                 onClick={handleContinueReading}
-                className="flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-[var(--radius-md)] transition-all duration-150 bg-[var(--color-accent-gradient)] shadow-[0_0_20px_rgba(229,9,20,0.3)] hover:shadow-[0_0_30px_rgba(229,9,20,0.45)] whitespace-nowrap text-sm"
+                className="flex items-center gap-2 px-5 py-2.5 text-on-accent font-semibold rounded-[var(--radius-md)] transition-all duration-150 bg-cobalt whitespace-nowrap text-sm"
               >
                 <BookOpen size={16} />
                 <span>
@@ -923,7 +912,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                 className={`flex items-center gap-2 px-5 py-2.5 font-semibold rounded-[var(--radius-md)] transition-all duration-150 whitespace-nowrap text-sm ${
                   chaptersLoading || effectiveChapters.length === 0
                     ? 'bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] cursor-not-allowed'
-                    : 'text-white bg-[var(--color-accent-gradient)] shadow-[0_0_20px_rgba(229,9,20,0.3)] hover:shadow-[0_0_30px_rgba(229,9,20,0.45)]'
+                    : 'text-on-accent bg-cobalt'
                 }`}
               >
                 <BookOpen size={16} />
@@ -956,10 +945,10 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
             {/* Favorite button */}
             <button
               onClick={handleToggleFavorite}
-              className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
+              className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 border ${
                 isFavorite
-                  ? 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
-                  : 'glass text-[var(--color-text-muted)] hover:text-white'
+                  ? 'bg-[var(--color-current)] text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
+                  : 'border-rule text-[var(--color-text-muted)] hover:bg-[var(--color-hover)] hover:text-ink'
               }`}
               aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
             >
@@ -973,10 +962,10 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                     e.stopPropagation()
                     handleFeedback('liked')
                   }}
-                  className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
+                  className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 border ${
                     feedback === 'liked'
-                      ? 'bg-emerald-500 text-white border-emerald-400'
-                      : 'glass text-[var(--color-text-muted)] hover:text-white'
+                      ? 'bg-green text-white border-green'
+                      : 'border-rule text-[var(--color-text-muted)] hover:bg-[var(--color-hover)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'liked' ? 'Remove like' : 'Like this manga'}
                 >
@@ -987,14 +976,16 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                     e.stopPropagation()
                     handleFeedback('disliked')
                   }}
-                  className={`flex items-center justify-center w-10 h-10 rounded-[var(--radius-md)] transition-all duration-150 border ${
+                  className={`flex items-center justify-center w-11 h-11 transition-colors duration-150 border ${
                     feedback === 'disliked'
-                      ? 'bg-red-500 text-white border-red-400'
-                      : 'glass text-[var(--color-text-muted)] hover:text-white'
+                      ? 'bg-flag text-white border-flag'
+                      : 'border-rule text-[var(--color-text-muted)] hover:bg-[var(--color-hover)] hover:text-ink'
                   }`}
                   aria-label={feedback === 'disliked' ? 'Remove dislike' : 'Dislike this manga'}
                 >
-                  <ThumbsDown className={`w-5 h-5 ${feedback === 'disliked' ? 'fill-current' : ''}`} />
+                  <ThumbsDown
+                    className={`w-5 h-5 ${feedback === 'disliked' ? 'fill-current' : ''}`}
+                  />
                 </button>
               </>
             )}
@@ -1002,7 +993,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
             {/* Release tracking indicator */}
             {isTracked && (
               <div
-                className="flex items-center justify-center w-10 h-10 bg-indigo-500 text-white rounded-[var(--radius-md)] border border-indigo-400"
+                className="flex items-center justify-center w-11 h-11 bg-cobalt text-on-accent border border-cobalt"
                 title="Tracking new chapter releases"
               >
                 <Bell size={18} />
@@ -1012,13 +1003,13 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
             {/* Tags */}
             {inLibrary && (
               <>
-                <div className="w-px h-6 bg-[var(--color-glass-border)] mx-1" />
+                <div className="w-px h-6 bg-[var(--color-rule)] mx-1" />
                 <TagChips tags={mediaTags} onRemove={handleRemoveTag} />
                 <div className="relative">
                   <button
                     ref={tagButtonRef}
                     onClick={() => setShowTagSelector(!showTagSelector)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium glass rounded-[var(--radius-md)] text-[var(--color-text-muted)] hover:text-white transition-colors"
+                    className="flex items-center gap-1.5 min-h-[32px] px-2.5 text-xs font-semibold border border-rule-strong text-ink hover:bg-hover transition-colors"
                   >
                     <Tags size={14} />
                     <span>{mediaTags.length > 0 ? 'Tags' : 'Add Tags'}</span>
@@ -1061,7 +1052,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                     />
                   )}
                   {details.background && (
-                    <div className="mb-5 p-4 rounded-lg bg-[var(--color-bg-secondary)] border border-[var(--color-glass-border)]">
+                    <div className="mb-5 p-4 rounded-lg bg-[var(--color-bg-secondary)] border border-[var(--color-rule)]">
                       <div className="text-[0.65rem] font-bold text-[var(--color-text-muted)] uppercase tracking-[0.08em] mb-1">
                         Background
                       </div>
@@ -1143,7 +1134,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                         <div className="text-[0.65rem] font-bold text-[var(--color-text-muted)] uppercase tracking-[0.08em] mb-0.5">
                           Score
                         </div>
-                        <div className="text-sm font-medium text-yellow-400">
+                        <div className="text-sm font-medium text-gold">
                           ★ {details.rating.toFixed(2)}
                         </div>
                       </div>
@@ -1212,8 +1203,8 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
               {activeTab === 'chapters' && (
                 <div>
                   <div className="flex items-center justify-between gap-2 flex-wrap mb-4">
-                    <h2 className="text-xl sm:text-2xl font-semibold flex items-center gap-2 border-l-[3px] border-[var(--color-accent-primary)] pl-3">
-                      <BookMarked className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--color-accent-primary)]" />
+                    <h2 className="font-display text-[26px] font-bold text-ink flex items-center gap-2">
+                      <BookMarked className="w-5 h-5 sm:w-6 sm:h-6 text-ink" aria-hidden="true" />
                       Chapters {effectiveChapters.length > 0 ? `(${effectiveChapters.length})` : ''}
                       {chaptersLoading && <Loader2 className="w-4 h-4 animate-spin inline ml-2" />}
                     </h2>
@@ -1228,7 +1219,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                             ? 'bg-green-600 text-white cursor-default'
                             : isDownloadingAll
                               ? 'bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] cursor-wait'
-                              : 'bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-secondary)] text-white'
+                              : 'bg-[var(--color-accent-primary)] hover:bg-cobalt-hover text-on-accent'
                         }`}
                       >
                         {isDownloadingAll ? (
@@ -1268,7 +1259,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                             <button
                               onClick={() => setChapterPage((p) => Math.max(0, p - 1))}
                               disabled={chapterPage === 0}
-                              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
+                              className="px-3 py-1.5 bg-ink/10 hover:bg-ink/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
                             >
                               Prev
                             </button>
@@ -1280,7 +1271,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                                 setChapterPage((p) => Math.min(totalChapterPages - 1, p + 1))
                               }
                               disabled={chapterPage >= totalChapterPages - 1}
-                              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
+                              className="px-3 py-1.5 bg-ink/10 hover:bg-ink/20 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg transition-colors text-sm font-medium"
                             >
                               Next
                             </button>
@@ -1318,7 +1309,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                                       details?.last_update_end,
                                       details?.broadcast_interval
                                     ) && (
-                                      <span className="px-1.5 py-0.5 bg-emerald-500/90 rounded text-[10px] font-bold uppercase tracking-wide text-white">
+                                      <span className="px-1.5 py-0.5 bg-green rounded text-[10px] font-bold uppercase tracking-wide text-white">
                                         NEW
                                       </span>
                                     )}
@@ -1340,8 +1331,8 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                                 disabled={isDownloading}
                                 className={`absolute top-2 right-2 p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-all ${
                                   isDownloaded
-                                    ? 'bg-green-600 hover:bg-red-600 text-white'
-                                    : 'bg-[var(--color-bg-hover)] hover:bg-[var(--color-accent-primary)] text-[var(--color-text-secondary)] hover:text-white'
+                                    ? 'bg-green-600 hover:bg-flag text-white'
+                                    : 'bg-[var(--color-bg-hover)] hover:bg-[var(--color-accent-primary)] text-[var(--color-text-secondary)] hover:text-on-accent'
                                 }`}
                                 title={isDownloaded ? 'Delete download' : 'Download chapter'}
                               >
@@ -1358,7 +1349,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                               {chapterReadSet.has(chapter.id) ? (
                                 <button
                                   onClick={(e) => handleToggleChapterRead(e, chapter)}
-                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-blue-600/90 hover:bg-red-600/90 rounded text-[10px] font-bold flex items-center gap-1 transition-colors z-10"
+                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-blue-600/90 hover:bg-flag/90 rounded text-[10px] font-bold text-white flex items-center gap-1 transition-colors z-10"
                                   title="Click to mark as unread"
                                 >
                                   <Check className="w-3 h-3" />
@@ -1367,7 +1358,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                               ) : (
                                 <button
                                   onClick={(e) => handleToggleChapterRead(e, chapter)}
-                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-black/60 hover:bg-blue-600 rounded text-[10px] font-bold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all z-10"
+                                  className="absolute bottom-2 right-2 px-2 py-0.5 bg-black/60 hover:bg-blue-600 rounded text-[10px] font-bold text-white flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all z-10"
                                   title="Mark as read"
                                 >
                                   <Check className="w-3 h-3" />
@@ -1382,7 +1373,6 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
                   )}
                 </div>
               )}
-
             </div>
           </div>
         </>
@@ -1398,7 +1388,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
       />
       <div className="relative min-h-screen flex items-start justify-center p-4 sm:p-6 lg:p-8">
         <div
-          className="relative bg-[var(--color-bg-primary)] rounded-xl max-w-[1000px] w-full my-8 shadow-2xl animate-in slide-in-from-bottom-4 duration-500 border border-white/5"
+          className="relative bg-[var(--color-bg-primary)] rounded-xl max-w-[1000px] w-full my-8 shadow-2xl animate-in slide-in-from-bottom-4 duration-500 border border-ink/5"
           onClick={(e) => e.stopPropagation()}
         >
           {modalContent}

@@ -31,10 +31,10 @@ export function ReviewCard({ review }: ReviewCardProps) {
   const isLong = reviewText.length > 300
 
   return (
-    <div className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-md)] p-4">
+    <div className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-[var(--radius-md)] p-4">
       {/* Header */}
       <div className="flex items-center gap-2.5 mb-3">
-        <div className="w-9 h-9 rounded-full shrink-0 bg-[var(--color-accent-gradient)] flex items-center justify-center text-white text-sm font-bold">
+        <div className="w-9 h-9 rounded-full shrink-0 bg-cobalt flex items-center justify-center text-on-accent text-sm font-bold">
           {avatarUrl ? (
             <img
               src={avatarUrl}
@@ -50,12 +50,10 @@ export function ReviewCard({ review }: ReviewCardProps) {
           <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">
             {review.user?.username || 'Anonymous'}
           </p>
-          <p className="text-[0.7rem] text-[var(--color-text-muted)]">
-            {formatDate(review.date)}
-          </p>
+          <p className="text-[0.7rem] text-[var(--color-text-muted)]">{formatDate(review.date)}</p>
         </div>
         {review.score != null && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-yellow-500/15 text-yellow-400 text-xs font-bold shrink-0">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--color-gold)_12%,transparent)] text-gold text-xs font-bold shrink-0">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b" stroke="none">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>
@@ -82,9 +80,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
       <div className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
         {isLong && !expanded ? (
           <>
-            <p className="line-clamp-3 sm:line-clamp-4 lg:line-clamp-5">
-              {reviewText}
-            </p>
+            <p className="line-clamp-3 sm:line-clamp-4 lg:line-clamp-5">{reviewText}</p>
             <button
               onClick={() => setExpanded(true)}
               className="mt-2 text-[var(--color-accent-primary)] text-sm font-medium hover:underline min-h-[44px] sm:min-h-0 flex items-center"
@@ -118,12 +114,21 @@ interface ReviewListProps {
   loadingMore?: boolean
 }
 
-export function ReviewList({ reviews, loading, onLoadMore, hasMore, loadingMore }: ReviewListProps) {
+export function ReviewList({
+  reviews,
+  loading,
+  onLoadMore,
+  hasMore,
+  loadingMore,
+}: ReviewListProps) {
   if (loading) {
     return (
       <div className="space-y-4">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-md)] p-4 animate-pulse">
+          <div
+            key={i}
+            className="bg-[var(--color-raised)] border border-[var(--color-rule)] rounded-[var(--radius-md)] p-4 animate-pulse"
+          >
             <div className="flex items-center gap-3 mb-3">
               <div className="w-8 h-8 rounded-full bg-[var(--color-bg-hover)]" />
               <div className="flex-1">
@@ -144,9 +149,7 @@ export function ReviewList({ reviews, loading, onLoadMore, hasMore, loadingMore 
 
   if (reviews.length === 0) {
     return (
-      <p className="text-center py-8 text-[var(--color-text-secondary)]">
-        No reviews available
-      </p>
+      <p className="text-center py-8 text-[var(--color-text-secondary)]">No reviews available</p>
     )
   }
 
@@ -160,7 +163,7 @@ export function ReviewList({ reviews, loading, onLoadMore, hasMore, loadingMore 
           <button
             onClick={onLoadMore}
             disabled={loadingMore}
-            className="px-5 py-2 rounded-full text-sm font-medium bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] text-[var(--color-text-secondary)] hover:text-white hover:border-[var(--color-accent-primary)] transition-all disabled:opacity-50"
+            className="px-5 py-2 rounded-full text-sm font-medium bg-[var(--color-raised)] border border-[var(--color-rule)] text-[var(--color-text-secondary)] hover:text-ink hover:border-[var(--color-accent-primary)] transition-all disabled:opacity-50"
           >
             {loadingMore ? 'Loading...' : 'Load More Reviews'}
           </button>

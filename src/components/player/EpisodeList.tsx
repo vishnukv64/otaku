@@ -30,10 +30,7 @@ export function EpisodeList({
   const episodesPerPage = 50
 
   const totalPages = Math.ceil(episodes.length / episodesPerPage)
-  const paginatedEpisodes = episodes.slice(
-    page * episodesPerPage,
-    (page + 1) * episodesPerPage
-  )
+  const paginatedEpisodes = episodes.slice(page * episodesPerPage, (page + 1) * episodesPerPage)
 
   const currentEpisodeNumber = episodes.find((ep) => ep.id === currentEpisodeId)?.number
 
@@ -47,12 +44,8 @@ export function EpisodeList({
       <div className="h-16 border-b border-white/10 flex items-center justify-between px-4">
         {!isCollapsed && (
           <div className="flex-1 min-w-0">
-            {animeTitle && (
-              <h3 className="text-sm font-semibold truncate mb-0.5">{animeTitle}</h3>
-            )}
-            <p className="text-xs text-[var(--color-text-muted)]">
-              {episodes.length} Episodes
-            </p>
+            {animeTitle && <h3 className="text-sm font-semibold truncate mb-0.5">{animeTitle}</h3>}
+            <p className="text-xs text-[var(--color-text-muted)]">{episodes.length} Episodes</p>
           </div>
         )}
 
@@ -115,7 +108,7 @@ export function EpisodeList({
                     <div className="flex gap-3 p-2 bg-[var(--color-bg-primary)] hover:bg-[var(--color-bg-hover)] transition-colors">
                       {/* Thumbnail */}
                       <div className="relative flex-shrink-0 w-24 aspect-video rounded overflow-hidden bg-[var(--color-bg-secondary)]">
-                        {(episode.thumbnail || coverUrl) ? (
+                        {episode.thumbnail || coverUrl ? (
                           <img
                             src={episode.thumbnail || coverUrl}
                             alt={episode.title || `Episode ${episode.number}`}
@@ -136,7 +129,7 @@ export function EpisodeList({
 
                         {/* Watched indicator */}
                         {isWatched && !isCurrentEpisode && (
-                          <div className="absolute top-1 right-1 w-2 h-2 bg-green-500 rounded-full" />
+                          <div className="absolute top-1 right-1 w-2 h-2 bg-cobalt rounded-full" />
                         )}
 
                         {/* Currently playing indicator */}
@@ -156,7 +149,7 @@ export function EpisodeList({
                             EP {episode.number}
                           </span>
                           {isCurrentEpisode && (
-                            <span className="px-2 py-0.5 bg-[var(--color-accent-primary)] text-xs font-bold rounded-full">
+                            <span className="px-2 py-0.5 bg-[var(--color-accent-primary)] text-on-accent text-xs font-bold rounded-full">
                               NOW
                             </span>
                           )}

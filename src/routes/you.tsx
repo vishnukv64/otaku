@@ -20,7 +20,7 @@ import {
   Settings,
   Terminal,
 } from 'lucide-react'
-import logoImage from '@/assets/logo.png'
+import { KanaMark } from '@/components/ui/Logo'
 import {
   getReadingStatsSummary,
   getTotalStorageUsed,
@@ -31,6 +31,7 @@ import {
 import { useDownloadStatus } from '@/hooks/useDownloadStatus'
 import { PairMac } from '@/components/ui/OtakuIcons'
 import { useSyncStore } from '@/store/syncStore'
+import { PlayingOnMacBar } from '@/components/sync/PlayingOnMacBar'
 import { syncLabel } from '@/utils/sync-commands'
 import { useNotificationStore } from '@/store/notificationStore'
 import { isReleaseSummaryNotification } from '@/components/notifications/ReleaseRadarGroupCard'
@@ -48,55 +49,80 @@ function formatBytes(bytes: number): string {
   return gb >= 1 ? `${gb.toFixed(1)} GB` : `${Math.max(1, Math.round(bytes / 1024 ** 2))} MB`
 }
 
-function Tile({ to, icon, title, meta }: { to: string; icon: ReactNode; title: string; meta: ReactNode }) {
+function Tile({
+  to,
+  icon,
+  title,
+  meta,
+}: {
+  to: string
+  icon: ReactNode
+  title: string
+  meta: ReactNode
+}) {
   return (
     <Link
       to={to}
-      className="flex min-h-[92px] flex-col gap-2 rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)] p-3.5 active:bg-[var(--color-bg-hover)]"
+      className="flex min-h-[104px] flex-col gap-2 border-r border-b border-rule p-3.5 active:bg-hover"
     >
-      <span className="text-[var(--color-accent-primary)]">{icon}</span>
+      <span className="text-cobalt" aria-hidden="true">
+        {icon}
+      </span>
       <span>
-        <span className="block text-[15px] font-semibold text-white">{title}</span>
-        <span className="block text-[12.5px] text-[var(--color-text-muted)]">{meta}</span>
+        <span className="block font-display text-[20px] leading-tight font-semibold text-ink">
+          {title}
+        </span>
+        <span className="mt-1 block text-[13px] text-ink-2">{meta}</span>
       </span>
     </Link>
   )
 }
 
-function Row({ to, icon, title, sub, end }: { to: string; icon: ReactNode; title: string; sub: string; end?: ReactNode }) {
+function Row({
+  to,
+  icon,
+  title,
+  sub,
+  end,
+}: {
+  to: string
+  icon: ReactNode
+  title: string
+  sub: string
+  end?: ReactNode
+}) {
   return (
     <Link
       to={to}
-      className="flex min-h-[56px] items-center gap-3 border-b border-[var(--color-glass-border)] px-3.5 py-2.5 last:border-b-0 active:bg-[var(--color-bg-hover)]"
+      className="flex min-h-[56px] items-center gap-3 border-b border-rule py-2.5 active:bg-hover"
     >
-      <span className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface)] text-white">
+      <span
+        className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center text-ink"
+        aria-hidden="true"
+      >
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium text-white">{title}</span>
-        <span className="block truncate text-[12.5px] text-[var(--color-text-muted)]">{sub}</span>
+        <span className="block text-[15px] font-semibold text-ink">{title}</span>
+        <span className="block truncate text-[13px] text-ink-2">{sub}</span>
       </span>
       {end}
-      <ChevronRight size={18} className="shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />
+      <ChevronRight size={18} className="shrink-0 text-ink-3" aria-hidden="true" />
     </Link>
   )
 }
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex-1 text-center">
-      <div className="font-display text-xl font-bold text-white">{value}</div>
-      <div className="text-xs text-[var(--color-text-muted)]">{label}</div>
+    <div className="flex-1 border-r border-rule py-3 text-center last:border-r-0">
+      <div className="font-display text-[28px] leading-none font-bold text-ink">{value}</div>
+      <div className="mt-1.5 text-[13px] text-ink-2">{label}</div>
     </div>
   )
 }
 
 function SectionHead({ children }: { children: ReactNode }) {
-  return (
-    <h2 className="px-[30px] pb-2 pt-[22px] text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
-      {children}
-    </h2>
-  )
+  return <h2 className="mx-4 mt-6 mb-2 font-display text-[19px] text-ink-2 italic">{children}</h2>
 }
 
 function YouHub() {
@@ -109,41 +135,67 @@ function YouHub() {
   const watchSync = useSyncStore((s) => s.watch)
   useEffect(() => watchSync(), [watchSync])
   const unread = useNotificationStore(
-    (s) => s.notifications.filter((n) => !n.read && !n.dismissed && !isReleaseSummaryNotification(n)).length
+    (s) =>
+      s.notifications.filter((n) => !n.read && !n.dismissed && !isReleaseSummaryNotification(n))
+        .length
   )
 
   useEffect(() => {
-    getVersion().then(setVersion).catch(() => setVersion(''))
-    getWatchStatsSummary().then(setWatch).catch(() => setWatch(null))
-    getReadingStatsSummary().then(setReading).catch(() => setReading(null))
-    getTotalStorageUsed().then(setStorage).catch(() => setStorage(null))
+    getVersion()
+      .then(setVersion)
+      .catch(() => setVersion(''))
+    getWatchStatsSummary()
+      .then(setWatch)
+      .catch(() => setWatch(null))
+    getReadingStatsSummary()
+      .then(setReading)
+      .catch(() => setReading(null))
+    getTotalStorageUsed()
+      .then(setStorage)
+      .catch(() => setStorage(null))
   }, [])
 
   const hours = watch ? Math.round(watch.total_time_seconds / 3600) : null
 
   return (
     <div className="pb-8">
-      <section className="flex items-center gap-3 px-4 pt-2" aria-label="Profile">
-        <img src={logoImage} alt="Otaku logo" className="h-14 w-14 rounded-[var(--radius-lg)] object-contain" />
+      <p className="mx-4 border-b-2 border-rule-strong pt-3 pb-3 font-display text-[17px] leading-snug text-ink-2 italic">
+        Everything that isn't a tab: activity, sync and the app itself
+      </p>
+      <section
+        className="mx-4 flex items-center gap-3 border-b-2 border-rule-strong py-4"
+        aria-label="Profile"
+      >
+        <KanaMark label="Otaku logo" className="h-14 w-14 shrink-0" />
         <div>
-          <div className="font-display text-[22px] font-bold text-white">Otaku</div>
-          <div className="text-[13px] text-[var(--color-text-muted)]">{version ? `v${version}` : '\u00a0'}</div>
+          <div className="font-display text-[34px] leading-none font-bold text-ink">Otaku</div>
+          <div className="mt-1 font-mono-code text-[13px] text-ink-3">
+            {version ? `v${version}` : '\u00a0'}
+          </div>
         </div>
       </section>
 
-      <section
-        className="mx-4 mt-4 flex rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)] py-3.5"
-        aria-label="Your totals"
-      >
+      <section className="mx-4 flex border-b border-rule" aria-label="Your totals">
         <Stat value={hours === null ? '–' : `${numberFormat.format(hours)}h`} label="Watched" />
-        <Stat value={watch ? numberFormat.format(watch.episodes_completed) : '–'} label="Episodes" />
-        <Stat value={reading ? numberFormat.format(reading.total_chapters_completed) : '–'} label="Chapters" />
+        <Stat
+          value={watch ? numberFormat.format(watch.episodes_completed) : '–'}
+          label="Episodes"
+        />
+        <Stat
+          value={reading ? numberFormat.format(reading.total_chapters_completed) : '–'}
+          label="Chapters"
+        />
       </section>
 
       <SectionHead>Activity</SectionHead>
-      <div className="mx-4 grid grid-cols-2 gap-2.5">
+      <div className="mx-4 grid grid-cols-2 border-t border-l border-rule">
         <Tile to="/history" icon={<History size={22} />} title="History" meta="Watched and read" />
-        <Tile to="/stats" icon={<ChartColumn size={22} />} title="Stats" meta="Your watch and read stats" />
+        <Tile
+          to="/stats"
+          icon={<ChartColumn size={22} />}
+          title="Stats"
+          meta="Your watch and read stats"
+        />
         <Tile
           to="/downloads"
           icon={<Download size={22} />}
@@ -155,7 +207,12 @@ function YouHub() {
             </>
           }
         />
-        <Tile to="/schedule" icon={<CalendarDays size={22} />} title="Schedule" meta="Airing this week" />
+        <Tile
+          to="/schedule"
+          icon={<CalendarDays size={22} />}
+          title="Schedule"
+          meta="Airing this week"
+        />
         <Tile
           to="/notifications"
           icon={<Bell size={22} />}
@@ -166,7 +223,7 @@ function YouHub() {
       </div>
 
       <SectionHead>Sync</SectionHead>
-      <nav className="mx-4 overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)]" aria-label="Sync">
+      <nav className="mx-4 border-t border-rule" aria-label="Sync">
         <Row
           to="/pair"
           icon={<PairMac size={18} />}
@@ -177,12 +234,12 @@ function YouHub() {
               aria-hidden="true"
               className={`h-2 w-2 shrink-0 rounded-full ${
                 sync?.state === 'synced'
-                  ? 'bg-[var(--color-success)]'
+                  ? 'bg-[var(--color-green)]'
                   : sync?.state === 'error'
-                    ? 'bg-[var(--color-accent-primary)]'
+                    ? 'bg-flag'
                     : sync && sync.state !== 'idle'
-                      ? 'bg-[var(--color-warning)]'
-                      : 'bg-[var(--color-text-muted)]'
+                      ? 'bg-[var(--color-warn)]'
+                      : 'bg-ink-3'
               }`}
             />
           }
@@ -190,23 +247,42 @@ function YouHub() {
       </nav>
 
       <SectionHead>App</SectionHead>
-      <nav className="mx-4 overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)]" aria-label="App">
-        <Row to="/settings" icon={<Settings size={18} />} title="Settings" sub="Appearance, playback, reader, privacy" />
-        <Row to="/logs" icon={<Terminal size={18} />} title="Logs" sub="View error logs and debug information" />
-        <Row to="/settings" icon={<Info size={18} />} title="About" sub={version ? `Version ${version}, licences, links` : 'Version, licences, links'} />
+      <nav className="mx-4 border-t border-rule" aria-label="App">
+        <Row
+          to="/settings"
+          icon={<Settings size={18} />}
+          title="Settings"
+          sub="Appearance, playback, reader, privacy"
+        />
+        <Row
+          to="/logs"
+          icon={<Terminal size={18} />}
+          title="Logs"
+          sub="View error logs and debug information"
+        />
+        <Row
+          to="/settings"
+          icon={<Info size={18} />}
+          title="About"
+          sub={version ? `Version ${version}, licences, links` : 'Version, licences, links'}
+        />
       </nav>
 
       <SectionHead>Connectivity</SectionHead>
       {/* Stacked: the inline status is a multi-row block, so it can't share a row with the title. */}
-      <div className="mx-4 rounded-[var(--radius-lg)] bg-[var(--color-bg-secondary)] px-3.5 py-3">
+      <div className="mx-4 border-y border-rule py-3">
         <div className="mb-3 flex items-center gap-3">
-          <span className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface)] text-white">
+          <span
+            className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center text-ink"
+            aria-hidden="true"
+          >
             <Activity size={18} />
           </span>
-          <span className="text-[15px] font-medium text-white">API status</span>
+          <span className="text-[15px] font-semibold text-ink">API status</span>
         </div>
         <ApiStatusIndicator inline />
       </div>
+      <PlayingOnMacBar />
     </div>
   )
 }

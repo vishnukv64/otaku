@@ -3,8 +3,12 @@
  * The page title/back live in MobileAppBar, so this renders only the segment, filter, day strip and list.
  */
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Bell, BellOff, ChevronDown, Loader2, CalendarX, WifiOff, Play } from 'lucide-react'
-import { jikanSchedules, getLibraryEntry, initializeReleaseTrackingV2 } from '@/utils/tauri-commands'
+import { Bell, BellOff, ChevronDown, Loader2, CalendarX, WifiOff } from 'lucide-react'
+import {
+  jikanSchedules,
+  getLibraryEntry,
+  initializeReleaseTrackingV2,
+} from '@/utils/tauri-commands'
 import type { SearchResult } from '@/types/extension'
 import { DayTabs, getTodayKey, type DayKey } from './DayTabs'
 import { getNextBroadcastDate, formatCountdown } from './ScheduleCard'
@@ -85,7 +89,12 @@ export function MobileSchedule(): JSX.Element {
       try {
         const data = await jikanSchedules(day, page, nsfwFilter)
         if (t !== token.current) return
-        const results = filterNsfwContent(data.results, (i) => i.genres ?? [], nsfwFilter, (i) => i.title)
+        const results = filterNsfwContent(
+          data.results,
+          (i) => i.genres ?? [],
+          nsfwFilter,
+          (i) => i.title
+        )
         const statuses: Record<string, string | null> = {}
         await Promise.all(
           results.map(async (a) => {
@@ -131,7 +140,9 @@ export function MobileSchedule(): JSX.Element {
   // call the detail screens use). There is no untrack command, so turning off only clears the local flag.
   const toggleNotify = (id: string) => {
     if (!notify.has(id)) {
-      initializeReleaseTrackingV2(id, 'jikan', 'anime', 0).catch((e) => console.error('Release tracking failed:', e))
+      initializeReleaseTrackingV2(id, 'jikan', 'anime', 0).catch((e) =>
+        console.error('Release tracking failed:', e)
+      )
     }
     setNotify((prev) => {
       const next = new Set(prev)
@@ -157,7 +168,7 @@ export function MobileSchedule(): JSX.Element {
       <div className="mb-1 flex items-center justify-end px-4">
         <button
           onClick={() => setFilterOpen(true)}
-          className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)] px-4 text-sm text-white"
+          className="flex min-h-[44px] items-center gap-1.5 border border-rule-strong px-4 text-sm font-semibold text-ink"
         >
           {FILTER_LABELS[filterMode]}
           <ChevronDown size={14} />
@@ -166,40 +177,42 @@ export function MobileSchedule(): JSX.Element {
       <DayTabs activeDay={activeDay} onDayChange={setActiveDay} counts={counts} />
 
       {!isOnline && (
-        <div className="mx-4 mt-2 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] px-3 py-2 text-xs text-[var(--color-text-secondary)]">
+        <div className="mx-4 mt-2 flex items-center gap-2 border-y border-rule py-2 text-xs text-ink-2">
           <WifiOff size={14} /> You are offline. Showing saved schedule.
         </div>
       )}
 
       <div className="px-4 pt-3">
         {loading ? (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5">
             {Array.from({ length: 12 }).map((_, i) => (
-              <div key={i} className="animate-pulse">
-                <div className="aspect-[2/3] rounded-xl bg-[var(--color-glass-bg)]" />
-                <div className="mt-2 h-3 w-3/4 rounded bg-[var(--color-glass-bg)]" />
+              <div key={i}>
+                <div className="aspect-[2/3] bg-raised" />
+                <div className="mt-2.5 h-3 w-3/4 bg-raised" />
               </div>
             ))}
           </div>
         ) : error && !dayData ? (
           <div className="flex flex-col items-center py-16 text-center">
-            <p className="font-semibold text-white">Could not load the schedule</p>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">Check your connection and try again.</p>
+            <p className="font-display text-[22px] font-bold text-ink">
+              Could not load the schedule
+            </p>
+            <p className="mt-1 text-sm text-ink-2">Check your connection and try again.</p>
             <button
               onClick={() => fetchDay(activeDay)}
-              className="mt-4 min-h-[44px] rounded-full bg-[var(--color-accent-primary)] px-6 text-sm font-semibold text-white"
+              className="mt-4 min-h-[44px] bg-cobalt px-6 text-sm font-semibold text-on-accent"
             >
               Retry
             </button>
           </div>
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center py-16 text-center">
-            <CalendarX className="mb-3 h-10 w-10 text-[var(--color-text-muted)]" />
-            <p className="text-sm text-[var(--color-text-secondary)]">{emptyMessage(filterMode, activeDay)}</p>
+            <CalendarX className="mb-3 h-[34px] w-[34px] text-ink-3" />
+            <p className="text-sm text-ink-2">{emptyMessage(filterMode, activeDay)}</p>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5">
               {items.map((a) => (
                 <AiringCard
                   key={a.id}
@@ -216,7 +229,7 @@ export function MobileSchedule(): JSX.Element {
                 <button
                   onClick={() => fetchDay(activeDay, dayData.page + 1)}
                   disabled={loadingMore}
-                  className="min-h-[44px] rounded-full bg-[var(--color-glass-bg)] px-8 text-sm text-white disabled:opacity-50"
+                  className="min-h-[44px] border border-rule-strong px-8 text-sm font-semibold text-ink disabled:opacity-50"
                 >
                   {loadingMore ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : 'Load More'}
                 </button>
@@ -264,51 +277,52 @@ function AiringCard({
   const cd = formatCountdown(next)
   const line = localTimeLine(anime, next)
   return (
-    <div className="relative overflow-hidden rounded-xl border border-[var(--color-glass-border)] bg-[var(--color-glass-bg)]">
+    <div className="relative">
       <button onClick={onOpen} className="block w-full text-left">
-        <div className="relative aspect-[2/3] overflow-hidden">
-          {src && <img src={src} alt={anime.title} className="h-full w-full object-cover" loading="lazy" />}
+        <div className="relative aspect-[2/3] overflow-hidden bg-raised">
+          {src && <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />}
           {status && STATUS_LABELS[status] && (
-            <span className="absolute left-2 top-2 rounded bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-white">
+            <span className="absolute bottom-2 left-2 bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">
               {STATUS_LABELS[status]}
             </span>
           )}
           {anime.media_type && (
-            <span className="absolute right-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white/80">
+            <span className="absolute top-0 right-0 bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">
               {anime.media_type}
             </span>
           )}
-          {cd.text && (
-            <span
-              className={`absolute inset-x-0 bottom-0 px-2 py-1.5 text-xs font-medium ${
-                cd.isAiring
-                  ? 'bg-[var(--color-accent-primary)] text-white'
-                  : cd.isPast
-                    ? 'bg-black/70 text-white/50'
-                    : 'bg-black/70 text-green-400'
-              }`}
-            >
-              {cd.isAiring && <Play className="mr-1 inline h-3 w-3 fill-current" />}
-              {cd.text}
-            </span>
-          )}
         </div>
-        <div className="space-y-1 p-2.5 pr-12">
-          <h3 className="line-clamp-2 text-sm font-medium leading-tight text-white">{anime.title}</h3>
-          <div className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
-            {anime.latest_episode ? <span>EP {anime.latest_episode}</span> : anime.available_episodes ? <span>{anime.available_episodes} EP</span> : null}
-            {anime.rating ? <span className="text-amber-400">★ {anime.rating.toFixed(2)}</span> : null}
-          </div>
-          {line && <p className="truncate text-[11px] text-[var(--color-text-muted)]">{line}</p>}
+        <div className="pt-2 pr-10">
+          {cd.text && (
+            <p
+              className={`font-display text-[14px] italic ${cd.isAiring ? 'font-semibold text-cobalt' : cd.isPast ? 'text-ink-3' : 'text-ink-2'}`}
+            >
+              {cd.text}
+            </p>
+          )}
+          <h3 className="line-clamp-2 font-display text-[16px] leading-tight font-semibold text-ink">
+            {anime.title}
+          </h3>
+          <p className="mt-0.5 text-xs text-ink-3">
+            {[
+              anime.latest_episode
+                ? `EP ${anime.latest_episode}`
+                : anime.available_episodes
+                  ? `${anime.available_episodes} EP`
+                  : null,
+              anime.rating ? `★ ${anime.rating.toFixed(1)}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          {line && <p className="truncate text-[11px] text-ink-3">{line}</p>}
         </div>
       </button>
       <button
         onClick={onNotify}
         aria-label={notify ? 'Turn off airing notification' : 'Notify me before airing'}
         aria-pressed={notify}
-        className={`absolute bottom-1 right-1 flex h-11 w-11 items-center justify-center ${
-          notify ? 'text-[var(--color-accent-light)]' : 'text-[var(--color-text-muted)]'
-        }`}
+        className={`absolute right-0 bottom-0 flex h-11 w-11 items-center justify-center ${notify ? 'text-cobalt' : 'text-ink-3'}`}
       >
         {notify ? <Bell size={18} className="fill-current" /> : <BellOff size={18} />}
       </button>

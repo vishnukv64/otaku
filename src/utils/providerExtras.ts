@@ -54,7 +54,11 @@ export function formatBroadcast(day: string, time: string, now = Date.now()): st
   if (t === null) return ''
   const d = new Date(t)
   const wd = d.toLocaleDateString('en-US', { weekday: 'long' })
-  const clock = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })
+  const clock = d.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  })
   return `Airs ${wd}s ${clock}`
 }
 
@@ -62,7 +66,12 @@ export function formatBroadcast(day: string, time: string, now = Date.now()): st
 export function formatIsoDate(iso?: string): string {
   const d = iso ? new Date(iso) : null
   return d && !isNaN(d.getTime())
-    ? d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+    ? d.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+      })
     : ''
 }
 
@@ -75,13 +84,21 @@ export function formatDateRange(start?: string, end?: string): string {
 /** Props for NextEpisodeCountdown synthesised from a broadcast slot. */
 export function countdownFromBroadcast(b: { day: string; time: string }, now = Date.now()) {
   const next = nextBroadcastMs(b.day, b.time, now)
-  return next === null ? null : { lastUpdateEnd: new Date(next - WEEK_MS).toISOString(), broadcastInterval: WEEK_MS }
+  return next === null
+    ? null
+    : { lastUpdateEnd: new Date(next - WEEK_MS).toISOString(), broadcastInterval: WEEK_MS }
 }
 
 const cache = new Map<string, Promise<MediaDetails | null>>()
 
-/** Provider details (cached per session); null until loaded or when unavailable. */
-export function useProviderExtras(extId?: string | null, providerMediaId?: string | null): MediaDetails | null {
+/**
+ * Provider details (cached per session): undefined while loading, null when there is
+ * no provider id yet or the provider has nothing.
+ */
+export function useProviderExtras(
+  extId?: string | null,
+  providerMediaId?: string | null
+): MediaDetails | null | undefined {
   const key = extId && providerMediaId ? `${extId}::${providerMediaId}` : ''
   const [loaded, setLoaded] = useState<{ key: string; data: MediaDetails | null } | null>(null)
   useEffect(() => {
@@ -97,7 +114,8 @@ export function useProviderExtras(extId?: string | null, providerMediaId?: strin
       live = false
     }
   }, [key, extId, providerMediaId])
-  return loaded?.key === key ? loaded.data : null
+  if (!key) return null
+  return loaded?.key === key ? loaded.data : undefined
 }
 
 const GENERIC_TITLE = /^(ep(isode)?\.?\s*)?\d+(\.\d+)?$/i
