@@ -103,6 +103,12 @@ pub struct Engine {
     presence: Mutex<HashMap<String, Value>>,
 }
 
+/// A closed connection takes the peer's presence with it once no other
+/// connection to that room is left. True when an entry was removed.
+fn forget_presence(conns: &HashMap<u64, Conn>, presence: &mut HashMap<String, Value>, room: &str, peer_id: &str) -> bool {
+    !conns.values().any(|c| c.room == room) && presence.remove(peer_id).is_some()
+}
+
 pub fn now_ms() -> i64 {
     chrono::Utc::now().timestamp_millis()
 }
@@ -447,6 +453,12 @@ impl Engine {
             }
         };
         self.conns.lock().unwrap().remove(&id);
+        if let Some(p) = self.peer_by_room(&link.room).await {
+            let cleared = forget_presence(&self.conns.lock().unwrap(), &mut self.presence.lock().unwrap(), &link.room, &p.id);
+            if cleared {
+                self.emit("sync://presence", json!({"from": p.name, "fromId": p.id, "data": Value::Null}));
+            }
+        }
         self.notify();
         out
     }
@@ -618,7 +630,14 @@ impl Engine {
                 self.notify();
             }
             "presence" => {
-                self.presence.lock().unwrap().insert(peer.id.clone(), d.clone());
+                {
+                    let mut map = self.presence.lock().unwrap();
+                    if d.is_null() {
+                        map.remove(&peer.id);
+                    } else {
+                        map.insert(peer.id.clone(), d.clone());
+                    }
+                }
                 self.emit("sync://presence", json!({"from": peer.name, "fromId": peer.id, "data": d}));
             }
             "handoff" => self.emit("sync://handoff", json!({"from": peer.name, "fromId": peer.id, "data": d})),
@@ -830,4 +849,28 @@ pub async fn put(pool: &SqlitePool, k: &str, v: &str) {
     .bind(now_ms())
     .execute(pool)
     .await;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn conn(room: &str) -> Conn {
+        Conn { room: room.into(), tx: tokio::sync::mpsc::unbounded_channel().0, key: [0; 32], sent: 0 }
+    }
+
+    #[test]
+    fn presence_cleared_when_last_conn_to_room_closes() {
+        let mut presence = HashMap::from([("mac".to_string(), json!({"playing": true}))]);
+        let mut conns = HashMap::from([(1, conn("room-a"))]);
+        // Another connection to the same room is still up: keep it.
+        assert!(!forget_presence(&conns, &mut presence, "room-a", "mac"));
+        assert!(presence.contains_key("mac"));
+        conns.remove(&1);
+        conns.insert(2, conn("room-b"));
+        assert!(forget_presence(&conns, &mut presence, "room-a", "mac"));
+        assert!(presence.is_empty());
+        // Nothing left to clear.
+        assert!(!forget_presence(&conns, &mut presence, "room-a", "mac"));
+    }
 }
