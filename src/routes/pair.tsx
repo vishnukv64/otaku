@@ -8,18 +8,12 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import jsQR from 'jsqr'
-import {
-  Camera,
-  ChevronRight,
-  FastForward,
-  Pause,
-  Play,
-  SkipForward,
-  Smartphone,
-} from 'lucide-react'
+import { Camera, ChevronRight, Smartphone } from 'lucide-react'
 import { PairMac } from '@/components/ui/OtakuIcons'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SettingToggle } from '@/components/settings/SettingToggle'
+import { Remote } from '@/components/sync/Remote'
+import { searchString } from '@/utils/mediaHelpers'
 import { useSyncStore } from '@/store/syncStore'
 import {
   formatSynced,
@@ -28,7 +22,6 @@ import {
   syncPairConnect,
   syncPairRedeem,
   syncPairScan,
-  syncRemote,
   syncSetToggles,
   syncStats,
   syncUnpair,
@@ -42,6 +35,10 @@ import { notifyError } from '@/utils/notify'
 
 export const Route = createFileRoute('/pair')({
   component: PairPage,
+  // ?remote=<device id> opens that device's remote (the "Playing on Mac" bar).
+  validateSearch: (search: Record<string, unknown>): { remote?: string } => ({
+    remote: searchString(search.remote),
+  }),
 })
 
 type Step =
@@ -135,7 +132,8 @@ function Screen({
 
 function PairPage() {
   const { status, error, refresh, watch } = useSyncStore()
-  const [step, setStep] = useState<Step>({ s: 'list' })
+  const { remote } = Route.useSearch()
+  const [step, setStep] = useState<Step>(remote ? { s: 'remote', id: remote } : { s: 'list' })
 
   useEffect(() => watch(), [watch])
 
@@ -741,72 +739,6 @@ function Detail({
           {d.queued > 0 && ` ${d.queued} queued changes will not be sent.`}
         </p>
       </BottomSheet>
-    </Screen>
-  )
-}
-
-function Remote({ d, onBack }: { d?: SyncDevice; onBack: () => void }) {
-  const p = d?.presence
-  const playing = p?.playing ?? false
-  const send = (a: Parameters<typeof syncRemote>[0], v?: number) =>
-    void syncRemote(a, v).catch((e) => notifyError('Sync', String(e)))
-  if (!d?.connected || !p?.title)
-    return (
-      <Screen
-        title="Nothing is playing on your Mac"
-        sub="Start an episode on the Mac, or send one from this phone."
-        onBack={onBack}
-      >
-        {null}
-      </Screen>
-    )
-  return (
-    <Screen
-      title={p.title}
-      sub={`${p.episodeNumber ? `EP ${p.episodeNumber} · ` : ''}Playing on ${d.name}`}
-      onBack={onBack}
-    >
-      <input
-        type="range"
-        min={0}
-        max={Math.max(1, Math.round(p.duration ?? 1))}
-        defaultValue={Math.round(p.position ?? 0)}
-        onChange={(e) => send('seek', Number(e.target.value))}
-        aria-label="Seek"
-        className="w-full"
-      />
-      <div className="flex items-center justify-center gap-6">
-        <button
-          className="h-14 w-14 bg-ink text-paper"
-          aria-label={playing ? 'Pause' : 'Play'}
-          onClick={() => send(playing ? 'pause' : 'play')}
-        >
-          {playing ? <Pause className="mx-auto" /> : <Play className="mx-auto" />}
-        </button>
-        <button
-          className="h-12 w-12 border border-rule-strong text-ink"
-          aria-label="Next episode"
-          onClick={() => send('next')}
-        >
-          <SkipForward className="mx-auto" size={20} />
-        </button>
-        <button
-          className="h-12 w-12 border border-rule-strong text-ink"
-          aria-label="Skip intro"
-          onClick={() => send('skip-intro')}
-        >
-          <FastForward className="mx-auto" size={20} />
-        </button>
-      </div>
-      <input
-        type="range"
-        min={0}
-        max={100}
-        defaultValue={100}
-        onChange={(e) => send('volume', Number(e.target.value) / 100)}
-        aria-label="Volume"
-        className="w-full"
-      />
     </Screen>
   )
 }

@@ -20,6 +20,7 @@ import { Top10Section } from '@/components/media/Top10Section'
 import { isMobile } from '@/utils/platform'
 import { MediaDetailModal } from '@/components/media/MediaDetailModal'
 import { ContinueWatchingSection } from '@/components/media/ContinueWatchingSection'
+import { PlayingOnMacBar } from '@/components/sync/PlayingOnMacBar'
 import { ContinueReadingSection } from '@/components/media/ContinueReadingSection'
 import { RecommendationCarousel, SimilarToCarousel } from '@/components/home/RecommendationCarousel'
 import { useJikanQuery, CACHE_TTL } from '@/hooks/useJikanQuery'
@@ -347,6 +348,8 @@ function HomeScreen() {
           ))}
         </div>
       </div>
+
+      <PlayingOnMacBar />
 
       {/* Media Detail Modal */}
       {selectedMedia && (
