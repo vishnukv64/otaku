@@ -22,6 +22,7 @@ import {
   syncPairConnect,
   syncPairRedeem,
   syncPairScan,
+  syncRelaySignin,
   syncSetToggles,
   syncStats,
   syncUnpair,
@@ -67,6 +68,10 @@ const ERRORS: Record<string, { title: string; body: string }> = {
   wrong_account: {
     title: 'Wrong account',
     body: 'The relay refused this sign-in. Sign in to the same Praxis account on your Mac, then pair again.',
+  },
+  signin_required: {
+    title: 'Sign in to sync',
+    body: 'Your Mac’s relay sign-in expired, so the relay turned this phone away. Sign in with the same Praxis account as your Mac to reconnect, or open Otaku on your Mac while on the same Wi-Fi.',
   },
   rejected: { title: 'Rejected on Mac', body: 'The pairing request was declined on your Mac.' },
   version: {
@@ -134,6 +139,7 @@ function PairPage() {
   const { status, error, refresh, watch } = useSyncStore()
   const { remote } = Route.useSearch()
   const [step, setStep] = useState<Step>(remote ? { s: 'remote', id: remote } : { s: 'list' })
+  const [signingIn, setSigningIn] = useState(false)
   const navigate = useNavigate()
   // The remote has its own bar (mock: zine-remote.html); ?remote= tells AppShell to drop the app bar.
   const openRemote = (id: string) => {
@@ -367,6 +373,24 @@ function PairPage() {
                   {ERRORS[status.error ?? '']?.body ??
                     'Can’t reach your Mac. Changes are queued and send when it is back.'}
                 </p>
+              )}
+
+              {status?.error === 'signin_required' && (
+                <div className="px-4 pt-3">
+                  <button
+                    className={primaryBtn}
+                    disabled={signingIn}
+                    onClick={() => {
+                      setSigningIn(true)
+                      syncRelaySignin()
+                        .then(refresh)
+                        .catch((e) => notifyError('Sign-in failed', String(e)))
+                        .finally(() => setSigningIn(false))
+                    }}
+                  >
+                    {signingIn ? 'Finish signing in in your browser…' : 'Sign in to sync'}
+                  </button>
+                </div>
               )}
 
               {status && status.conflicts.unseen > 0 && (

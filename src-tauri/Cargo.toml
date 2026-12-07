@@ -80,6 +80,9 @@ sysinfo = "0.31"
 tauri-plugin-edge-to-edge = "0.3"
 objc2 = "0.6"
 
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+mdns-sd = "0.22.1"
+
 [dev-dependencies]
 tempfile = "3"
 

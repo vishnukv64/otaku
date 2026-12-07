@@ -1,5 +1,6 @@
 // Sync engine: pairing, sessions over relay/LAN, push/ack of the change log.
 // Mac = Host (dials relay as host, accepts LAN), phone = Guest.
+use super::discover;
 use super::frame::{self, Frame};
 use super::hlc::Hlc;
 use super::link::{self, Link, QrPayload};
@@ -86,6 +87,7 @@ struct Conn {
     key: [u8; 32],
     sent: i64,
     lan: bool,
+    host: bool,
 }
 
 pub struct Engine {
@@ -134,6 +136,52 @@ fn refreshed(p: &Peer, hello: &Value) -> Option<(String, String)> {
     let tok = hello["relayToken"].as_str().unwrap_or(&p.relay_token);
     let lan = hello["lan"].as_str().unwrap_or(&p.lan_addr);
     (tok != p.relay_token || lan != p.lan_addr).then(|| (tok.to_string(), lan.to_string()))
+}
+
+/// Relay tokens a room dials with, in order. The room belongs to the Mac's account, so a
+/// phone tries the Mac's token first, then its own sign-in (the relay admits a guest of
+/// the same account). No token at all still dials: a self-hosted open relay needs none.
+fn relay_tokens(role: Role, peer_token: &str, own: &str) -> Vec<String> {
+    let mut t: Vec<String> = match role {
+        Role::Host => vec![own.into()],
+        Role::Guest => [peer_token, own].iter().filter(|s| !s.is_empty()).map(|s| s.to_string()).collect(),
+    };
+    t.dedup();
+    if t.is_empty() {
+        t.push(String::new());
+    }
+    t
+}
+
+/// Dial with each token until one is admitted. Only an auth refusal moves on to the next
+/// token; an unreachable relay fails at once.
+async fn first_admitted<T, F, Fut>(tokens: &[String], mut dial: F) -> Result<T, net::DialError>
+where
+    F: FnMut(String) -> Fut,
+    Fut: std::future::Future<Output = Result<T, net::DialError>>,
+{
+    let mut last = net::DialError::Unreachable("no relay token".into());
+    for t in tokens {
+        match dial(t.clone()).await {
+            Err(e) if e.code() == "wrong_account" => last = e,
+            r => return r,
+        }
+    }
+    Err(last)
+}
+
+/// UI code for a failed relay dial. A phone the relay refused that has no sign-in of
+/// its own can only recover by signing in (or one LAN connection).
+fn dial_error_code(e: &net::DialError, role: Role, own: &str) -> &'static str {
+    match e.code() {
+        "wrong_account" if role == Role::Guest && own.is_empty() => "signin_required",
+        c => c,
+    }
+}
+
+/// Where a host's token/LAN advert goes: every connection on which we are the host.
+fn advert_targets(conns: &HashMap<u64, Conn>) -> Vec<(UnboundedSender<String>, [u8; 32])> {
+    conns.values().filter(|c| c.host).map(|c| (c.tx.clone(), c.key)).collect()
 }
 
 impl Engine {
@@ -406,29 +454,53 @@ impl Engine {
         }
     }
 
-    /// (link, relay token, lan addr) for a room we are hosting or guesting.
-    async fn room_ctx(&self, room: &str, role: Role) -> Option<(Link, String, String)> {
+    /// (link, peer's relay token, lan addr, peer device id) for a room we are hosting or guesting.
+    async fn room_ctx(&self, room: &str) -> Option<(Link, String, String, String)> {
         if let Some(p) = self.peer_by_room(room).await {
-            let tok = if role == Role::Guest && !p.relay_token.is_empty() { p.relay_token.clone() } else { self.relay_token().await };
-            return Some((p.link()?, tok, p.lan_addr));
+            return Some((p.link()?, p.relay_token, p.lan_addr, p.id));
         }
         let l = self.pending.lock().unwrap().as_ref().filter(|p| p.link.room == room).map(|p| p.link.clone())?;
-        Some((l, self.relay_token().await, String::new()))
+        Some((l, String::new(), String::new(), String::new()))
+    }
+
+    /// Phone: the stored LAN address failed. Look the Mac up by its device id on the LAN
+    /// and, when it answers at a new address, store that address.
+    async fn rediscover(&self, room: &str, mac_id: &str, stale: &str, wt: &str) -> Option<Chan> {
+        let port = stale.rsplit_once(':').and_then(|(_, p)| p.parse().ok()).unwrap_or(LAN_PORT);
+        for addr in discover::find(mac_id, port).await.into_iter().filter(|a| a != stale) {
+            if let Ok(c) = net::dial_lan(&addr, room, wt).await {
+                log::info!("sync: found the Mac on the LAN at {addr} (stored {stale})");
+                let _ = sqlx::query("UPDATE paired_devices SET lan_addr=? WHERE room_id=?").bind(&addr).bind(room).execute(&self.pool).await;
+                return Some(c);
+            }
+        }
+        None
     }
 
     /// Dial, run a session, redial with backoff until the room is gone.
     async fn maintain(self: Arc<Self>, room: String, role: Role) {
         let mut backoff = 1u64;
         loop {
-            let Some((link, token, lan)) = self.room_ctx(&room, role).await else { return };
+            let Some((link, peer_token, lan, peer_id)) = self.room_ctx(&room).await else { return };
             let wt = link.write_b64();
             let mut chan = None;
             if role == Role::Guest && !lan.is_empty() {
                 chan = net::dial_lan(&lan, &room, &wt).await.map_err(|err| log::debug!("sync: LAN {lan} failed: {err}")).ok();
             }
+            if role == Role::Guest && chan.is_none() && !peer_id.is_empty() {
+                chan = self.rediscover(&room, &peer_id, &lan, &wt).await;
+            }
+            let own = self.relay_token().await;
             let dial = match chan {
                 Some(c) => Ok(c),
-                None => net::dial_relay(&link, if role == Role::Host { "host" } else { "guest" }, &token).await,
+                None => {
+                    let r = if role == Role::Host { "host" } else { "guest" };
+                    first_admitted(&relay_tokens(role, &peer_token, &own), |t| {
+                        let link = link.clone();
+                        async move { net::dial_relay(&link, r, &t).await }
+                    })
+                    .await
+                }
             };
             match dial {
                 Ok(c) => {
@@ -441,11 +513,11 @@ impl Engine {
                 }
                 Err(err) => {
                     log::warn!("sync: relay dial failed: {err}");
-                    *self.error.lock().unwrap() = Some(err.code().to_string());
+                    *self.error.lock().unwrap() = Some(dial_error_code(&err, role, &own).to_string());
                     self.notify();
                 }
             }
-            if self.room_ctx(&room, role).await.is_none() {
+            if self.room_ctx(&room).await.is_none() {
                 return;
             }
             tokio::time::sleep(Duration::from_secs(backoff)).await;
@@ -455,7 +527,7 @@ impl Engine {
 
     async fn session(self: &Arc<Self>, link: &Link, role: Role, mut chan: Chan, pairing: Option<QrPayload>) -> Outcome {
         let id = self.next_conn.fetch_add(1, Ordering::SeqCst);
-        self.conns.lock().unwrap().insert(id, Conn { room: link.room.clone(), tx: chan.tx.clone(), key: link.key, sent: 0, lan: chan.lan });
+        self.conns.lock().unwrap().insert(id, Conn { room: link.room.clone(), tx: chan.tx.clone(), key: link.key, sent: 0, lan: chan.lan, host: role == Role::Host });
         self.notify();
         if role == Role::Guest {
             let hello = self.hello(link).await;
@@ -518,18 +590,11 @@ impl Engine {
         match (f.kind.as_str(), role) {
             ("hello", Role::Host) => return self.host_hello(link, d, conn, &tx).await,
             ("hello", Role::Guest) => {
-                if let Some((tok, lan)) = self.peer_by_room(&link.room).await.and_then(|p| refreshed(&p, d)) {
-                    let _ = sqlx::query("UPDATE paired_devices SET relay_token=?, lan_addr=? WHERE room_id=?")
-                        .bind(&tok)
-                        .bind(&lan)
-                        .bind(&link.room)
-                        .execute(&self.pool)
-                        .await;
-                    log::info!("sync: host relay token/LAN address refreshed (lan {lan})");
-                    self.notify();
-                }
+                self.take_advert(&link.room, d).await;
                 self.start_sync(conn).await
             }
+            // The Mac re-signed in (or out) while connected.
+            ("advertise", Role::Guest) => self.take_advert(&link.room, d).await,
             ("pair-ok", Role::Guest) => {
                 let qr = pairing?;
                 let res = sqlx::query(
@@ -580,6 +645,31 @@ impl Engine {
             }
         }
         None
+    }
+
+    /// Phone: store the Mac's current relay token / LAN address from its hello or advert.
+    async fn take_advert(&self, room: &str, d: &Value) {
+        if let Some((tok, lan)) = self.peer_by_room(room).await.and_then(|p| refreshed(&p, d)) {
+            let _ = sqlx::query("UPDATE paired_devices SET relay_token=?, lan_addr=? WHERE room_id=?")
+                .bind(&tok)
+                .bind(&lan)
+                .bind(room)
+                .execute(&self.pool)
+                .await;
+            log::info!("sync: host relay token/LAN address refreshed (lan {lan})");
+            self.notify();
+        }
+    }
+
+    /// Mac: send the current relay token and LAN address to every connected phone, so a
+    /// re-sign-in reaches them now instead of on their next reconnect.
+    pub async fn readvertise(&self) -> usize {
+        let d = advertise(json!({}), &self.relay_token().await, self.lan_addr());
+        let targets = advert_targets(&self.conns.lock().unwrap());
+        for (tx, key) in &targets {
+            self.send(tx, key, "advertise", d.clone());
+        }
+        targets.len()
     }
 
     async fn host_hello(&self, link: &Link, d: &Value, conn: u64, tx: &UnboundedSender<String>) -> Option<Outcome> {
@@ -863,7 +953,10 @@ impl Engine {
                 },
             };
             log::info!("sync LAN listener on {:?}", ln.local_addr());
-            self.lan_port.store(ln.local_addr().map(|a| a.port() as u64).unwrap_or(0), Ordering::Relaxed);
+            let port = ln.local_addr().map(|a| a.port()).unwrap_or(0);
+            self.lan_port.store(port as u64, Ordering::Relaxed);
+            // Kept alive as long as the listener: phones find this Mac by device id when its IP changes.
+            let _advert = super::discover::publish(&self.dev_id, port).map_err(|e| log::warn!("sync mDNS advert: {e}")).ok();
             if let Err(e) = axum::serve(ln, app).await {
                 log::error!("sync LAN server: {e}");
             }
@@ -894,7 +987,71 @@ mod tests {
     use super::*;
 
     fn conn(room: &str) -> Conn {
-        Conn { room: room.into(), tx: tokio::sync::mpsc::unbounded_channel().0, key: [0; 32], sent: 0, lan: false }
+        Conn { room: room.into(), tx: tokio::sync::mpsc::unbounded_channel().0, key: [0; 32], sent: 0, lan: false, host: false }
+    }
+
+    #[test]
+    fn relay_token_order() {
+        // Phone: the Mac's token, then its own sign-in.
+        assert_eq!(relay_tokens(Role::Guest, "mac", "phone"), vec!["mac", "phone"]);
+        assert_eq!(relay_tokens(Role::Guest, "", "phone"), vec!["phone"]);
+        assert_eq!(relay_tokens(Role::Guest, "mac", ""), vec!["mac"]);
+        assert_eq!(relay_tokens(Role::Guest, "same", "same"), vec!["same"]);
+        // Open relay, nobody signed in: one tokenless dial.
+        assert_eq!(relay_tokens(Role::Guest, "", ""), vec![""]);
+        // The Mac only ever dials with its own.
+        assert_eq!(relay_tokens(Role::Host, "ignored", "mac"), vec!["mac"]);
+    }
+
+    #[tokio::test]
+    async fn refused_peer_token_falls_back_to_own() {
+        use net::DialError::{Refused, Unreachable};
+        let toks = relay_tokens(Role::Guest, "expired-mac", "phone");
+        let mut tried = vec![];
+        let r = first_admitted(&toks, |t| {
+            tried.push(t.clone());
+            async move { if t == "phone" { Ok(t) } else { Err(Refused("unauthenticated".into())) } }
+        })
+        .await;
+        assert_eq!(r.unwrap(), "phone");
+        assert_eq!(tried, vec!["expired-mac", "phone"]);
+
+        // An unreachable relay is not an auth problem: no second try.
+        let mut tried = 0;
+        let r: Result<String, _> = first_admitted(&toks, |_| {
+            tried += 1;
+            async { Err(Unreachable("dns".into())) }
+        })
+        .await;
+        assert_eq!((r.unwrap_err().code(), tried), ("relay_unreachable", 1));
+
+        // Both refused (other account): the last refusal is reported.
+        let r: Result<String, _> = first_admitted(&toks, |_| async { Err(Refused("other_account".into())) }).await;
+        let e = r.unwrap_err();
+        assert_eq!(e.code(), "wrong_account");
+        assert_eq!(dial_error_code(&e, Role::Guest, "phone"), "wrong_account");
+        // Refused and the phone has no sign-in of its own: ask it to sign in.
+        assert_eq!(dial_error_code(&e, Role::Guest, ""), "signin_required");
+        assert_eq!(dial_error_code(&e, Role::Host, ""), "wrong_account");
+    }
+
+    #[test]
+    fn sign_in_readvertises_to_connected_phones_only() {
+        let (htx, mut hrx) = tokio::sync::mpsc::unbounded_channel();
+        let conns = HashMap::from([
+            (1, Conn { host: true, tx: htx, ..conn("phone-room") }),
+            (2, conn("mac-room")), // we are the guest here: nothing to advertise
+        ]);
+        let targets = advert_targets(&conns);
+        assert_eq!(targets.len(), 1);
+        // What readvertise sends after a re-sign-in, through the real frame codec.
+        let d = advertise(json!({}), "tok-new", Some("192.168.1.12:47913".into()));
+        let (tx, key) = &targets[0];
+        tx.send(frame::encode(key, &Frame { kind: "advertise".into(), data: d, seq: 1, dev: "mac".into() }).unwrap()).unwrap();
+        let f = frame::decode(&[0; 32], &hrx.try_recv().unwrap()).unwrap();
+        assert_eq!(f.kind, "advertise");
+        // The phone's row takes the new token without a reconnect.
+        assert_eq!(refreshed(&peer("tok-old", "192.168.1.12:47913"), &f.data), Some(("tok-new".into(), "192.168.1.12:47913".into())));
     }
 
     fn peer(token: &str, lan: &str) -> Peer {

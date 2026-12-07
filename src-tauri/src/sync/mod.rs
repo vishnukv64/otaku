@@ -1,5 +1,6 @@
 // Pair & sync between Otaku on the phone and on the Mac over the Praxis relay or LAN.
 // Design: docs/plans/2026-11-07-pair-and-sync-design.md
+mod discover;
 mod engine;
 mod frame;
 mod hlc;
@@ -98,6 +99,7 @@ pub async fn sync_relay_signin(app: tauri::AppHandle, e: E<'_>) -> Result<Value,
     })
     .await?;
     engine::put(&e.pool, "sync.relay_token", &token).await;
+    e.readvertise().await;
     e.notify();
     Ok(e.status().await["relay"].clone())
 }
@@ -114,6 +116,7 @@ pub async fn sync_relay_signout(e: E<'_>) -> Result<(), String> {
             .await;
     }
     engine::put(&e.pool, "sync.relay_token", "").await;
+    e.readvertise().await;
     e.notify();
     Ok(())
 }
