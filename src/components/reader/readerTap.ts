@@ -15,12 +15,12 @@ export function isTap(dx: number, dy: number, pressMs: number, sinceScrollMs: nu
 
 export type ReaderTapAction = 'toggleControls' | 'next' | 'previous'
 
-/** Scroll modes, a zoomed page and the centre zone toggle the chrome; sides turn pages when enabled. */
+/** Scroll modes and the centre zone toggle the chrome; sides turn pages when enabled. (A zoomed page never turns: MangaReader handles its taps first.) */
 export function readerTapAction(
   zone: TapZone,
-  opts: { scrollMode: boolean; tapToNavigate: boolean; rtl: boolean; zoomed?: boolean }
+  opts: { scrollMode: boolean; tapToNavigate: boolean; rtl: boolean }
 ): ReaderTapAction {
-  if (opts.scrollMode || opts.zoomed || !opts.tapToNavigate || zone === 'center')
+  if (opts.scrollMode || !opts.tapToNavigate || zone === 'center')
     return 'toggleControls'
   return (zone === 'left') !== opts.rtl ? 'previous' : 'next'
 }
@@ -104,7 +104,9 @@ export function panView(
 
 export const settleView = (v: ZoomView): ZoomView => (v.s < ZOOM_SNAP ? FIT : v)
 
-/** Second tap within 300 ms and 30 px of the first. */
+export const DOUBLE_TAP_MS = 300
+
+/** Second tap within DOUBLE_TAP_MS and 30 px of the first. */
 export function isDoubleTap(prev: (Pt & { t: number }) | null, cur: Pt & { t: number }): boolean {
-  return !!prev && cur.t - prev.t <= 300 && Math.hypot(cur.x - prev.x, cur.y - prev.y) <= 30
+  return !!prev && cur.t - prev.t <= DOUBLE_TAP_MS && Math.hypot(cur.x - prev.x, cur.y - prev.y) <= 30
 }

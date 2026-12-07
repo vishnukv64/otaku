@@ -28,6 +28,7 @@ import { MobileChapterSheet, MobileReaderSettings } from './MobileReaderSheets'
 import { ChapterList } from './ChapterList'
 import {
   chapterSwipe,
+  DOUBLE_TAP_MS,
   FIT,
   isDoubleTap,
   isTap,
@@ -775,6 +776,16 @@ export function MangaReader({
   // One tap path for every mode: tell taps from scrolls/drags, then toggle or turn the page.
   const pressRef = useRef<{ x: number; y: number; t: number } | null>(null)
   const lastTapRef = useRef<{ x: number; y: number; t: number } | null>(null)
+  // Zoomed: a tap's chrome toggle waits out the double-tap window, so a double tap only resets
+  // the zoom instead of flashing the chrome off and on.
+  const pendingToggleRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (pendingToggleRef.current) clearTimeout(pendingToggleRef.current)
+  }, [])
+  const toggleControls = () => {
+    if (hideControlsTimeoutRef.current) clearTimeout(hideControlsTimeoutRef.current)
+    setShowControls(!useReaderStore.getState().showControls)
+  }
   const handlePointerDown = (e: React.PointerEvent) => {
     pressRef.current =
       e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null
@@ -789,23 +800,33 @@ export function MangaReader({
       !isTap(e.clientX - press.x, e.clientY - press.y, now - press.t, now - lastScrollAtRef.current)
     )
       return
-    // Zoomed: every tap toggles the chrome, and a double tap (two toggles, so no net change)
-    // also returns the page to fit.
     const zoomed = viewRef.current.s > 1
     const tap = { x: e.clientX, y: e.clientY, t: now }
-    if (zoomed && isDoubleTap(lastTapRef.current, tap)) resetZoom(true)
+    const prevTap = lastTapRef.current
     lastTapRef.current = tap
+    if (zoomed) {
+      if (pendingToggleRef.current && isDoubleTap(prevTap, tap)) {
+        clearTimeout(pendingToggleRef.current)
+        pendingToggleRef.current = null
+        lastTapRef.current = null
+        resetZoom(true)
+        return
+      }
+      if (pendingToggleRef.current) clearTimeout(pendingToggleRef.current)
+      pendingToggleRef.current = setTimeout(() => {
+        pendingToggleRef.current = null
+        toggleControls()
+      }, DOUBLE_TAP_MS)
+      return
+    }
     const rect = e.currentTarget.getBoundingClientRect()
     const action = readerTapAction(tapZone(e.clientX - rect.left, rect.width), {
       scrollMode: isVerticalScrollMode,
       tapToNavigate: settings.tapToNavigate,
       rtl: settings.readingDirection === 'rtl',
-      zoomed,
     })
-    if (action === 'toggleControls') {
-      if (hideControlsTimeoutRef.current) clearTimeout(hideControlsTimeoutRef.current)
-      setShowControls(!useReaderStore.getState().showControls)
-    } else if (action === 'next') handleNextPage()
+    if (action === 'toggleControls') toggleControls()
+    else if (action === 'next') handleNextPage()
     else handlePreviousPage()
   }
 

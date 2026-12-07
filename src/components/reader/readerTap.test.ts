@@ -39,12 +39,6 @@ describe('reader tap', () => {
     expect(readerTapAction('right', rtl)).toBe('previous')
     expect(readerTapAction('right', { ...ltr, tapToNavigate: false })).toBe('toggleControls')
   })
-
-  it('only toggles the chrome while zoomed, never turns the page', () => {
-    const z = { scrollMode: false, tapToNavigate: true, rtl: false, zoomed: true }
-    expect(readerTapAction('left', z)).toBe('toggleControls')
-    expect(readerTapAction('right', z)).toBe('toggleControls')
-  })
 })
 
 describe('chapter swipe', () => {
