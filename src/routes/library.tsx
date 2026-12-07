@@ -9,26 +9,66 @@
 
 import { displayTitle } from '@/utils/mediaHelpers'
 import { createFileRoute } from '@tanstack/react-router'
-import { useEffect, useState, useCallback } from 'react'
-import { Loader2, AlertCircle, Download, Tv, BookOpen, CheckSquare, Square } from 'lucide-react'
-import { getLibraryWithMedia, loadExtension, getDownloadsWithMedia, getDownloadedMangaWithMedia, getLibraryTagsWithCounts, getLibraryByTag, type LibraryEntryWithMedia, type LibraryStatus, type DownloadWithMedia, type DownloadedMangaWithMedia, type LibraryTagWithCount } from '@/utils/tauri-commands'
+import { useEffect, useRef, useState, useCallback, type ReactNode } from 'react'
+import {
+  AlertCircle,
+  Download,
+  Tv,
+  BookOpen,
+  Check,
+  Heart,
+  ListChecks,
+  RotateCw,
+} from 'lucide-react'
+import { PageHead, Seg } from '@/components/you/PageHead'
+import { toolBtn } from '@/components/you/toolBtn'
+import { formatBytes } from '@/components/mobile/you/ui'
+import {
+  getLibraryWithMedia,
+  getDownloadsWithMedia,
+  getDownloadedMangaWithMedia,
+  getLibraryTagsWithCounts,
+  getLibraryByTag,
+  type LibraryEntryWithMedia,
+  type LibraryStatus,
+  type DownloadWithMedia,
+  type DownloadedMangaWithMedia,
+  type LibraryTagWithCount,
+} from '@/utils/tauri-commands'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
 import { MediaCard } from '@/components/media/MediaCard'
 import { MediaDetailModal } from '@/components/media/MediaDetailModal'
 import { MangaDetailModal } from '@/components/media/MangaDetailModal'
 import { TagDropdown, TagManager, BulkActionBar } from '@/components/library'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import type { SearchResult } from '@/types/extension'
 import { useSettingsStore } from '@/store/settingsStore'
 import { isMobile } from '@/utils/platform'
 import { MobileLibrary } from '@/components/mobile/you/MobileLibrary'
-import { loadBundledMangaExtensions, resolveMangaExtensionId, type MangaExtensionIds } from '@/utils/manga-extensions'
+import {
+  loadBundledMangaExtensions,
+  resolveMangaExtensionId,
+  type MangaExtensionIds,
+} from '@/utils/manga-extensions'
 
 export const Route = createFileRoute('/library')({
   component: LibraryScreen,
 })
 
 type MediaFilter = 'all' | 'anime' | 'manga'
+
+/** The library rule every list and count shares: this media type, minus NSFW titles. */
+function visibleEntries(
+  entries: LibraryEntryWithMedia[],
+  mediaFilter: MediaFilter,
+  nsfwFilter: boolean
+) {
+  return filterNsfwContent(
+    mediaFilter === 'all' ? entries : entries.filter((e) => e.media.media_type === mediaFilter),
+    (e) => e.media.genres,
+    nsfwFilter,
+    (e) => `${e.media.title || ''} ${e.media.description || ''}`
+  )
+}
 
 const ANIME_TABS: { id: LibraryStatus | 'all' | 'downloaded'; label: string }[] = [
   { id: 'watching', label: 'Watching' },
@@ -53,7 +93,6 @@ const MANGA_TABS: { id: LibraryStatus | 'all' | 'downloaded'; label: string }[] 
 function LibraryScreen() {
   const gridDensity = useSettingsStore((state) => state.gridDensity)
   const nsfwFilter = useSettingsStore((state) => state.nsfwFilter)
-  const [extensionId, setExtensionId] = useState<string | null>(null)
   const [mangaExtensionIds, setMangaExtensionIds] = useState<Partial<MangaExtensionIds>>({})
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>('anime')
   const [activeTab, setActiveTab] = useState<LibraryStatus | 'all' | 'downloaded'>('watching')
@@ -72,6 +111,12 @@ function LibraryScreen() {
   const [selectedTagId, setSelectedTagId] = useState<number | null>(null)
   const [showTagManager, setShowTagManager] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
+  // A refresh after an edit keeps the grid on screen instead of flashing the loader.
+  const quietReload = useRef(false)
+  const refresh = useCallback(() => {
+    quietReload.current = true
+    setReloadKey((k) => k + 1)
+  }, [])
 
   // Multi-select state
   const [selectionMode, setSelectionMode] = useState(false)
@@ -79,24 +124,17 @@ function LibraryScreen() {
 
   // Grid density class mapping (extended for 4K displays)
   const gridClasses = {
-    compact: 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 3xl:grid-cols-10 4xl:grid-cols-12 5xl:grid-cols-14 gap-2',
-    comfortable: 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 3xl:grid-cols-8 4xl:grid-cols-10 5xl:grid-cols-12 gap-4',
-    spacious: 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-8 5xl:grid-cols-10 gap-6',
+    compact: 'grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-x-3 gap-y-5',
+    comfortable: 'grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-x-[18px] gap-y-[26px]',
+    spacious: 'grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-6 gap-y-8',
   }[gridDensity]
 
   // Load extensions on mount
   useEffect(() => {
     const initExtensions = async () => {
       try {
-        const animeMetadata = await loadExtension(ALLANIME_EXTENSION)
-        setExtensionId(animeMetadata.id)
-
-        try {
-          const mangaMetadata = await loadBundledMangaExtensions()
-          setMangaExtensionIds(mangaMetadata)
-        } catch (mangaErr) {
-          console.error('Failed to load manga extension:', mangaErr)
-        }
+        const mangaMetadata = await loadBundledMangaExtensions()
+        setMangaExtensionIds(mangaMetadata)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load extension')
       }
@@ -133,7 +171,8 @@ function LibraryScreen() {
   // Load library for active tab, media filter, and tag filter
   useEffect(() => {
     const loadLibrary = async () => {
-      setLoading(true)
+      if (!quietReload.current) setLoading(true)
+      quietReload.current = false
       setError(null)
       try {
         if (activeTab === 'downloaded') {
@@ -144,7 +183,7 @@ function LibraryScreen() {
               downloads,
               () => undefined,
               nsfwFilter,
-              manga => manga.title || ''
+              (manga) => manga.title || ''
             )
             setDownloadedManga(filtered)
           } else {
@@ -153,43 +192,10 @@ function LibraryScreen() {
             setDownloadedAnime(downloads)
           }
         } else if (selectedTagId !== null) {
-          // Load library filtered by tag
-          const results = await getLibraryByTag(selectedTagId)
-
-          // Filter by media type
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-
-          // Filter out NSFW content using genres and title keywords
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-
-          setLibrary(filtered)
+          setLibrary(visibleEntries(await getLibraryByTag(selectedTagId), mediaFilter, nsfwFilter))
         } else {
-          // Load from library by status
           const results = await getLibraryWithMedia(activeTab === 'all' ? undefined : activeTab)
-
-          // Filter by media type
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-
-          // Filter out NSFW content using genres and title keywords
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-
-          setLibrary(filtered)
+          setLibrary(visibleEntries(results, mediaFilter, nsfwFilter))
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load library')
@@ -201,6 +207,38 @@ function LibraryScreen() {
     loadLibrary()
   }, [activeTab, mediaFilter, nsfwFilter, selectedTagId, reloadKey])
 
+  // Per-tab counts (zine-library.html shows one on every tab, not just the open one).
+  const [tabCounts, setTabCounts] = useState<Record<string, number>>({})
+  useEffect(() => {
+    if (isMobile()) return // the phone chip row counts only the open tab
+    let cancelled = false
+    Promise.all([
+      getLibraryWithMedia(),
+      mediaFilter === 'manga'
+        ? getDownloadedMangaWithMedia().then(
+            (d) =>
+              filterNsfwContent(
+                d,
+                () => undefined,
+                nsfwFilter,
+                (m) => m.title || ''
+              ).length
+          )
+        : getDownloadsWithMedia().then((d) => d.length),
+    ])
+      .then(([all, downloaded]) => {
+        if (cancelled) return
+        const mine = visibleEntries(all, mediaFilter, nsfwFilter)
+        const next: Record<string, number> = { all: mine.length, downloaded }
+        for (const e of mine) next[e.library_entry.status] = (next[e.library_entry.status] ?? 0) + 1
+        setTabCounts(next)
+      })
+      .catch((err) => console.error('Failed to load library counts:', err))
+    return () => {
+      cancelled = true
+    }
+  }, [mediaFilter, nsfwFilter, reloadKey])
+
   const handleMediaClick = (entry: LibraryEntryWithMedia) => {
     // Convert to SearchResult for modal
     const media: SearchResult = {
@@ -211,7 +249,9 @@ function LibraryScreen() {
     setSelectedMedia(media)
     setSelectedMediaType(entry.media.media_type === 'manga' ? 'manga' : 'anime')
     if (entry.media.media_type === 'manga') {
-      setSelectedMangaExtensionId(resolveMangaExtensionId(entry.media.extension_id, mangaExtensionIds))
+      setSelectedMangaExtensionId(
+        resolveMangaExtensionId(entry.media.extension_id, mangaExtensionIds)
+      )
     } else {
       setSelectedMangaExtensionId(null)
     }
@@ -247,65 +287,14 @@ function LibraryScreen() {
     setIsModalOpen(false)
     setSelectedMedia(null)
     setSelectedMangaExtensionId(null)
-    // Reload library and tags to reflect any changes
-    const loadLibrary = async () => {
-      try {
-        // Reload tags in case they were modified
-        await loadTags()
-
-        if (activeTab === 'downloaded') {
-          if (mediaFilter === 'manga') {
-            const downloads = await getDownloadedMangaWithMedia()
-            const filtered = filterNsfwContent(
-              downloads,
-              () => undefined,
-              nsfwFilter,
-              manga => manga.title || ''
-            )
-            setDownloadedManga(filtered)
-          } else {
-            const downloads = await getDownloadsWithMedia()
-            setDownloadedAnime(downloads)
-          }
-        } else if (selectedTagId !== null) {
-          // Reload by tag filter
-          const results = await getLibraryByTag(selectedTagId)
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-          setLibrary(filtered)
-        } else {
-          const results = await getLibraryWithMedia(activeTab === 'all' ? undefined : activeTab)
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-          // Filter out NSFW content using genres and title keywords
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-          setLibrary(filtered)
-        }
-      } catch (err) {
-        console.error('Failed to reload library:', err)
-      }
-    }
-    loadLibrary()
+    // The modal may have changed status, tags or downloads: refresh list, counts and tags.
+    void loadTags()
+    refresh()
   }
 
   // Selection handlers
   const toggleItemSelection = (mediaId: string) => {
-    setSelectedItems(prev => {
+    setSelectedItems((prev) => {
       const next = new Set(prev)
       if (next.has(mediaId)) {
         next.delete(mediaId)
@@ -317,7 +306,7 @@ function LibraryScreen() {
   }
 
   const selectAllItems = () => {
-    setSelectedItems(new Set(library.map(entry => entry.media.id)))
+    setSelectedItems(new Set(library.map((entry) => entry.media.id)))
   }
 
   const clearSelection = () => {
@@ -326,44 +315,8 @@ function LibraryScreen() {
   }
 
   const handleBulkActionComplete = async () => {
-    // Reload library and tags
+    refresh()
     await loadTags()
-    // Trigger a re-fetch by toggling a dependency
-    const loadLibraryData = async () => {
-      try {
-        if (selectedTagId !== null) {
-          const results = await getLibraryByTag(selectedTagId)
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-          setLibrary(filtered)
-        } else {
-          const status = activeTab === 'all' || activeTab === 'downloaded' ? undefined : activeTab
-          const results = await getLibraryWithMedia(status)
-          let filtered = results.filter(entry => {
-            if (mediaFilter === 'all') return true
-            return entry.media.media_type === mediaFilter
-          })
-          filtered = filterNsfwContent(
-            filtered,
-            entry => entry.media.genres,
-            nsfwFilter,
-            entry => `${entry.media.title || ''} ${entry.media.description || ''}`
-          )
-          setLibrary(filtered)
-        }
-      } catch (err) {
-        console.error('Failed to reload library:', err)
-      }
-    }
-    await loadLibraryData()
   }
 
   // Get appropriate tabs based on media filter
@@ -402,309 +355,243 @@ function LibraryScreen() {
           onOpenDownloaded={handleDownloadedClick}
           onOpenDownloadedManga={handleDownloadedMangaClick}
         />
-        {selectedMedia && selectedMediaType === 'anime' && extensionId && (
-          <MediaDetailModal media={selectedMedia} extensionId={extensionId} isOpen={isModalOpen} onClose={handleCloseModal} onMediaChange={setSelectedMedia} />
+        {selectedMedia && selectedMediaType === 'anime' && (
+          <MediaDetailModal
+            media={selectedMedia}
+            isOpen={isModalOpen}
+            onClose={handleCloseModal}
+            onMediaChange={setSelectedMedia}
+          />
         )}
         {selectedMedia && selectedMediaType === 'manga' && selectedMangaExtensionId && (
-          <MangaDetailModal manga={selectedMedia} extensionId={selectedMangaExtensionId} onClose={handleCloseModal} />
+          <MangaDetailModal
+            manga={selectedMedia}
+            extensionId={selectedMangaExtensionId}
+            onClose={handleCloseModal}
+          />
         )}
       </>
     )
   }
 
+  const downloadedCount = mediaFilter === 'manga' ? downloadedManga.length : downloadedAnime.length
+  // The open tab uses its loaded list; a tag filter narrows only that list, so other tabs hide their count then.
+  const tabCount = (id: (typeof currentTabs)[number]['id']) =>
+    id === activeTab
+      ? id === 'downloaded'
+        ? downloadedCount
+        : library.length
+      : selectedTagId !== null
+        ? 0
+        : (tabCounts[id] ?? 0)
+  const noun = mediaFilter === 'manga' ? 'manga' : 'anime'
+  const statusLabel = (s: string) =>
+    s === 'plan_to_watch' || s === 'plan_to_read'
+      ? 'Plan'
+      : s === 'on_hold'
+        ? 'On Hold'
+        : s.charAt(0).toUpperCase() + s.slice(1)
+  const sizeBadge = (bytes: number) => (
+    <span className="absolute top-0 right-0 z-[2] bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">
+      {formatBytes(bytes)}
+    </span>
+  )
+
   return (
-    <div className="min-h-[calc(100vh-4rem)] px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 max-w-4k mx-auto">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-[2.5rem] font-extrabold font-display mb-1.5 bg-gradient-to-br from-[var(--color-text-primary)] to-[var(--color-text-secondary)] bg-clip-text text-transparent">
-          My Library
-        </h1>
-        <p className="text-[var(--color-text-muted)] text-[0.9375rem]">
-          {library.length + downloadedAnime.length + downloadedManga.length} titles
-        </p>
-      </div>
-
-      {/* Media Type Filter and Tag Filter */}
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        {/* Pill-group toggle matching mock: glass bg, compact, rounded */}
-        <div className="flex gap-1 p-1 bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-lg)]">
+    <div className="mx-auto min-h-[calc(100vh-4rem)] max-w-4k px-4 pb-12 sm:px-6 lg:px-14">
+      <PageHead
+        title="Library"
+        dek={`Everything you've saved${tags.length ? ` · ${tags.length} ${tags.length === 1 ? 'tag' : 'tags'}` : ''}`}
+      >
+        <Seg
+          label="Media type"
+          value={mediaFilter === 'manga' ? 'manga' : 'anime'}
+          onChange={setMediaFilter}
+          options={[
+            { id: 'anime', label: 'Anime' },
+            { id: 'manga', label: 'Manga' },
+          ]}
+        />
+        <TagDropdown
+          tags={tags}
+          selectedTagId={selectedTagId}
+          onSelectTag={(tagId) => {
+            setSelectedTagId(tagId)
+            // When filtering by tag, show all statuses
+            if (tagId !== null) {
+              setActiveTab('all')
+            }
+          }}
+          onManageTags={() => setShowTagManager(true)}
+        />
+        {!loading && !error && library.length > 0 && activeTab !== 'downloaded' && (
           <button
-            onClick={() => setMediaFilter('anime')}
-            className={`flex items-center gap-2 px-4 py-1.5 rounded-[var(--radius-md)] text-sm font-medium transition-all ${
-              mediaFilter === 'anime'
-                ? 'bg-[var(--color-accent-primary)] text-white shadow-[0_0_16px_var(--color-accent-glow)]'
-                : 'bg-transparent text-[var(--color-text-secondary)]'
-            }`}
+            type="button"
+            aria-pressed={selectionMode}
+            onClick={() => (selectionMode ? clearSelection() : setSelectionMode(true))}
+            className={toolBtn()}
           >
-            <Tv className="w-3.5 h-3.5" />
-            Anime
-          </button>
-          <button
-            onClick={() => setMediaFilter('manga')}
-            className={`flex items-center gap-2 px-4 py-1.5 rounded-[var(--radius-md)] text-sm font-medium transition-all ${
-              mediaFilter === 'manga'
-                ? 'bg-[var(--color-accent-primary)] text-white shadow-[0_0_16px_var(--color-accent-glow)]'
-                : 'bg-transparent text-[var(--color-text-secondary)]'
-            }`}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            Manga
-          </button>
-        </div>
-
-        {/* Tag Filter Dropdown */}
-        <div className="ml-auto">
-          <TagDropdown
-            tags={tags}
-            selectedTagId={selectedTagId}
-            onSelectTag={(tagId) => {
-              setSelectedTagId(tagId)
-              // When filtering by tag, show all statuses
-              if (tagId !== null) {
-                setActiveTab('all')
-              }
-            }}
-            onManageTags={() => setShowTagManager(true)}
-          />
-        </div>
-      </div>
-
-      {/* Status Tabs */}
-      <div className="mb-6 border-b border-[var(--color-glass-border)]">
-        <div className="flex gap-0.5 overflow-x-auto scrollbar-hide">
-          {currentTabs.map((tab) => {
-            // Count items for this tab
-            const tabCount = tab.id === 'downloaded'
-              ? (mediaFilter === 'manga' ? downloadedManga.length : downloadedAnime.length)
-              : tab.id === 'all'
-                ? library.length
-                : library.filter(e => e.library_entry.status === tab.id).length
-
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-all border-b-2 -mb-px ${
-                  activeTab === tab.id
-                    ? 'text-[var(--color-accent-light)] border-[var(--color-accent-mid)]'
-                    : 'text-[var(--color-text-muted)] border-transparent hover:text-[var(--color-text-secondary)]'
-                }`}
-              >
-                {tab.label}
-                {!loading && tabCount > 0 && (
-                  <span className={`text-[0.7rem] px-1.5 py-0.5 rounded-full ${
-                    activeTab === tab.id
-                      ? 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)]'
-                      : 'bg-[var(--color-glass-bg)] text-[var(--color-text-muted)]'
-                  }`}>
-                    {tabCount}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Selection Mode Toggle & Select All (only show when there are items) */}
-      {!loading && !error && library.length > 0 && activeTab !== 'downloaded' && (
-        <div className="mb-4 flex items-center gap-3">
-          <button
-            onClick={() => {
-              if (selectionMode) {
-                clearSelection()
-              } else {
-                setSelectionMode(true)
-              }
-            }}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-              selectionMode
-                ? 'bg-[var(--color-accent-primary)] text-white'
-                : 'bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)]'
-            }`}
-          >
-            <CheckSquare className="w-4 h-4" />
+            <ListChecks className="h-[18px] w-[18px]" aria-hidden="true" />
             {selectionMode ? 'Cancel' : 'Select'}
           </button>
+        )}
+      </PageHead>
 
-          {selectionMode && (
-            <>
-              <button
-                onClick={selectAllItems}
-                className="px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)] transition-colors"
-              >
-                Select All ({library.length})
-              </button>
-              {selectedItems.size > 0 && (
-                <span className="text-sm text-[var(--color-text-muted)]">
-                  {selectedItems.size} selected
-                </span>
-              )}
-            </>
-          )}
+      {/* Status Tabs */}
+      <div
+        role="tablist"
+        aria-label="Status"
+        className="scrollbar-hide mb-[18px] flex gap-1 overflow-x-auto border-b border-rule"
+      >
+        {currentTabs.map((tab) => {
+          const n = tabCount(tab.id)
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex min-h-[46px] items-center gap-1.5 px-3.5 text-[15px] font-semibold whitespace-nowrap ${
+                activeTab === tab.id
+                  ? 'text-ink shadow-[inset_0_-2px_0_var(--color-cobalt)]'
+                  : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              {tab.label}
+              {!loading && n > 0 && <small className="text-xs font-semibold text-ink-3">{n}</small>}
+            </button>
+          )
+        })}
+      </div>
+
+      {selectionMode && (
+        <div className="mb-4 flex items-center gap-3 text-[13px] text-ink-3">
+          <button
+            type="button"
+            onClick={selectAllItems}
+            className="min-h-[36px] border border-rule px-3 font-semibold text-ink hover:bg-hover"
+          >
+            Select All ({library.length})
+          </button>
+          {selectedItems.size > 0 && <span>{selectedItems.size} selected</span>}
         </div>
       )}
 
       {/* Content */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
-          <Loader2 className="w-12 h-12 animate-spin text-[var(--color-accent-primary)] mb-4" />
-          <p className="text-lg text-[var(--color-text-secondary)]">
-            Loading your library...
-          </p>
+        <div className={`grid ${gridClasses}`} aria-busy="true" aria-label="Loading your library">
+          {Array.from({ length: 8 }, (_, i) => (
+            <div key={i}>
+              <div className="aspect-[2/3] bg-raised" />
+              <div className="mt-2.5 h-3 w-[72%] bg-raised" />
+              <div className="mt-1.5 h-2.5 w-[44%] bg-raised" />
+            </div>
+          ))}
         </div>
       ) : error ? (
-        <div className="flex flex-col items-center justify-center py-20">
-          <AlertCircle className="w-16 h-16 text-[var(--color-accent-primary)] mb-4" />
-          <h2 className="text-2xl font-bold mb-2">Error</h2>
-          <p className="text-[var(--color-text-secondary)]">{error}</p>
+        <div
+          role="alert"
+          className="flex items-center gap-3 border-y border-rule py-3 text-sm text-ink"
+        >
+          <AlertCircle className="h-5 w-5 shrink-0 text-flag" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <b className="block">Couldn't load your library</b>
+            <span className="text-ink-2">{error}</span>
+          </span>
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)} className={toolBtn()}>
+            <RotateCw className="h-4 w-4" aria-hidden="true" />
+            Retry
+          </button>
         </div>
       ) : activeTab === 'downloaded' ? (
-        // Downloaded Tab Content
-        mediaFilter === 'manga' ? (
-          // Downloaded Manga
-          downloadedManga.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <Download className="w-16 h-16 text-[var(--color-text-muted)] mb-4" />
-              <h2 className="text-2xl font-semibold mb-3">No Downloaded Manga</h2>
-              <p className="text-[var(--color-text-secondary)] max-w-md mx-auto text-center">
-                Download chapters from manga details to read them offline. They'll appear here.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="mb-4 text-[var(--color-text-secondary)]">
-                {downloadedManga.length} {downloadedManga.length === 1 ? 'manga' : 'manga'}
-              </div>
-
-              <div className={`grid ${gridClasses}`}>
-                {downloadedManga.map((manga) => {
-                  const formatBytes = (bytes: number) => {
-                    if (bytes === 0) return '0 B'
-                    const k = 1024
-                    const sizes = ['B', 'KB', 'MB', 'GB']
-                    const i = Math.floor(Math.log(bytes) / Math.log(k))
-                    return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`
-                  }
-
-                  // Convert to SearchResult for MediaCard
-                  const media: SearchResult = {
-                    id: manga.media_id,
-                    title: manga.title,
-                    cover_url: manga.cover_url,
-                  }
-
-                  return (
+        downloadedCount === 0 ? (
+          <LibraryEmpty
+            icon={<Download className="h-[34px] w-[34px]" />}
+            title={`No downloaded ${noun}`}
+            text={
+              mediaFilter === 'manga'
+                ? "Download chapters from manga details to read them offline. They'll appear here."
+                : "Download episodes from anime details to watch them offline. They'll appear here."
+            }
+          />
+        ) : (
+          <>
+            <p className="mb-4 text-[13px] text-ink-3">
+              {downloadedCount} {noun} on this device
+            </p>
+            <div className={`grid ${gridClasses}`}>
+              {mediaFilter === 'manga'
+                ? downloadedManga.map((manga) => (
                     <div key={manga.media_id} className="relative">
                       <MediaCard
-                        media={media}
+                        media={{
+                          id: manga.media_id,
+                          title: manga.title,
+                          cover_url: manga.cover_url,
+                        }}
                         onClick={() => handleDownloadedMangaClick(manga)}
                       />
-
-                      {/* Chapter count badge */}
-                      <div className="absolute top-2 left-2 bg-green-500/90 text-white px-2 py-1 rounded text-xs font-medium flex items-center gap-1">
-                        <BookOpen size={12} />
+                      <span className="absolute top-0 left-0 z-[2] inline-flex items-center gap-1 bg-cobalt px-[7px] py-[5px] text-[11px] leading-none font-semibold text-on-accent">
+                        <BookOpen size={12} aria-hidden="true" />
                         {manga.chapter_count} ch
-                      </div>
-
-                      {/* Storage badge */}
-                      <div className="absolute top-2 right-2 bg-blue-600/90 text-white px-2 py-1 rounded text-xs font-medium">
-                        {formatBytes(manga.total_size)}
-                      </div>
+                      </span>
+                      {sizeBadge(manga.total_size)}
                     </div>
-                  )
-                })}
-              </div>
-            </>
-          )
-        ) : (
-          // Downloaded Anime
-          downloadedAnime.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20">
-              <Download className="w-16 h-16 text-[var(--color-text-muted)] mb-4" />
-              <h2 className="text-2xl font-semibold mb-3">No Downloaded Anime</h2>
-              <p className="text-[var(--color-text-secondary)] max-w-md mx-auto text-center">
-                Download episodes from anime details to watch them offline. They'll appear here.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="mb-4 text-[var(--color-text-secondary)]">
-                {downloadedAnime.length} {downloadedAnime.length === 1 ? 'anime' : 'anime'}
-              </div>
-
-              <div className={`grid ${gridClasses}`}>
-                {downloadedAnime.map((anime) => {
-                  const formatBytes = (bytes: number) => {
-                    if (bytes === 0) return '0 B'
-                    const k = 1024
-                    const sizes = ['B', 'KB', 'MB', 'GB']
-                    const i = Math.floor(Math.log(bytes) / Math.log(k))
-                    return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`
-                  }
-
-                  // Convert to SearchResult for MediaCard
-                  const media: SearchResult = {
-                    id: anime.media_id,
-                    title: anime.title,
-                    cover_url: anime.cover_url,
-                  }
-
-                  return (
+                  ))
+                : downloadedAnime.map((anime) => (
                     <div key={anime.media_id} className="relative">
                       <MediaCard
-                        media={media}
+                        media={{
+                          id: anime.media_id,
+                          title: anime.title,
+                          cover_url: anime.cover_url,
+                        }}
                         onClick={() => handleDownloadedClick(anime)}
                       />
-
-                      {/* Download badge */}
-                      <div className="absolute top-2 left-2 bg-green-500/90 text-white px-2 py-1 rounded text-xs font-medium flex items-center gap-1">
-                        <Download size={12} />
-                        {anime.episode_count}
-                      </div>
-
-                      {/* Storage badge */}
-                      <div className="absolute top-2 right-2 bg-blue-600/90 text-white px-2 py-1 rounded text-xs font-medium">
-                        {formatBytes(anime.total_size)}
-                      </div>
+                      <span className="absolute top-0 left-0 z-[2] inline-flex items-center gap-1 bg-cobalt px-[7px] py-[5px] text-[11px] leading-none font-semibold text-on-accent">
+                        <Download size={12} aria-hidden="true" />
+                        {anime.episode_count} ep
+                      </span>
+                      {sizeBadge(anime.total_size)}
                     </div>
-                  )
-                })}
-              </div>
-            </>
-          )
+                  ))}
+            </div>
+          </>
         )
       ) : library.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20">
-          <div className="text-6xl mb-6">{mediaFilter === 'manga' ? '📖' : '📚'}</div>
-          <h2 className="text-2xl font-semibold mb-3">
-            No {mediaFilter === 'manga' ? 'Manga' : 'Anime'} in This List
-          </h2>
-          <p className="text-[var(--color-text-secondary)] max-w-md mx-auto text-center">
-            {mediaFilter === 'manga' ? (
-              activeTab === 'reading'
+        <LibraryEmpty
+          icon={
+            mediaFilter === 'manga' ? (
+              <BookOpen className="h-[34px] w-[34px]" />
+            ) : (
+              <Tv className="h-[34px] w-[34px]" />
+            )
+          }
+          title={`No ${noun} in this list`}
+          text={
+            mediaFilter === 'manga'
+              ? activeTab === 'reading'
                 ? "You're not currently reading any manga. Start reading to add titles here!"
                 : activeTab === 'completed'
-                ? "You haven't completed any manga yet. Keep reading!"
-                : activeTab === 'plan_to_read'
-                ? 'Your reading list is empty. Add manga from search or browse to start planning!'
-                : `Your ${currentTabs.find(t => t.id === activeTab)?.label.toLowerCase()} list is empty.`
-            ) : (
-              activeTab === 'watching'
+                  ? "You haven't completed any manga yet. Keep reading!"
+                  : activeTab === 'plan_to_read'
+                    ? 'Your reading list is empty. Add manga from search or browse to start planning!'
+                    : `Your ${currentTabs.find((t) => t.id === activeTab)?.label.toLowerCase()} list is empty.`
+              : activeTab === 'watching'
                 ? "You're not currently watching any anime. Start watching to add shows here!"
                 : activeTab === 'completed'
-                ? "You haven't completed any anime yet. Keep watching!"
-                : activeTab === 'plan_to_watch'
-                ? 'Your watchlist is empty. Add anime from search or browse to start planning!'
-                : `Your ${currentTabs.find(t => t.id === activeTab)?.label.toLowerCase()} list is empty.`
-            )}
-          </p>
-        </div>
+                  ? "You haven't completed any anime yet. Keep watching!"
+                  : activeTab === 'plan_to_watch'
+                    ? 'Your watchlist is empty. Add anime from search or browse to start planning!'
+                    : `Your ${currentTabs.find((t) => t.id === activeTab)?.label.toLowerCase()} list is empty.`
+          }
+        />
       ) : (
         <>
-          <div className="mb-4 text-[var(--color-text-secondary)]">
-            {library.length} {library.length === 1 ? 'item' : 'items'}
-          </div>
+          <p className="mb-4 text-[13px] text-ink-3">
+            {library.length} {library.length === 1 ? 'title' : 'titles'}
+          </p>
 
           <div className={`grid ${gridClasses}`}>
             {library.map((entry) => {
@@ -719,49 +606,40 @@ function LibraryScreen() {
               return (
                 <div
                   key={entry.library_entry.media_id}
-                  className={`relative ${selectionMode ? 'cursor-pointer' : ''} ${isSelected ? 'ring-2 ring-[var(--color-accent-primary)] rounded-lg' : ''}`}
+                  className={`relative ${selectionMode ? 'cursor-pointer' : ''} ${isSelected ? 'outline-2 outline-offset-2 outline-cobalt' : ''}`}
                   onClick={selectionMode ? () => toggleItemSelection(entry.media.id) : undefined}
                 >
                   <MediaCard
                     media={media}
                     onClick={selectionMode ? undefined : () => handleMediaClick(entry)}
                   />
-                  {/* Status badge */}
-                  {!selectionMode && entry.library_entry.status && (
-                    <div className={`absolute top-2 left-2 z-[2] px-2 py-0.5 rounded-full text-[0.6rem] font-bold border ${
-                      entry.library_entry.status === 'watching' || entry.library_entry.status === 'reading'
-                        ? 'bg-[rgba(70,211,105,0.2)] text-[var(--color-green)] border-[rgba(70,211,105,0.3)]'
-                        : entry.library_entry.status === 'completed'
-                          ? 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)] border-[rgba(229,9,20,0.3)]'
-                          : entry.library_entry.status === 'on_hold'
-                            ? 'bg-[rgba(245,197,24,0.15)] text-[var(--color-gold)] border-[rgba(245,197,24,0.3)]'
-                            : 'bg-[var(--color-glass-bg)] text-[var(--color-text-muted)] border-[var(--color-glass-border)]'
-                    }`}>
-                      {entry.library_entry.status === 'plan_to_watch' ? 'Plan' : entry.library_entry.status === 'plan_to_read' ? 'Plan' : entry.library_entry.status === 'on_hold' ? 'On Hold' : entry.library_entry.status.charAt(0).toUpperCase() + entry.library_entry.status.slice(1)}
-                    </div>
-                  )}
-                  {/* Progress bar placeholder - shown for active statuses */}
-                  {/* Selection checkbox */}
+                  {/* Status tag: only where the tab mixes statuses */}
+                  {!selectionMode &&
+                    entry.library_entry.status &&
+                    (activeTab === 'all' || selectedTagId !== null) && (
+                      <span className="absolute top-0 left-0 z-[2] bg-ink px-[7px] py-[5px] text-[11px] leading-none font-semibold text-paper">
+                        {statusLabel(entry.library_entry.status)}
+                      </span>
+                    )}
                   {selectionMode && (
-                    <div className="absolute top-2 left-2 z-10">
-                      <div className={`w-6 h-6 rounded-md flex items-center justify-center transition-colors ${
+                    <span
+                      aria-hidden="true"
+                      className={`absolute top-2 right-2 z-10 grid h-7 w-7 place-items-center border-2 text-[#fff] ${
                         isSelected
-                          ? 'bg-[var(--color-accent-primary)] text-white'
-                          : 'bg-black/60 text-white/60 hover:bg-black/80'
-                      }`}>
-                        {isSelected ? (
-                          <CheckSquare className="w-4 h-4" />
-                        ) : (
-                          <Square className="w-4 h-4" />
-                        )}
-                      </div>
-                    </div>
+                          ? 'border-cobalt bg-cobalt'
+                          : 'border-[#fff] bg-[rgba(21,21,26,0.45)]'
+                      }`}
+                    >
+                      {isSelected && <Check className="h-4 w-4" />}
+                    </span>
                   )}
-                  {/* Favorite indicator */}
                   {entry.library_entry.favorite && !selectionMode && (
-                    <div className="absolute top-2 right-2 text-yellow-400">
-                      ★
-                    </div>
+                    <span
+                      className="absolute top-0 right-0 z-[2] grid h-6 w-6 place-items-center bg-paper text-ink"
+                      aria-label="Favorite"
+                    >
+                      <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                    </span>
                   )}
                 </div>
               )
@@ -771,10 +649,9 @@ function LibraryScreen() {
       )}
 
       {/* Media Detail Modal */}
-      {selectedMedia && selectedMediaType === 'anime' && extensionId && (
+      {selectedMedia && selectedMediaType === 'anime' && (
         <MediaDetailModal
           media={selectedMedia}
-          extensionId={extensionId}
           isOpen={isModalOpen}
           onClose={handleCloseModal}
           onMediaChange={setSelectedMedia}
@@ -806,6 +683,20 @@ function LibraryScreen() {
           onActionComplete={handleBulkActionComplete}
         />
       )}
+    </div>
+  )
+}
+
+function LibraryEmpty({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
+  return (
+    <div className="px-3 py-7 text-center">
+      <div className="mx-auto w-fit text-ink-3" aria-hidden="true">
+        {icon}
+      </div>
+      <h2 className="mt-2.5 mb-1.5 font-display text-[22px] leading-tight font-bold text-ink">
+        {title}
+      </h2>
+      <p className="mx-auto max-w-[38ch] text-sm text-ink-2">{text}</p>
     </div>
   )
 }

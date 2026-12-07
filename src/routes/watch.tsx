@@ -29,8 +29,6 @@ import { useMobileLayout } from '@/hooks/useMobileLayout'
 import {
   jikanAnimeDetails,
   loadExtension,
-  resolveAllanimeId,
-  clearAllanimeMapping,
   getVideoSources,
   searchAnime,
   saveMediaDetails,
@@ -50,7 +48,6 @@ import {
   getBatchWatchProgress,
   isEpisodeDownloaded,
 } from '@/utils/tauri-commands'
-import { ALLANIME_EXTENSION } from '@/extensions/allanime-extension'
 import type { MediaDetails, VideoSources } from '@/types/extension'
 import { toastInfo } from '@/utils/notify'
 import { isAndroid, isIOS } from '@/utils/platform'
@@ -69,12 +66,15 @@ import {
   canSeekLocalDownload,
   getInitialPlaybackTime,
   isLocalHlsPlaylist,
+  keepsPresetResume,
   shouldUseLocalDownload,
 } from '@/utils/downloadedPlayback'
 
 interface WatchSearch {
   malId: string
   episodeId?: string
+  /** Start here (seconds) instead of the saved progress: a phone's "Play on Mac". */
+  t?: number
 }
 
 const fmtMmSs = (t: number) =>
@@ -87,11 +87,12 @@ export const Route = createFileRoute('/watch')({
   validateSearch: (search: Record<string, unknown>): WatchSearch => ({
     malId: searchString(search.malId) ?? '',
     episodeId: searchString(search.episodeId),
+    t: typeof search.t === 'number' && search.t > 0 ? search.t : undefined,
   }),
 })
 
 function WatchPage() {
-  const { malId, episodeId: initialEpisodeId } = Route.useSearch()
+  const { malId, episodeId: initialEpisodeId, t: handoffTime } = Route.useSearch()
 
   // iOS: only the player may rotate; leaving it snaps the app back to portrait.
   useEffect(() => {
@@ -105,11 +106,9 @@ function WatchPage() {
   const [currentEpisodeId, setCurrentEpisodeId] = useState<string>(initialEpisodeId || '')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [resumeTime, setResumeTime] = useState<number>(0)
+  const [resumeTime, setResumeTime] = useState<number>(handoffTime ?? 0)
   const [isLegacyLocalTsDownload, setIsLegacyLocalTsDownload] = useState(false)
   const [videoServerInfo, setVideoServerInfo] = useState<VideoServerUrls | null>(null)
-  const [allanimeExtId, setAllanimeExtId] = useState<string | null>(null)
-  const [allanimeId, setAllanimeId] = useState<string | null>(null)
   const [anikotoExtId, setAnikotoExtId] = useState<string | null>(null)
   const [anikotoSlug, setAnikotoSlug] = useState<string | null>(null)
   const [anikotoResolveError, setAnikotoResolveError] = useState<string | null>(null)
@@ -122,14 +121,17 @@ function WatchPage() {
   const details = useMemo(
     () =>
       rawDetails && providerExtras?.episodes?.length
-        ? { ...rawDetails, episodes: withProviderEpisodes(rawDetails.episodes, providerExtras.episodes) }
+        ? {
+            ...rawDetails,
+            episodes: withProviderEpisodes(rawDetails.episodes, providerExtras.episodes),
+          }
         : rawDetails,
     [rawDetails, providerExtras]
   )
-  const shownResumeToastRef = useRef<string | null>(null)
+  const shownResumeToastRef = useRef<string | null>(handoffTime ? (initialEpisodeId ?? null) : null)
   const shownOfflineToastRef = useRef<string | null>(null)
-  /** When expanding from PiP, skip the DB resume time (pip time takes priority) */
-  const pipResumeOverrideRef = useRef(false)
+  /** Episode whose start position came from a handoff or PiP expand; saved progress must not replace it. */
+  const presetResumeRef = useRef<string | null>(handoffTime !== undefined ? (initialEpisodeId ?? null) : null)
 
   // Check if we're expanding from PiP mini player
   const pipExpandTime = usePipStore((s) => s.expandTime)
@@ -155,7 +157,7 @@ function WatchPage() {
   useEffect(() => {
     if (pipExpandTime !== null && pipData) {
       setResumeTime(pipExpandTime)
-      pipResumeOverrideRef.current = true
+      presetResumeRef.current = pipData.episodeId
       // Suppress the resume toast since user is already aware they're resuming from PiP
       shownResumeToastRef.current = pipData.episodeId
       clearPipExpandTime()
@@ -169,12 +171,27 @@ function WatchPage() {
       return
     }
 
+    let cancelled = false
     const loadDetails = async () => {
-      let result: MediaDetails | null = null
+      // The detail page (or an earlier watch) saved this show: start from that copy
+      // and refresh from Jikan in the background, instead of making the player wait
+      // seconds on Jikan before it can even resolve the provider.
+      const fresh = fetchFreshDetails()
+      let result = await loadCachedDetails()
+      if (result) {
+        void fresh.then((r) => {
+          if (r && !cancelled) setDetails(r)
+        })
+      } else {
+        result = await fresh
+      }
+      if (cancelled) return
+      await applyDetails(result)
+    }
 
-      // Try to load from Jikan API first
+    const fetchFreshDetails = async (): Promise<MediaDetails | null> => {
       try {
-        result = await jikanAnimeDetails(parseInt(malId))
+        const result = await jikanAnimeDetails(parseInt(malId))
 
         // Sort episodes in ascending order by episode number
         if (result.episodes) {
@@ -229,56 +246,61 @@ function WatchPage() {
         } catch (saveErr) {
           console.error('Failed to save media details:', saveErr)
         }
+        return result
       } catch (apiErr) {
-        console.warn('[Watch] API failed, trying cache:', apiErr)
-
-        // API failed - try to load from cache
-        try {
-          const cached = await getCachedMediaDetails(malId)
-          if (cached) {
-            // Convert cached data to MediaDetails format
-            result = {
-              id: cached.media.id,
-              title: cached.media.title,
-              english_name: cached.media.english_name,
-              native_name: cached.media.native_name,
-              description: cached.media.description,
-              cover_url: cached.media.cover_url,
-              trailer_url: cached.media.trailer_url,
-              type: cached.media.content_type,
-              status: cached.media.status,
-              year: cached.media.year,
-              rating: cached.media.rating,
-              episode_count: cached.media.episode_count,
-              episode_duration: cached.media.episode_duration,
-              season:
-                cached.media.season_quarter && cached.media.season_year
-                  ? { quarter: cached.media.season_quarter, year: cached.media.season_year }
-                  : undefined,
-              aired_start: cached.media.aired_start_year
-                ? {
-                    year: cached.media.aired_start_year,
-                    month: cached.media.aired_start_month,
-                    date: cached.media.aired_start_date,
-                  }
-                : undefined,
-              genres: cached.media.genres ? JSON.parse(cached.media.genres) : [],
-              episodes: cached.episodes.map((ep) => ({
-                id: ep.id,
-                number: ep.number,
-                title: ep.title,
-                thumbnail: ep.thumbnail_url,
-              })),
-            }
-            // Sort episodes
-            result.episodes.sort((a, b) => a.number - b.number)
-            console.log('[Watch] Loaded from cache:', cached.episodes.length, 'episodes')
-          }
-        } catch (cacheErr) {
-          console.error('[Watch] Cache also failed:', cacheErr)
-        }
+        console.warn('[Watch] Jikan details failed:', apiErr)
+        return null
       }
+    }
 
+    const loadCachedDetails = async (): Promise<MediaDetails | null> => {
+      try {
+        const cached = await getCachedMediaDetails(malId)
+        // Without episodes there is nothing to play: wait for Jikan instead.
+        if (!cached?.episodes.length) return null
+        const result: MediaDetails = {
+          id: cached.media.id,
+          title: cached.media.title,
+          english_name: cached.media.english_name,
+          native_name: cached.media.native_name,
+          description: cached.media.description,
+          cover_url: cached.media.cover_url,
+          trailer_url: cached.media.trailer_url,
+          type: cached.media.content_type,
+          status: cached.media.status,
+          year: cached.media.year,
+          rating: cached.media.rating,
+          episode_count: cached.media.episode_count,
+          episode_duration: cached.media.episode_duration,
+          season:
+            cached.media.season_quarter && cached.media.season_year
+              ? { quarter: cached.media.season_quarter, year: cached.media.season_year }
+              : undefined,
+          aired_start: cached.media.aired_start_year
+            ? {
+                year: cached.media.aired_start_year,
+                month: cached.media.aired_start_month,
+                date: cached.media.aired_start_date,
+              }
+            : undefined,
+          genres: cached.media.genres ? JSON.parse(cached.media.genres) : [],
+          episodes: cached.episodes.map((ep) => ({
+            id: ep.id,
+            number: ep.number,
+            title: ep.title,
+            thumbnail: ep.thumbnail_url,
+          })),
+        }
+        result.episodes.sort((a, b) => a.number - b.number)
+        console.log('[Watch] Loaded from cache:', cached.episodes.length, 'episodes')
+        return result
+      } catch (cacheErr) {
+        console.warn('[Watch] Cached details failed:', cacheErr)
+        return null
+      }
+    }
+
+    const applyDetails = async (result: MediaDetails | null) => {
       // If we have no data from either source, show error
       if (!result) {
         setError('Failed to load anime details - no cached data available')
@@ -288,8 +310,6 @@ function WatchPage() {
       setDetails(result)
       // `details` state is not updated yet in this closure: decide from the fresh result.
       const streamingProvider = providerForMedia(selectedProvider, extendedCatalog, result)
-      setAllanimeExtId(null)
-      setAllanimeId(null)
       setAnikotoExtId(null)
       setAnikotoSlug(null)
       setAnikotoResolveError(null)
@@ -298,42 +318,6 @@ function WatchPage() {
 
       try {
         // Load only the selected provider. No automatic fallback.
-        if (streamingProvider === 'allanime') {
-          try {
-            const metadata = await loadExtension(ALLANIME_EXTENSION)
-            setAllanimeExtId(metadata.id)
-            console.log('[Watch] Resolving AllAnime ID for:', {
-              title: result.title,
-              english_name: result.english_name,
-              synonyms: result.title_synonyms,
-              type: result.type,
-              episode_count: result.episode_count,
-              year: result.year,
-              malId,
-            })
-            const resolvedId = await resolveAllanimeId(
-              result.title,
-              'anime',
-              malId,
-              result.english_name,
-              result.year,
-              result.title_synonyms,
-              result.type,
-              result.episode_count,
-              result.native_name,
-              result.season?.quarter
-            )
-            console.log('[Watch] Resolved AllAnime ID:', resolvedId)
-            if (resolvedId) {
-              setAllanimeId(resolvedId)
-            } else {
-              console.warn('[Watch] Could not resolve AllAnime ID for:', result.title)
-            }
-          } catch (err) {
-            console.warn('[Watch] Failed to load AllAnime extension:', err)
-          }
-        }
-
         const slugExtension = slugProviderExtension(streamingProvider, {
           anikotoApiBaseUrl,
           anikotoSiteBaseUrl,
@@ -372,21 +356,19 @@ function WatchPage() {
             return `${name} search failed: ${msg}`
           }
         }
-        if (slugExtension) {
-          let failure = await resolveOn(slugExtension, providerName)
-          // Restricted titles hstream does not carry: try the fallback provider.
-          if (failure && streamingProvider === 'hstream') {
-            const fallbackFailure = await resolveOn(
-              FALLBACK_PROVIDER.extension,
-              FALLBACK_PROVIDER.label
-            )
-            if (!fallbackFailure) {
-              setUsingFallback(true)
-              failure = null
-            }
+        let failure = await resolveOn(slugExtension, providerName)
+        // Restricted titles hstream does not carry: try the fallback provider.
+        if (failure && streamingProvider === 'hstream') {
+          const fallbackFailure = await resolveOn(
+            FALLBACK_PROVIDER.extension,
+            FALLBACK_PROVIDER.label
+          )
+          if (!fallbackFailure) {
+            setUsingFallback(true)
+            failure = null
           }
-          setAnikotoResolveError(failure)
         }
+        setAnikotoResolveError(failure)
       } finally {
         setProvidersResolved(true)
       }
@@ -443,6 +425,9 @@ function WatchPage() {
     }
 
     loadDetails()
+    return () => {
+      cancelled = true
+    }
   }, [
     malId,
     initialEpisodeId,
@@ -476,10 +461,8 @@ function WatchPage() {
       try {
         // Step 1: Load watch progress FIRST (skip if PiP already set the time)
         try {
-          if (pipResumeOverrideRef.current) {
-            // PiP expand already set the resume time — don't overwrite with DB value
-            pipResumeOverrideRef.current = false
-          } else {
+          if (!keepsPresetResume(presetResumeRef.current, currentEpisodeId)) {
+            presetResumeRef.current = null
             const progress = await getWatchProgress(currentEpisodeId)
 
             if (progress && progress.progress_seconds > 0) {
@@ -496,7 +479,7 @@ function WatchPage() {
             } else {
               setResumeTime(0)
             }
-          } // close else (pip override check)
+          }
         } catch {
           setResumeTime(0)
         }
@@ -625,12 +608,11 @@ function WatchPage() {
         // Fetch streaming sources if no local source was loaded
         if (!localSourceLoaded) {
           setIsLegacyLocalTsDownload(false)
-          const canUseAllAnime = streamingProvider === 'allanime' && !!allanimeExtId && !!allanimeId
-          const canUseAnikoto = streamingProvider !== 'allanime' && !!anikotoExtId && !!anikotoSlug
+          const canUseProvider = !!anikotoExtId && !!anikotoSlug
 
-          if (!canUseAllAnime && !canUseAnikoto) {
+          if (!canUseProvider) {
             if (providersResolved) {
-              if (anikotoResolveError && streamingProvider !== 'allanime') {
+              if (anikotoResolveError) {
                 throw new Error(
                   `${streamingProviderLabel(streamingProvider)} provider failed: ${anikotoResolveError}`
                 )
@@ -644,48 +626,36 @@ function WatchPage() {
             return
           }
 
+          const episodeKey = `${anikotoSlug}::${currentEpisode.number}`
+          const playable = (r: VideoSources | null) => !!r?.sources.some((s) => s.url)
+          const full = getVideoSources(anikotoExtId, episodeKey)
           let result: VideoSources | null = null
-
-          if (canUseAllAnime) {
-            // Build AllAnime episode ID: {allanimeId}::{episodeNumber}
-            const allanimeEpisodeId = `${allanimeId}::${currentEpisode.number}`
-            result = await getVideoSources(allanimeExtId, allanimeEpisodeId)
-
-            // If no valid sources, the cached AllAnime ID may be wrong - clear and re-resolve
-            const hasValidSources = result.sources.some((s) => s.url && s.url.length > 0)
-            if (!hasValidSources && malId && details) {
-              console.warn(
-                '[Watch] No valid AllAnime sources - clearing stale mapping and re-resolving'
-              )
-              await clearAllanimeMapping(malId)
-              const freshId = await resolveAllanimeId(
-                details.title,
-                'anime',
-                malId,
-                details.english_name,
-                details.year,
-                details.title_synonyms,
-                details.type,
-                details.episode_count,
-                details.native_name,
-                details.season?.quarter
-              )
-              if (freshId && freshId !== allanimeId) {
-                setAllanimeId(freshId)
-                const freshEpisodeId = `${freshId}::${currentEpisode.number}`
-                result = await getVideoSources(allanimeExtId, freshEpisodeId)
-              }
+          if (streamingProvider === 'kaa') {
+            // The sub-only lookup skips the dub locales and their slowest servers, so the
+            // player starts on it and the full list (dub, other servers) replaces it when
+            // it lands; same url, so the stream keeps playing.
+            const quick = getVideoSources(anikotoExtId, `${episodeKey}::ja-JP`).catch(() => null)
+            const first = await Promise.race([
+              quick,
+              full.then(
+                () => null,
+                () => null
+              ),
+            ])
+            if (playable(first) && !cancelled) {
+              setSources(first)
+              setLoading(false)
+              result = first
             }
           }
-
-          if (canUseAnikoto) {
-            const anikotoEpisodeId = `${anikotoSlug}::${currentEpisode.number}`
-            result = await getVideoSources(anikotoExtId, anikotoEpisodeId)
+          try {
+            const all = await full
+            if (playable(all) || !result) result = all
+          } catch (err) {
+            if (!result) throw err
           }
 
-          const hasFinalPlayableSources =
-            result?.sources.some((s) => s.url && s.url.length > 0) ?? false
-          if (!hasFinalPlayableSources) {
+          if (!result || !playable(result)) {
             const providerName = streamingProviderLabel(streamingProvider)
             throw new Error(
               `${providerName} returned no playable sources. Switch provider in Settings or use the button here.`
@@ -712,7 +682,7 @@ function WatchPage() {
         setError(msg)
         didComplete = true
       } finally {
-        // Only clear loading if we actually finished (not waiting for allanimeId)
+        // Only clear loading if we actually finished (not waiting for the provider match)
         if (didComplete) {
           setLoading(false)
         }
@@ -723,16 +693,15 @@ function WatchPage() {
     return () => {
       cancelled = true
     }
-    // rawDetails, not the provider-merged copy: stills arriving must not reload the stream.
+    // The episode's number, not the details object: neither provider stills nor the
+    // background Jikan refresh of cached details may reload a playing stream.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     currentEpisodeId,
     currentEpisode?.id,
+    currentEpisode?.number,
     malId,
-    rawDetails,
     videoServerInfo,
-    allanimeExtId,
-    allanimeId,
     anikotoExtId,
     anikotoSlug,
     anikotoResolveError,
@@ -805,14 +774,15 @@ function WatchPage() {
     updateSettings({ streamingProvider: alternateProvider })
   }
   // Restricted titles are pinned to hstream, so switching would do nothing: no button.
-  const providerSwitchButton = streamingProvider !== selectedProvider ? null : (
-    <button
-      onClick={switchProvider}
-      className="mt-4 rounded-md bg-[#e50914] px-4 py-2 text-sm font-semibold text-white hover:bg-[#f21b2a]"
-    >
-      Try {alternateProviderLabel}
-    </button>
-  )
+  const providerSwitchButton =
+    streamingProvider !== selectedProvider ? null : (
+      <button
+        onClick={switchProvider}
+        className="mt-4 min-h-[44px] rounded-[var(--radius-sm)] bg-cobalt px-4 text-sm font-semibold text-on-accent hover:bg-cobalt-hover"
+      >
+        Try {alternateProviderLabel}
+      </button>
+    )
   const initialPlaybackTime = getInitialPlaybackTime(resumeTime, {
     isLegacyTsDownload: isLegacyLocalTsDownload,
   })
@@ -826,18 +796,21 @@ function WatchPage() {
       // Fixed column: the video stays on top and only the details/episode list scroll.
       // (Document scrolling is unreliable in the iOS WebView, so the list could not be
       // scrolled while a video was playing.)
-      <div className="fixed inset-0 flex flex-col bg-black" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <div
+        className="fixed inset-0 flex flex-col bg-paper text-ink"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
         {/* Video area — 16:9 */}
         <div className="w-full aspect-video shrink-0 bg-black">
           {loading && (
             <div className="w-full h-full flex items-center justify-center">
-              <Loader2 className="w-10 h-10 animate-spin text-[var(--color-accent-primary)]" />
+              <Loader2 className="w-10 h-10 animate-spin text-cobalt" />
             </div>
           )}
           {error && (
-            <div className="w-full h-full flex flex-col items-center justify-center text-white p-4">
-              <p className="text-base font-semibold mb-1">Error Loading Video</p>
-              <p className="text-sm text-[var(--color-text-secondary)]">{error}</p>
+            <div className="w-full h-full flex flex-col items-center justify-center text-center text-ink p-4">
+              <p className="font-display text-lg font-bold mb-1">Error Loading Video</p>
+              <p className="text-sm text-ink-2">{error}</p>
               {providerSwitchButton}
             </div>
           )}
@@ -864,11 +837,9 @@ function WatchPage() {
             />
           )}
           {!loading && !error && sources && sources.sources.length === 0 && (
-            <div className="w-full h-full flex flex-col items-center justify-center text-white p-4">
-              <p className="text-base font-semibold mb-1">No Video Sources</p>
-              <p className="text-sm text-[var(--color-text-secondary)]">
-                No streaming sources available.
-              </p>
+            <div className="w-full h-full flex flex-col items-center justify-center text-center text-ink p-4">
+              <p className="font-display text-lg font-bold mb-1">No Video Sources</p>
+              <p className="text-sm text-ink-2">No streaming sources available.</p>
               {providerSwitchButton}
             </div>
           )}
@@ -881,42 +852,48 @@ function WatchPage() {
         >
           {details && (
             <div className="mb-3">
-              <h1 className="font-display text-xl font-bold text-white">{details.title}</h1>
+              <h1 className="font-display text-[22px] font-bold leading-tight text-ink">
+                {details.title}
+              </h1>
               {currentEpisode && (
-                <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                  EP {currentEpisode.number}
+                <p className="mt-1 font-display text-[15px] italic text-ink-2">
+                  Episode {currentEpisode.number}
                   {currentEpisode.title ? ` · ${currentEpisode.title}` : ''}
                 </p>
               )}
               {sources?.sources[0]?.episode_synopsis && (
-                <p className="mt-2 text-[13px] leading-relaxed text-white/60 line-clamp-4">
+                <p className="mt-2 text-[13px] leading-relaxed text-ink-2 line-clamp-4">
                   {sources.sources[0].episode_synopsis}
                 </p>
               )}
               <button
                 type="button"
                 onClick={() => setAudioSubsOpen(true)}
-                className="mt-3 flex min-h-[48px] w-full items-center justify-between rounded-xl bg-white/10 px-4 text-left text-sm text-white"
+                className="mt-3 flex min-h-[48px] w-full items-center justify-between border border-rule bg-sheet px-4 text-left text-sm text-ink"
               >
                 <span className="truncate">
-                  {usingFallback ? FALLBACK_PROVIDER.label : streamingProviderLabel(streamingProvider)}
+                  {usingFallback
+                    ? FALLBACK_PROVIDER.label
+                    : streamingProviderLabel(streamingProvider)}
                   {sources?.sources[0]
                     ? ` · ${[sources.sources[0].server, sources.sources[0].audio_type && audioModeLabel(sources.sources[0].audio_locale ?? sources.sources[0].audio_type), sources.sources[0].type.toUpperCase()].filter(Boolean).join(' · ')}`
                     : ''}
                 </span>
-                <ChevronRight size={18} className="shrink-0 text-white/50" />
+                <ChevronRight size={18} className="shrink-0 text-ink-2" />
               </button>
             </div>
           )}
 
           {/* Action row */}
-          <div className="mb-4 grid grid-cols-4 gap-2 text-xs text-white/80">
+          <div className="mb-4 grid grid-cols-4 border-y border-rule text-xs text-ink">
             <button
               type="button"
               onClick={() =>
-                document.getElementById('watch-episodes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                document
+                  .getElementById('watch-episodes')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }
-              className="flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl bg-white/10 active:bg-white/20"
+              className="flex min-h-[56px] flex-col items-center justify-center gap-1 active:bg-hover"
             >
               <List size={20} /> Episodes
             </button>
@@ -933,7 +910,7 @@ function WatchPage() {
                   downloaded.has(currentEpisode.number) ||
                   sources.sources.some((s) => s.server === 'Local')
                 }
-                className="!h-auto !min-h-[56px] !w-full flex-col gap-1 !rounded-xl bg-white/10 text-xs active:bg-white/20"
+                className="!h-auto !min-h-[56px] !w-full flex-col gap-1 !rounded-none text-xs active:bg-hover"
               />
             ) : (
               <span />
@@ -941,7 +918,7 @@ function WatchPage() {
             <button
               type="button"
               onClick={() => setAudioSubsOpen(true)}
-              className="flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl bg-white/10 active:bg-white/20"
+              className="flex min-h-[56px] flex-col items-center justify-center gap-1 active:bg-hover"
             >
               <Captions size={20} /> Audio &amp; subs
             </button>
@@ -955,7 +932,7 @@ function WatchPage() {
                     ?.writeText(title)
                     .then(() => toastInfo('Copied', 'Title copied to clipboard'))
               }}
-              className="flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl bg-white/10 active:bg-white/20"
+              className="flex min-h-[56px] flex-col items-center justify-center gap-1 active:bg-hover"
             >
               <Share2 size={20} /> Share
             </button>
@@ -963,8 +940,8 @@ function WatchPage() {
 
           {/* Up next + autoplay */}
           {nextEpisode && (
-            <div className="mb-3 flex items-center gap-3 rounded-xl bg-white/10 p-3">
-              <div className="aspect-video w-[104px] shrink-0 overflow-hidden rounded-lg bg-white/10">
+            <div className="mb-3 flex items-center gap-3 border border-rule bg-sheet p-3">
+              <div className="aspect-video w-[104px] shrink-0 overflow-hidden bg-raised">
                 {(nextEpisode.thumbnail || details?.cover_url) && (
                   <img
                     src={nextEpisode.thumbnail || details?.cover_url}
@@ -974,10 +951,10 @@ function WatchPage() {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <small className="block text-[11px] text-white/50">
-                  Up next · EP {nextEpisode.number}
+                <small className="block text-[11px] text-ink-2">
+                  Up next · Episode {nextEpisode.number}
                 </small>
-                <b className="block truncate text-sm font-semibold text-white">
+                <b className="block truncate font-display text-[15px] font-bold text-ink">
                   {nextEpisode.title || `Episode ${nextEpisode.number}`}
                 </b>
               </div>
@@ -985,18 +962,18 @@ function WatchPage() {
                 type="button"
                 onClick={handleNextEpisode}
                 aria-label="Play next episode"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-primary)] text-white"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cobalt text-on-accent"
               >
                 <SkipForward size={20} />
               </button>
             </div>
           )}
-          <div className="mb-5 flex min-h-[56px] items-center gap-3 rounded-xl bg-white/10 px-4 text-white">
-            <Repeat size={20} className="text-white/60" />
+          <div className="mb-5 flex min-h-[56px] items-center gap-3 border-y border-rule px-1 text-ink">
+            <Repeat size={20} className="text-ink-2" />
             <span className="min-w-0 flex-1">
               <b className="block text-sm font-semibold">Autoplay next episode</b>
               {nextEpisode && (
-                <small className="block text-xs text-white/50">
+                <small className="block text-xs text-ink-2">
                   Starts EP {nextEpisode.number} when this one ends
                 </small>
               )}
@@ -1010,9 +987,9 @@ function WatchPage() {
           {/* Episode list */}
           {details?.episodes && details.episodes.length > 0 && (
             <div id="watch-episodes">
-              <div className="mb-2 flex items-baseline justify-between">
-                <h2 className="font-display text-[19px] font-bold text-white">Episodes</h2>
-                <span className="text-sm text-white/50">{details.episodes.length}</span>
+              <div className="mb-1 flex items-baseline justify-between border-t-2 border-rule-strong pt-2">
+                <h2 className="font-display text-[22px] font-bold text-ink">Episodes</h2>
+                <span className="font-mono text-sm text-ink-2">{details.episodes.length}</span>
               </div>
               {details.episodes.map((ep) => {
                 const cur = ep.id === currentEpisodeId
@@ -1037,11 +1014,13 @@ function WatchPage() {
                   <button
                     key={ep.id}
                     onClick={() => handleEpisodeSelect(ep.id)}
-                    className={`flex min-h-[72px] w-full items-center gap-3 border-l-[3px] py-2 pl-2 pr-1 text-left ${
-                      cur ? 'border-[var(--color-accent-primary)] bg-white/5' : 'border-transparent'
+                    className={`flex min-h-[72px] w-full items-center gap-3 border-t border-rule py-2 pl-2 pr-1 text-left ${
+                      cur
+                        ? 'shadow-[inset_3px_0_0_var(--color-cobalt)] bg-[var(--color-current)]'
+                        : ''
                     }`}
                   >
-                    <div className="relative aspect-video w-[104px] shrink-0 overflow-hidden rounded-lg bg-white/10">
+                    <div className="relative aspect-video w-[104px] shrink-0 overflow-hidden bg-raised">
                       {(ep.thumbnail || details.cover_url) && (
                         <img
                           src={ep.thumbnail || details.cover_url}
@@ -1051,37 +1030,32 @@ function WatchPage() {
                         />
                       )}
                       {dur > 0 && (
-                        <span className="absolute bottom-1 right-1 rounded bg-black/70 px-1 font-mono text-[10px] text-white">
+                        <span className="absolute bottom-1 right-1 bg-black/70 px-1 font-mono text-[10px] text-[#edebe6]">
                           {fmtMmSs(dur)}
                         </span>
                       )}
                       {pct > 0 && (
-                        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/20">
-                          <i
-                            className="block h-full bg-[var(--color-accent-primary)]"
-                            style={{ width: `${pct}%` }}
-                          />
+                        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-black/40">
+                          <i className="block h-full bg-cobalt" style={{ width: `${pct}%` }} />
                         </div>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <b className="line-clamp-2 text-sm font-semibold text-white">
+                      <b className="line-clamp-2 font-display text-[15px] font-bold text-ink">
                         {ep.number}. {ep.title || `Episode ${ep.number}`}
                       </b>
-                      <small
-                        className={`block text-xs ${cur ? 'text-[var(--color-accent-primary)]' : 'text-white/50'}`}
-                      >
+                      <small className={`block text-xs ${cur ? 'text-cobalt' : 'text-ink-2'}`}>
                         {status}
                       </small>
                     </div>
                     {cur ? (
-                      <span className="rounded-full bg-[var(--color-accent-primary)] px-2 py-0.5 text-[11px] font-bold text-white">
+                      <span className="bg-cobalt px-2 py-0.5 text-[11px] font-bold text-on-accent">
                         Playing
                       </span>
                     ) : watched ? (
-                      <Check size={18} className="text-white/50" />
+                      <Check size={18} className="text-ink-2" />
                     ) : downloaded.has(ep.number) ? (
-                      <Download size={18} className="text-white/50" />
+                      <Download size={18} className="text-ink-2" />
                     ) : null}
                   </button>
                 )
@@ -1095,7 +1069,7 @@ function WatchPage() {
           onClose={() => setAudioSubsOpen(false)}
           title="Audio & subtitles"
         >
-          <p className="px-[18px] py-4 text-sm text-white/70">
+          <p className="px-[18px] py-4 text-sm text-ink-2">
             Audio, subtitle and quality options are in the player: tap the video, then the settings
             gear (or rotate to landscape).
           </p>
@@ -1107,17 +1081,17 @@ function WatchPage() {
   // Desktop / landscape fullscreen layout
   // VideoPlayer handles its own top bar (back button, title) and episode sidebar
   return (
-    <div className="fixed inset-0 bg-black z-50">
+    <div className="fixed inset-0 bg-black text-ink z-50">
       {loading && (
         <div className="w-full h-full flex items-center justify-center">
-          <Loader2 className="w-12 h-12 animate-spin text-[#e50914]" />
+          <Loader2 className="w-12 h-12 animate-spin text-cobalt" />
         </div>
       )}
 
       {error && (
-        <div className="w-full h-full flex flex-col items-center justify-center text-white">
-          <p className="text-lg font-semibold mb-2">Error Loading Video</p>
-          <p className="text-white/60">{error}</p>
+        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+          <p className="font-display text-2xl font-bold mb-2">Error Loading Video</p>
+          <p className="text-ink-2">{error}</p>
           {providerSwitchButton}
         </div>
       )}
@@ -1146,11 +1120,9 @@ function WatchPage() {
       )}
 
       {!loading && !error && sources && sources.sources.length === 0 && (
-        <div className="w-full h-full flex flex-col items-center justify-center text-white">
-          <p className="text-lg font-semibold mb-2">No Video Sources Available</p>
-          <p className="text-white/60">
-            This episode does not have any available streaming sources.
-          </p>
+        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+          <p className="font-display text-2xl font-bold mb-2">No Video Sources Available</p>
+          <p className="text-ink-2">This episode does not have any available streaming sources.</p>
           {providerSwitchButton}
         </div>
       )}

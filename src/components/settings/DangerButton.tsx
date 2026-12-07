@@ -32,7 +32,7 @@ export function DangerButton({ onClick, label, confirmMessage, disabled }: Dange
         <button
           onClick={() => setShowConfirm(true)}
           disabled={disabled}
-          className="min-h-[44px] whitespace-nowrap px-1 text-[15px] font-semibold text-[var(--color-accent-light)] disabled:opacity-50"
+          className="min-h-[44px] whitespace-nowrap px-1 text-[15px] font-semibold text-cobalt disabled:opacity-50"
         >
           {label}
         </button>
@@ -53,13 +53,12 @@ export function DangerButton({ onClick, label, confirmMessage, disabled }: Dange
       <button
         onClick={() => setShowConfirm(true)}
         disabled={disabled || showConfirm}
-        className="
-          bg-red-600
-          hover:bg-red-700
+        className="bg-flag
+          hover:opacity-90
           disabled:opacity-50
           disabled:cursor-not-allowed
           text-white
-          rounded-lg
+          
           px-3 sm:px-4
           py-1.5 sm:py-2
           text-xs sm:text-sm
@@ -72,9 +71,15 @@ export function DangerButton({ onClick, label, confirmMessage, disabled }: Dange
       </button>
 
       {showConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={() => setShowConfirm(false)}>
-          <div className="bg-[var(--color-bg-primary)] border border-red-500/30 rounded-xl p-4 max-w-sm w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start gap-2 text-sm text-red-400 mb-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(21,21,26,0.5)]"
+          onClick={() => setShowConfirm(false)}
+        >
+          <div
+            className="bg-paper border border-flag/30  p-4 max-w-sm w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-2 text-sm text-flag mb-4">
               <AlertTriangle size={18} className="mt-0.5 flex-shrink-0" />
               <span>{confirmMessage}</span>
             </div>
@@ -82,14 +87,14 @@ export function DangerButton({ onClick, label, confirmMessage, disabled }: Dange
               <button
                 onClick={handleConfirm}
                 disabled={isLoading}
-                className="flex-1 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+                className="flex-1 bg-flag hover:opacity-90 disabled:opacity-50 text-white px-3 py-2 text-sm font-medium transition-colors"
               >
                 {isLoading ? 'Processing...' : 'Confirm'}
               </button>
               <button
                 onClick={() => setShowConfirm(false)}
                 disabled={isLoading}
-                className="flex-1 bg-white/10 hover:bg-white/20 disabled:opacity-50 text-white rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+                className="flex-1 border border-rule-strong hover:bg-hover disabled:opacity-50 text-ink  px-3 py-2 text-sm font-medium transition-colors"
               >
                 Cancel
               </button>

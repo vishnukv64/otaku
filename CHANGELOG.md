@@ -5,6 +5,12 @@ All notable changes to Otaku will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **Pair & sync is experimental and off by default** (Settings → Pair & sync). While off, no sync listener, network advert or relay connection starts. Installs that already have a paired device keep it on, and keep the relay their pairing uses.
+- No relay is built in: sync works over the local network, and you can set the URL of a relay you run to sync across networks. Relay sign-in appears only when a relay URL is set.
+
 ## [1.6.5] - 2026-11-10
 
 ### Added
@@ -31,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **KickAssAnime provider** (default): search, episodes with thumbnails, titles, synopses and durations, multi-audio (Japanese, English, Spanish), seek-bar previews, and downloads that include the separate audio track.
 - **AniList fallback** for everything that used Jikan (schedule, details, search, browse, seasons, top, genres, home rows, manga) while Jikan is down.
 - **Phone redesign** built from approved mocks: 5-tab bar and You hub, full-screen detail pages, bottom-sheet pickers, player gestures (double-tap skip, brightness and volume, swipe up for episodes and down for the mini player), rotate button with portrait-only outside the player, PiP and AirPlay, and a redesigned reader, Downloads page and settings.
-- **Pair & sync** between iPhone and Mac by QR code over the Praxis relay and the local network: watch and read progress, library and tags sync both ways, including history from before pairing.
+- **Pair & sync** between iPhone and Mac by QR code over the local network or a relay: watch and read progress, library and tags sync both ways, including history from before pairing.
 - **Skip Intro / Skip Outro** from AniSkip intervals.
 - **Find on provider** picker for shows the title matcher can't place automatically; the pick is remembered per show.
 - **Extended catalog** (off by default, confirmation required) with the hstream.moe provider and DASH playback.

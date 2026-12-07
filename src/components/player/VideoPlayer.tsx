@@ -15,6 +15,8 @@
  */
 
 import { audioModeLabel } from '@/utils/providerExtras'
+import { buildPresence, remoteOp } from '@/utils/remote'
+import { usePresenceSender, useRemoteControl } from '@/hooks/useRemoteControl'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import Hls from 'hls.js'
@@ -576,9 +578,10 @@ export function VideoPlayer({
   }, [])
 
   // Initialize HLS and load video
+  const hasSources = sources.length > 0
   useEffect(() => {
     const video = videoRef.current
-    if (!video || sources.length === 0) return
+    if (!video || !hasSources) return
 
     if (!currentSource || !currentSource.url) {
       // Defer setState to avoid synchronous setState in effect body
@@ -680,7 +683,9 @@ export function VideoPlayer({
             if (cancelled) return
             console.error('[VideoPlayer] DASH load failed:', dashError)
             const code = (dashError as { code?: number })?.code
-            setError(code ? `Failed to load DASH stream (error ${code})` : 'Failed to load DASH stream')
+            setError(
+              code ? `Failed to load DASH stream (error ${code})` : 'Failed to load DASH stream'
+            )
             setLoading(false)
           }
         } else if (isActuallyHls && Hls.isSupported()) {
@@ -712,7 +717,9 @@ export function VideoPlayer({
 
           // Load the local rewritten manifest so relative variant playlists are
           // resolved against the upstream CDN before requests hit /proxy.
-          hls.loadSource(createPlayableHlsUrl(videoServer, currentSource.url, currentSource.referrer))
+          hls.loadSource(
+            createPlayableHlsUrl(videoServer, currentSource.url, currentSource.referrer)
+          )
           hls.attachMedia(video)
 
           hls.on(Hls.Events.MANIFEST_PARSED, (_event, data) => {
@@ -967,11 +974,12 @@ export function VideoPlayer({
       }
     }
     // currentSource fields as primitive deps avoid re-running when the
-    // memoized object reference changes but playback inputs do not.
+    // memoized object reference changes but playback inputs do not, e.g. the
+    // watch page replacing a quick source list with the full one.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     selectedServer,
-    sources,
+    hasSources,
     videoServer,
     currentSource?.url,
     currentSource?.referrer,
@@ -1019,15 +1027,19 @@ export function VideoPlayer({
     navigator.mediaSession.setActionHandler('pause', () => video?.pause())
     navigator.mediaSession.setActionHandler(
       'seekbackward',
-      disableSeeking || !video ? null : () => {
-        video.currentTime = Math.max(0, video.currentTime - 10)
-      }
+      disableSeeking || !video
+        ? null
+        : () => {
+            video.currentTime = Math.max(0, video.currentTime - 10)
+          }
     )
     navigator.mediaSession.setActionHandler(
       'seekforward',
-      disableSeeking || !video ? null : () => {
-        video.currentTime = Math.min(video.duration || 0, video.currentTime + 10)
-      }
+      disableSeeking || !video
+        ? null
+        : () => {
+            video.currentTime = Math.min(video.duration || 0, video.currentTime + 10)
+          }
     )
     navigator.mediaSession.setActionHandler('previoustrack', () => onPreviousEpisode?.())
     navigator.mediaSession.setActionHandler('nexttrack', () => onNextEpisode?.())
@@ -1333,6 +1345,7 @@ export function VideoPlayer({
             await deleteEpisodeDownload(mId, epNum)
             notifySuccess(title, `Episode ${epNum} auto-deleted after watching`, {
               metadata: { media_id: mId },
+              native: true,
             })
           } catch {
             // Silently fail if episode wasn't downloaded
@@ -1601,34 +1614,37 @@ export function VideoPlayer({
   }
 
   // Helper function to seek with proper audio sync
-  const seekToTime = useCallback((time: number) => {
-    if (disableSeeking) return
-    const video = videoRef.current
-    if (!video) return
+  const seekToTime = useCallback(
+    (time: number) => {
+      if (disableSeeking) return
+      const video = videoRef.current
+      if (!video) return
 
-    // Show seeking indicator
-    setIsSeeking(true)
+      // Show seeking indicator
+      setIsSeeking(true)
 
-    // Pause playback during seek to prevent audio desync
-    const wasPlaying = !video.paused
-    if (wasPlaying) {
-      video.pause()
-    }
-
-    // Set the new time
-    video.currentTime = time
-
-    // Wait for seeked event to ensure both audio and video are at the correct position
-    const handleSeeked = () => {
-      setIsSeeking(false)
+      // Pause playback during seek to prevent audio desync
+      const wasPlaying = !video.paused
       if (wasPlaying) {
-        video.play().catch((e) => console.error('Failed to resume after seek:', e))
+        video.pause()
       }
-      video.removeEventListener('seeked', handleSeeked)
-    }
 
-    video.addEventListener('seeked', handleSeeked)
-  }, [disableSeeking])
+      // Set the new time
+      video.currentTime = time
+
+      // Wait for seeked event to ensure both audio and video are at the correct position
+      const handleSeeked = () => {
+        setIsSeeking(false)
+        if (wasPlaying) {
+          video.play().catch((e) => console.error('Failed to resume after seek:', e))
+        }
+        video.removeEventListener('seeked', handleSeeked)
+      }
+
+      video.addEventListener('seeked', handleSeeked)
+    },
+    [disableSeeking]
+  )
 
   // Handle skip with stacking - clicking multiple times accumulates the skip amount
   const handleSkip = (direction: 'forward' | 'backward') => {
@@ -2011,6 +2027,74 @@ export function VideoPlayer({
     subtitleFontFamilies.system
 
   const activeSkip = useActiveSkip(mediaId, currentEpisode, duration, currentTime)
+
+  // Phone-as-remote: report what plays and act on commands from a paired phone.
+  usePresenceSender(
+    useMemo(
+      () =>
+        buildPresence({
+          title: animeTitle,
+          mediaId,
+          episodeId,
+          episodeNumber: currentEpisode,
+          episodeTitle,
+          poster: posterUrl,
+          position: currentTime,
+          duration,
+          playing: isPlaying,
+          volume,
+          muted: isMuted,
+          skipLabel: activeSkip?.label ?? null,
+        }),
+      [animeTitle, mediaId, episodeId, currentEpisode, episodeTitle, posterUrl, currentTime, duration, isPlaying, volume, isMuted, activeSkip]
+    )
+  )
+  const onRemote = useRef<(msg: unknown) => void>(() => {})
+  useEffect(() => {
+    onRemote.current = (msg) => {
+      const video = videoRef.current
+      if (!video) return
+      const op = remoteOp(msg, {
+        position: video.currentTime,
+        duration: Number.isFinite(video.duration) ? video.duration : 0,
+        muted: video.muted,
+        skipEnd: activeSkip?.end ?? null,
+      })
+      switch (op?.op) {
+        case 'play':
+          video.play().catch(() => {})
+          break
+        case 'pause':
+          video.pause()
+          break
+        case 'toggle':
+          togglePlay()
+          break
+        case 'seek':
+          seekToTime(op.to)
+          break
+        case 'next':
+          onNextEpisode?.()
+          break
+        case 'prev':
+          onPreviousEpisode?.()
+          break
+        case 'volume':
+          video.volume = op.level
+          video.muted = false
+          updatePlayerSettings({ volume: op.level, muted: false })
+          break
+        case 'mute':
+          video.muted = op.muted
+          updatePlayerSettings({ muted: op.muted })
+          break
+        case 'fullscreen':
+          void toggleFullscreen()
+          break
+      }
+    }
+  })
+  useRemoteControl(onRemote)
   const seekPreview = useSeekPreview(
     currentSource?.preview_vtt,
     videoServer ? (u) => createProxyUrl(videoServer, u, currentSource?.referrer) : null
@@ -2150,7 +2234,10 @@ export function VideoPlayer({
             audioModes={audioModes}
             audioMode={selectedAudioMode}
             onAudio={changeAudioMode}
-            subtitleTracks={subtitleTracks.map((s) => ({ url: s.url, label: s.label || s.language }))}
+            subtitleTracks={subtitleTracks.map((s) => ({
+              url: s.url,
+              label: s.label || s.language,
+            }))}
             selectedSubtitleUrl={selectedSubtitleUrl}
             onSubtitle={setSelectedSubtitleUrl}
             subtitleFontScale={playerSettings.subtitleFontScale ?? 100}
@@ -2173,353 +2260,932 @@ export function VideoPlayer({
         )}
 
         {!mobile && (
-        <>
-        {/* ── Center Play Button ────────────────────────────────── */}
-        <div
-          className={`absolute top-1/2 left-1/2 z-[5] flex items-center justify-center w-[72px] h-[72px] rounded-full cursor-pointer transition-all duration-200 ${
-            isPlaying ? 'opacity-0 pointer-events-none scale-[0.8]' : 'opacity-100 scale-100'
-          }`}
-          style={{
-            transform: `translate(-50%, -50%)${isPlaying ? ' scale(0.8)' : ''}`,
-            background: 'rgba(229, 9, 20, 0.85)',
-            boxShadow: '0 0 60px rgba(229, 9, 20, 0.4), 0 0 120px rgba(229, 9, 20, 0.15)',
-          }}
-          onClick={(e) => {
-            e.stopPropagation()
-            togglePlay()
-          }}
-          onMouseEnter={(e) => {
-            const el = e.currentTarget
-            el.style.background = '#e50914'
-            el.style.boxShadow = '0 0 80px rgba(229, 9, 20, 0.5), 0 0 140px rgba(229, 9, 20, 0.2)'
-          }}
-          onMouseLeave={(e) => {
-            const el = e.currentTarget
-            el.style.background = 'rgba(229, 9, 20, 0.85)'
-            el.style.boxShadow = '0 0 60px rgba(229, 9, 20, 0.4), 0 0 120px rgba(229, 9, 20, 0.15)'
-          }}
-        >
-          <svg
-            width="30"
-            height="30"
-            viewBox="0 0 24 24"
-            fill="white"
-            stroke="none"
-            className="ml-[3px]"
-          >
-            <polygon points="6,3 20,12 6,21" />
-          </svg>
-        </div>
-
-        {/* ── Skip Intro Button ─────────────────────────────────── */}
-        {!disableSeeking && activeSkip && (
-          <div
-            className={`absolute bottom-[100px] right-6 z-10 flex items-center gap-2 py-[10px] px-5 rounded cursor-pointer transition-all duration-150 ${
-              showControls || !isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'
-            }`}
-            style={{
-              background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.25)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-              fontFamily: "'Inter', sans-serif",
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              letterSpacing: '0.02em',
-              color: 'white',
-            }}
-            onClick={(e) => {
-              e.stopPropagation()
-              seekToTime(activeSkip.end)
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)'
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.4)'
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)'
-            }}
-          >
-            {activeSkip.label}
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="13 17 18 12 13 7" />
-              <polyline points="6 17 11 12 6 7" />
-            </svg>
-          </div>
-        )}
-
-        {/* ── Top Bar ───────────────────────────────────────────── */}
-        <div
-          className={`absolute top-0 left-0 right-0 z-10 flex items-center gap-4 transition-opacity duration-[400ms] ${
-            mobile ? 'p-3 px-[max(12px,env(safe-area-inset-left))]' : 'py-[18px] px-6'
-          } ${showControls || !isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {onGoBack && (
-            <button
-              onClick={onGoBack}
-              className="flex-shrink-0 flex items-center justify-center w-[38px] h-[38px] rounded-full transition-all duration-150"
+          <>
+            {/* ── Center Play Button ────────────────────────────────── */}
+            <div
+              className={`absolute top-1/2 left-1/2 z-[5] flex items-center justify-center w-[72px] h-[72px] rounded-full cursor-pointer transition-all duration-200 ${
+                isPlaying ? 'opacity-0 pointer-events-none scale-[0.8]' : 'opacity-100 scale-100'
+              }`}
               style={{
-                background: 'rgba(255, 255, 255, 0.1)',
-                backdropFilter: 'blur(8px)',
-                WebkitBackdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                color: 'white',
+                transform: `translate(-50%, -50%)${isPlaying ? ' scale(0.8)' : ''}`,
+                background: 'var(--color-cobalt)',
+                boxShadow: 'none',
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)'
-                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)'
-                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)'
+              onClick={(e) => {
+                e.stopPropagation()
+                togglePlay()
               }}
             >
               <svg
-                width="18"
-                height="18"
+                width="30"
+                height="30"
                 viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                fill="white"
+                stroke="none"
+                className="ml-[3px]"
               >
-                <path d="M19 12H5" />
-                <polyline points="12 19 5 12 12 5" />
+                <polygon points="6,3 20,12 6,21" />
               </svg>
-            </button>
-          )}
-          <div className="flex flex-col gap-[2px] min-w-0">
-            {animeTitle && (
-              <div className="font-display font-bold text-[0.9375rem] text-white/95 truncate">
-                {animeTitle}
-              </div>
-            )}
-            {currentEpisode && (
-              <div className="text-xs text-white/50" style={{ fontFamily: "'Inter', sans-serif" }}>
-                E{currentEpisode}
-                {episodeTitle && !episodeTitle.toLowerCase().startsWith('episode')
-                  ? ` \u00B7 ${episodeTitle}`
-                  : ''}
-              </div>
-            )}
-          </div>
-        </div>
+            </div>
 
-        {/* ── Bottom Controls ───────────────────────────────────── */}
-        <div
-          className={`absolute bottom-0 left-0 right-0 z-10 transition-opacity duration-[400ms] ${
-            mobile
-              ? 'px-[max(12px,env(safe-area-inset-left))] pb-[max(8px,env(safe-area-inset-bottom))]'
-              : 'px-6 pb-[18px]'
-          } ${showControls || !isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* ── Progress Bar ──────────────────────────────────── */}
-          <div
-            ref={progressBarRef}
-            className={`relative mb-[14px] group/progress select-none ${disableSeeking ? 'cursor-default' : 'cursor-pointer'}`}
-            style={{ height: '3px', padding: '8px 0', boxSizing: 'content-box' }}
-            onMouseDown={(e) => {
-              e.preventDefault()
-              if (disableSeeking) return
-              setIsDragging(true)
-              // Seek to clicked position immediately
-              const rect = e.currentTarget.getBoundingClientRect()
-              const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
-              setCurrentTime(pct * duration)
-            }}
-            onMouseMove={handleProgressHover}
-            onMouseLeave={handleProgressLeave}
-            onClick={(e) => {
-              e.stopPropagation()
-              if (!disableSeeking && !isDragging) handleSeek(e)
-            }}
-          >
-            {/* Background track */}
-            <div
-              className="absolute left-0 right-0 top-[8px] h-[3px] group-hover/progress:h-[5px] rounded-sm transition-[height] duration-[120ms]"
-              style={{ background: 'rgba(255, 255, 255, 0.2)' }}
-            />
-            {/* Buffered */}
-            <div
-              className="absolute left-0 top-[8px] h-[3px] group-hover/progress:h-[5px] rounded-sm transition-[height] duration-[120ms] pointer-events-none"
-              style={{ width: `${bufferedPercentage}%`, background: 'rgba(255, 255, 255, 0.25)' }}
-            />
-            {/* Played */}
-            <div
-              className="absolute left-0 top-[8px] h-[3px] group-hover/progress:h-[5px] rounded-sm transition-[height] duration-[120ms] pointer-events-none"
-              style={{ width: `${progressPercent}%`, background: '#e50914' }}
-            />
-            {/* Thumb */}
-            <div
-              className={`absolute top-1/2 pointer-events-none transition-transform duration-[120ms] ${isDragging ? '' : 'scale-0 group-hover/progress:scale-100'}`}
-              style={{
-                left: `${progressPercent}%`,
-                transform: `translate(-50%, -50%)${isDragging ? ' scale(1)' : ''}`,
-                width: '14px',
-                height: '14px',
-                borderRadius: '50%',
-                background: '#e50914',
-                boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
-                cursor: isDragging ? 'grabbing' : 'grab',
-              }}
-            />
-            {hoverSprite && (
+            {/* ── Skip Intro Button ─────────────────────────────────── */}
+            {!disableSeeking && activeSkip && (
               <div
-                className="absolute pointer-events-none rounded overflow-hidden border border-white/20"
+                className={`absolute bottom-[100px] right-6 z-10 flex items-center gap-2 py-[10px] px-5 rounded cursor-pointer transition-all duration-150 ${
+                  showControls || !isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
                 style={{
-                  top: `${-28 - 6 - (hoverSprite.h * 160) / hoverSprite.w}px`,
-                  left: `${Math.max(80, Math.min(hoverPreview.x, (progressBarRef.current?.clientWidth || 0) - 80))}px`,
-                  transform: 'translateX(-50%)',
-                  width: 160,
-                  height: (hoverSprite.h * 160) / hoverSprite.w,
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  border: '1px solid rgba(255, 255, 255, 0.25)',
+                  backdropFilter: 'none',
+                  WebkitBackdropFilter: 'none',
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  letterSpacing: '0.02em',
+                  color: 'var(--color-ink)',
+                }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  seekToTime(activeSkip.end)
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)'
+                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.4)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
+                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)'
                 }}
               >
-                <div
+                {activeSkip.label}
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <polyline points="13 17 18 12 13 7" />
+                  <polyline points="6 17 11 12 6 7" />
+                </svg>
+              </div>
+            )}
+
+            {/* ── Top Bar ───────────────────────────────────────────── */}
+            <div
+              className={`absolute top-0 left-0 right-0 z-10 flex items-center gap-4 transition-opacity duration-[400ms] ${
+                mobile ? 'p-3 px-[max(12px,env(safe-area-inset-left))]' : 'py-[18px] px-6'
+              } ${showControls || !isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {onGoBack && (
+                <button
+                  onClick={onGoBack}
+                  className="flex-shrink-0 flex items-center justify-center w-[38px] h-[38px] rounded-full transition-all duration-150"
                   style={{
-                    width: hoverSprite.w,
-                    height: hoverSprite.h,
-                    backgroundImage: `url("${hoverSprite.url}")`,
-                    backgroundPosition: `-${hoverSprite.x}px -${hoverSprite.y}px`,
-                    transform: `scale(${160 / hoverSprite.w})`,
-                    transformOrigin: 'top left',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    backdropFilter: 'none',
+                    WebkitBackdropFilter: 'none',
+                    border: '1px solid var(--color-rule)',
+                    color: 'var(--color-ink)',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)'
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)'
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)'
+                  }}
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M19 12H5" />
+                    <polyline points="12 19 5 12 12 5" />
+                  </svg>
+                </button>
+              )}
+              <div className="flex flex-col gap-[2px] min-w-0">
+                {animeTitle && (
+                  <div className="font-display font-bold text-[0.9375rem] text-white/95 truncate">
+                    {animeTitle}
+                  </div>
+                )}
+                {currentEpisode && (
+                  <div className="text-xs text-white/50" style={{ fontFamily: 'var(--font-sans)' }}>
+                    E{currentEpisode}
+                    {episodeTitle && !episodeTitle.toLowerCase().startsWith('episode')
+                      ? ` \u00B7 ${episodeTitle}`
+                      : ''}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* ── Bottom Controls ───────────────────────────────────── */}
+            <div
+              className={`absolute bottom-0 left-0 right-0 z-10 transition-opacity duration-[400ms] ${
+                mobile
+                  ? 'px-[max(12px,env(safe-area-inset-left))] pb-[max(8px,env(safe-area-inset-bottom))]'
+                  : 'px-6 pb-[18px]'
+              } ${showControls || !isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* ── Progress Bar ──────────────────────────────────── */}
+              <div
+                ref={progressBarRef}
+                className={`relative mb-[14px] group/progress select-none ${disableSeeking ? 'cursor-default' : 'cursor-pointer'}`}
+                style={{ height: '3px', padding: '8px 0', boxSizing: 'content-box' }}
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  if (disableSeeking) return
+                  setIsDragging(true)
+                  // Seek to clicked position immediately
+                  const rect = e.currentTarget.getBoundingClientRect()
+                  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
+                  setCurrentTime(pct * duration)
+                }}
+                onMouseMove={handleProgressHover}
+                onMouseLeave={handleProgressLeave}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (!disableSeeking && !isDragging) handleSeek(e)
+                }}
+              >
+                {/* Background track */}
+                <div
+                  className="absolute left-0 right-0 top-[8px] h-[3px] group-hover/progress:h-[5px] rounded-sm transition-[height] duration-[120ms]"
+                  style={{ background: 'rgba(255, 255, 255, 0.2)' }}
+                />
+                {/* Buffered */}
+                <div
+                  className="absolute left-0 top-[8px] h-[3px] group-hover/progress:h-[5px] rounded-sm transition-[height] duration-[120ms] pointer-events-none"
+                  style={{
+                    width: `${bufferedPercentage}%`,
+                    background: 'rgba(255, 255, 255, 0.25)',
                   }}
                 />
-              </div>
-            )}
-            {/* Tooltip */}
-            {hoverPreview.visible && (
-              <div
-                className="absolute pointer-events-none transition-opacity duration-[120ms]"
-                style={{
-                  top: '-28px',
-                  left: `${Math.max(20, Math.min(hoverPreview.x, (progressBarRef.current?.clientWidth || 0) - 20))}px`,
-                  transform: 'translateX(-50%)',
-                  padding: '3px 8px',
-                  borderRadius: '4px',
-                  background: 'rgba(0, 0, 0, 0.92)',
-                  color: 'white',
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: '0.7rem',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {formatTime(hoverPreview.time)}
-              </div>
-            )}
-          </div>
-
-          {/* ── Controls Row ──────────────────────────────────── */}
-          <div className="flex items-center justify-between">
-            {/* Left group */}
-            <div className="flex items-center gap-[6px]">
-              {/* Play/Pause */}
-              <button
-                className="flex items-center justify-center w-[42px] h-[42px] rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
-                onClick={togglePlay}
-                title="Play/Pause (K)"
-              >
-                {isPlaying ? (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="white" stroke="none">
-                    <rect x="5" y="3" width="4" height="18" rx="1" />
-                    <rect x="15" y="3" width="4" height="18" rx="1" />
-                  </svg>
-                ) : (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="white" stroke="none">
-                    <polygon points="6,3 20,12 6,21" />
-                  </svg>
+                {/* Played */}
+                <div
+                  className="absolute left-0 top-[8px] h-[3px] group-hover/progress:h-[5px] rounded-sm transition-[height] duration-[120ms] pointer-events-none"
+                  style={{ width: `${progressPercent}%`, background: 'var(--color-cobalt)' }}
+                />
+                {/* Thumb */}
+                <div
+                  className={`absolute top-1/2 pointer-events-none transition-transform duration-[120ms] ${isDragging ? '' : 'scale-0 group-hover/progress:scale-100'}`}
+                  style={{
+                    left: `${progressPercent}%`,
+                    transform: `translate(-50%, -50%)${isDragging ? ' scale(1)' : ''}`,
+                    width: '14px',
+                    height: '14px',
+                    borderRadius: '50%',
+                    background: 'var(--color-cobalt)',
+                    boxShadow: 'none',
+                    cursor: isDragging ? 'grabbing' : 'grab',
+                  }}
+                />
+                {hoverSprite && (
+                  <div
+                    className="absolute pointer-events-none rounded overflow-hidden border border-white/20"
+                    style={{
+                      top: `${-28 - 6 - (hoverSprite.h * 160) / hoverSprite.w}px`,
+                      left: `${Math.max(80, Math.min(hoverPreview.x, (progressBarRef.current?.clientWidth || 0) - 80))}px`,
+                      transform: 'translateX(-50%)',
+                      width: 160,
+                      height: (hoverSprite.h * 160) / hoverSprite.w,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: hoverSprite.w,
+                        height: hoverSprite.h,
+                        backgroundImage: `url("${hoverSprite.url}")`,
+                        backgroundPosition: `-${hoverSprite.x}px -${hoverSprite.y}px`,
+                        transform: `scale(${160 / hoverSprite.w})`,
+                        transformOrigin: 'top left',
+                      }}
+                    />
+                  </div>
                 )}
-              </button>
-
-              {/* Rewind 10s */}
-              <button
-                className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
-                onClick={() => handleSkip('backward')}
-                disabled={disableSeeking}
-                title="Rewind 10s"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M11 19a8 8 0 1 0 0-14.4" />
-                  <polyline points="11 4 4 4 4 11" />
-                  <text
-                    x="11.5"
-                    y="15.5"
-                    fill="currentColor"
-                    stroke="none"
-                    fontSize="7"
-                    fontFamily="sans-serif"
-                    fontWeight="700"
-                    textAnchor="middle"
+                {/* Tooltip */}
+                {hoverPreview.visible && (
+                  <div
+                    className="absolute pointer-events-none transition-opacity duration-[120ms]"
+                    style={{
+                      top: '-28px',
+                      left: `${Math.max(20, Math.min(hoverPreview.x, (progressBarRef.current?.clientWidth || 0) - 20))}px`,
+                      transform: 'translateX(-50%)',
+                      padding: '3px 8px',
+                      borderRadius: '4px',
+                      background: 'var(--color-sheet)',
+                      color: 'var(--color-ink)',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.7rem',
+                      whiteSpace: 'nowrap',
+                    }}
                   >
-                    10
-                  </text>
-                </svg>
-              </button>
+                    {formatTime(hoverPreview.time)}
+                  </div>
+                )}
+              </div>
 
-              {/* Forward 10s */}
-              <button
-                className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
-                onClick={() => handleSkip('forward')}
-                disabled={disableSeeking}
-                title="Forward 10s"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M13 5a8 8 0 1 1 0 14.4" />
-                  <polyline points="13 4 20 4 20 11" />
-                  <text
-                    x="12.5"
-                    y="15.5"
-                    fill="currentColor"
-                    stroke="none"
-                    fontSize="7"
-                    fontFamily="sans-serif"
-                    fontWeight="700"
-                    textAnchor="middle"
+              {/* ── Controls Row ──────────────────────────────────── */}
+              <div className="flex items-center justify-between">
+                {/* Left group */}
+                <div className="flex items-center gap-[6px]">
+                  {/* Play/Pause */}
+                  <button
+                    className="flex items-center justify-center w-[42px] h-[42px] rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
+                    onClick={togglePlay}
+                    title="Play/Pause (K)"
                   >
-                    10
-                  </text>
-                </svg>
-              </button>
+                    {isPlaying ? (
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="white" stroke="none">
+                        <rect x="5" y="3" width="4" height="18" rx="1" />
+                        <rect x="15" y="3" width="4" height="18" rx="1" />
+                      </svg>
+                    ) : (
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="white" stroke="none">
+                        <polygon points="6,3 20,12 6,21" />
+                      </svg>
+                    )}
+                  </button>
 
-              {/* Volume group (desktop only) */}
-              {!mobile && (
-                <div className="flex items-center gap-[2px] group/volume">
+                  {/* Rewind 10s */}
                   <button
                     className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
-                    onClick={toggleMute}
-                    title="Mute (M)"
+                    onClick={() => handleSkip('backward')}
+                    disabled={disableSeeking}
+                    title="Rewind 10s"
                   >
-                    {isMuted || volume === 0 ? (
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M11 19a8 8 0 1 0 0-14.4" />
+                      <polyline points="11 4 4 4 4 11" />
+                      <text
+                        x="11.5"
+                        y="15.5"
+                        fill="currentColor"
+                        stroke="none"
+                        fontSize="7"
+                        fontFamily="sans-serif"
+                        fontWeight="700"
+                        textAnchor="middle"
+                      >
+                        10
+                      </text>
+                    </svg>
+                  </button>
+
+                  {/* Forward 10s */}
+                  <button
+                    className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
+                    onClick={() => handleSkip('forward')}
+                    disabled={disableSeeking}
+                    title="Forward 10s"
+                  >
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M13 5a8 8 0 1 1 0 14.4" />
+                      <polyline points="13 4 20 4 20 11" />
+                      <text
+                        x="12.5"
+                        y="15.5"
+                        fill="currentColor"
+                        stroke="none"
+                        fontSize="7"
+                        fontFamily="sans-serif"
+                        fontWeight="700"
+                        textAnchor="middle"
+                      >
+                        10
+                      </text>
+                    </svg>
+                  </button>
+
+                  {/* Volume group (desktop only) */}
+                  {!mobile && (
+                    <div className="flex items-center gap-[2px] group/volume">
+                      <button
+                        className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
+                        onClick={toggleMute}
+                        title="Mute (M)"
+                      >
+                        {isMuted || volume === 0 ? (
+                          <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                            <line x1="23" y1="9" x2="17" y2="15" />
+                            <line x1="17" y1="9" x2="23" y2="15" />
+                          </svg>
+                        ) : (
+                          <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                          </svg>
+                        )}
+                      </button>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={isMuted ? 0 : Math.round(volume * 100)}
+                        onChange={(e) => {
+                          const v = parseInt(e.target.value) / 100
+                          const video = videoRef.current
+                          if (video) {
+                            video.volume = v
+                            if (v > 0) video.muted = false
+                            updatePlayerSettings({ volume: v, muted: v === 0 })
+                          }
+                        }}
+                        className="w-0 opacity-0 group-hover/volume:w-[72px] group-hover/volume:opacity-100 transition-all duration-200 h-1 cursor-pointer"
+                        style={{ accentColor: 'var(--color-cobalt)' }}
+                      />
+                    </div>
+                  )}
+
+                  {/* Separator */}
+                  <div
+                    className="w-px h-[18px] mx-1 flex-shrink-0"
+                    style={{ background: 'rgba(255, 255, 255, 0.12)' }}
+                  />
+
+                  {/* Time display */}
+                  <span
+                    className="whitespace-nowrap ml-1"
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.75rem',
+                      color: 'var(--color-ink-2)',
+                    }}
+                  >
+                    {formatTime(currentTime)} <span style={{ opacity: 0.4 }}>/</span>{' '}
+                    {formatTime(duration)}
+                  </span>
+                </div>
+
+                {/* Right group */}
+                <div className="flex items-center gap-[6px]">
+                  {/* Quality pill */}
+                  <div className="ctrl-pill relative">
+                    <button
+                      className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.08)',
+                        border: '1px solid var(--color-rule)',
+                        color: 'var(--color-ink)',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '0.7rem',
+                        fontWeight: 600,
+                      }}
+                      onClick={() => {
+                        setQualityMenuOpen(!qualityMenuOpen)
+                        setAudioMenuOpen(false)
+                        setSubtitleMenuOpen(false)
+                        setServerMenuOpen(false)
+                        setSpeedMenuOpen(false)
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
+                      }}
+                    >
+                      {selectedQuality}
+                      <svg
+                        width="10"
+                        height="10"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </button>
+                    {qualityMenuOpen && (
+                      <div
+                        className="absolute bottom-[calc(100%+8px)] right-0 min-w-[120px] rounded-lg overflow-hidden z-50"
+                        style={{
+                          background: 'var(--color-sheet)',
+                          backdropFilter: 'none',
+                          WebkitBackdropFilter: 'none',
+                          border: '1px solid var(--color-rule)',
+                          boxShadow: 'var(--shadow-lg)',
+                        }}
+                      >
+                        {availableQualities.map((quality) => (
+                          <button
+                            key={quality}
+                            className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
+                            style={{
+                              padding: '9px 14px',
+                              fontFamily: 'var(--font-sans)',
+                              fontSize: '0.8125rem',
+                              color:
+                                selectedQuality === quality
+                                  ? 'var(--color-cobalt)'
+                                  : 'var(--color-ink-2)',
+                              cursor: 'pointer',
+                            }}
+                            onClick={() => changeQuality(quality)}
+                            onMouseEnter={(e) => {
+                              if (selectedQuality !== quality)
+                                e.currentTarget.style.color = 'var(--color-ink)'
+                            }}
+                            onMouseLeave={(e) => {
+                              if (selectedQuality !== quality)
+                                e.currentTarget.style.color = 'var(--color-ink-2)'
+                            }}
+                          >
+                            {quality}
+                            {selectedQuality === quality && (
+                              <span
+                                className="w-[6px] h-[6px] rounded-full"
+                                style={{
+                                  background: 'var(--color-cobalt)',
+                                  boxShadow: 'none',
+                                }}
+                              />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Speed pill */}
+                  <div className="ctrl-pill relative">
+                    <button
+                      className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.08)',
+                        border: '1px solid var(--color-rule)',
+                        color: 'var(--color-ink)',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '0.7rem',
+                        fontWeight: 600,
+                      }}
+                      onClick={() => {
+                        setSpeedMenuOpen(!speedMenuOpen)
+                        setQualityMenuOpen(false)
+                        setAudioMenuOpen(false)
+                        setSubtitleMenuOpen(false)
+                        setServerMenuOpen(false)
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
+                      }}
+                      title="Playback Speed ([ / ])"
+                    >
+                      {selectedPlaybackSpeedLabel}
+                      <svg
+                        width="10"
+                        height="10"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </button>
+                    {speedMenuOpen && (
+                      <div
+                        className="absolute bottom-[calc(100%+8px)] right-0 min-w-[120px] rounded-lg overflow-hidden z-50"
+                        style={{
+                          background: 'var(--color-sheet)',
+                          backdropFilter: 'none',
+                          WebkitBackdropFilter: 'none',
+                          border: '1px solid var(--color-rule)',
+                          boxShadow: 'var(--shadow-lg)',
+                        }}
+                      >
+                        {playbackSpeedOptions.map((speed) => {
+                          const speedLabel = `${speed.toFixed(speed % 1 === 0 ? 1 : 2)}x`
+
+                          return (
+                            <button
+                              key={speed}
+                              className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
+                              style={{
+                                padding: '9px 14px',
+                                fontFamily: 'var(--font-sans)',
+                                fontSize: '0.8125rem',
+                                color:
+                                  playerSettings.playbackSpeed === speed
+                                    ? 'var(--color-cobalt)'
+                                    : 'var(--color-ink-2)',
+                                cursor: 'pointer',
+                              }}
+                              onClick={() => changePlaybackSpeed(speed)}
+                              onMouseEnter={(e) => {
+                                if (playerSettings.playbackSpeed !== speed)
+                                  e.currentTarget.style.color = 'var(--color-ink)'
+                              }}
+                              onMouseLeave={(e) => {
+                                if (playerSettings.playbackSpeed !== speed) {
+                                  e.currentTarget.style.color = 'var(--color-ink-2)'
+                                }
+                              }}
+                            >
+                              {speedLabel}
+                              {playerSettings.playbackSpeed === speed && (
+                                <span
+                                  className="w-[6px] h-[6px] rounded-full"
+                                  style={{
+                                    background: 'var(--color-cobalt)',
+                                    boxShadow: 'none',
+                                  }}
+                                />
+                              )}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Subtitle pill */}
+                  {subtitleTracks.length > 0 && (
+                    <div className="ctrl-pill relative">
+                      <button
+                        className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.08)',
+                          border: '1px solid var(--color-rule)',
+                          color: 'var(--color-ink)',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.7rem',
+                          fontWeight: 600,
+                        }}
+                        onClick={() => {
+                          setSubtitleMenuOpen(!subtitleMenuOpen)
+                          setQualityMenuOpen(false)
+                          setAudioMenuOpen(false)
+                          setServerMenuOpen(false)
+                          setSpeedMenuOpen(false)
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
+                        }}
+                      >
+                        {selectedSubtitleLabel}
+                        <svg
+                          width="10"
+                          height="10"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </button>
+                      {subtitleMenuOpen && (
+                        <div
+                          className="absolute bottom-[calc(100%+8px)] right-0 min-w-[150px] max-w-[240px] rounded-lg overflow-hidden z-50"
+                          style={{
+                            background: 'var(--color-sheet)',
+                            backdropFilter: 'none',
+                            WebkitBackdropFilter: 'none',
+                            border: '1px solid var(--color-rule)',
+                            boxShadow: 'var(--shadow-lg)',
+                            maxHeight: 'min(360px, calc(100vh - 180px))',
+                            overflowY: 'auto',
+                          }}
+                        >
+                          {[{ url: 'off', label: 'Off', language: 'off' }, ...subtitleTracks].map(
+                            (track) => {
+                              const selected = selectedSubtitleUrl === track.url
+                              const label =
+                                track.url === 'off'
+                                  ? 'Off'
+                                  : track.label || track.language || 'Subtitles'
+                              return (
+                                <button
+                                  key={track.url}
+                                  className="w-full text-left flex items-center justify-between gap-3 transition-all duration-[120ms] hover:bg-white/[0.08]"
+                                  style={{
+                                    padding: '9px 14px',
+                                    fontFamily: 'var(--font-sans)',
+                                    fontSize: '0.8125rem',
+                                    color: selected ? 'var(--color-cobalt)' : 'var(--color-ink-2)',
+                                    cursor: 'pointer',
+                                  }}
+                                  onClick={() => {
+                                    setSelectedSubtitleUrl(track.url)
+                                    setSubtitleMenuOpen(false)
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    if (!selected) e.currentTarget.style.color = 'var(--color-ink)'
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    if (!selected) {
+                                      e.currentTarget.style.color = 'var(--color-ink-2)'
+                                    }
+                                  }}
+                                >
+                                  <span className="min-w-0 truncate">{label}</span>
+                                  {selected && (
+                                    <span
+                                      className="w-[6px] h-[6px] rounded-full flex-shrink-0"
+                                      style={{
+                                        background: 'var(--color-cobalt)',
+                                        boxShadow: 'none',
+                                      }}
+                                    />
+                                  )}
+                                </button>
+                              )
+                            }
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Audio pill */}
+                  {audioModes.length > 1 && (
+                    <div className="ctrl-pill relative">
+                      <button
+                        className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.08)',
+                          border: '1px solid var(--color-rule)',
+                          color: 'var(--color-ink)',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.7rem',
+                          fontWeight: 600,
+                        }}
+                        onClick={() => {
+                          setAudioMenuOpen(!audioMenuOpen)
+                          setQualityMenuOpen(false)
+                          setSubtitleMenuOpen(false)
+                          setServerMenuOpen(false)
+                          setSpeedMenuOpen(false)
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
+                        }}
+                      >
+                        {audioModeLabel(selectedAudioMode)}
+                        <svg
+                          width="10"
+                          height="10"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </button>
+                      {audioMenuOpen && (
+                        <div
+                          className="absolute bottom-[calc(100%+8px)] right-0 min-w-[96px] rounded-lg overflow-hidden z-50"
+                          style={{
+                            background: 'var(--color-sheet)',
+                            backdropFilter: 'none',
+                            WebkitBackdropFilter: 'none',
+                            border: '1px solid var(--color-rule)',
+                            boxShadow: 'var(--shadow-lg)',
+                          }}
+                        >
+                          {audioModes.map((mode) => (
+                            <button
+                              key={mode}
+                              className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
+                              style={{
+                                padding: '9px 14px',
+                                fontFamily: 'var(--font-sans)',
+                                fontSize: '0.8125rem',
+                                color:
+                                  selectedAudioMode === mode
+                                    ? 'var(--color-cobalt)'
+                                    : 'var(--color-ink-2)',
+                                cursor: 'pointer',
+                              }}
+                              onClick={() => changeAudioMode(mode)}
+                              onMouseEnter={(e) => {
+                                if (selectedAudioMode !== mode)
+                                  e.currentTarget.style.color = 'var(--color-ink)'
+                              }}
+                              onMouseLeave={(e) => {
+                                if (selectedAudioMode !== mode) {
+                                  e.currentTarget.style.color = 'var(--color-ink-2)'
+                                }
+                              }}
+                            >
+                              {audioModeLabel(mode)}
+                              {selectedAudioMode === mode && (
+                                <span
+                                  className="w-[6px] h-[6px] rounded-full"
+                                  style={{
+                                    background: 'var(--color-cobalt)',
+                                    boxShadow: 'none',
+                                  }}
+                                />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Server pill */}
+                  {servers.length > 1 && (
+                    <div className="ctrl-pill relative">
+                      <button
+                        className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.08)',
+                          border: '1px solid var(--color-rule)',
+                          color: 'var(--color-ink)',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.7rem',
+                          fontWeight: 600,
+                        }}
+                        onClick={() => {
+                          setServerMenuOpen(!serverMenuOpen)
+                          setQualityMenuOpen(false)
+                          setAudioMenuOpen(false)
+                          setSubtitleMenuOpen(false)
+                          setSpeedMenuOpen(false)
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
+                        }}
+                      >
+                        {servers[selectedServer]}
+                        <svg
+                          width="10"
+                          height="10"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </button>
+                      {serverMenuOpen && (
+                        <div
+                          className="absolute bottom-[calc(100%+8px)] right-0 min-w-[120px] rounded-lg overflow-hidden z-50"
+                          style={{
+                            background: 'var(--color-sheet)',
+                            backdropFilter: 'none',
+                            WebkitBackdropFilter: 'none',
+                            border: '1px solid var(--color-rule)',
+                            boxShadow: 'var(--shadow-lg)',
+                          }}
+                        >
+                          {servers.map((server, index) => (
+                            <button
+                              key={server}
+                              className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
+                              style={{
+                                padding: '9px 14px',
+                                fontFamily: 'var(--font-sans)',
+                                fontSize: '0.8125rem',
+                                color:
+                                  selectedServer === index
+                                    ? 'var(--color-cobalt)'
+                                    : 'var(--color-ink-2)',
+                                cursor: 'pointer',
+                              }}
+                              onClick={() => changeServer(index)}
+                              onMouseEnter={(e) => {
+                                if (selectedServer !== index)
+                                  e.currentTarget.style.color = 'var(--color-ink)'
+                              }}
+                              onMouseLeave={(e) => {
+                                if (selectedServer !== index)
+                                  e.currentTarget.style.color = 'var(--color-ink-2)'
+                              }}
+                            >
+                              {server}
+                              {selectedServer === index && (
+                                <span
+                                  className="w-[6px] h-[6px] rounded-full"
+                                  style={{
+                                    background: 'var(--color-cobalt)',
+                                    boxShadow: 'none',
+                                  }}
+                                />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Separator */}
+                  <div
+                    className="w-px h-[18px] mx-1 flex-shrink-0"
+                    style={{ background: 'rgba(255, 255, 255, 0.12)' }}
+                  />
+
+                  {/* Video Fit Mode */}
+                  <button
+                    className="flex items-center justify-center h-9 px-2 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms] font-bold tracking-wide text-[10px]"
+                    onClick={cycleVideoFit}
+                    title={`Video fit: ${fitModeLabel}`}
+                  >
+                    {fitModeLabel}
+                  </button>
+
+                  {/* Download */}
+                  {animeTitle && currentEpisode && mediaId && episodeId && (
+                    <DownloadButton
+                      sources={sources}
+                      mediaId={mediaId}
+                      episodeId={episodeId}
+                      animeTitle={animeTitle}
+                      episodeNumber={currentEpisode}
+                      subtitles={subtitles}
+                    />
+                  )}
+
+                  {/* Picture-in-Picture */}
+                  {mediaId && episodeId && (
+                    <button
+                      className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
+                      onClick={handleEnterPip}
+                      title="Mini Player"
+                    >
                       <svg
                         width="18"
                         height="18"
@@ -2530,9 +3196,62 @@ export function VideoPlayer({
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       >
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                        <line x1="23" y1="9" x2="17" y2="15" />
-                        <line x1="17" y1="9" x2="23" y2="15" />
+                        <rect x="2" y="3" width="20" height="14" rx="2" />
+                        <rect
+                          x="12"
+                          y="10"
+                          width="9"
+                          height="6"
+                          rx="1"
+                          fill="currentColor"
+                          fillOpacity="0.4"
+                          stroke="none"
+                        />
+                      </svg>
+                    </button>
+                  )}
+
+                  {/* Next episode */}
+                  {hasNextEpisode && (
+                    <button
+                      className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
+                      onClick={() => onNextEpisode?.()}
+                      title="Next Episode (N)"
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polygon points="5 4 15 12 5 20 5 4" fill="currentColor" opacity="0.85" />
+                        <line x1="19" y1="5" x2="19" y2="19" />
+                      </svg>
+                    </button>
+                  )}
+
+                  {/* Fullscreen */}
+                  <button
+                    className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
+                    onClick={toggleFullscreen}
+                    title="Fullscreen (F)"
+                  >
+                    {isFullscreen ? (
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
                       </svg>
                     ) : (
                       <svg
@@ -2545,685 +3264,45 @@ export function VideoPlayer({
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       >
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
                       </svg>
                     )}
                   </button>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={isMuted ? 0 : Math.round(volume * 100)}
-                    onChange={(e) => {
-                      const v = parseInt(e.target.value) / 100
-                      const video = videoRef.current
-                      if (video) {
-                        video.volume = v
-                        if (v > 0) video.muted = false
-                        updatePlayerSettings({ volume: v, muted: v === 0 })
-                      }
-                    }}
-                    className="w-0 opacity-0 group-hover/volume:w-[72px] group-hover/volume:opacity-100 transition-all duration-200 h-1 cursor-pointer"
-                    style={{ accentColor: '#e50914' }}
-                  />
-                </div>
-              )}
 
-              {/* Separator */}
-              <div
-                className="w-px h-[18px] mx-1 flex-shrink-0"
-                style={{ background: 'rgba(255, 255, 255, 0.12)' }}
-              />
-
-              {/* Time display */}
-              <span
-                className="whitespace-nowrap ml-1"
-                style={{
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: '0.75rem',
-                  color: 'rgba(255, 255, 255, 0.6)',
-                }}
-              >
-                {formatTime(currentTime)} <span style={{ opacity: 0.4 }}>/</span>{' '}
-                {formatTime(duration)}
-              </span>
-            </div>
-
-            {/* Right group */}
-            <div className="flex items-center gap-[6px]">
-              {/* Quality pill */}
-              <div className="ctrl-pill relative">
-                <button
-                  className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: 'rgba(255, 255, 255, 0.85)',
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                  }}
-                  onClick={() => {
-                    setQualityMenuOpen(!qualityMenuOpen)
-                    setAudioMenuOpen(false)
-                    setSubtitleMenuOpen(false)
-                    setServerMenuOpen(false)
-                    setSpeedMenuOpen(false)
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                    e.currentTarget.style.color = 'white'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                    e.currentTarget.style.color = 'rgba(255, 255, 255, 0.85)'
-                  }}
-                >
-                  {selectedQuality}
-                  <svg
-                    width="10"
-                    height="10"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-                {qualityMenuOpen && (
-                  <div
-                    className="absolute bottom-[calc(100%+8px)] right-0 min-w-[120px] rounded-lg overflow-hidden z-50"
-                    style={{
-                      background: 'rgba(0, 0, 0, 0.92)',
-                      backdropFilter: 'blur(16px)',
-                      WebkitBackdropFilter: 'blur(16px)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
-                    }}
-                  >
-                    {availableQualities.map((quality) => (
-                      <button
-                        key={quality}
-                        className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
-                        style={{
-                          padding: '9px 14px',
-                          fontFamily: "'Inter', sans-serif",
-                          fontSize: '0.8125rem',
-                          color:
-                            selectedQuality === quality ? '#e50914' : 'rgba(255, 255, 255, 0.65)',
-                          cursor: 'pointer',
-                        }}
-                        onClick={() => changeQuality(quality)}
-                        onMouseEnter={(e) => {
-                          if (selectedQuality !== quality) e.currentTarget.style.color = 'white'
-                        }}
-                        onMouseLeave={(e) => {
-                          if (selectedQuality !== quality)
-                            e.currentTarget.style.color = 'rgba(255, 255, 255, 0.65)'
-                        }}
-                      >
-                        {quality}
-                        {selectedQuality === quality && (
-                          <span
-                            className="w-[6px] h-[6px] rounded-full"
-                            style={{
-                              background: '#e50914',
-                              boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
-                            }}
-                          />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Speed pill */}
-              <div className="ctrl-pill relative">
-                <button
-                  className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: 'rgba(255, 255, 255, 0.85)',
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                  }}
-                  onClick={() => {
-                    setSpeedMenuOpen(!speedMenuOpen)
-                    setQualityMenuOpen(false)
-                    setAudioMenuOpen(false)
-                    setSubtitleMenuOpen(false)
-                    setServerMenuOpen(false)
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                    e.currentTarget.style.color = 'white'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                    e.currentTarget.style.color = 'rgba(255, 255, 255, 0.85)'
-                  }}
-                  title="Playback Speed ([ / ])"
-                >
-                  {selectedPlaybackSpeedLabel}
-                  <svg
-                    width="10"
-                    height="10"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-                {speedMenuOpen && (
-                  <div
-                    className="absolute bottom-[calc(100%+8px)] right-0 min-w-[120px] rounded-lg overflow-hidden z-50"
-                    style={{
-                      background: 'rgba(0, 0, 0, 0.92)',
-                      backdropFilter: 'blur(16px)',
-                      WebkitBackdropFilter: 'blur(16px)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
-                    }}
-                  >
-                    {playbackSpeedOptions.map((speed) => {
-                      const speedLabel = `${speed.toFixed(speed % 1 === 0 ? 1 : 2)}x`
-
-                      return (
-                        <button
-                          key={speed}
-                          className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
-                          style={{
-                            padding: '9px 14px',
-                            fontFamily: "'Inter', sans-serif",
-                            fontSize: '0.8125rem',
-                            color:
-                              playerSettings.playbackSpeed === speed
-                                ? '#e50914'
-                                : 'rgba(255, 255, 255, 0.65)',
-                            cursor: 'pointer',
-                          }}
-                          onClick={() => changePlaybackSpeed(speed)}
-                          onMouseEnter={(e) => {
-                            if (playerSettings.playbackSpeed !== speed)
-                              e.currentTarget.style.color = 'white'
-                          }}
-                          onMouseLeave={(e) => {
-                            if (playerSettings.playbackSpeed !== speed) {
-                              e.currentTarget.style.color = 'rgba(255, 255, 255, 0.65)'
-                            }
-                          }}
-                        >
-                          {speedLabel}
-                          {playerSettings.playbackSpeed === speed && (
-                            <span
-                              className="w-[6px] h-[6px] rounded-full"
-                              style={{
-                                background: '#e50914',
-                                boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
-                              }}
-                            />
-                          )}
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Subtitle pill */}
-              {subtitleTracks.length > 0 && (
-                <div className="ctrl-pill relative">
-                  <button
-                    className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: 'rgba(255, 255, 255, 0.85)',
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '0.7rem',
-                      fontWeight: 600,
-                    }}
-                    onClick={() => {
-                      setSubtitleMenuOpen(!subtitleMenuOpen)
-                      setQualityMenuOpen(false)
-                      setAudioMenuOpen(false)
-                      setServerMenuOpen(false)
-                      setSpeedMenuOpen(false)
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                      e.currentTarget.style.color = 'white'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                      e.currentTarget.style.color = 'rgba(255, 255, 255, 0.85)'
-                    }}
-                  >
-                    {selectedSubtitleLabel}
-                    <svg
-                      width="10"
-                      height="10"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </button>
-                  {subtitleMenuOpen && (
+                  {/* Separator */}
+                  {!mobile && episodes && episodes.length > 0 && (
                     <div
-                      className="absolute bottom-[calc(100%+8px)] right-0 min-w-[150px] max-w-[240px] rounded-lg overflow-hidden z-50"
-                      style={{
-                        background: 'rgba(0, 0, 0, 0.92)',
-                        backdropFilter: 'blur(16px)',
-                        WebkitBackdropFilter: 'blur(16px)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
-                        maxHeight: 'min(360px, calc(100vh - 180px))',
-                        overflowY: 'auto',
-                      }}
-                    >
-                      {[{ url: 'off', label: 'Off', language: 'off' }, ...subtitleTracks].map(
-                        (track) => {
-                          const selected = selectedSubtitleUrl === track.url
-                          const label =
-                            track.url === 'off'
-                              ? 'Off'
-                              : track.label || track.language || 'Subtitles'
-                          return (
-                            <button
-                              key={track.url}
-                              className="w-full text-left flex items-center justify-between gap-3 transition-all duration-[120ms] hover:bg-white/[0.08]"
-                              style={{
-                                padding: '9px 14px',
-                                fontFamily: "'Inter', sans-serif",
-                                fontSize: '0.8125rem',
-                                color: selected ? '#e50914' : 'rgba(255, 255, 255, 0.65)',
-                                cursor: 'pointer',
-                              }}
-                              onClick={() => {
-                                setSelectedSubtitleUrl(track.url)
-                                setSubtitleMenuOpen(false)
-                              }}
-                              onMouseEnter={(e) => {
-                                if (!selected) e.currentTarget.style.color = 'white'
-                              }}
-                              onMouseLeave={(e) => {
-                                if (!selected) {
-                                  e.currentTarget.style.color = 'rgba(255, 255, 255, 0.65)'
-                                }
-                              }}
-                            >
-                              <span className="min-w-0 truncate">{label}</span>
-                              {selected && (
-                                <span
-                                  className="w-[6px] h-[6px] rounded-full flex-shrink-0"
-                                  style={{
-                                    background: '#e50914',
-                                    boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
-                                  }}
-                                />
-                              )}
-                            </button>
-                          )
-                        }
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Audio pill */}
-              {audioModes.length > 1 && (
-                <div className="ctrl-pill relative">
-                  <button
-                    className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: 'rgba(255, 255, 255, 0.85)',
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '0.7rem',
-                      fontWeight: 600,
-                    }}
-                    onClick={() => {
-                      setAudioMenuOpen(!audioMenuOpen)
-                      setQualityMenuOpen(false)
-                      setSubtitleMenuOpen(false)
-                      setServerMenuOpen(false)
-                      setSpeedMenuOpen(false)
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                      e.currentTarget.style.color = 'white'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                      e.currentTarget.style.color = 'rgba(255, 255, 255, 0.85)'
-                    }}
-                  >
-                    {audioModeLabel(selectedAudioMode)}
-                    <svg
-                      width="10"
-                      height="10"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </button>
-                  {audioMenuOpen && (
-                    <div
-                      className="absolute bottom-[calc(100%+8px)] right-0 min-w-[96px] rounded-lg overflow-hidden z-50"
-                      style={{
-                        background: 'rgba(0, 0, 0, 0.92)',
-                        backdropFilter: 'blur(16px)',
-                        WebkitBackdropFilter: 'blur(16px)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
-                      }}
-                    >
-                      {audioModes.map((mode) => (
-                        <button
-                          key={mode}
-                          className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
-                          style={{
-                            padding: '9px 14px',
-                            fontFamily: "'Inter', sans-serif",
-                            fontSize: '0.8125rem',
-                            color:
-                              selectedAudioMode === mode ? '#e50914' : 'rgba(255, 255, 255, 0.65)',
-                            cursor: 'pointer',
-                          }}
-                          onClick={() => changeAudioMode(mode)}
-                          onMouseEnter={(e) => {
-                            if (selectedAudioMode !== mode) e.currentTarget.style.color = 'white'
-                          }}
-                          onMouseLeave={(e) => {
-                            if (selectedAudioMode !== mode) {
-                              e.currentTarget.style.color = 'rgba(255, 255, 255, 0.65)'
-                            }
-                          }}
-                        >
-                          {audioModeLabel(mode)}
-                          {selectedAudioMode === mode && (
-                            <span
-                              className="w-[6px] h-[6px] rounded-full"
-                              style={{
-                                background: '#e50914',
-                                boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
-                              }}
-                            />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Server pill */}
-              {servers.length > 1 && (
-                <div className="ctrl-pill relative">
-                  <button
-                    className="flex items-center gap-1 py-1 px-3 rounded transition-all duration-[120ms] whitespace-nowrap"
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: 'rgba(255, 255, 255, 0.85)',
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '0.7rem',
-                      fontWeight: 600,
-                    }}
-                    onClick={() => {
-                      setServerMenuOpen(!serverMenuOpen)
-                      setQualityMenuOpen(false)
-                      setAudioMenuOpen(false)
-                      setSubtitleMenuOpen(false)
-                      setSpeedMenuOpen(false)
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)'
-                      e.currentTarget.style.color = 'white'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'
-                      e.currentTarget.style.color = 'rgba(255, 255, 255, 0.85)'
-                    }}
-                  >
-                    {servers[selectedServer]}
-                    <svg
-                      width="10"
-                      height="10"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </button>
-                  {serverMenuOpen && (
-                    <div
-                      className="absolute bottom-[calc(100%+8px)] right-0 min-w-[120px] rounded-lg overflow-hidden z-50"
-                      style={{
-                        background: 'rgba(0, 0, 0, 0.92)',
-                        backdropFilter: 'blur(16px)',
-                        WebkitBackdropFilter: 'blur(16px)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
-                      }}
-                    >
-                      {servers.map((server, index) => (
-                        <button
-                          key={server}
-                          className="w-full text-left flex items-center justify-between transition-all duration-[120ms] hover:bg-white/[0.08]"
-                          style={{
-                            padding: '9px 14px',
-                            fontFamily: "'Inter', sans-serif",
-                            fontSize: '0.8125rem',
-                            color:
-                              selectedServer === index ? '#e50914' : 'rgba(255, 255, 255, 0.65)',
-                            cursor: 'pointer',
-                          }}
-                          onClick={() => changeServer(index)}
-                          onMouseEnter={(e) => {
-                            if (selectedServer !== index) e.currentTarget.style.color = 'white'
-                          }}
-                          onMouseLeave={(e) => {
-                            if (selectedServer !== index)
-                              e.currentTarget.style.color = 'rgba(255, 255, 255, 0.65)'
-                          }}
-                        >
-                          {server}
-                          {selectedServer === index && (
-                            <span
-                              className="w-[6px] h-[6px] rounded-full"
-                              style={{
-                                background: '#e50914',
-                                boxShadow: '0 0 8px rgba(229, 9, 20, 0.5)',
-                              }}
-                            />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Separator */}
-              <div
-                className="w-px h-[18px] mx-1 flex-shrink-0"
-                style={{ background: 'rgba(255, 255, 255, 0.12)' }}
-              />
-
-              {/* Video Fit Mode */}
-              <button
-                className="flex items-center justify-center h-9 px-2 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms] font-bold tracking-wide text-[10px]"
-                onClick={cycleVideoFit}
-                title={`Video fit: ${fitModeLabel}`}
-              >
-                {fitModeLabel}
-              </button>
-
-              {/* Download */}
-              {animeTitle && currentEpisode && mediaId && episodeId && (
-                <DownloadButton
-                  sources={sources}
-                  mediaId={mediaId}
-                  episodeId={episodeId}
-                  animeTitle={animeTitle}
-                  episodeNumber={currentEpisode}
-                  subtitles={subtitles}
-                />
-              )}
-
-              {/* Picture-in-Picture */}
-              {mediaId && episodeId && (
-                <button
-                  className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
-                  onClick={handleEnterPip}
-                  title="Mini Player"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <rect x="2" y="3" width="20" height="14" rx="2" />
-                    <rect
-                      x="12"
-                      y="10"
-                      width="9"
-                      height="6"
-                      rx="1"
-                      fill="currentColor"
-                      fillOpacity="0.4"
-                      stroke="none"
+                      className="w-px h-[18px] mx-1 flex-shrink-0"
+                      style={{ background: 'rgba(255, 255, 255, 0.12)' }}
                     />
-                  </svg>
-                </button>
-              )}
+                  )}
 
-              {/* Next episode */}
-              {hasNextEpisode && (
-                <button
-                  className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
-                  onClick={() => onNextEpisode?.()}
-                  title="Next Episode (N)"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polygon points="5 4 15 12 5 20 5 4" fill="currentColor" opacity="0.85" />
-                    <line x1="19" y1="5" x2="19" y2="19" />
-                  </svg>
-                </button>
-              )}
-
-              {/* Fullscreen */}
-              <button
-                className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
-                onClick={toggleFullscreen}
-                title="Fullscreen (F)"
-              >
-                {isFullscreen ? (
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
-                  </svg>
-                ) : (
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-                  </svg>
-                )}
-              </button>
-
-              {/* Separator */}
-              {!mobile && episodes && episodes.length > 0 && (
-                <div
-                  className="w-px h-[18px] mx-1 flex-shrink-0"
-                  style={{ background: 'rgba(255, 255, 255, 0.12)' }}
-                />
-              )}
-
-              {/* Sidebar toggle (desktop only) */}
-              {!mobile && episodes && episodes.length > 0 && (
-                <button
-                  className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
-                  onClick={() => setShowSidebar(!showSidebar)}
-                  title="Episodes"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <rect x="2" y="3" width="20" height="18" rx="2" />
-                    <line x1="9" y1="3" x2="9" y2="21" />
-                  </svg>
-                </button>
-              )}
+                  {/* Sidebar toggle (desktop only) */}
+                  {!mobile && episodes && episodes.length > 0 && (
+                    <button
+                      className="flex items-center justify-center w-9 h-9 rounded-full text-white/85 hover:text-white hover:bg-white/[0.08] transition-all duration-[120ms]"
+                      onClick={() => setShowSidebar(!showSidebar)}
+                      title="Episodes"
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="2" y="3" width="20" height="18" rx="2" />
+                        <line x1="9" y1="3" x2="9" y2="21" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-        </>
+          </>
         )}
 
         {/* ── Keyboard Shortcuts Hint ───────────────────────────── */}
@@ -3233,9 +3312,9 @@ export function VideoPlayer({
             style={{
               transform: 'translateX(-50%)',
               background: 'rgba(0, 0, 0, 0.7)',
-              backdropFilter: 'blur(8px)',
-              WebkitBackdropFilter: 'blur(8px)',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              backdropFilter: 'none',
+              WebkitBackdropFilter: 'none',
+              border: '1px solid var(--color-rule)',
             }}
           >
             {[
@@ -3258,8 +3337,8 @@ export function VideoPlayer({
                       className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-[3px] text-[0.6rem] text-white/50"
                       style={{
                         background: 'rgba(255,255,255,0.08)',
-                        border: '1px solid rgba(255,255,255,0.1)',
-                        fontFamily: "'JetBrains Mono', monospace",
+                        border: '1px solid var(--color-rule)',
+                        fontFamily: 'var(--font-mono)',
                       }}
                     >
                       {k}
@@ -3270,8 +3349,8 @@ export function VideoPlayer({
                     className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-[3px] text-[0.6rem] text-white/50"
                     style={{
                       background: 'rgba(255,255,255,0.08)',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      fontFamily: "'JetBrains Mono', monospace",
+                      border: '1px solid var(--color-rule)',
+                      fontFamily: 'var(--font-mono)',
                     }}
                   >
                     {item.key}
@@ -3289,7 +3368,7 @@ export function VideoPlayer({
             <div
               className={`flex flex-col items-center ${skipAmount.direction === 'forward' ? 'translate-x-24' : '-translate-x-24'}`}
             >
-              <div className="bg-black/60 backdrop-blur-sm rounded-full p-6">
+              <div className="bg-black/60 rounded-full p-6">
                 <svg className="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
                   {skipAmount.direction === 'backward' ? (
                     <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z" />
@@ -3298,9 +3377,7 @@ export function VideoPlayer({
                   )}
                 </svg>
               </div>
-              <span className="mt-2 text-lg font-bold text-white drop-shadow-lg">
-                {skipAmount.amount}s
-              </span>
+              <span className="mt-2 text-lg font-bold text-white">{skipAmount.amount}s</span>
             </div>
           </div>
         )}
@@ -3309,7 +3386,7 @@ export function VideoPlayer({
         {volumeIndicator && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
             <div className="flex flex-col items-center">
-              <div className="bg-black/60 backdrop-blur-sm rounded-full p-6">
+              <div className="bg-black/60 rounded-full p-6">
                 <div className="flex items-center gap-3">
                   <svg
                     width="32"
@@ -3343,7 +3420,7 @@ export function VideoPlayer({
                   </div>
                 </div>
               </div>
-              <span className="mt-2 text-lg font-bold text-white drop-shadow-lg">
+              <span className="mt-2 text-lg font-bold text-white">
                 {Math.round(volumeIndicator.level * 100)}%
               </span>
             </div>
@@ -3353,7 +3430,7 @@ export function VideoPlayer({
         {/* ── Loading/Buffering/Seeking Overlay ─────────────────── */}
         {(loading || buffering || isSeeking) && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 pointer-events-none z-[15]">
-            <Loader2 className="w-16 h-16 animate-spin text-[#e50914]" />
+            <Loader2 className="w-16 h-16 animate-spin text-cobalt" />
             <p className="mt-4 text-sm text-white/80">
               {loading ? 'Loading video...' : isSeeking ? 'Seeking...' : 'Buffering...'}
             </p>
@@ -3364,7 +3441,7 @@ export function VideoPlayer({
         {error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 text-white p-8 z-[15]">
             <svg
-              className="w-16 h-16 mb-4 text-red-500"
+              className="w-16 h-16 mb-4 text-flag"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -3376,13 +3453,13 @@ export function VideoPlayer({
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
-            <h3 className="text-xl font-bold mb-2">Playback Error</h3>
-            <p className="text-white/60">{error}</p>
+            <h3 className="font-display text-2xl font-bold mb-2">Playback Error</h3>
+            <p className="text-ink-2">{error}</p>
             {mobile && (
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
-                  className="min-h-[44px] rounded-lg bg-[#e50914] px-5 text-sm font-semibold"
+                  className="min-h-[44px] rounded-[var(--radius-sm)] bg-cobalt px-5 text-sm font-semibold text-on-accent"
                   onClick={() => {
                     setError(null)
                     setRetryKey((k) => k + 1)
@@ -3393,7 +3470,7 @@ export function VideoPlayer({
                 {servers.length > 1 && (
                   <button
                     type="button"
-                    className="min-h-[44px] rounded-lg bg-white/10 px-5 text-sm font-semibold"
+                    className="min-h-[44px] rounded-[var(--radius-sm)] border border-white/40 px-5 text-sm font-semibold"
                     onClick={() => changeServer((selectedServer + 1) % servers.length)}
                   >
                     Try another server
@@ -3407,17 +3484,17 @@ export function VideoPlayer({
         {/* ── Episode End Overlay ─────────────────────────────── */}
         {showNextEpisodeOverlay && (
           <div
-            className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xl"
+            className="absolute inset-0 z-50 flex items-center justify-center bg-black/70"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col items-center gap-6">
               {/* Play Again button */}
               <button
                 onClick={handlePlayAgain}
-                className="flex items-center gap-3 text-white font-medium py-3 px-6 rounded-full transition-all duration-150 hover:bg-white/[0.12]"
+                className="flex items-center gap-3 text-white font-medium py-3 px-6 rounded-[var(--radius-sm)] transition-all duration-150 hover:bg-white/[0.12]"
                 style={{
                   background: 'rgba(255,255,255,0.08)',
-                  border: '1px solid rgba(255,255,255,0.15)',
+                  border: '1px solid var(--color-rule)',
                 }}
               >
                 <RotateCcw size={20} />
@@ -3439,10 +3516,10 @@ export function VideoPlayer({
                         setShowNextEpisodeOverlay(false)
                         onNextEpisode?.()
                       }}
-                      className="flex items-center gap-2 text-white font-semibold py-3 px-6 rounded-full transition-all duration-150"
+                      className="flex items-center gap-2 text-white font-semibold py-3 px-6 rounded-[var(--radius-sm)] transition-all duration-150"
                       style={{
-                        background: 'linear-gradient(135deg, #e50914, #b20710)',
-                        boxShadow: '0 0 20px rgba(229,9,20,0.3)',
+                        background: 'var(--color-cobalt)',
+                        boxShadow: 'none',
                       }}
                     >
                       <SkipForward size={20} />
@@ -3450,10 +3527,10 @@ export function VideoPlayer({
                     </button>
                     <button
                       onClick={() => setShowNextEpisodeOverlay(false)}
-                      className="py-3 px-4 text-white rounded-full transition-all duration-150 hover:bg-white/[0.12] text-sm"
+                      className="py-3 px-4 text-white rounded-[var(--radius-sm)] transition-all duration-150 hover:bg-white/[0.12] text-sm"
                       style={{
                         background: 'rgba(255,255,255,0.08)',
-                        border: '1px solid rgba(255,255,255,0.15)',
+                        border: '1px solid var(--color-rule)',
                       }}
                     >
                       Cancel
@@ -3481,10 +3558,10 @@ export function VideoPlayer({
           className="flex-shrink-0 flex flex-col overflow-hidden transition-[width] duration-300"
           style={{
             width: showSidebar ? '320px' : '0px',
-            background: 'rgba(12, 12, 12, 0.97)',
-            borderLeft: '1px solid rgba(255, 255, 255, 0.08)',
-            backdropFilter: 'blur(24px)',
-            WebkitBackdropFilter: 'blur(24px)',
+            background: 'var(--color-sheet)',
+            borderLeft: '1px solid var(--color-rule)',
+            backdropFilter: 'none',
+            WebkitBackdropFilter: 'none',
             transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
           }}
         >
@@ -3493,16 +3570,16 @@ export function VideoPlayer({
             className="flex items-center justify-between flex-shrink-0 min-w-[320px]"
             style={{
               padding: '18px 16px 14px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              borderBottom: '1px solid var(--color-rule)',
             }}
           >
-            <span className="font-display font-bold text-base text-white/95">Episodes</span>
+            <span className="font-display font-bold text-[22px] text-ink">Episodes</span>
             <button
               className="flex items-center justify-center w-[30px] h-[30px] rounded-full transition-all duration-[120ms] hover:bg-white/[0.12]"
               style={{
                 background: 'rgba(255, 255, 255, 0.06)',
                 border: 'none',
-                color: 'rgba(255, 255, 255, 0.5)',
+                color: 'var(--color-ink-2)',
               }}
               onClick={() => setShowSidebar(false)}
             >
@@ -3528,29 +3605,29 @@ export function VideoPlayer({
               className="flex gap-1 flex-shrink-0 min-w-[320px] overflow-x-auto"
               style={{
                 padding: '12px 16px',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                borderBottom: '1px solid var(--color-rule)',
                 scrollbarWidth: 'none',
               }}
             >
               {Array.from({ length: seasonCount }, (_, i) => (
                 <button
                   key={i}
-                  className={`py-[5px] px-[14px] rounded-full whitespace-nowrap transition-all duration-[120ms] text-xs font-semibold ${
-                    activeSeason === i ? '' : 'hover:text-white hover:bg-white/[0.08]'
+                  className={`py-[5px] px-[14px] whitespace-nowrap transition-all duration-[120ms] text-xs font-semibold ${
+                    activeSeason === i ? '' : 'hover:text-ink hover:bg-hover'
                   }`}
                   style={
                     activeSeason === i
                       ? {
-                          background: '#e50914',
-                          borderColor: '#e50914',
-                          color: 'white',
-                          border: '1px solid #e50914',
-                          boxShadow: '0 0 12px rgba(229, 9, 20, 0.3)',
+                          background: 'var(--color-cobalt)',
+                          borderColor: 'var(--color-cobalt)',
+                          color: 'var(--color-on-accent)',
+                          border: '1px solid var(--color-cobalt)',
+                          boxShadow: 'none',
                         }
                       : {
-                          background: 'rgba(255, 255, 255, 0.05)',
-                          border: '1px solid rgba(255, 255, 255, 0.08)',
-                          color: 'rgba(255, 255, 255, 0.5)',
+                          background: 'transparent',
+                          border: '1px solid var(--color-rule)',
+                          color: 'var(--color-ink-2)',
                         }
                   }
                   onClick={() => setActiveSeason(i)}
@@ -3564,7 +3641,7 @@ export function VideoPlayer({
           {/* Episode list */}
           <div
             className="flex-1 overflow-y-auto p-2 min-w-[320px]"
-            style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.1) transparent' }}
+            style={{ scrollbarWidth: 'thin', scrollbarColor: 'var(--color-rule) transparent' }}
           >
             {seasonEpisodes.map((ep) => {
               const isActive = currentEpisode === ep.number
@@ -3572,20 +3649,20 @@ export function VideoPlayer({
                 <div
                   key={ep.id}
                   ref={isActive ? sidebarEpisodeRef : null}
-                  className={`flex items-center gap-[10px] rounded-lg cursor-pointer transition-all duration-[120ms] mb-[2px] ${
-                    isActive ? '' : 'hover:bg-white/[0.04]'
+                  className={`flex items-center gap-[10px] cursor-pointer transition-all duration-[120ms] border-t border-rule ${
+                    isActive ? '' : 'hover:bg-hover'
                   }`}
                   style={{
                     padding: '8px',
-                    border: isActive ? '1px solid rgba(229, 9, 20, 0.25)' : '1px solid transparent',
-                    background: isActive ? 'rgba(229, 9, 20, 0.1)' : undefined,
+                    boxShadow: isActive ? 'inset 3px 0 0 var(--color-cobalt)' : undefined,
+                    background: isActive ? 'var(--color-current)' : undefined,
                   }}
                   onClick={() => onEpisodeSelect?.(ep.id)}
                 >
                   {/* Thumbnail */}
                   <div
-                    className="w-[110px] h-[62px] rounded-md overflow-hidden flex-shrink-0 relative"
-                    style={{ background: '#1a1a1a' }}
+                    className="w-[110px] h-[62px] overflow-hidden flex-shrink-0 relative"
+                    style={{ background: 'var(--color-raised)' }}
                   >
                     {ep.thumbnail || posterUrl ? (
                       <img
@@ -3594,7 +3671,7 @@ export function VideoPlayer({
                         className="w-full h-full object-cover block"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-white/20 text-xs">
+                      <div className="w-full h-full flex items-center justify-center text-ink-2 font-mono text-xs">
                         EP {ep.number}
                       </div>
                     )}
@@ -3610,7 +3687,7 @@ export function VideoPlayer({
                               key={i}
                               className="block w-[3px] rounded-[1px]"
                               style={{
-                                background: '#e50914',
+                                background: 'var(--color-cobalt)',
                                 height: `${h}px`,
                                 animation: `barBounce 0.8s ease-in-out infinite`,
                                 animationDelay: `${i * 0.15}s`,
@@ -3627,25 +3704,25 @@ export function VideoPlayer({
                     <div
                       className="mb-[2px] uppercase tracking-[0.05em]"
                       style={{
-                        fontFamily: "'JetBrains Mono', monospace",
+                        fontFamily: 'var(--font-mono)',
                         fontSize: '0.65rem',
-                        color: isActive ? '#e50914' : 'rgba(255, 255, 255, 0.35)',
+                        color: isActive ? 'var(--color-cobalt)' : 'var(--color-ink-2)',
                       }}
                     >
                       Episode {ep.number}
                     </div>
                     <div
-                      className="font-semibold leading-[1.3] line-clamp-2"
+                      className="font-bold leading-[1.25] line-clamp-2"
                       style={{
-                        fontFamily: "'Inter', sans-serif",
-                        fontSize: '0.8125rem',
-                        color: 'rgba(255, 255, 255, 0.85)',
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '0.9375rem',
+                        color: 'var(--color-ink)',
                       }}
                     >
                       {ep.title || `Episode ${ep.number}`}
                     </div>
                     {isActive && sources[0]?.episode_synopsis && (
-                      <p className="mt-1 text-[0.7rem] leading-snug line-clamp-4 text-white/50">
+                      <p className="mt-1 text-[0.7rem] leading-snug line-clamp-4 text-ink-2">
                         {sources[0].episode_synopsis}
                       </p>
                     )}

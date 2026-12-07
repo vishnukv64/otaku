@@ -1,11 +1,11 @@
 import { Link, useRouter, useRouterState } from '@tanstack/react-router'
 import { Bell, ChevronLeft, EllipsisVertical, Search } from 'lucide-react'
-import logoImage from '@/assets/logo.png'
+import { Lockup } from '@/components/ui/Logo'
 import { useNotificationStore } from '@/store/notificationStore'
 import { isReleaseSummaryNotification } from '@/components/notifications/ReleaseRadarGroupCard'
 
-// Phone app bar (mocks: design/files/home.html, system.html "App bar variants").
-// - brand: Home, logo + OTAKU wordmark, search and notifications
+// Phone app bar (mocks: zine-home.html, zine-system.html "App bar variants").
+// - brand: Home, オ + Otaku lockup, search and notifications
 // - tab:   tab roots, large title, search where the tab is searchable
 // - pushed: screens opened from the You hub, back chevron + title
 type Variant =
@@ -41,12 +41,14 @@ function appBarVariant(pathname: string): Variant {
 
 function useUnreadCount(): number {
   return useNotificationStore(
-    (s) => s.notifications.filter((n) => !n.read && !n.dismissed && !isReleaseSummaryNotification(n)).length
+    (s) =>
+      s.notifications.filter((n) => !n.read && !n.dismissed && !isReleaseSummaryNotification(n))
+        .length
   )
 }
 
 const iconButton =
-  'relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white active:bg-[var(--color-glass-bg-hover)]'
+  'relative inline-flex h-11 w-11 shrink-0 items-center justify-center text-ink active:bg-hover'
 
 export function MobileAppBar({ onSearchClick }: { onSearchClick: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
@@ -62,17 +64,14 @@ export function MobileAppBar({ onSearchClick }: { onSearchClick: () => void }) {
 
   return (
     <header
-      className="relative z-[100] shrink-0 bg-[var(--color-bg-primary)]"
+      className="relative z-[100] shrink-0 border-b border-rule bg-paper"
       style={{ paddingTop: 'var(--sat)' }}
     >
       <div className="flex h-[52px] items-center gap-1 pl-4 pr-2">
         {variant.kind === 'brand' && (
           <>
-            <Link to="/" className="mr-auto flex items-center gap-2" aria-label="Otaku home">
-              <img src={logoImage} alt="" className="h-[30px] w-[30px] object-contain" />
-              <span className="font-display text-xl font-extrabold tracking-[0.02em] text-[var(--color-accent-primary)]">
-                OTAKU
-              </span>
+            <Link to="/" className="mr-auto flex items-center text-2xl" aria-label="Otaku home">
+              <Lockup />
             </Link>
             {searchButton}
             <Link
@@ -82,7 +81,7 @@ export function MobileAppBar({ onSearchClick }: { onSearchClick: () => void }) {
             >
               <Bell size={24} aria-hidden="true" />
               {unread > 0 && (
-                <span className="absolute right-[3px] top-[5px] box-content h-4 min-w-4 rounded-full border-2 border-[var(--color-bg-primary)] bg-[var(--color-accent-primary)] px-1 text-center text-[10px] font-bold leading-4 text-white">
+                <span className="absolute right-[3px] top-[5px] box-content h-4 min-w-4 rounded-full border-2 border-paper bg-flag px-1 text-center text-[10px] font-bold leading-4 text-white">
                   {unread > 99 ? '99+' : unread}
                 </span>
               )}
@@ -92,7 +91,7 @@ export function MobileAppBar({ onSearchClick }: { onSearchClick: () => void }) {
 
         {variant.kind === 'tab' && (
           <>
-            <h1 className="mr-auto font-display text-[22px] font-bold text-white">{variant.title}</h1>
+            <h1 className="mr-auto font-display text-2xl font-bold text-ink">{variant.title}</h1>
             {variant.search && searchButton}
           </>
         )}
@@ -107,7 +106,9 @@ export function MobileAppBar({ onSearchClick }: { onSearchClick: () => void }) {
             >
               <ChevronLeft size={26} aria-hidden="true" />
             </button>
-            <h1 className="mr-auto truncate font-display text-[17px] font-bold text-white">{variant.title}</h1>
+            <h1 className="mr-auto truncate font-display text-[19px] font-bold text-ink">
+              {variant.title}
+            </h1>
             {pathname === '/downloads' && (
               <button
                 type="button"

@@ -10,7 +10,7 @@ interface SettingFileInputProps {
 export function SettingFileInput({
   value,
   onChange,
-  buttonText = 'Browse'
+  buttonText = 'Browse',
 }: SettingFileInputProps) {
   const handleBrowse = async () => {
     try {
@@ -35,12 +35,11 @@ export function SettingFileInput({
         value={value || 'Default location'}
         readOnly
         placeholder="Default location"
-        className="
-          flex-1
-          bg-[var(--color-surface-subtle)]
-          text-[var(--color-text-secondary)]
-          border border-[var(--color-border)]
-          rounded-lg
+        className="flex-1
+          bg-sheet
+          text-ink-2
+          border border-rule
+          
           px-3
           py-1.5
           text-sm
@@ -49,12 +48,9 @@ export function SettingFileInput({
       />
       <button
         onClick={handleBrowse}
-        className="
-          flex items-center gap-2
-          bg-[var(--color-accent-primary)]
-          hover:bg-[var(--color-accent-hover)]
-          text-white
-          rounded-lg
+        className="flex items-center gap-2
+          bg-cobalt hover:bg-cobalt-hover text-on-accent
+          
           px-3
           py-1.5
           font-medium

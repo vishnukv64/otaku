@@ -1,8 +1,6 @@
-// Collab link: same format as praxis-harness collab/link.go.
-// FullLink = "<relay host>/r/<room>.<b64url(key[||write token])>", no padding.
+// Room link. FullLink = "<relay host>/r/<room>.<b64url(key[||write token])>", no padding.
+// There is no default relay: an empty relay means LAN only (FullLink "/r/<room>.<secret>").
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD as B64, Engine};
-
-pub const DEFAULT_RELAY: &str = "wss://relay.example.com";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Link {
@@ -53,7 +51,8 @@ impl Link {
                 let host = &raw[..i];
                 let scheme = if host.starts_with("ws://") || host.starts_with("http://") { "ws" } else { "wss" };
                 let host = host.split("://").last().unwrap();
-                (format!("{scheme}://{host}"), &raw[i + 3..])
+                // "/r/..." (no host) is a LAN-only link: keep the relay empty, not "wss://".
+                (if host.is_empty() { String::new() } else { format!("{scheme}://{host}") }, &raw[i + 3..])
             }
             None => (String::new(), raw),
         };
@@ -132,7 +131,15 @@ mod tests {
         assert_eq!((q.link, q.lan.as_str(), q.name.as_str(), q.token.as_str()), (l, "192.168.1.5:4000", "My Mac", "tok"));
     }
 
-    // Produced by praxis-harness collab.Link{...}.FullLink() (key = 0..31, write = key[:16]).
+    #[test]
+    fn empty_relay_round_trips_as_lan_only() {
+        let l = Link::generate("", true);
+        assert_eq!(Link::parse(&l.full_link()).unwrap(), l);
+        let q = parse_qr(&qr_payload(&l, "192.168.1.5:47913", "My Mac", "")).unwrap();
+        assert_eq!(q.link.relay, "");
+    }
+
+    // Produced by the reference Go client's Link{...}.FullLink() (key = 0..31, write = key[:16]).
     #[test]
     fn go_full_link() {
         let l = Link::parse("relay.example.com/r/abcDEF123.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8AAQIDBAUGBwgJCgsMDQ4P").unwrap();

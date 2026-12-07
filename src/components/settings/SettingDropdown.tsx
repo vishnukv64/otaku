@@ -20,7 +20,7 @@ export function SettingDropdown({ value, options, onChange, title }: SettingDrop
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const selectedOption = options.find(opt => opt.value === value)
+  const selectedOption = options.find((opt) => opt.value === value)
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -54,7 +54,7 @@ export function SettingDropdown({ value, options, onChange, title }: SettingDrop
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="flex min-h-[44px] items-center gap-1.5 text-[15px] text-[var(--color-text-secondary)]"
+          className="flex min-h-[44px] items-center gap-1.5 text-[15px] text-ink-2"
         >
           <span>{selectedOption?.label || 'Select...'}</span>
           <ChevronDown size={16} aria-hidden="true" />
@@ -83,20 +83,19 @@ export function SettingDropdown({ value, options, onChange, title }: SettingDrop
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="
-          flex items-center justify-between gap-2
-          bg-[var(--color-surface-subtle)]
-          text-[var(--color-text-primary)]
-          border border-[var(--color-border)]
-          rounded-lg
+        className="flex items-center justify-between gap-2
+          bg-sheet
+          text-ink
+          border border-rule
+          
           px-3
           py-1.5
           min-w-[120px] sm:min-w-[150px]
           cursor-pointer
-          hover:bg-[var(--color-surface-hover)]
+          hover:bg-hover
           focus:outline-none
           focus:ring-2
-          focus:ring-[var(--color-accent-primary)]
+          focus:ring-cobalt
           focus:ring-opacity-50
           transition-colors
         "
@@ -104,20 +103,20 @@ export function SettingDropdown({ value, options, onChange, title }: SettingDrop
         <span>{selectedOption?.label || 'Select...'}</span>
         <ChevronDown
           size={16}
-          className={`text-[var(--color-text-secondary)] transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`text-ink-2 transition-transform ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
       {/* Dropdown menu */}
       {isOpen && (
-        <div className="
-          absolute top-full left-0 right-0 mt-1 z-50
-          bg-[#1a1a1a]
-          border border-[#333]
-          rounded-lg
-          shadow-lg
+        <div
+          className="absolute top-full left-0 right-0 mt-1 z-50
+          bg-paper
+          border border-rule-strong
+          
           overflow-hidden
-        ">
+        "
+        >
           {options.map((option) => (
             <button
               key={option.value}
@@ -130,16 +129,14 @@ export function SettingDropdown({ value, options, onChange, title }: SettingDrop
                 w-full flex items-center justify-between gap-2
                 px-3 py-2
                 text-left
-                text-white
-                hover:bg-[#2a2a2a]
+                text-ink
+                hover:bg-hover
                 transition-colors
-                ${option.value === value ? 'bg-[#333]' : ''}
+                ${option.value === value ? 'bg-raised font-semibold' : ''}
               `}
             >
               <span>{option.label}</span>
-              {option.value === value && (
-                <Check size={16} className="text-[var(--color-accent-primary)]" />
-              )}
+              {option.value === value && <Check size={16} className="text-cobalt" />}
             </button>
           ))}
         </div>

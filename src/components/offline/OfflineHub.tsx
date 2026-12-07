@@ -64,18 +64,18 @@ export function OfflineHub() {
   return (
     <div className={`min-h-[calc(100vh-8rem)] flex flex-col ${mobile ? 'pb-24' : ''}`}>
       {/* Hero Section */}
-      <div className={`flex flex-col items-center justify-center px-4 ${mobile ? 'py-6' : 'py-12'}`}>
+      <div
+        className={`flex flex-col items-center justify-center px-4 ${mobile ? 'py-6' : 'py-12'}`}
+      >
         <div className="relative mb-6">
           <div className="w-20 h-20 rounded-full bg-[var(--color-accent-primary)]/10 flex items-center justify-center">
             <WifiOff className="w-10 h-10 text-[var(--color-accent-primary)]" />
           </div>
         </div>
-        <h1 className="text-2xl font-bold text-[var(--color-text-primary)] mb-2">
-          You're Offline
-        </h1>
+        <h1 className="text-2xl font-bold text-[var(--color-text-primary)] mb-2">You're Offline</h1>
         <p className="text-[var(--color-text-secondary)] text-center max-w-md">
           {hasContent
-            ? "No worries — your downloads are ready to enjoy"
+            ? 'No worries — your downloads are ready to enjoy'
             : "Download episodes and chapters when you're online to enjoy them offline"}
         </p>
       </div>
@@ -98,7 +98,9 @@ export function OfflineHub() {
                   ({animeDownloads.length})
                 </span>
               </div>
-              <div className={`grid gap-3 ${mobile ? 'grid-cols-2' : 'grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'}`}>
+              <div
+                className={`grid gap-3 ${mobile ? 'grid-cols-2' : 'grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'}`}
+              >
                 {animeDownloads.map((anime) => (
                   <button
                     key={anime.media_id}
@@ -111,13 +113,15 @@ export function OfflineHub() {
                       <div className="absolute bottom-0 left-0 right-0 p-3">
                         <div className="flex items-center gap-1 text-xs text-white/80 mb-1">
                           <Play size={10} className="fill-current" />
-                          <span>{anime.episode_count} episode{anime.episode_count !== 1 ? 's' : ''}</span>
+                          <span>
+                            {anime.episode_count} episode{anime.episode_count !== 1 ? 's' : ''}
+                          </span>
                         </div>
                       </div>
                       {/* Play overlay on hover */}
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
                         <div className="w-12 h-12 rounded-full bg-[var(--color-accent-primary)] flex items-center justify-center">
-                          <Play size={20} className="fill-white text-white ml-0.5" />
+                          <Play size={20} className="fill-on-accent text-on-accent ml-0.5" />
                         </div>
                       </div>
                     </div>
@@ -147,7 +151,9 @@ export function OfflineHub() {
                   ({mangaDownloads.length})
                 </span>
               </div>
-              <div className={`grid gap-3 ${mobile ? 'grid-cols-2' : 'grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'}`}>
+              <div
+                className={`grid gap-3 ${mobile ? 'grid-cols-2' : 'grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'}`}
+              >
                 {mangaDownloads.map((manga) => (
                   <button
                     key={manga.media_id}
@@ -160,13 +166,15 @@ export function OfflineHub() {
                       <div className="absolute bottom-0 left-0 right-0 p-3">
                         <div className="flex items-center gap-1 text-xs text-white/80 mb-1">
                           <BookMarked size={10} />
-                          <span>{manga.chapter_count} chapter{manga.chapter_count !== 1 ? 's' : ''}</span>
+                          <span>
+                            {manga.chapter_count} chapter{manga.chapter_count !== 1 ? 's' : ''}
+                          </span>
                         </div>
                       </div>
                       {/* Read overlay on hover */}
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
                         <div className="w-12 h-12 rounded-full bg-[var(--color-accent-primary)] flex items-center justify-center">
-                          <BookOpen size={20} className="text-white" />
+                          <BookOpen size={20} className="text-on-accent" />
                         </div>
                       </div>
                     </div>
@@ -194,7 +202,8 @@ export function OfflineHub() {
             Nothing Downloaded Yet
           </h2>
           <p className="text-sm text-[var(--color-text-secondary)] text-center max-w-sm mb-6">
-            When you're online, tap the download button on any episode or chapter to save it for offline viewing.
+            When you're online, tap the download button on any episode or chapter to save it for
+            offline viewing.
           </p>
           <div className="flex items-center gap-3">
             <Link

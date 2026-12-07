@@ -54,9 +54,7 @@ export function Toast({ id, type, title, message, duration = 4000, onClose }: To
 
         <div className="flex-1 min-w-0">
           <h4 className="font-semibold text-sm mb-0.5">{title}</h4>
-          {message && (
-            <p className="text-xs text-[var(--color-text-secondary)]">{message}</p>
-          )}
+          {message && <p className="text-xs text-[var(--color-text-secondary)]">{message}</p>}
         </div>
 
         <button
@@ -64,7 +62,7 @@ export function Toast({ id, type, title, message, duration = 4000, onClose }: To
             setIsExiting(true)
             setTimeout(() => onClose(id), 300)
           }}
-          className="flex-shrink-0 w-6 h-6 flex items-center justify-center hover:bg-white/10 rounded transition-colors"
+          className="flex-shrink-0 w-6 h-6 flex items-center justify-center hover:bg-ink/10 rounded transition-colors"
         >
           <X size={16} />
         </button>

@@ -92,12 +92,9 @@ export function UpdateSection() {
         return (
           <button
             onClick={handleCheckForUpdates}
-            className="
-              flex items-center gap-2
-              bg-[var(--color-accent)]
-              hover:bg-[var(--color-accent-hover)]
-              text-white
-              rounded-lg
+            className="flex items-center gap-2
+              bg-cobalt hover:bg-cobalt-hover text-on-accent
+              
               px-4
               py-2
               font-medium
@@ -111,7 +108,7 @@ export function UpdateSection() {
 
       case 'checking':
         return (
-          <div className="flex items-center gap-2 text-[var(--color-text-secondary)]">
+          <div className="flex items-center gap-2 text-ink-2">
             <Loader2 size={16} className="animate-spin" />
             <span>Checking for updates...</span>
           </div>
@@ -120,18 +117,17 @@ export function UpdateSection() {
       case 'up-to-date':
         return (
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-green-500">
+            <div className="flex items-center gap-2 text-[var(--color-green)]">
               <CheckCircle2 size={16} />
               <span>You're running the latest version (v{updateInfo?.currentVersion})</span>
             </div>
             <button
               onClick={handleCheckForUpdates}
-              className="
-                flex items-center gap-2
-                bg-[var(--color-surface-subtle)]
-                hover:bg-[var(--color-surface-hover)]
-                text-[var(--color-text-primary)]
-                rounded-lg
+              className="flex items-center gap-2
+                bg-sheet
+                hover:bg-hover
+                text-ink
+                
                 px-3
                 py-1.5
                 text-sm
@@ -149,18 +145,14 @@ export function UpdateSection() {
         return (
           <div className="space-y-4">
             {/* Version info */}
-            <div className="bg-[var(--color-surface-subtle)] rounded-lg p-4">
+            <div className="bg-sheet  p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[var(--color-text-primary)] font-medium">
-                  v{updateInfo?.version} available
-                </span>
-                <span className="text-sm text-[var(--color-text-secondary)]">
-                  Current: v{updateInfo?.currentVersion}
-                </span>
+                <span className="text-ink font-medium">v{updateInfo?.version} available</span>
+                <span className="text-sm text-ink-2">Current: v{updateInfo?.currentVersion}</span>
               </div>
 
               {updateInfo?.date && (
-                <div className="text-sm text-[var(--color-text-secondary)] mb-3">
+                <div className="text-sm text-ink-2 mb-3">
                   Released: {new Date(updateInfo.date).toLocaleDateString()}
                 </div>
               )}
@@ -169,8 +161,7 @@ export function UpdateSection() {
               {updateInfo?.body && (
                 <button
                   onClick={() => setShowChangelog(!showChangelog)}
-                  className="
-                    flex items-center gap-1
+                  className="flex items-center gap-1
                     text-sm
                     text-[var(--color-accent)]
                     hover:text-[var(--color-accent-hover)]
@@ -184,8 +175,8 @@ export function UpdateSection() {
 
               {/* Changelog content */}
               {showChangelog && updateInfo?.body && (
-                <div className="mt-3 p-3 bg-[var(--color-background)] rounded-md">
-                  <pre className="text-sm text-[var(--color-text-secondary)] whitespace-pre-wrap font-sans">
+                <div className="mt-3 p-3 bg-[var(--color-background)] ">
+                  <pre className="text-sm text-ink-2 whitespace-pre-wrap font-sans">
                     {updateInfo.body}
                   </pre>
                 </div>
@@ -195,12 +186,9 @@ export function UpdateSection() {
             {/* Download button */}
             <button
               onClick={handleDownloadAndInstall}
-              className="
-                flex items-center gap-2
-                bg-[var(--color-accent)]
-                hover:bg-[var(--color-accent-hover)]
-                text-white
-                rounded-lg
+              className="flex items-center gap-2
+                bg-cobalt hover:bg-cobalt-hover text-on-accent
+                
                 px-4
                 py-2
                 font-medium
@@ -217,10 +205,8 @@ export function UpdateSection() {
         return (
           <div className="space-y-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-[var(--color-text-primary)]">
-                Downloading v{updateInfo?.version}...
-              </span>
-              <span className="text-[var(--color-text-secondary)]">
+              <span className="text-ink">Downloading v{updateInfo?.version}...</span>
+              <span className="text-ink-2">
                 {progress.total
                   ? `${formatBytes(progress.downloaded)} / ${formatBytes(progress.total)}`
                   : formatBytes(progress.downloaded)}
@@ -228,35 +214,32 @@ export function UpdateSection() {
             </div>
 
             {/* Progress bar */}
-            <div className="w-full bg-[var(--color-surface-subtle)] rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-sheet rounded-full h-2 overflow-hidden">
               <div
                 className="bg-[var(--color-accent)] h-full transition-all duration-300"
                 style={{ width: `${progress.percentage}%` }}
               />
             </div>
 
-            <div className="text-sm text-[var(--color-text-secondary)]">
-              {progress.percentage}% complete
-            </div>
+            <div className="text-sm text-ink-2">{progress.percentage}% complete</div>
           </div>
         )
 
       case 'ready':
         return (
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-green-500">
+            <div className="flex items-center gap-2 text-[var(--color-green)]">
               <CheckCircle2 size={16} />
               <span>Update downloaded and ready to install</span>
             </div>
 
             <button
               onClick={handleRestart}
-              className="
-                flex items-center gap-2
-                bg-green-600
-                hover:bg-green-700
-                text-white
-                rounded-lg
+              className="flex items-center gap-2
+                bg-[var(--color-green)]
+                hover:opacity-90
+                text-on-accent
+                
                 px-4
                 py-2
                 font-medium
@@ -267,7 +250,7 @@ export function UpdateSection() {
               Restart Now
             </button>
 
-            <p className="text-xs text-[var(--color-text-secondary)]">
+            <p className="text-xs text-ink-2">
               The update will be applied when the application restarts.
             </p>
           </div>
@@ -276,7 +259,7 @@ export function UpdateSection() {
       case 'error':
         return (
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-red-500">
+            <div className="flex items-center gap-2 text-flag">
               <AlertCircle size={16} />
               <span>{error || 'An error occurred'}</span>
             </div>
@@ -286,12 +269,11 @@ export function UpdateSection() {
                 reset()
                 handleCheckForUpdates()
               }}
-              className="
-                flex items-center gap-2
-                bg-[var(--color-surface-subtle)]
-                hover:bg-[var(--color-surface-hover)]
-                text-[var(--color-text-primary)]
-                rounded-lg
+              className="flex items-center gap-2
+                bg-sheet
+                hover:bg-hover
+                text-ink
+                
                 px-3
                 py-1.5
                 text-sm
@@ -311,10 +293,7 @@ export function UpdateSection() {
   }
 
   return (
-    <SettingSection
-      title="Updates"
-      description="Check for and install application updates"
-    >
+    <SettingSection title="Updates" description="Check for and install application updates">
       <div className="py-2">{renderContent()}</div>
     </SettingSection>
   )

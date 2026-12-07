@@ -1,86 +1,131 @@
 @import 'tailwindcss';
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+/* The player still uses Inter and JetBrains Mono; its subtitle-font setting also offers Space Grotesk. */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
+/*
+ * Zine design system (direction B). Mocks: .praxis/design/redesign-2026-12/mocks-src/b.css + zine.css.
+ * Role tokens below are the light ("paper") theme; [data-theme='night'] swaps them.
+ * <html data-theme> follows Settings > Appearance > Theme. Any element can carry
+ * data-theme="night" to stay dark (player, reader, mini player, image heroes).
+ */
 @theme {
-  /* ── Backgrounds — pure black, no blue tint ── */
-  --color-bg-primary: #141414;
-  --color-bg-secondary: #1a1a1a;
-  --color-bg-hover: #2a2a2a;
-  --color-void: #141414;
-  --color-deep: #1a1a1a;
-  --color-panel: #222222;
-  --color-card: #1c1c1c;
-  --color-surface: #2a2a2a;
-  --color-overlay: rgba(0, 0, 0, 0.85);
+  /* ── Zine roles (light) — utilities: bg-paper, text-ink, border-rule … ── */
+  --color-paper: #fafaf7;
+  --color-sheet: #ffffff;
+  --color-raised: #f0eee8;
+  --color-rule: #e3e1da;
+  --color-rule-strong: #15151a;
+  --color-ink: #15151a;
+  --color-ink-2: #4b4b55;
+  --color-ink-3: #6b6b75;
+  --color-cobalt: #2747d6;
+  --color-cobalt-hover: #1e3ab8;
+  --color-on-accent: #ffffff;
+  --color-flag: #c2361f;
+  --color-hover: #f0eee8;
+  --color-current: #f3f5fd;
 
-  /* ── Accent — Netflix Red ── */
-  --color-accent-primary: #e50914;
-  --color-accent-hover: #f40612;
-  --color-accent: #e50914;
-  --color-accent-mid: #ff1a1a;
-  --color-accent-light: #ff6b6b;
-  --color-accent-glow: rgba(229, 9, 20, 0.25);
-  --color-accent-glow-strong: rgba(229, 9, 20, 0.45);
-  --color-cta: #e50914;
-  --color-cta-hover: #ff0a16;
-  --color-cta-glow: rgba(229, 9, 20, 0.35);
+  /* ── Status colours (light) — utilities: bg-green, text-gold … ── */
+  --color-gold: #8a5a00;
+  --color-gold-light: #a86e00;
+  --color-green: #1e7a45;
+  --color-cyan: #0e6f86;
+  --color-info: #2747d6;
+  --color-warn: #a34f06;
 
-  /* ── Semantic colors ── */
-  --color-gold: #f5c518;
-  --color-gold-light: #ffd93d;
-  --color-green: #46d369;
-  --color-cyan: #22d3ee;
-  --color-info: #3b82f6;
-  --color-warn: #f59e0b;
+  /* ── Fonts ── */
+  --font-display: 'Iowan Old Style', 'Charter', 'Georgia', 'Noto Serif', serif;
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, 'Roboto', sans-serif;
+  --font-mono: 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace;
 
-  /* ── Glass panels ── */
-  --color-glass-bg: rgba(255, 255, 255, 0.05);
-  --color-glass-bg-hover: rgba(255, 255, 255, 0.08);
-  --color-glass-border: rgba(255, 255, 255, 0.1);
-  --color-glass-border-hover: rgba(255, 255, 255, 0.16);
+  /* ── Shadows: Zine is flat; menus get one soft drop ── */
+  --shadow-sm: 0 1px 2px rgba(21, 21, 26, 0.06);
+  --shadow-md: 0 4px 14px rgba(21, 21, 26, 0.1);
+  --shadow-lg: 0 12px 30px rgba(21, 21, 26, 0.14);
+  --shadow-glow: none;
+  --shadow-glow-strong: none;
+  --shadow-card: 0 0 0 1px var(--color-rule);
 
-  /* ── Text — Netflix-warm whites ── */
-  --color-text-primary: #ffffff;
-  --color-text: #e5e5e5;
-  --color-text-secondary: #b3b3b3;
-  --color-text-muted: #808080;
-  --color-text-dim: #404040;
+  /* ── Radii: square editorial corners (also drive Tailwind's rounded-sm … rounded-3xl) ── */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
 
-  /* ── Font families ── */
-  --font-family-sans:
-    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
-    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  --font-family-display: 'Space Grotesk', 'Inter', sans-serif;
-  --font-family-mono: 'JetBrains Mono', 'Fira Code', monospace;
-
-  /* ── Shadows ── */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.7);
-  --shadow-glow: 0 0 40px rgba(229, 9, 20, 0.25);
-  --shadow-glow-strong: 0 0 60px rgba(229, 9, 20, 0.45);
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
-
-  /* ── Border radii ── */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-pill: 9999px;
-
-  /* ── Layout ── */
-  --nav-height: 68px;
-  --bottom-tab-height: 64px;
+  /* ── Layout: the desktop section bar is the sticky part of the nav ── */
+  --nav-height: 46px;
+  --bottom-tab-height: 56px;
 }
 
 @layer base {
+  [data-theme='night'] {
+    color-scheme: dark;
+    --color-paper: #121316;
+    --color-sheet: #1b1d22;
+    --color-raised: #24262c;
+    --color-rule: #2c2f36;
+    --color-rule-strong: #edebe6;
+    --color-ink: #edebe6;
+    --color-ink-2: #a8a6a0;
+    --color-ink-3: #a8a6a0;
+    --color-cobalt: #8ea2ff;
+    --color-cobalt-hover: #a9b8ff;
+    --color-on-accent: #121316;
+    --color-hover: rgba(237, 235, 230, 0.08);
+    --color-current: #1f2333;
+    --color-gold: #f5c518;
+    --color-gold-light: #ffd93d;
+    --color-green: #46d369;
+    --color-cyan: #22d3ee;
+    --color-info: #8ea2ff;
+    --color-warn: #f59e0b;
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  /*
+   * Pre-Zine token names, still used by ~2000 class names across the pages. They alias the
+   * roles and are re-declared on every [data-theme] element so a night island re-resolves them.
+   */
+  :root,
+  [data-theme] {
+    --color-bg-primary: var(--color-paper);
+    --color-void: var(--color-paper);
+    --color-background: var(--color-paper);
+    --color-bg-secondary: var(--color-raised);
+    --color-deep: var(--color-raised);
+    --color-bg-hover: var(--color-hover);
+    --color-surface: var(--color-raised);
+    --color-panel: var(--color-sheet);
+    --color-card: var(--color-sheet);
+    --color-overlay: color-mix(in srgb, var(--color-paper) 88%, transparent);
+
+    --color-accent-primary: var(--color-cobalt);
+    --color-accent: var(--color-cobalt);
+    --color-accent-mid: var(--color-cobalt);
+    --color-accent-light: var(--color-cobalt);
+    --color-accent-hover: var(--color-cobalt-hover);
+    --color-accent-glow: color-mix(in srgb, var(--color-cobalt) 14%, transparent);
+    --color-accent-glow-strong: color-mix(in srgb, var(--color-cobalt) 24%, transparent);
+    --color-cta: var(--color-cobalt);
+    --color-cta-hover: var(--color-cobalt-hover);
+    --color-cta-glow: color-mix(in srgb, var(--color-cobalt) 20%, transparent);
+
+    --color-text-primary: var(--color-ink);
+    --color-text: var(--color-ink);
+    --color-text-secondary: var(--color-ink-2);
+    --color-text-muted: var(--color-ink-3);
+    --color-text-dim: color-mix(in srgb, var(--color-ink) 45%, transparent);
+
+    --accent-gradient: linear-gradient(var(--color-cobalt), var(--color-cobalt));
+    --accent-gradient-h: linear-gradient(var(--color-ink), var(--color-ink));
+  }
+
   :root {
     --sat: env(safe-area-inset-top, 0px);
     --sab: env(safe-area-inset-bottom, 0px);
-
-    /* Gradients (can't be in @theme — not simple values) */
-    --accent-gradient: linear-gradient(135deg, #e50914 0%, #b20710 50%, #8b0000 100%);
-    --accent-gradient-h: linear-gradient(90deg, #e50914, #ff1a1a, #ff4d4d);
 
     /* Transitions */
     --t-micro: 150ms ease-out;
@@ -97,20 +142,30 @@
 
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
     /* Fills any strip the webview leaves uncovered (iOS home-indicator area,
        rubber-band overscroll) with the app background instead of the native one. */
-    background-color: var(--color-bg-primary);
+    background-color: var(--color-paper);
+  }
+
+  html[data-theme='night'] {
+    color-scheme: dark;
   }
 
   body {
-    font-family: var(--font-family-sans);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: var(--color-bg-primary);
-    color: var(--color-text);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
     font-size: 14px;
     line-height: 1.6;
     overflow-x: hidden;
+  }
+
+  /* Night islands paint their own text colour (their parent may be on paper). */
+  [data-theme='night'] {
+    color: var(--color-ink);
   }
 }
 
@@ -287,42 +342,36 @@
     margin: 1em 0;
   }
 
-  /* Detail page chip variants */
+  /* Detail page chip variants: Zine chips are square, ruled, no fill */
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 10px;
-    border-radius: var(--radius-pill);
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
     font-size: 0.75rem;
     font-weight: 500;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--color-ink-2);
+    background: transparent;
+    border: 1px solid var(--color-rule);
     white-space: nowrap;
   }
 
   .chip-gold {
     color: var(--color-gold);
-    border-color: rgba(245, 158, 11, 0.2);
-    background: rgba(245, 158, 11, 0.08);
   }
 
   .chip-cyan {
     color: var(--color-cyan);
-    border-color: rgba(6, 182, 212, 0.2);
-    background: rgba(6, 182, 212, 0.08);
   }
 
   .chip-green {
     color: var(--color-green);
-    border-color: rgba(16, 185, 129, 0.2);
-    background: rgba(16, 185, 129, 0.08);
   }
 
   .chip-accent {
-    color: var(--color-accent-light);
-    border-color: rgba(229, 9, 20, 0.2);
-    background: rgba(229, 9, 20, 0.08);
+    color: var(--color-cobalt);
+    border-color: var(--color-cobalt);
   }
 
   /* Mobile: bottom padding for content above BottomTabBar */
@@ -505,31 +554,26 @@
 
   /* ── Glass Morphism Utilities ── */
   .glass {
-    background: var(--color-glass-bg);
+    background: var(--color-raised);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--color-glass-border);
+    border: 1px solid var(--color-rule);
   }
 
   .glass:hover {
-    background: var(--color-glass-bg-hover);
-    border-color: var(--color-glass-border-hover);
+    background: var(--color-hover);
+    border-color: var(--color-ink-3);
   }
 
   .glass-panel {
-    background: var(--color-glass-bg);
+    background: var(--color-raised);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--color-glass-border);
+    border: 1px solid var(--color-rule);
     border-radius: var(--radius-lg);
   }
 
-  /* ── Font Display Utility ── */
-  .font-display {
-    font-family: var(--font-family-display);
-  }
-
   .font-mono-code {
-    font-family: var(--font-family-mono);
+    font-family: var(--font-mono);
   }
 }

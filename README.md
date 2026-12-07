@@ -1,28 +1,33 @@
 <p align="center">
-  <img src="src-tauri/icons/128x128.png" alt="Otaku Logo" width="120" height="120">
+  <img src="docs/logo-kana.svg" alt="Otaku logo, the katakana オ" width="112" height="112">
 </p>
 
-<h1 align="center">おたく</h1>
-<p align="center"><b>Otaku</b> — Anime & Manga Streaming Platform</p>
+<h1 align="center">Otaku</h1>
+<p align="center">Watch anime and read manga on your Mac, phone and PC. One library, synced, with your phone as the remote.</p>
 
 <p align="center">
-  <a href="https://github.com/vishnukv64/otaku/releases/latest"><img src="https://img.shields.io/github/v/release/vishnukv64/otaku?style=flat-square&color=blue" alt="Latest Release"></a>
-  <a href="https://github.com/vishnukv64/otaku/releases"><img src="https://img.shields.io/github/downloads/vishnukv64/otaku/total?style=flat-square&color=green" alt="Downloads"></a>
+  <a href="https://github.com/vishnukv64/otaku/releases/latest"><img src="https://img.shields.io/github/v/release/vishnukv64/otaku?style=flat-square&color=2747D6" alt="Latest Release"></a>
+  <a href="https://github.com/vishnukv64/otaku/releases"><img src="https://img.shields.io/github/downloads/vishnukv64/otaku/total?style=flat-square&color=15151A" alt="Downloads"></a>
   <a href="https://github.com/vishnukv64/otaku/blob/main/LICENSE"><img src="https://img.shields.io/github/license/vishnukv64/otaku?style=flat-square" alt="License"></a>
 </p>
 
-A cross-platform desktop application for streaming anime and reading manga, built with Tauri, React, and Rust. Otaku provides a modern, Netflix-inspired interface for discovering, watching, reading, and organizing your anime and manga collection.
+<p align="center">
+  <img src="docs/screenshots/home-screen.png" alt="Otaku home in the night theme" width="860">
+</p>
+
+Otaku is a cross-platform app for streaming anime and reading manga, built with Tauri, React and Rust. It runs on macOS, Windows, Linux, Android and iOS. The interface is laid out like a magazine (serif headings, plain rules, one cobalt accent) and comes in two themes: paper for the day and night for the evening.
 
 ---
 
 ## Highlights
 
-- **Stream Anime** — Watch from multiple sources with HLS adaptive streaming and quality selection
-- **Read Manga** — Full-featured manga reader with multiple reading modes and offline support
-- **Unified Library** — Manage both anime and manga in one place with status tracking
-- **Release Notifications** — Get notified when new episodes or chapters are released
-- **Offline Support** — Download episodes and chapters for offline viewing/reading
-- **Cross-Platform** — Available for Windows, macOS, and Linux
+- **Stream anime** from several sources behind one search, with HLS quality selection, sub/dub, skip intro and resume
+- **Read manga** paged (left-to-right or right-to-left), as a double spread or as a webtoon scroll
+- **Phone as remote** (experimental, opt-in): pair a phone with the Mac by QR code, then play, pause, seek and skip from the couch, or hand the episode over to the phone
+- **Sync** (experimental, opt-in): library, watch progress and reading position move between paired devices over your Wi-Fi, or through a relay you host
+- **Offline downloads** for episodes and chapters
+- **Native notifications** for new episodes, finished downloads and updates, delivered to the system notification centre
+- **Paper and night themes**, chosen by hand or following the system
 
 ---
 
@@ -36,13 +41,13 @@ A cross-platform desktop application for streaming anime and reading manga, buil
   - [Windows Installation](#windows-installation)
   - [macOS Installation](#macos-installation)
   - [Linux Installation](#linux-installation)
+  - [Android and iOS](#android-and-ios)
 - [Building from Source](#building-from-source)
 - [Usage Guide](#usage-guide)
 - [Keyboard Shortcuts](#keyboard-shortcuts)
 - [Configuration](#configuration)
 - [Extension System](#extension-system)
 - [Troubleshooting](#troubleshooting)
-- [Contributing](#contributing)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [License](#license)
@@ -54,164 +59,108 @@ A cross-platform desktop application for streaming anime and reading manga, buil
 
 ### Anime Streaming
 
-- Stream anime from multiple sources with adaptive bitrate streaming
+- Sources: **KickAssAnime** and **Anikoto**; with the extended catalog turned on, restricted titles come from **hstream**, with **haho.moe** as its fallback
 - Full HLS (HTTP Live Streaming) support with automatic quality adjustment
 - Manual quality selection: 1080p, 720p, 480p, 360p
-- Multiple server options for each episode with easy switching
-- Seamless episode navigation with next/previous controls
-- Automatic progress saving with resume functionality
-- Native fullscreen support with smooth transitions
+- Multiple servers per episode with easy switching
+- Sub and dub where the source has both; skip-intro button
+- Next/previous episode controls and automatic progress saving with resume
+- Picture-in-picture mini player and native fullscreen
 - Download episodes for offline viewing
 
 ### Manga Reading
 
-- Full-featured manga reader with smooth page navigation
-- Multiple reading modes:
-  - **Single Page** — One page at a time
-  - **Double Page** — Two pages side by side (manga spread view)
-  - **Vertical Scroll** — Continuous scrolling (webtoon style)
-- Chapter navigation with progress tracking
-- Reading progress auto-save with resume support
+- Source: **Mangakakalot**
+- Reading modes:
+  - **Paged** left-to-right or right-to-left
+  - **Double page** (manga spread view)
+  - **Webtoon** continuous vertical scroll
+- Tap zones on the phone (left 30% / centre 40% / right 30%), pinch to zoom and pan
+- Chapter navigation with progress tracking and resume
 - Download chapters for offline reading
-- Support for both traditional manga and webtoons
+
+### Phone as Remote and Sync (experimental)
+
+Off by default. Turn it on in **Settings → Pair & sync** on both the Mac and the phone; while it is off, Otaku opens no sync listener, advertises nothing on the network and contacts no relay.
+
+- Pair a phone with the Mac from the **Pair** page by scanning a QR code
+- The phone shows what the Mac is playing and controls it: play/pause, seek, ±10 s, skip intro, volume and fullscreen
+- Hand an episode over from the Mac to the phone, or back, at the same position
+- Library, favourites, watch progress and reading position sync between paired devices
+- Works over the local network (found again over Bonjour when the Mac's IP changes)
+- There is no hosted relay. To sync when the devices are on different networks, set the URL of a relay you run (`wss://…`) in Settings → Pair & sync
 
 ### Library Management
 
 - Unified library for both anime and manga
 - Status tracking: Watching/Reading, Completed, Plan to Watch/Read, On Hold, Dropped
-- Favorites system for quick access to preferred titles
-- Watch/read history tracking across all episodes and chapters
-- Continue watching and continue reading sections on home page
-- Filter and sort library by media type, status, or favorites
+- Favourites and custom tags
+- Watch/read history across all episodes and chapters
+- Continue watching and continue reading on the home page
 
-### Notification Center
+### Notifications
 
-- Centralized notification management with bell icon in navigation
-- **Release Alerts** — Get notified when new episodes/chapters release
-  - Automatic background checks (configurable: 6h, 12h, 24h, 48h intervals)
-  - Manual "Check Now" button for instant checking
-  - Tracks ongoing series in your library and favorites
-- **Tabbed Interface** — Separate "All" and "Releases" tabs
-- Download completion and progress notifications
-- Mark as read, dismiss, and clear all functionality
-- Notification persistence across app restarts
+- **Native system notifications** for new episodes and chapters, finished or failed downloads and app updates (macOS, Windows, Linux, Android and iOS)
+- **Release checks** run in the background for ongoing series in your library (6h, 12h, 24h or 48h), with a "Check now" button
+- Every notification is also kept in the in-app notification list until you clear it
+- Quick confirmations (added to library, status changed) stay silent instead of popping up
 
 ### Discovery and Search
 
-- Real-time search with instant results as you type
-- Browse anime and manga separately with dedicated pages
-- **Current Season Tab** — Dedicated view for seasonal anime (e.g., Winter 2026)
-  - Full listing sorted by rating
-  - Infinite scroll pagination
-- **Enhanced Home Page** categories:
-  - **Hot Today** — Daily trending anime
-  - **New Episodes** — Recently updated anime with new releases
-  - **All-Time Classics** — Top-rated anime sorted by score
-- **Last Aired Date** display on media cards for airing anime
-- Dynamic genre filtering with count indicators
-- Browse over 100 genres and tags fetched from sources
-- Multi-genre filtering support for refined searches
-- Related anime/manga suggestions on detail pages
+- Spotlight search (`Cmd/Ctrl + K`) with results as you type
+- Browse anime and manga separately; trending, top rated, this season and by genre
+- Weekly airing schedule
+- Multi-genre filtering
+- Recommendations based on what you watch
 
 ### Download Manager
 
-- Download episodes and chapters for offline access
-- Batch download support for entire series or selected items
-- Real-time download progress tracking
-- Pause, resume, and cancel functionality
-- Automatic file organization by series
-- Storage usage monitoring
-- Downloaded content available without internet connection
+- Download single episodes, selected episodes or whole series
+- Real-time progress, pause, resume and cancel
+- Optional auto-delete of watched episodes
+- Storage usage per series
 
-### User Interface
+### Interface
 
-- Dark theme optimized for extended viewing sessions
-- Responsive design adapting to various window sizes
-- Three grid density options: Compact, Comfortable, Spacious
-- Modal-based detail views without navigation interruption
-- Smooth animations and transitions throughout
-- Keyboard-first navigation support
-- NSFW content filtering
+- **Paper** (light) and **night** themes, set by hand or following the system
+- Serif editorial layout with one cobalt accent, the same on desktop and phone
+- Phone layout with a bottom tab bar, a landscape player and a full-screen reader
+- Keyboard-first navigation on desktop
 
 ### Technical Highlights
 
-- Cross-platform support for Windows, macOS, and Linux
-- Native performance with Rust backend
-- Low memory footprint compared to Electron alternatives
-- SQLite database for local data persistence
-- Modular extension system for content sources
-- Secure sandboxed JavaScript execution for extensions
+- Native performance with a Rust backend and a small memory footprint compared to Electron apps
+- SQLite database for local data
+- Modular extension system for content sources, run in a sandbox
 - Automatic app updates with changelog notifications
 
 ---
 
 ## Screenshots
 
-### Home Screen
+### Desktop
 
-![Home Screen](docs/screenshots/home-screen.png)
+| Home (night)                                       | Anime detail                                               |
+| -------------------------------------------------- | ---------------------------------------------------------- |
+| ![Home](docs/screenshots/home-screen.png)          | ![Anime detail](docs/screenshots/anime-details-modal.png)  |
+| **Video player**                                   | **Manga reader**                                           |
+| ![Video player](docs/screenshots/video-player.png) | ![Manga reader](docs/screenshots/manga-reader.png)         |
+| **Anime browser**                                  | **Manga detail**                                           |
+| ![Anime](docs/screenshots/anime-browser.png)       | ![Manga detail](docs/screenshots/manga-details.png)        |
+| **Library**                                        | **Downloads**                                              |
+| ![Library](docs/screenshots/library-view.png)      | ![Downloads](docs/screenshots/download-manager.png)        |
+| **Home (paper theme)**                             | **Settings**                                               |
+| ![Paper](docs/screenshots/continue-watching.png)   | ![Settings](docs/screenshots/settings-page.png)            |
+| **Search**                                         | **Notifications**                                          |
+| ![Search](docs/screenshots/search-results.png)     | ![Notifications](docs/screenshots/notification-center.png) |
 
-*The main home screen displaying continue watching, continue reading, trending anime, and personalized recommendations.*
+### Phone
 
-### Anime Browser
+| Home                                                                            | Detail                                                                              | Reader                                                                              | Remote                                                                              |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/phone-home-night.webp" width="200" alt="Phone home"> | <img src="docs/screenshots/phone-detail-night.webp" width="200" alt="Phone detail"> | <img src="docs/screenshots/phone-reader-night.webp" width="200" alt="Phone reader"> | <img src="docs/screenshots/phone-remote-night.webp" width="200" alt="Phone remote"> |
 
-![Anime Browser](docs/screenshots/anime-browser.png)
-
-*The anime browser page with search functionality and genre-based filtering.*
-
-### Manga Browser
-
-![Manga Browser](docs/screenshots/manga-reader.png)
-
-*Browse manga with search, genres, and filtering options.*
-
-### Anime Details Modal
-
-![Anime Details Modal](docs/screenshots/anime-details-modal.png)
-
-*Detailed anime information showing synopsis, metadata, episode list, and related anime.*
-
-### Manga Details Modal
-
-![Manga Details Modal](docs/screenshots/manga-details.png)
-
-*Manga detail view with chapter list, download options, and reading progress indicators.*
-
-### Video Player
-
-![Video Player](docs/screenshots/video-player.png)
-
-*Full-featured video player with custom controls, quality selection, and server switching.*
-
-### Manga Reader
-
-![Manga Reader](docs/screenshots/manga-reader.png)
-
-*Clean manga reader with multiple reading modes and chapter navigation.*
-
-### Library View
-
-![Library View](docs/screenshots/library-view.png)
-
-*Personal library with anime and manga organized by status categories.*
-
-### Notification Center
-
-![Notification Center](docs/screenshots/notification-center.png)
-
-*Notification center with release alerts and download notifications.*
-
-### Download Manager
-
-![Download Manager](docs/screenshots/download-manager.png)
-
-*Download manager showing anime episodes and manga chapters with progress tracking.*
-
-### Settings Page
-
-![Settings Page](docs/screenshots/settings-page.png)
-
-*Application settings including appearance, playback, reader preferences, and storage management.*
+<p align="center"><img src="docs/screenshots/phone-player-night.webp" width="600" alt="Phone player in landscape"></p>
 
 ---
 
@@ -219,35 +168,38 @@ A cross-platform desktop application for streaming anime and reading manga, buil
 
 ### Minimum Requirements
 
-| Component | Windows | macOS | Linux |
-|-----------|---------|-------|-------|
-| Operating System | Windows 10 version 1803+ | macOS 10.15 Catalina+ | Ubuntu 20.04, Fedora 33+ |
-| Processor | 64-bit Intel or AMD | Intel or Apple Silicon | 64-bit Intel, AMD, or ARM |
-| Memory | 4 GB RAM | 4 GB RAM | 4 GB RAM |
-| Storage | 200 MB for application | 200 MB for application | 200 MB for application |
-| Display | 1280 x 720 minimum | 1280 x 720 minimum | 1280 x 720 minimum |
-| Network | Broadband connection | Broadband connection | Broadband connection |
+| Component        | Windows                  | macOS                  | Linux                     |
+| ---------------- | ------------------------ | ---------------------- | ------------------------- |
+| Operating System | Windows 10 version 1803+ | macOS 10.15 Catalina+  | Ubuntu 20.04, Fedora 33+  |
+| Processor        | 64-bit Intel or AMD      | Intel or Apple Silicon | 64-bit Intel, AMD, or ARM |
+| Memory           | 4 GB RAM                 | 4 GB RAM               | 4 GB RAM                  |
+| Storage          | 200 MB for application   | 200 MB for application | 200 MB for application    |
+| Display          | 1280 x 720 minimum       | 1280 x 720 minimum     | 1280 x 720 minimum        |
+| Network          | Broadband connection     | Broadband connection   | Broadband connection      |
 
 ### Recommended Requirements
 
-| Component | Specification |
-|-----------|---------------|
-| Memory | 8 GB RAM or more |
-| Storage | SSD with 20 GB+ free space for downloads |
-| Display | 1920 x 1080 or higher resolution |
-| Network | 25 Mbps or faster for HD streaming |
+| Component | Specification                            |
+| --------- | ---------------------------------------- |
+| Memory    | 8 GB RAM or more                         |
+| Storage   | SSD with 20 GB+ free space for downloads |
+| Display   | 1920 x 1080 or higher resolution         |
+| Network   | 25 Mbps or faster for HD streaming       |
 
 ### Platform-Specific Requirements
 
 **Windows:**
+
 - Microsoft Edge WebView2 Runtime (automatically installed if not present)
 - Visual C++ Redistributable (included with installer)
 
 **macOS:**
+
 - No additional runtime dependencies required
 - Rosetta 2 for Apple Silicon when running Intel builds (automatic)
 
 **Linux:**
+
 - WebKitGTK 4.1
 - libappindicator3 or libayatana-appindicator3
 - GStreamer with appropriate codecs for media playback
@@ -266,15 +218,15 @@ Pre-built installers and packages are available for all supported platforms on t
 
 ### Available Downloads
 
-| Platform | Architecture | Filename | Description |
-|----------|--------------|----------|-------------|
-| Windows | x64 (Intel/AMD) | `otaku_VERSION_x64-setup.exe` | NSIS installer with automatic WebView2 installation |
-| Windows | x64 (Intel/AMD) | `otaku_VERSION_x64_en-US.msi` | MSI package for enterprise deployment |
-| macOS | ARM64 (Apple Silicon) | `otaku_VERSION_aarch64.dmg` | Disk image for M1, M2, M3 Macs |
-| macOS | x64 (Intel) | `otaku_VERSION_x64.dmg` | Disk image for Intel-based Macs |
-| Linux | x64 (Intel/AMD) | `otaku_VERSION_amd64.deb` | Debian package for Ubuntu, Debian, and derivatives |
-| Linux | x64 (Intel/AMD) | `otaku_VERSION_amd64.rpm` | RPM package for Fedora, RHEL, and derivatives |
-| Linux | x64 (Intel/AMD) | `otaku_VERSION_amd64.AppImage` | Portable AppImage requiring no installation |
+| Platform | Architecture          | Filename                       | Description                                         |
+| -------- | --------------------- | ------------------------------ | --------------------------------------------------- |
+| Windows  | x64 (Intel/AMD)       | `otaku_VERSION_x64-setup.exe`  | NSIS installer with automatic WebView2 installation |
+| Windows  | x64 (Intel/AMD)       | `otaku_VERSION_x64_en-US.msi`  | MSI package for enterprise deployment               |
+| macOS    | ARM64 (Apple Silicon) | `otaku_VERSION_aarch64.dmg`    | Disk image for M1, M2, M3 Macs                      |
+| macOS    | x64 (Intel)           | `otaku_VERSION_x64.dmg`        | Disk image for Intel-based Macs                     |
+| Linux    | x64 (Intel/AMD)       | `otaku_VERSION_amd64.deb`      | Debian package for Ubuntu, Debian, and derivatives  |
+| Linux    | x64 (Intel/AMD)       | `otaku_VERSION_amd64.rpm`      | RPM package for Fedora, RHEL, and derivatives       |
+| Linux    | x64 (Intel/AMD)       | `otaku_VERSION_amd64.AppImage` | Portable AppImage requiring no installation         |
 
 Replace `VERSION` with the actual version number (e.g., `0.2.0`).
 
@@ -295,6 +247,7 @@ The installer will automatically download and install Microsoft Edge WebView2 Ru
 #### Method 2: MSI Package
 
 **Silent Installation (Command Line):**
+
 ```powershell
 msiexec /i otaku_VERSION_x64_en-US.msi /quiet
 ```
@@ -362,32 +315,43 @@ chmod +x otaku_VERSION_amd64.AppImage
 
 ---
 
+### Android and iOS
+
+**Android:** download `otaku_VERSION_aarch64.apk` from the releases page and open it on the phone. Allow installing from your browser or file manager when Android asks.
+
+**iOS:** an IPA is attached to releases that were built with Apple signing. Install it with your usual sideloading tool. Once installed, open **Pair** on the Mac and scan the QR code with the phone to use it as a remote and to sync your library.
+
+---
+
 ## Building from Source
 
 ### Prerequisites
 
-| Tool | Minimum Version | Purpose |
-|------|-----------------|---------|
-| Node.js | 18.0 | JavaScript runtime |
-| pnpm | 8.0 | Package manager |
-| Rust | 1.70 | Backend compilation |
-| Git | 2.0 | Source code management |
+| Tool    | Minimum Version | Purpose                |
+| ------- | --------------- | ---------------------- |
+| Node.js | 18.0            | JavaScript runtime     |
+| pnpm    | 8.0             | Package manager        |
+| Rust    | 1.70            | Backend compilation    |
+| Git     | 2.0             | Source code management |
 
 ### Platform-Specific Dependencies
 
 **Ubuntu/Debian:**
+
 ```bash
 sudo apt install -y build-essential libssl-dev libwebkit2gtk-4.1-dev \
   libayatana-appindicator3-dev librsvg2-dev patchelf
 ```
 
 **Fedora:**
+
 ```bash
 sudo dnf groupinstall "Development Tools"
 sudo dnf install openssl-devel webkit2gtk4.1-devel libappindicator-gtk3-devel librsvg2-devel
 ```
 
 **macOS:**
+
 ```bash
 xcode-select --install
 ```
@@ -468,36 +432,36 @@ pnpm tauri build
 
 ### Global
 
-| Shortcut | Action |
-|----------|--------|
-| `Cmd/Ctrl + K` | Open spotlight search |
-| `/` | Focus search bar |
-| `Escape` | Close modal or exit fullscreen |
+| Shortcut       | Action                         |
+| -------------- | ------------------------------ |
+| `Cmd/Ctrl + K` | Open spotlight search          |
+| `/`            | Focus search bar               |
+| `Escape`       | Close modal or exit fullscreen |
 
 ### Video Player
 
-| Shortcut | Action |
-|----------|--------|
-| `Space` / `K` | Toggle play/pause |
-| `F` | Toggle fullscreen |
-| `M` | Toggle mute |
-| `←` / `→` | Seek -10s / +10s |
-| `↑` / `↓` | Volume +10% / -10% |
-| `N` | Next episode |
-| `P` | Previous episode |
-| `0-9` | Seek to 0%-90% |
+| Shortcut      | Action             |
+| ------------- | ------------------ |
+| `Space` / `K` | Toggle play/pause  |
+| `F`           | Toggle fullscreen  |
+| `M`           | Toggle mute        |
+| `←` / `→`     | Seek -10s / +10s   |
+| `↑` / `↓`     | Volume +10% / -10% |
+| `N`           | Next episode       |
+| `P`           | Previous episode   |
+| `0-9`         | Seek to 0%-90%     |
 
 ### Manga Reader
 
-| Shortcut | Action |
-|----------|--------|
+| Shortcut  | Action               |
+| --------- | -------------------- |
 | `←` / `→` | Previous / Next page |
-| `Space` | Next page |
-| `M` | Cycle reading mode |
-| `F` | Toggle fullscreen |
-| `N` | Next chapter |
-| `P` | Previous chapter |
-| `Escape` | Exit reader |
+| `Space`   | Next page            |
+| `M`       | Cycle reading mode   |
+| `F`       | Toggle fullscreen    |
+| `N`       | Next chapter         |
+| `P`       | Previous chapter     |
+| `Escape`  | Exit reader          |
 
 ---
 
@@ -506,16 +470,19 @@ pnpm tauri build
 ### Data Storage Locations
 
 **Windows:**
+
 ```
 %APPDATA%\com.otaku.player\
 ```
 
 **macOS:**
+
 ```
 ~/Library/Application Support/com.otaku.player/
 ```
 
 **Linux:**
+
 ```
 ~/.config/com.otaku.player/
 ~/.local/share/com.otaku.player/
@@ -524,6 +491,7 @@ pnpm tauri build
 ### Database
 
 Otaku uses SQLite for local data storage containing:
+
 - Watch and reading history with progress
 - Library entries and status
 - Media metadata cache
@@ -546,14 +514,14 @@ Otaku uses a modular extension system to support multiple content sources.
 
 ### Extension Interface
 
-| Method | Purpose |
-|--------|---------|
-| `search(query, page)` | Search for anime/manga by title |
-| `discover(page, sortType, genres)` | Browse with filters |
-| `getDetails(id)` | Get detailed information |
-| `getSources(episodeId)` | Get video sources (anime) |
-| `getChapterImages(chapterId)` | Get chapter images (manga) |
-| `getTags(page)` | Get available genres and tags |
+| Method                             | Purpose                         |
+| ---------------------------------- | ------------------------------- |
+| `search(query, page)`              | Search for anime/manga by title |
+| `discover(page, sortType, genres)` | Browse with filters             |
+| `getDetails(id)`                   | Get detailed information        |
+| `getSources(episodeId)`            | Get video sources (anime)       |
+| `getChapterImages(chapterId)`      | Get chapter images (manga)      |
+| `getTags(page)`                    | Get available genres and tags   |
 
 ---
 
@@ -607,27 +575,27 @@ Submit issues: [https://github.com/vishnukv64/otaku/issues](https://github.com/v
 
 ### Frontend
 
-| Technology | Purpose |
-|------------|---------|
-| React 18 | UI framework |
-| TypeScript 5 | Type-safe JavaScript |
-| Tailwind CSS 4 | Utility-first styling |
-| Zustand 5 | State management |
-| TanStack Router | Client-side routing |
-| Vite 6 | Build tool |
-| HLS.js | HTTP Live Streaming |
+| Technology      | Purpose               |
+| --------------- | --------------------- |
+| React 18        | UI framework          |
+| TypeScript 5    | Type-safe JavaScript  |
+| Tailwind CSS 4  | Utility-first styling |
+| Zustand 5       | State management      |
+| TanStack Router | Client-side routing   |
+| Vite 6          | Build tool            |
+| HLS.js          | HTTP Live Streaming   |
 
 ### Backend
 
-| Technology | Purpose |
-|------------|---------|
-| Tauri 2 | Desktop application framework |
-| Rust | Backend language |
-| SQLite | Local database |
-| QuickJS | JavaScript sandbox for extensions |
-| Tokio | Async runtime |
-| Axum | HTTP server for video streaming |
-| SQLx | Database toolkit |
+| Technology | Purpose                           |
+| ---------- | --------------------------------- |
+| Tauri 2    | Desktop application framework     |
+| Rust       | Backend language                  |
+| SQLite     | Local database                    |
+| QuickJS    | JavaScript sandbox for extensions |
+| Tokio      | Async runtime                     |
+| Axum       | HTTP server for video streaming   |
+| SQLx       | Database toolkit                  |
 
 ---
 

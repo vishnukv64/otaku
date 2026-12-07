@@ -1,170 +1,6 @@
-# Otaku - API Response Documentation
+# Otaku
 
-This file contains actual API responses from various sources for reference when building new features.
-
-## AllAnime API
-
-### Base URL
-`https://api.allanime.day/api`
-
-### GraphQL API Structure
-
-All requests use the format:
-```
-https://api.allanime.day/api?variables={encoded_variables}&query={encoded_query}
-```
-
----
-
-## API Response Structures
-
-### 1. Get Anime Details (`getDetails`)
-
-**Endpoint**: GraphQL query with `show(_id: $showId)`
-
-**Query Fields Requested**:
-- `_id`
-- `name`
-- `thumbnail`
-- `description`
-- `status`
-- `score`
-- `season`
-- `availableEpisodes`
-- `availableEpisodesDetail`
-- `genres`
-- `tags`
-
-**Actual Response** (to be populated):
-```json
-// Response will be captured from logs and added here
-```
-
----
-
-### 2. Search Anime (`search`)
-
-**Endpoint**: GraphQL query with `shows(search: $search)`
-
-**Query Fields Requested**:
-- `_id`
-- `name`
-- `thumbnail`
-- `availableEpisodes`
-- `description`
-- `status`
-- `score`
-- `season`
-
-**Actual Response** (to be populated):
-```json
-// Response will be captured from logs and added here
-```
-
----
-
-### 3. Discover/Popular Anime (`discover`)
-
-**Endpoint**: Persisted query `queryPopular`
-
-**Variables**:
-- `type`: "anime"
-- `size`: 20
-- `dateRange`: 1 (trending) or 30 (top rated)
-- `page`: page number
-- `allowAdult`: false
-- `allowUnknown`: false
-
-**Actual Response** (to be populated):
-```json
-// Response will be captured from logs and added here
-```
-
----
-
-### 4. Get Episode Sources (`getSources`)
-
-**Endpoint**: GraphQL query with `episode(showId: $showId)`
-
-**Query Fields Requested**:
-- `episodeString`
-- `sourceUrls`
-
-**Actual Response**:
-```json
-{
-  "data": {
-    "episode": {
-      "episodeString": "4",
-      "sourceUrls": [
-        {
-          "className": "text-danger",
-          "priority": 5.3,
-          "sourceName": "Sup",
-          "sourceUrl": "https://strmup.cc/836d4aad68409",
-          "streamerId": "allanime",
-          "type": "iframe"
-        },
-        {
-          "className": "",
-          "priority": 4,
-          "sandbox": "allow-forms allow-scripts allow-same-origin",
-          "sourceName": "Mp4",
-          "sourceUrl": "https://mp4upload.com/embed-2matc8sl6idx.html",
-          "streamerId": "allanime",
-          "type": "iframe"
-        },
-        {
-          "className": "",
-          "priority": 7.9,
-          "sourceName": "Yt-mp4",
-          "sourceUrl": "--504c4c484b0217...(hex-encoded)",
-          "streamerId": "allanime",
-          "type": "player"
-        },
-        {
-          "className": "",
-          "downloads": {
-            "downloadUrl": "https://blog.allanime.day/apivtwo/clock/dr?id=...",
-            "sourceName": "S-mp4"
-          },
-          "priority": 7.4,
-          "sourceName": "S-mp4",
-          "sourceUrl": "--175948514e4c4f57...(hex-encoded)",
-          "streamerId": "allanime",
-          "type": "iframe"
-        }
-      ]
-    }
-  }
-}
-```
-
-**Key Findings**:
-- **iframe sources**: Embed URLs, not direct video streams
-- **player sources**: Hex-encoded URLs that need decoding
-- **downloads field**: Some sources have direct download URLs
-- **Hex format**: URLs start with `--` followed by hex-encoded path
-
----
-
-## Field Mappings & Transformations
-
-### Genres/Tags Field Analysis
-
-After analyzing the actual API response, we'll document:
-- Field name in API response
-- Data type and structure
-- Sample values
-- How to map to our `MediaDetails` type
-
----
-
-## Notes
-
-- All responses are captured from the Rust backend `__fetch()` function
-- Logs can be viewed when running the app in development mode
-- This documentation is updated as we discover new API structures
+Streaming providers: KickAssAnime (default), Anikoto, hstream (extended catalog, haho.moe fallback); manga: Mangakakalot. Anime metadata comes from Jikan (MAL ids).
 
 ---
 
@@ -179,6 +15,7 @@ Comprehensive video streaming system with HLS support, quality selection, server
 ### 1. VideoPlayer (`src/components/player/VideoPlayer.tsx`)
 
 Full-featured video player with:
+
 - **HLS.js Integration**: Adaptive bitrate streaming
 - **Quality Selection**: Auto, 1080p, 720p, 480p, 360p
 - **Server Selection**: Switch between multiple CDN servers
@@ -198,6 +35,7 @@ Full-featured video player with:
 ### 2. EpisodeList (`src/components/player/EpisodeList.tsx`)
 
 Collapsible sidebar with:
+
 - Episode thumbnails
 - Current episode indicator
 - Watched status tracking
@@ -207,6 +45,7 @@ Collapsible sidebar with:
 ### 3. DownloadButton (`src/components/player/DownloadButton.tsx`)
 
 Download functionality:
+
 - Quality/server selection dropdown
 - One-click download
 - Progress feedback
@@ -215,6 +54,7 @@ Download functionality:
 ### 4. DownloadManager (`src/components/player/DownloadManager.tsx`)
 
 Download tracking UI:
+
 - List all downloads
 - Real-time progress updates
 - Cancel downloads
@@ -226,12 +66,14 @@ Download tracking UI:
 ### Video Proxy Commands
 
 #### `proxy_video_request`
+
 - Proxies video segment requests
 - Supports HTTP Range requests (for seeking)
 - Adds proper headers to avoid CORS
 - Returns raw bytes
 
 #### `proxy_hls_playlist`
+
 - Fetches m3u8 playlists
 - Rewrites relative URLs to absolute
 - Returns modified playlist content
@@ -239,34 +81,37 @@ Download tracking UI:
 ### Download Commands
 
 #### `start_download`
+
 - Initiates video download
 - Streams to disk in 8KB chunks
 - Tracks progress
 - Returns download ID
 
 #### `get_download_progress`
+
 - Returns progress for specific download
 - Includes: percentage, bytes downloaded, status
 
 #### `list_downloads`
+
 - Returns all downloads
 - Auto-updates every 500ms when manager is open
 
 #### `cancel_download`
+
 - Cancels ongoing download
 - Removes partial file
 
 ## Data Flow
 
 ### Streaming Flow
+
 ```
 User clicks episode → /watch route loads
   ↓
 getVideoSources(extensionId, episodeId)
   ↓
-Extension queries AllAnime API
-  ↓
-Fetches /clock.json → Extracts HLS URLs
+Provider extension resolves the show by title and returns HLS/DASH/MP4 URLs
   ↓
 Returns VideoSource[] with servers & qualities
   ↓
@@ -280,6 +125,7 @@ HLS.js handles adaptive streaming
 ```
 
 ### Download Flow
+
 ```
 User clicks Download button
   ↓
@@ -301,13 +147,16 @@ Status updated to 'completed'
 ### Player Store (`src/store/playerStore.ts`)
 
 Persisted to localStorage:
+
 - **Watch Progress**: `{ episodeId, currentTime, duration, lastWatched, completed }`
 - **Player Settings**: `{ volume, muted, autoPlayNext, preferredQuality, preferredServer }`
 
 Not persisted:
+
 - Current playback state (cleared on app restart)
 
 ### Key Methods:
+
 - `setWatchProgress(animeId, episodeId, progress)` - Save progress
 - `getWatchProgress(animeId, episodeId)` - Resume playback
 - `updateSettings(settings)` - Update player preferences
@@ -315,22 +164,27 @@ Not persisted:
 ## Routes
 
 ### `/watch`
+
 **Query Parameters**:
+
 - `extensionId` - Extension to use
 - `animeId` - Anime ID
 - `episodeId` (optional) - Specific episode to play
 
 **Layout**:
+
 - Top bar: Back button, anime title, episode info
 - Main area: Video player
 - Right sidebar: Episode list (collapsible)
 
 ### `/downloads`
+
 Shows the DownloadManager component in full-page mode
 
 ## File Naming
 
 Downloads are saved with format:
+
 ```
 ~/Downloads/Otaku/{AnimeTitle}_EP{Number}_{Quality}.mp4
 ```
@@ -340,11 +194,13 @@ Example: `Demon_Slayer_EP1_1080p.mp4`
 ## Dependencies
 
 ### Frontend
+
 - `hls.js` - HLS streaming support
 - `@tauri-apps/api` - Tauri IPC communication
 - `@tauri-apps/plugin-shell` - Open folders
 
 ### Backend
+
 - `ureq` - HTTP client for proxying
 - `tokio` - Async runtime for downloads
 - `dirs` - System directories (Downloads folder)

@@ -34,9 +34,7 @@ export function CharacterGrid({ characters, loading }: CharacterGridProps) {
 
   if (characters.length === 0) {
     return (
-      <p className="text-center py-8 text-[var(--color-text-muted)]">
-        No character data available
-      </p>
+      <p className="text-center py-8 text-[var(--color-text-muted)]">No character data available</p>
     )
   }
 
@@ -53,7 +51,7 @@ export function CharacterGrid({ characters, loading }: CharacterGridProps) {
 
           return (
             <div key={entry.character.mal_id} className="text-center group/char cursor-pointer">
-              <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-[var(--color-card)] border-2 border-[var(--color-glass-border)] group-hover/char:border-[var(--color-accent-mid)] transition-all duration-150">
+              <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-[var(--color-card)] border-2 border-[var(--color-rule)] group-hover/char:border-[var(--color-accent-mid)] transition-all duration-150">
                 {imgUrl ? (
                   <img
                     src={imgUrl}
@@ -67,13 +65,11 @@ export function CharacterGrid({ characters, loading }: CharacterGridProps) {
                   </div>
                 )}
               </div>
-              <p className="mt-2 text-[0.8125rem] font-semibold text-white truncate sm:whitespace-normal sm:line-clamp-2">
+              <p className="mt-2 text-[0.8125rem] font-semibold text-ink truncate sm:whitespace-normal sm:line-clamp-2">
                 {entry.character.name}
               </p>
               {entry.role && (
-                <p className="text-[0.7rem] text-[var(--color-text-muted)]">
-                  {entry.role}
-                </p>
+                <p className="text-[0.7rem] text-[var(--color-text-muted)]">{entry.role}</p>
               )}
             </div>
           )
@@ -82,8 +78,8 @@ export function CharacterGrid({ characters, loading }: CharacterGridProps) {
       {hasMore && (
         <div className="flex justify-center mt-6">
           <button
-            onClick={() => setPage(p => p + 1)}
-            className="px-5 py-2 rounded-full text-sm font-medium bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] text-[var(--color-text-secondary)] hover:text-white hover:border-[var(--color-accent-primary)] transition-all"
+            onClick={() => setPage((p) => p + 1)}
+            className="px-5 py-2 rounded-full text-sm font-medium bg-[var(--color-raised)] border border-[var(--color-rule)] text-[var(--color-text-secondary)] hover:text-ink hover:border-[var(--color-accent-primary)] transition-all"
           >
             Load More Characters
           </button>

@@ -1,6 +1,7 @@
 package com.otaku.player
 
 import android.content.pm.ActivityInfo
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -14,10 +15,22 @@ import androidx.activity.enableEdgeToEdge
 
 class MainActivity : TauriActivity() {
   private var isInFullscreen = false
+  // Android drops multicast packets unless an app holds this lock: sync finds the paired
+  // Mac over mDNS (src-tauri/src/sync/discover.rs) when its Wi-Fi address changes.
+  // ponytail: held while the activity lives; scope it to discovery if battery shows it.
+  private var multicastLock: WifiManager.MulticastLock? = null
+
+  override fun onDestroy() {
+    multicastLock?.takeIf { it.isHeld }?.release()
+    super.onDestroy()
+  }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    multicastLock = (applicationContext.getSystemService(WIFI_SERVICE) as? WifiManager)
+      ?.createMulticastLock("otaku-sync")
+      ?.apply { setReferenceCounted(false); acquire() }
 
     // After Tauri creates its WebView, inject our JS bridge
     // decorView.post runs after the current layout pass, ensuring WebView exists

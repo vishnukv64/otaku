@@ -2,15 +2,7 @@ import { useState, useEffect } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { open } from '@tauri-apps/plugin-dialog'
 import { listen } from '@tauri-apps/api/event'
-import {
-  Clock,
-  FolderOpen,
-  Loader2,
-  Trash2,
-  HardDrive,
-  RefreshCw,
-  History,
-} from 'lucide-react'
+import { Clock, FolderOpen, Loader2, Trash2, HardDrive, RefreshCw, History } from 'lucide-react'
 import { notifySuccess, notifyError } from '@/utils/notify'
 import { SettingSection } from './SettingSection'
 import { SettingRow } from './SettingRow'
@@ -87,7 +79,8 @@ export function AutoBackupSection() {
     const unlisten = listen<BackupResult>('auto-backup-completed', (event) => {
       notifySuccess(
         'Auto-backup Complete',
-        `Backed up ${event.payload.items_backed_up.library_count} library items`
+        `Backed up ${event.payload.items_backed_up.library_count} library items`,
+        { native: true }
       )
       loadBackups()
       loadSettings() // Refresh last backup time
@@ -209,7 +202,7 @@ export function AutoBackupSection() {
     return (
       <SettingSection title="Auto-Backup" description="Loading settings...">
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="animate-spin text-[var(--color-text-tertiary)]" size={24} />
+          <Loader2 className="animate-spin text-ink-3" size={24} />
         </div>
       </SettingSection>
     )
@@ -230,7 +223,7 @@ export function AutoBackupSection() {
         description="Automatically create backups of your data"
       >
         <div className="flex items-center gap-2">
-          {saving && <Loader2 size={16} className="animate-spin text-[var(--color-text-tertiary)]" />}
+          {saving && <Loader2 size={16} className="animate-spin text-ink-3" />}
           <SettingToggle
             value={settings.enabled}
             onChange={(value) => updateSettings({ enabled: value })}
@@ -241,10 +234,7 @@ export function AutoBackupSection() {
       {settings.enabled && (
         <>
           {/* Backup Interval */}
-          <SettingRow
-            label="Backup Frequency"
-            description="How often to create automatic backups"
-          >
+          <SettingRow label="Backup Frequency" description="How often to create automatic backups">
             <SettingDropdown
               value={String(settings.interval_hours)}
               options={[
@@ -283,13 +273,12 @@ export function AutoBackupSection() {
           >
             <button
               onClick={handleSelectBackupFolder}
-              className="
-                flex items-center gap-2
-                px-4 py-2 rounded-lg
+              className="flex items-center gap-2
+                px-4 py-2 
                 font-medium
-                bg-[var(--color-surface-subtle)]
-                hover:bg-[var(--color-surface-hover)]
-                text-[var(--color-text-primary)]
+                bg-sheet
+                hover:bg-hover
+                text-ink
                 transition-colors
               "
             >
@@ -302,20 +291,17 @@ export function AutoBackupSection() {
           <SettingRow
             label="Last Backup"
             description={
-              settings.last_backup
-                ? formatRelativeTime(settings.last_backup)
-                : 'No backup yet'
+              settings.last_backup ? formatRelativeTime(settings.last_backup) : 'No backup yet'
             }
           >
             <button
               onClick={handleBackupNow}
               disabled={backingUp}
-              className="
-                flex items-center gap-2
-                px-4 py-2 rounded-lg
+              className="flex items-center gap-2
+                px-4 py-2 
                 font-medium
-                bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)]
-                text-white
+                bg-cobalt hover:bg-[var(--color-cobalt-hover)]
+                text-on-accent
                 transition-colors
                 disabled:opacity-50 disabled:cursor-not-allowed
               "
@@ -341,13 +327,12 @@ export function AutoBackupSection() {
           >
             <button
               onClick={() => setShowBackupList(!showBackupList)}
-              className="
-                flex items-center gap-2
-                px-4 py-2 rounded-lg
+              className="flex items-center gap-2
+                px-4 py-2 
                 font-medium
-                bg-[var(--color-surface-subtle)]
-                hover:bg-[var(--color-surface-hover)]
-                text-[var(--color-text-primary)]
+                bg-sheet
+                hover:bg-hover
+                text-ink
                 transition-colors
               "
             >
@@ -358,27 +343,24 @@ export function AutoBackupSection() {
 
           {/* Backup List */}
           {showBackupList && backups.length > 0 && (
-            <div className="bg-[var(--color-surface-subtle)] rounded-lg p-3 space-y-2">
+            <div className="bg-sheet  p-3 space-y-2">
               {backups.map((backup) => (
                 <div
                   key={backup.file_path}
-                  className="
-                    flex items-center justify-between
-                    p-3 rounded-lg
-                    bg-[var(--color-surface)]
-                    border border-[var(--color-border)]
+                  className="flex items-center justify-between
+                    p-3 
+                    bg-raised
+                    border border-rule
                   "
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">
-                      {backup.file_name}
-                    </p>
+                    <p className="text-sm font-medium text-ink truncate">{backup.file_name}</p>
                     <div className="flex items-center gap-3 mt-1">
-                      <span className="text-xs text-[var(--color-text-tertiary)] flex items-center gap-1">
+                      <span className="text-xs text-ink-3 flex items-center gap-1">
                         <Clock size={12} />
                         {formatDate(backup.created_at)}
                       </span>
-                      <span className="text-xs text-[var(--color-text-tertiary)] flex items-center gap-1">
+                      <span className="text-xs text-ink-3 flex items-center gap-1">
                         <HardDrive size={12} />
                         {formatBytes(backup.size_bytes)}
                       </span>
@@ -386,11 +368,10 @@ export function AutoBackupSection() {
                   </div>
                   <button
                     onClick={() => handleDeleteBackup(backup.file_path)}
-                    className="
-                      p-2 rounded-lg
-                      text-[var(--color-text-tertiary)]
-                      hover:text-red-500
-                      hover:bg-red-500/10
+                    className="p-2 
+                      text-ink-3
+                      hover:text-flag
+                      hover:bg-flag/10
                       transition-colors
                     "
                     title="Delete backup"
@@ -403,8 +384,8 @@ export function AutoBackupSection() {
           )}
 
           {showBackupList && backups.length === 0 && (
-            <div className="bg-[var(--color-surface-subtle)] rounded-lg p-6 text-center">
-              <p className="text-[var(--color-text-tertiary)]">
+            <div className="bg-sheet  p-6 text-center">
+              <p className="text-ink-3">
                 No backups yet. Click "Backup Now" to create your first backup.
               </p>
             </div>

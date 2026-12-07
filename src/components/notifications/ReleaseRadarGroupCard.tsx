@@ -139,10 +139,8 @@ export function ReleaseRadarGroupCard({
 
   return (
     <div
-      className={`group relative mb-2 rounded-[var(--radius-md)] border bg-white/[0.02] p-3 transition-all ${
-        group.unreadCount > 0
-          ? 'border-[rgba(229,9,20,0.35)] shadow-[0_0_0_1px_rgba(229,9,20,0.12)]'
-          : 'border-white/8'
+      className={`group relative border-b border-rule py-3 pr-8 pl-3 hover:bg-hover ${
+        group.unreadCount > 0 ? 'shadow-[inset_3px_0_0_var(--color-cobalt)]' : ''
       }`}
     >
       <div className="flex items-start gap-3">
@@ -150,35 +148,31 @@ export function ReleaseRadarGroupCard({
           <img
             src={thumbnailSrc}
             alt=""
-            className="h-[52px] w-[38px] rounded-[var(--radius-sm)] bg-white/5 object-cover flex-shrink-0"
+            className="h-[60px] w-10 shrink-0 bg-raised object-cover"
           />
         ) : (
-          <div className="flex h-[52px] w-[38px] flex-shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-white/10 bg-white/5">
-            <BellRing size={18} className="text-[var(--color-text-muted)]" />
+          <div className="flex h-[60px] w-10 shrink-0 items-center justify-center border border-rule">
+            <BellRing size={18} className="text-ink-3" />
           </div>
         )}
 
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <span className="mb-1 inline-flex items-center gap-[3px] rounded-full border border-[rgba(229,9,20,0.2)] bg-[rgba(229,9,20,0.15)] px-[7px] py-[1px] text-[0.6rem] font-bold uppercase tracking-wider text-[var(--color-accent-light)]">
-                {badgeLabel}
-              </span>
-              <div className="truncate text-[0.875rem] font-semibold text-[var(--color-text-primary)]">
+              <span className="font-display text-[13px] text-cobalt italic">{badgeLabel}</span>
+              <div className="truncate font-display text-[17px] font-semibold text-ink">
                 {group.mediaTitle}
               </div>
-              <p className="mt-0.5 text-[0.75rem] leading-[1.35] text-[var(--color-text-secondary)]">
-                {summary}
-              </p>
+              <p className="mt-0.5 text-[13px] leading-snug text-ink-2">{summary}</p>
             </div>
 
             <div className="flex flex-col items-end gap-1">
               {group.unreadCount > 0 && (
-                <span className="rounded-full bg-[var(--color-accent-primary)] px-2 py-0.5 text-[0.65rem] font-bold text-white">
+                <span className="bg-cobalt px-[7px] py-[5px] text-[11px] leading-none font-semibold text-on-accent">
                   {group.unreadCount} new
                 </span>
               )}
-              <span className="text-[0.6875rem] text-[var(--color-text-muted)]">
+              <span className="text-xs text-ink-3">
                 {formatRelativeTime(group.latestTimestamp)}
               </span>
             </div>
@@ -188,7 +182,7 @@ export function ReleaseRadarGroupCard({
             {group.actionRoute && (
               <button
                 onClick={() => onAction(group)}
-                className="rounded bg-[var(--color-accent-primary)] px-2.5 py-1 text-[0.72rem] font-medium text-white transition-colors hover:bg-[var(--color-accent-primary)]/80"
+                className="min-h-[36px] bg-cobalt px-3 text-[13px] font-semibold text-on-accent hover:bg-cobalt-hover"
               >
                 {group.actionLabel}
               </button>
@@ -196,7 +190,7 @@ export function ReleaseRadarGroupCard({
             {group.mediaId && (
               <button
                 onClick={() => onAcknowledge(group)}
-                className="inline-flex items-center gap-1 rounded border border-white/10 px-2.5 py-1 text-[0.72rem] font-medium text-[var(--color-text-secondary)] transition-colors hover:border-white/20 hover:text-[var(--color-text-primary)]"
+                className="inline-flex min-h-[36px] items-center gap-1 border border-rule px-3 text-[13px] font-semibold text-ink hover:bg-hover"
               >
                 <CheckCheck size={12} />
                 Mark seen
@@ -205,7 +199,7 @@ export function ReleaseRadarGroupCard({
             {group.notifications.length > 1 && (
               <button
                 onClick={() => setExpanded((value) => !value)}
-                className="inline-flex items-center gap-1 rounded border border-white/10 px-2.5 py-1 text-[0.72rem] font-medium text-[var(--color-text-secondary)] transition-colors hover:border-white/20 hover:text-[var(--color-text-primary)]"
+                className="inline-flex min-h-[36px] items-center gap-1 border border-rule px-3 text-[13px] font-semibold text-ink hover:bg-hover"
               >
                 {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                 {expanded ? 'Hide details' : `${group.notifications.length} alerts`}
@@ -214,15 +208,10 @@ export function ReleaseRadarGroupCard({
           </div>
 
           {expanded && (
-            <div className="mt-3 space-y-2 border-t border-white/8 pt-3">
+            <div className="mt-3 space-y-2 border-t border-rule pt-3">
               {group.notifications.map((notification) => (
-                <div
-                  key={notification.id}
-                  className="rounded bg-white/[0.03] px-3 py-2 text-[0.74rem] text-[var(--color-text-secondary)]"
-                >
-                  <div className="font-medium text-[var(--color-text-primary)]">
-                    {notification.title}
-                  </div>
+                <div key={notification.id} className="px-1 py-1.5 text-[13px] text-ink-2">
+                  <div className="font-medium text-ink">{notification.title}</div>
                   {notification.message && <div className="mt-0.5">{notification.message}</div>}
                 </div>
               ))}
@@ -233,8 +222,9 @@ export function ReleaseRadarGroupCard({
 
       <button
         onClick={() => onDismiss(group)}
-        className="absolute right-2 top-2 rounded-full p-1 text-[var(--color-text-muted)] opacity-0 transition-opacity hover:bg-white/10 hover:text-[var(--color-text-primary)] group-hover:opacity-100"
+        className="absolute top-2 right-1 grid h-8 w-8 place-items-center text-ink-3 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-hover hover:text-ink"
         title="Dismiss"
+        aria-label="Dismiss"
       >
         <X size={14} />
       </button>

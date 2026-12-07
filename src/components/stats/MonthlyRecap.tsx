@@ -40,12 +40,12 @@ interface StatTileProps {
 
 function StatTile({ icon, value, label, iconColor }: StatTileProps) {
   return (
-    <div className="p-3 rounded-lg bg-[var(--color-surface-hover)] transition-colors">
+    <div className="p-3  bg-hover transition-colors">
       <div className="flex items-center gap-2 mb-2">
-        <div className={iconColor || 'text-[var(--color-text-tertiary)]'}>{icon}</div>
-        <span className="text-xs text-[var(--color-text-muted)]">{label}</span>
+        <div className={iconColor || 'text-ink-3'}>{icon}</div>
+        <span className="text-xs text-ink-3">{label}</span>
       </div>
-      <span className="text-lg font-bold text-[var(--color-text-primary)]">{value}</span>
+      <span className="text-lg font-bold text-ink">{value}</span>
     </div>
   )
 }
@@ -53,9 +53,9 @@ function StatTile({ icon, value, label, iconColor }: StatTileProps) {
 export function MonthlyRecap({ data }: MonthlyRecapProps) {
   if (!data) {
     return (
-      <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Monthly Recap</h2>
-        <p className="text-sm text-[var(--color-text-muted)] mt-2">No recap data available yet.</p>
+      <div className="border border-rule bg-sheet p-6">
+        <h2 className="font-display text-[22px] leading-tight font-bold text-ink">Monthly Recap</h2>
+        <p className="text-sm text-ink-3 mt-2">No recap data available yet.</p>
       </div>
     )
   }
@@ -68,32 +68,30 @@ export function MonthlyRecap({ data }: MonthlyRecapProps) {
     data.series_completed === 0
 
   return (
-    <div className="rounded-xl bg-[var(--color-surface-subtle)] p-6">
+    <div className="border border-rule bg-sheet p-6">
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
         <div className="text-[var(--color-info)]">
           <CalendarDays size={20} />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
+          <h2 className="font-display text-[22px] leading-tight font-bold text-ink">
             {formatMonthTitle(data.month)}
           </h2>
-          <p className="text-xs text-[var(--color-text-muted)]">This month&apos;s activity</p>
+          <p className="text-xs text-ink-3">This month&apos;s activity</p>
         </div>
       </div>
 
       {/* Content */}
       {isEmpty ? (
-        <p className="text-sm text-[var(--color-text-muted)]">
-          No activity this month yet — start watching!
-        </p>
+        <p className="text-sm text-ink-3">No activity this month yet — start watching!</p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <StatTile
             icon={<Tv size={15} />}
             value={data.episodes_watched.toLocaleString()}
             label="Episodes"
-            iconColor="text-[var(--color-accent-primary)]"
+            iconColor="text-cobalt"
           />
           <StatTile
             icon={<BookOpen size={15} />}
@@ -119,11 +117,7 @@ export function MonthlyRecap({ data }: MonthlyRecapProps) {
             iconColor="text-[var(--color-gold)]"
           />
           {data.top_genre && (
-            <StatTile
-              icon={<Tag size={15} />}
-              value={data.top_genre}
-              label="Top Genre"
-            />
+            <StatTile icon={<Tag size={15} />} value={data.top_genre} label="Top Genre" />
           )}
         </div>
       )}

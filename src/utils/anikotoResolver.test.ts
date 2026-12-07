@@ -186,4 +186,43 @@ describe('Anikoto resolver', () => {
       expect(queries[queries.length - 1]).toBe('kono subarashii')
     })
   })
+
+  describe('early stop', () => {
+    const target = details({ year: 2024 })
+    const searchFor = (hits: SearchResult[]) => {
+      const queries: string[] = []
+      const search = async (q: string) => {
+        queries.push(q)
+        return { results: queries.length === 1 ? hits : [], has_next_page: false }
+      }
+      return { queries, search }
+    }
+
+    it('stops at the first exact title', async () => {
+      const exact = result({
+        id: 'exact',
+        title: target.english_name!,
+        year: 2024,
+        media_type: 'TV',
+        available_episodes: 12,
+      })
+      const { queries, search } = searchFor([exact])
+      expect((await resolveAnikotoSlug(target, search))?.id).toBe('exact')
+      expect(queries).toHaveLength(1)
+    })
+
+    it('keeps searching every title when the best hit is only a near title', async () => {
+      // Same title once the season marker is stripped: 90, not an exact 120.
+      const near = result({
+        id: 'near',
+        title: `${target.english_name} Season 1`,
+        year: 2024,
+        media_type: 'TV',
+        available_episodes: 12,
+      })
+      const { queries, search } = searchFor([near])
+      expect((await resolveAnikotoSlug(target, search))?.id).toBe('near')
+      expect(queries).toEqual(buildAnikotoSearchQueries(target))
+    })
+  })
 })

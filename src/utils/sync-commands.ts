@@ -18,6 +18,8 @@ export interface SyncDevice {
   library: boolean
   reading: boolean
   lan: string
+  /** Live transport, null when not connected. */
+  via: 'lan' | 'relay' | null
   presence: PresenceData | null
 }
 
@@ -26,10 +28,27 @@ export interface PresenceData {
   mediaId?: string
   episodeId?: string
   episodeNumber?: number
+  episodeTitle?: string
+  /** Cover art for the remote and the "Playing on Mac" bar. */
+  poster?: string
   position?: number
   duration?: number
   playing?: boolean
+  /** 0..1 */
+  volume?: number
+  muted?: boolean
+  /** The player has an AniSkip segment (intro/outro) under the playhead. */
+  hasSkip?: boolean
+  /** Label of that segment, e.g. "Skip intro". */
+  skipLabel?: string
   kind?: 'anime' | 'manga'
+}
+
+/** Phone → Mac: start this on the Mac. */
+export interface HandoffData {
+  mediaId: string
+  episodeId?: string
+  position?: number
 }
 
 export interface SyncStatus {
@@ -78,22 +97,50 @@ export type PairState = {
   state: 'connecting' | 'waiting' | 'paired' | 'rejected' | 'error'
   via?: 'lan' | 'relay'
   name?: string
-  code?: 'expired' | 'relay_unreachable' | 'wrong_account' | 'rejected' | 'version' | 'unauthorized' | 'unknown'
+  code?:
+    | 'expired'
+    | 'relay_unreachable'
+    | 'wrong_account'
+    | 'rejected'
+    | 'version'
+    | 'unauthorized'
+    | 'unknown'
   detail?: string
 }
 
-export type RemoteAction = 'play' | 'pause' | 'toggle' | 'seek' | 'next' | 'volume' | 'skip-intro' | 'fullscreen'
+export type RemoteAction =
+  | 'play'
+  | 'pause'
+  | 'toggle'
+  /** value: absolute seconds */
+  | 'seek'
+  /** value: relative seconds (±10) */
+  | 'seek-by'
+  | 'next'
+  | 'prev'
+  /** value: 0..1 */
+  | 'volume'
+  /** value: 1 mute, 0 unmute, omitted toggles */
+  | 'mute'
+  | 'skip-intro'
+  | 'fullscreen'
 
+/** Pair & sync is opt-in; while off the backend runs no engine, listener, advert or relay. */
+export const syncEnabled = () => invoke<boolean>('sync_enabled')
+export const syncSetEnabled = (enabled: boolean) => invoke<void>('sync_set_enabled', { enabled })
 export const syncStatus = () => invoke<SyncStatus>('sync_status')
 export const syncStartPairing = () => invoke<PairingInfo>('sync_start_pairing')
 export const syncCancelPairing = () => invoke<void>('sync_cancel_pairing')
 export const syncApprovePair = (approve: boolean) => invoke<void>('sync_approve_pair', { approve })
 export const syncPairScan = (payload: string) => invoke<ScanResult>('sync_pair_scan', { payload })
-export const syncPairRedeem = (addr: string, code: string) => invoke<string>('sync_pair_redeem', { addr, code })
+export const syncPairRedeem = (addr: string, code: string) =>
+  invoke<string>('sync_pair_redeem', { addr, code })
 export const syncPairConnect = (name: string) => invoke<void>('sync_pair_connect', { name })
 export const syncUnpair = (deviceId: string) => invoke<void>('sync_unpair', { deviceId })
-export const syncSetToggles = (deviceId: string, t: { progress: boolean; library: boolean; reading: boolean }) =>
-  invoke<void>('sync_set_toggles', { deviceId, ...t })
+export const syncSetToggles = (
+  deviceId: string,
+  t: { progress: boolean; library: boolean; reading: boolean }
+) => invoke<void>('sync_set_toggles', { deviceId, ...t })
 export const syncRenameDevice = (name: string) => invoke<void>('sync_rename_device', { name })
 export const syncSetRelayUrl = (url: string) => invoke<void>('sync_set_relay_url', { url })
 export const syncRelaySignin = () => invoke<SyncStatus['relay']>('sync_relay_signin')
@@ -103,7 +150,8 @@ export const syncMarkConflictsSeen = () => invoke<void>('sync_mark_conflicts_see
 export const syncSend = (kind: 'presence' | 'handoff' | 'remote', data: unknown) =>
   invoke<number>('sync_send', { kind, data })
 
-export const syncRemote = (action: RemoteAction, value?: number) => syncSend('remote', { action, value })
+export const syncRemote = (action: RemoteAction, value?: number) =>
+  syncSend('remote', { action, value })
 
 /** Short human label for the status chip / You row. */
 export function syncLabel(s: Pick<SyncStatus, 'state' | 'queued' | 'devices'>): string {
@@ -119,6 +167,12 @@ export function syncLabel(s: Pick<SyncStatus, 'state' | 'queued' | 'devices'>): 
     case 'error':
       return 'Sync error'
   }
+}
+
+/** A relay URL the user may set: empty (LAN only) or ws(s)://. Returns the trimmed value or null. */
+export function validRelayUrl(raw: string): string | null {
+  const v = raw.trim()
+  return v === '' || /^wss?:\/\/[^\s/]+/i.test(v) ? v : null
 }
 
 /** Parse "otaku://pair?..." out of whatever a QR held; null when it is not ours. */

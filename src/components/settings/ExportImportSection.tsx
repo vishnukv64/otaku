@@ -207,24 +207,24 @@ export function ExportImportSection() {
         description="Save all your library, watch history, and settings to a JSON file"
       >
         <button
-            onClick={handleExport}
-            disabled={exportState === 'exporting'}
-            className={`
+          onClick={handleExport}
+          disabled={exportState === 'exporting'}
+          className={`
               flex items-center gap-2
-              px-4 py-2 rounded-lg
+              px-4 py-2 
               font-medium
               transition-colors
               ${
                 exportState === 'success'
-                  ? 'bg-green-600 text-white'
+                  ? 'bg-[var(--color-green)] text-on-accent'
                   : exportState === 'error'
-                    ? 'bg-red-600 text-white'
-                    : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white'
+                    ? 'bg-flag text-white'
+                    : 'bg-cobalt hover:bg-[var(--color-cobalt-hover)] text-on-accent'
               }
               disabled:opacity-50 disabled:cursor-not-allowed
             `}
-          >
-            {exportState === 'exporting' ? (
+        >
+          {exportState === 'exporting' ? (
             <>
               <Loader2 size={16} className="animate-spin" />
               Exporting...
@@ -252,13 +252,12 @@ export function ExportImportSection() {
           {importState === 'idle' && (
             <button
               onClick={handleSelectFile}
-              className="
-                flex items-center gap-2
-                px-4 py-2 rounded-lg
+              className="flex items-center gap-2
+                px-4 py-2 
                 font-medium
-                bg-[var(--color-surface-subtle)]
-                hover:bg-[var(--color-surface-hover)]
-                text-[var(--color-text-primary)]
+                bg-sheet
+                hover:bg-hover
+                text-ink
                 transition-colors
               "
             >
@@ -268,60 +267,50 @@ export function ExportImportSection() {
           )}
 
           {importState === 'selecting' && (
-            <div className="flex items-center gap-2 text-[var(--color-text-secondary)]">
+            <div className="flex items-center gap-2 text-ink-2">
               <Loader2 size={16} className="animate-spin" />
               Selecting file...
             </div>
           )}
 
           {importState === 'preview' && importData && (
-            <div className="bg-[var(--color-surface-subtle)] rounded-lg p-4 space-y-4">
+            <div className="bg-sheet  p-4 space-y-4">
               {/* File info */}
               <div className="space-y-1">
-                <h4 className="font-medium text-[var(--color-text-primary)]">
-                  Export File Details
-                </h4>
-                <p className="text-sm text-[var(--color-text-secondary)]">
+                <h4 className="font-medium text-ink">Export File Details</h4>
+                <p className="text-sm text-ink-2">
                   Exported on: {formatDate(importData.exported_at)}
                 </p>
-                <p className="text-sm text-[var(--color-text-secondary)]">
-                  App version: v{importData.app_version}
-                </p>
+                <p className="text-sm text-ink-2">App version: v{importData.app_version}</p>
               </div>
 
               {/* Data summary */}
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-[var(--color-text-secondary)]">Library items:</span>
-                  <span className="text-[var(--color-text-primary)] font-medium">
-                    {importData.metadata.library_count}
-                  </span>
+                  <span className="text-ink-2">Library items:</span>
+                  <span className="text-ink font-medium">{importData.metadata.library_count}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--color-text-secondary)]">Watch history:</span>
-                  <span className="text-[var(--color-text-primary)] font-medium">
+                  <span className="text-ink-2">Watch history:</span>
+                  <span className="text-ink font-medium">
                     {importData.metadata.watch_history_count}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--color-text-secondary)]">Reading history:</span>
-                  <span className="text-[var(--color-text-primary)] font-medium">
+                  <span className="text-ink-2">Reading history:</span>
+                  <span className="text-ink font-medium">
                     {importData.metadata.reading_history_count}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--color-text-secondary)]">Tags:</span>
-                  <span className="text-[var(--color-text-primary)] font-medium">
-                    {importData.metadata.tag_count}
-                  </span>
+                  <span className="text-ink-2">Tags:</span>
+                  <span className="text-ink font-medium">{importData.metadata.tag_count}</span>
                 </div>
               </div>
 
               {/* Import strategy */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-[var(--color-text-primary)]">
-                  Import Strategy
-                </label>
+                <label className="text-sm font-medium text-ink">Import Strategy</label>
                 <select
                   value={importOptions.strategy}
                   onChange={(e) =>
@@ -330,25 +319,20 @@ export function ExportImportSection() {
                       strategy: e.target.value as ImportOptions['strategy'],
                     })
                   }
-                  className="
-                    w-full px-3 py-2 rounded-lg
-                    bg-[var(--color-surface)]
-                    border border-[var(--color-border)]
-                    text-[var(--color-text-primary)]
+                  className="w-full px-3 py-2 
+                    bg-raised
+                    border border-rule
+                    text-ink
                     text-sm
                   "
                 >
                   <option value="merge_keep_existing">
                     Merge - Keep existing data (Recommended)
                   </option>
-                  <option value="merge_prefer_import">
-                    Merge - Prefer imported data
-                  </option>
-                  <option value="replace_all">
-                    Replace all - Clear and import fresh
-                  </option>
+                  <option value="merge_prefer_import">Merge - Prefer imported data</option>
+                  <option value="replace_all">Replace all - Clear and import fresh</option>
                 </select>
-                <p className="text-xs text-[var(--color-text-tertiary)]">
+                <p className="text-xs text-ink-3">
                   {importOptions.strategy === 'merge_keep_existing'
                     ? 'Only imports items that do not already exist locally.'
                     : importOptions.strategy === 'merge_prefer_import'
@@ -359,9 +343,9 @@ export function ExportImportSection() {
 
               {/* Replace all warning */}
               {importOptions.strategy === 'replace_all' && (
-                <div className="flex items-start gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-                  <AlertTriangle size={16} className="text-red-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-sm text-red-400">
+                <div className="flex items-start gap-2 p-3 bg-flag/10 border border-flag/30 ">
+                  <AlertTriangle size={16} className="text-flag mt-0.5 flex-shrink-0" />
+                  <p className="text-sm text-flag">
                     This will permanently delete all existing data before importing. This action
                     cannot be undone.
                   </p>
@@ -372,12 +356,11 @@ export function ExportImportSection() {
               <div className="flex gap-2">
                 <button
                   onClick={handleImport}
-                  className="
-                    flex-1 flex items-center justify-center gap-2
-                    px-4 py-2 rounded-lg
+                  className="flex-1 flex items-center justify-center gap-2
+                    px-4 py-2 
                     font-medium
-                    bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)]
-                    text-white
+                    bg-cobalt hover:bg-[var(--color-cobalt-hover)]
+                    text-on-accent
                     transition-colors
                   "
                 >
@@ -386,12 +369,11 @@ export function ExportImportSection() {
                 </button>
                 <button
                   onClick={resetImport}
-                  className="
-                    px-4 py-2 rounded-lg
+                  className="px-4 py-2 
                     font-medium
-                    bg-[var(--color-surface)]
-                    hover:bg-[var(--color-surface-hover)]
-                    text-[var(--color-text-primary)]
+                    bg-raised
+                    hover:bg-hover
+                    text-ink
                     transition-colors
                   "
                 >
@@ -402,57 +384,55 @@ export function ExportImportSection() {
           )}
 
           {importState === 'importing' && (
-            <div className="flex items-center gap-2 text-[var(--color-text-secondary)]">
+            <div className="flex items-center gap-2 text-ink-2">
               <Loader2 size={16} className="animate-spin" />
               Importing data...
             </div>
           )}
 
           {importState === 'success' && importResult && (
-            <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 space-y-3">
-              <div className="flex items-center gap-2 text-green-500 font-medium">
+            <div className="bg-[var(--color-green)]/10 border border-[var(--color-green)]/30  p-4 space-y-3">
+              <div className="flex items-center gap-2 text-[var(--color-green)] font-medium">
                 <Check size={16} />
                 Import Complete
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-sm">
                 {importResult.library_imported > 0 && (
-                  <div className="text-[var(--color-text-secondary)]">
+                  <div className="text-ink-2">
                     Library: {importResult.library_imported} imported
-                    {importResult.library_skipped > 0 && `, ${importResult.library_skipped} skipped`}
+                    {importResult.library_skipped > 0 &&
+                      `, ${importResult.library_skipped} skipped`}
                   </div>
                 )}
                 {importResult.watch_history_imported > 0 && (
-                  <div className="text-[var(--color-text-secondary)]">
+                  <div className="text-ink-2">
                     Watch history: {importResult.watch_history_imported} imported
                   </div>
                 )}
                 {importResult.reading_history_imported > 0 && (
-                  <div className="text-[var(--color-text-secondary)]">
+                  <div className="text-ink-2">
                     Reading history: {importResult.reading_history_imported} imported
                   </div>
                 )}
                 {importResult.tags_imported > 0 && (
-                  <div className="text-[var(--color-text-secondary)]">
-                    Tags: {importResult.tags_imported} imported
-                  </div>
+                  <div className="text-ink-2">Tags: {importResult.tags_imported} imported</div>
                 )}
               </div>
 
               {importResult.warnings.length > 0 && (
-                <div className="text-sm text-yellow-500">
+                <div className="text-sm text-[var(--color-warn)]">
                   {importResult.warnings.length} warnings occurred
                 </div>
               )}
 
               <button
                 onClick={resetImport}
-                className="
-                  w-full px-4 py-2 rounded-lg
+                className="w-full px-4 py-2 
                   font-medium
-                  bg-[var(--color-surface)]
-                  hover:bg-[var(--color-surface-hover)]
-                  text-[var(--color-text-primary)]
+                  bg-raised
+                  hover:bg-hover
+                  text-ink
                   transition-colors
                 "
               >
@@ -462,7 +442,7 @@ export function ExportImportSection() {
           )}
 
           {importState === 'error' && (
-            <div className="flex items-center gap-2 text-red-500">
+            <div className="flex items-center gap-2 text-flag">
               <AlertTriangle size={16} />
               Import failed. Please try again.
             </div>

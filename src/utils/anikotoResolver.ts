@@ -300,6 +300,11 @@ export function pickBestAnikotoMatch(
   return best
 }
 
+// Only an exact title (120) reaches this after the year/episode/type adjustments
+// (a near title tops out at 90 + 8 + 10 + 5): no later query can find a truer
+// match, so resolution stops there instead of running every remaining search.
+const CONFIDENT_SCORE = 128
+
 export async function resolveAnikotoSlug(
   details: MediaDetails,
   search: AnikotoSearch,
@@ -322,6 +327,8 @@ export async function resolveAnikotoSlug(
       if (!item.id || byId.has(item.id)) continue
       byId.set(item.id, { ...item, query })
     }
+    const confident = pickBestAnikotoMatch(details, [...byId.values()])
+    if (confident && confident.score >= CONFIDENT_SCORE) return confident
   }
 
   // Every query failed: the provider is down, which callers report differently

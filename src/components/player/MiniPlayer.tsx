@@ -24,7 +24,11 @@ function createProxyUrl(videoServer: VideoServerUrls, url: string, referrer?: st
   return `${videoServer.proxy_base_url}?token=${videoServer.token}&url=${encodeURIComponent(url)}${referrerParam}`
 }
 
-function createHlsProxyUrl(videoServer: VideoServerUrls, m3u8Url: string, referrer?: string): string {
+function createHlsProxyUrl(
+  videoServer: VideoServerUrls,
+  m3u8Url: string,
+  referrer?: string
+): string {
   const baseUrl = videoServer.proxy_base_url.replace(/\/proxy$/, '')
   const referrerParam = referrer ? `&referrer=${encodeURIComponent(referrer)}` : ''
   return `${baseUrl}/hls?token=${videoServer.token}&url=${encodeURIComponent(m3u8Url)}${referrerParam}`
@@ -66,7 +70,8 @@ export function MiniPlayer() {
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    const selectedIndex = data?.sourceSubtitles?.findIndex((track) => track.url === data.sourceSubtitleUrl) ?? -1
+    const selectedIndex =
+      data?.sourceSubtitles?.findIndex((track) => track.url === data.sourceSubtitleUrl) ?? -1
     Array.from(video.textTracks).forEach((track, index) => {
       track.mode = selectedIndex >= 0 && index === selectedIndex ? 'showing' : 'disabled'
     })
@@ -76,7 +81,9 @@ export function MiniPlayer() {
   const isInNativePip = useCallback(() => {
     if (document.pictureInPictureElement) return true
     const video = videoRef.current
-    return video ? (video as WebKitVideoElement).webkitPresentationMode === 'picture-in-picture' : false
+    return video
+      ? (video as WebKitVideoElement).webkitPresentationMode === 'picture-in-picture'
+      : false
   }, [])
 
   // Exit native PiP via whichever API is active
@@ -494,12 +501,13 @@ export function MiniPlayer() {
 
   return (
     <div
+      data-theme="night"
       className="fixed z-[9999] rounded-xl overflow-hidden transition-all duration-300 ease-out"
       style={{
         right: position.right,
         bottom: position.bottom,
         width: 340,
-        boxShadow: '0 8px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08)',
+        boxShadow: 'var(--shadow-lg)',
         transform: entered ? 'translateY(0) scale(1)' : 'translateY(20px) scale(0.95)',
         opacity: isNativePip ? 0 : entered ? 1 : 0,
         pointerEvents: isNativePip ? 'none' : undefined,
@@ -528,7 +536,7 @@ export function MiniPlayer() {
         {/* Loading spinner */}
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-            <div className="w-8 h-8 border-2 border-white/20 border-t-[#e50914] rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-white/20 border-t-cobalt rounded-full animate-spin" />
           </div>
         )}
 
@@ -660,7 +668,7 @@ export function MiniPlayer() {
         >
           <div
             className="h-full transition-[width] duration-100"
-            style={{ width: `${progressPercent}%`, background: '#e50914' }}
+            style={{ width: `${progressPercent}%`, background: 'var(--color-cobalt)' }}
           />
         </div>
       </div>
@@ -669,8 +677,8 @@ export function MiniPlayer() {
       <div
         className="flex items-center justify-between gap-2 px-3 py-2 select-none"
         style={{
-          background: 'rgba(18, 18, 18, 0.98)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--color-sheet)',
+          borderTop: '1px solid var(--color-rule)',
           cursor: 'grab',
         }}
         onMouseDown={handleDragStart}
@@ -681,7 +689,7 @@ export function MiniPlayer() {
           </div>
           <div
             className="text-[0.65rem] text-white/40 leading-tight mt-0.5"
-            style={{ fontFamily: "'JetBrains Mono', monospace" }}
+            style={{ fontFamily: 'var(--font-mono)' }}
           >
             Episode {data.episodeNumber}
           </div>

@@ -8,6 +8,8 @@ mod jikan;
 mod media;
 mod notifications;
 mod orientation;
+#[cfg(test)]
+mod playback_bench;
 mod request_headers;
 mod release_checker;
 mod status_normalizer;
@@ -319,13 +321,8 @@ pub fn run() {
         // Add database to app state
         app_handle.manage(AppState::new(database));
 
-        // Pair & sync engine (phone <-> Mac)
-        match sync::Engine::start(app_handle.clone(), db_pool.as_ref().clone()).await {
-            Ok(engine) => {
-                app_handle.manage(engine);
-            }
-            Err(e) => log::error!("Failed to start sync engine: {}", e),
-        }
+        // Pair & sync (phone <-> Mac): opt-in; the engine starts only when switched on.
+        app_handle.manage(sync::SyncState::boot(app_handle.clone(), db_pool.as_ref().clone()).await);
 
         // Initialize download manager with database
         let downloads_dir = app_dir.join("downloads");
@@ -621,8 +618,6 @@ pub fn run() {
       jikan::commands::jikan_top_manga,
       jikan::commands::jikan_manga_details,
       jikan::commands::jikan_genres_manga,
-      jikan::commands::resolve_allanime_id,
-      jikan::commands::clear_allanime_mapping,
       jikan::commands::check_daily_schedule,
       // Migration (AllAnime → Jikan)
       commands::check_migration_needed,
@@ -672,6 +667,8 @@ pub fn run() {
       commands::set_desktop_notifications_enabled,
       commands::get_desktop_notifications_enabled,
       // Pair & sync
+      sync::sync_enabled,
+      sync::sync_set_enabled,
       sync::sync_status,
       sync::sync_start_pairing,
       sync::sync_cancel_pairing,

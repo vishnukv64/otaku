@@ -17,7 +17,13 @@ interface SeriesViewProps {
   onEntryRemoved: (entry: HistoryEntryType) => void
 }
 
-export function SeriesView({ summaries, loading, hasMore, onLoadMore, onEntryRemoved }: SeriesViewProps) {
+export function SeriesView({
+  summaries,
+  loading,
+  hasMore,
+  onLoadMore,
+  onEntryRemoved,
+}: SeriesViewProps) {
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   const handleIntersection = useCallback(
@@ -26,7 +32,7 @@ export function SeriesView({ summaries, loading, hasMore, onLoadMore, onEntryRem
         onLoadMore()
       }
     },
-    [hasMore, loading, onLoadMore],
+    [hasMore, loading, onLoadMore]
   )
 
   useEffect(() => {
@@ -44,15 +50,21 @@ export function SeriesView({ summaries, loading, hasMore, onLoadMore, onEntryRem
     return (
       <div className="flex flex-col items-center justify-center py-20">
         <div className="text-5xl mb-4">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-[var(--color-text-dim)]">
+          <svg
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            className="text-[var(--color-text-dim)]"
+          >
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>
         </div>
-        <h3 className="text-lg font-semibold text-[var(--color-text-secondary)] mb-1">
-          No history yet
-        </h3>
-        <p className="text-sm text-[var(--color-text-muted)] text-center max-w-xs">
+        <h3 className="text-lg font-semibold text-ink-2 mb-1">No history yet</h3>
+        <p className="text-sm text-ink-3 text-center max-w-xs">
           Start watching or reading to see your activity here
         </p>
       </div>
@@ -76,7 +88,7 @@ export function SeriesView({ summaries, loading, hasMore, onLoadMore, onEntryRem
 
       {loading && (
         <div className="flex justify-center py-6">
-          <Loader2 className="w-6 h-6 animate-spin text-[var(--color-accent-primary)]" />
+          <Loader2 className="w-6 h-6 animate-spin text-cobalt" />
         </div>
       )}
     </div>

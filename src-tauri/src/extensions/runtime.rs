@@ -7,128 +7,72 @@
 
 use super::extension::Extension;
 use super::types::{ChapterImages, ExtensionMetadata, HomeCategory, HomeContent, MangaDetails, MediaDetails, SearchResult, SearchResults, SeasonResults, TagsResult, VideoSources};
-use aes_gcm::{aead::Aead, Aes256Gcm, Key, KeyInit, Nonce};
 use anyhow::{anyhow, Result};
-use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
 use rquickjs::{CatchResultExt, CaughtError, Context, Runtime};
-use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 use std::sync::Arc;
 
-// AllAnime encryption key seed. SHA-256'd directly (no reversal) to produce
-// the AES-256-GCM key. Extracted from AllAnime's own browser JS bundle.
-//
-// *** WHEN DECRYPT STARTS FAILING, UPDATE THIS STRING (and re-check layout). ***
-//
-// AllAnime rotates this key a few times per year to deter scrapers. Symptom of
-// rotation: `decrypt_tobeparsed: AES-GCM decrypt failed: aead::Error` in logs
-// and empty video sources for every anime.
-//
-// Where to find the new key:
-//   1. anipy-cli:  https://github.com/sdaqo/anipy-cli — search `allanime_provider.py`
-//                  for the string passed to `hashlib.sha256(...).digest()` inside
-//                  `_decode_tobeparsed`. Note also the iv/ciphertext slice offsets,
-//                  AllAnime occasionally shifts them by a byte.
-//   2. ani-cli:    https://github.com/pystardust/ani-cli — search for `decrypt`
-//   3. jerry:      https://github.com/justchokingaround/jerry
-//   4. If none updated yet: open https://allanime.to in a browser with DevTools,
-//      search the bundled JS for the AES-GCM key derivation (look for
-//      SubtleCrypto.importKey + SHA-256 calls), extract the seed string.
-//
-// DO NOT change the algorithm (SHA-256 of seed, AES-256-GCM, 12-byte nonce,
-// 16-byte tag) without first verifying upstream changed it too.
-const ALLANIME_KEY_SEED: &str = "Xot36i3lK3:v1";
-
-// Decrypt AllAnime's `tobeparsed` blob.
-//
-// Algorithm (matches anipy-cli `_decode_tobeparsed` as of 2026-04):
-//   1. Base64-decode input
-//   2. Derive key = SHA-256(ALLANIME_KEY_SEED)  -- seed used as-is, NOT reversed
-//   3. Parse layout: [1-byte marker][12-byte IV][ciphertext][16-byte GCM tag]
-//   4. AES-256-GCM decrypt -> UTF-8 JSON
-//
-// Never throws. Returns empty string on any failure (logged as a warning).
-fn decrypt_tobeparsed(tbp: &str) -> String {
-    let raw = match B64.decode(tbp.trim()) {
-        Ok(v) => v,
-        Err(e) => {
-            log::warn!("decrypt_tobeparsed: base64 decode failed: {}", e);
-            return String::new();
-        }
-    };
-    // 1 marker + 12 IV + 16 tag = 29 byte minimum (with empty ciphertext).
-    if raw.len() < 29 {
-        log::warn!("decrypt_tobeparsed: ciphertext too short ({})", raw.len());
-        return String::new();
-    }
-    let key_hash = Sha256::digest(ALLANIME_KEY_SEED.as_bytes());
-    let key = Key::<Aes256Gcm>::from_slice(&key_hash);
-    let cipher = Aes256Gcm::new(key);
-    let nonce = Nonce::from_slice(&raw[1..13]);
-    let ciphertext_with_tag = &raw[13..];
-    match cipher.decrypt(nonce, ciphertext_with_tag) {
-        Ok(plain) => match String::from_utf8(plain) {
-            Ok(s) => s,
-            Err(e) => {
-                log::warn!("decrypt_tobeparsed: utf8 decode failed: {}", e);
-                String::new()
-            }
-        },
-        Err(e) => {
-            log::warn!("decrypt_tobeparsed: AES-GCM decrypt failed: {}", e);
-            String::new()
-        }
-    }
+lazy_static::lazy_static! {
+    // One agent for every extension call: ureq::get() builds a fresh agent per
+    // request, so each call paid a new TCP + TLS handshake to the same host.
+    static ref HTTP: ureq::Agent = ureq::AgentBuilder::new()
+        .max_idle_connections_per_host(8)
+        .build();
 }
 
-/// Convert an AllAnime GET URL with query params into a POST JSON body.
-/// Extracts `variables`, `query`, and `extensions` from the URL query string
-/// and returns (base_url, json_body).
-fn convert_allanime_get_to_post(url: &str) -> Option<(String, String)> {
-    let parts: Vec<&str> = url.splitn(2, '?').collect();
-    if parts.len() < 2 {
-        return None;
+/// One extension HTTP request. Non-2xx responses are returned (with their body)
+/// so the extension can inspect them; only transport failures are errors.
+fn http_fetch(url: &str, method: &str, headers: &[(String, String)], body: Option<&str>) -> Result<serde_json::Value, String> {
+    use std::io::Read;
+
+    let mut request = match method {
+        "POST" => HTTP.post(url),
+        _ => HTTP.get(url),
+    };
+    for (k, v) in headers {
+        request = request.set(k, v);
     }
-    let base_url = parts[0].to_string();
-    let query_string = parts[1];
+    // send_bytes keeps the extension's Content-Type (send_string forces text/plain,
+    // which breaks JSON APIs).
+    let result = match body {
+        Some(b) => request.send_bytes(b.as_bytes()),
+        None => request.call(),
+    };
+    // ureq treats non-2xx as Err, but extensions want the body (GraphQL errors).
+    let (status, response) = match result {
+        Ok(resp) => (resp.status(), resp),
+        Err(ureq::Error::Status(code, resp)) => {
+            log::warn!("__fetch non-2xx status: {} for {}", code, url);
+            (code, resp)
+        }
+        Err(e) => {
+            log::error!("__fetch transport error: {:?}", e);
+            return Err(e.to_string());
+        }
+    };
+    // Extensions that need a session (hstream's XSRF flow) read these.
+    let set_cookie: Vec<String> = response.all("set-cookie").into_iter().map(str::to_string).collect();
+    let mut text = String::new();
+    let _ = response.into_reader().take(10_000_000).read_to_string(&mut text);
+    if status >= 400 {
+        log::warn!("__fetch {} response body: {}", status, text.chars().take(500).collect::<String>());
+    }
+    Ok(serde_json::json!({ "status": status, "body": text, "set_cookie": set_cookie }))
+}
 
-    let mut variables_raw: Option<String> = None;
-    let mut query_raw: Option<String> = None;
-    let mut extensions_raw: Option<String> = None;
-
-    for param in query_string.split('&') {
-        let kv: Vec<&str> = param.splitn(2, '=').collect();
-        if kv.len() == 2 {
-            let key = kv[0];
-            let value = urlencoding::decode(kv[1]).unwrap_or_else(|_| kv[1].into());
-            match key {
-                "variables" => variables_raw = Some(value.into_owned()),
-                "query" => query_raw = Some(value.into_owned()),
-                "extensions" => extensions_raw = Some(value.into_owned()),
-                _ => {}
+/// Read `{ method, headers, body }` the way __fetch always has.
+fn fetch_options(options: &rquickjs::Object) -> (String, Vec<(String, String)>, Option<String>) {
+    let method = options.get::<_, Option<String>>("method").unwrap_or(None).unwrap_or_else(|| "GET".to_string());
+    let mut headers = Vec::new();
+    if let Ok(Some(h)) = options.get::<_, Option<rquickjs::Object>>("headers") {
+        for key in h.keys::<String>().flatten() {
+            if let Ok(value) = h.get::<_, String>(&key) {
+                headers.push((key, value));
             }
         }
     }
-
-    // Build JSON body from extracted params
-    let mut body = serde_json::Map::new();
-    if let Some(vars) = variables_raw {
-        if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&vars) {
-            body.insert("variables".to_string(), parsed);
-        }
-    }
-    if let Some(q) = query_raw {
-        body.insert("query".to_string(), serde_json::Value::String(q));
-    }
-    if let Some(ext) = extensions_raw {
-        if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&ext) {
-            body.insert("extensions".to_string(), parsed);
-        }
-    }
-
-    let json_body = serde_json::to_string(&serde_json::Value::Object(body)).ok()?;
-    log::info!("__fetch: converted AllAnime GET to POST for {}", base_url);
-    Some((base_url, json_body))
+    let body = options.get::<_, Option<String>>("body").unwrap_or(None);
+    (method, headers, body)
 }
 
 /// Extension runtime for executing JavaScript code safely
@@ -197,112 +141,47 @@ impl ExtensionRuntime {
             "#, allow_adult_js).as_str(),
             )?;
 
-            // Register __fetch as a Rust function using ureq (pure sync, no tokio)
+            // __fetch(url, { method, headers, body }) -> JSON { status, body, set_cookie }
             let fetch_fn = rquickjs::Function::new(ctx.clone(), |url: String, options: rquickjs::Object| {
-                use std::io::Read;
-
-                log::debug!("__fetch called");
-
-                // Parse options
-                let method = options.get::<_, Option<String>>("method")
-                    .unwrap_or(None)
-                    .unwrap_or_else(|| "GET".to_string());
-
-                // Intercept GET requests to api.allanime.day and convert to POST.
-                // CloudFlare blocks GET requests with long URL-encoded GraphQL queries.
-                let (effective_url, effective_method, synthetic_body) =
-                    if method == "GET" && url.contains("api.allanime.day/api?") {
-                        match convert_allanime_get_to_post(&url) {
-                            Some((base, body)) => (base, "POST".to_string(), Some(body)),
-                            None => (url.clone(), method, None),
-                        }
-                    } else {
-                        (url.clone(), method, None)
-                    };
-
-                // Build request using ureq
-                let mut request = match effective_method.as_str() {
-                    "POST" => ureq::post(&effective_url),
-                    _ => ureq::get(&effective_url),
-                };
-
-                // For converted AllAnime requests, set proper headers
-                if synthetic_body.is_some() {
-                    request = request
-                        .set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0")
-                        .set("Referer", "https://allanime.to")
-                        .set("Origin", "https://allanime.to")
-                        .set("Accept", "application/json")
-                        .set("Content-Type", "application/json");
-                }
-
-                // Add headers if provided (may override the defaults above)
-                if let Ok(Some(headers)) = options.get::<_, Option<rquickjs::Object>>("headers") {
-                    for key in headers.keys::<String>() {
-                        if let Ok(k) = key {
-                            if let Ok(value) = headers.get::<_, String>(&k) {
-                                request = request.set(&k, &value);
-                            }
-                        }
-                    }
-                }
-
-                // Get optional body for POST requests
-                let body = options.get::<_, Option<String>>("body")
-                    .unwrap_or(None);
-
-                // Use synthetic body (from GET→POST conversion) or original body
-                let effective_body = synthetic_body.or(body);
-
-                // Execute request (send body for POST, call() for GET)
-                // Use send_bytes to preserve the Content-Type header set by the extension
-                // (send_string overrides Content-Type to text/plain, which breaks JSON APIs)
-                let result = match effective_body {
-                    Some(b) => request.send_bytes(b.as_bytes()),
-                    None => request.call(),
-                };
-                // Extract response from either Ok or Status error
-                // (ureq treats non-2xx as Err, but we want the body for GraphQL error messages)
-                let (status, response) = match result {
-                    Ok(resp) => (resp.status(), resp),
-                    Err(ureq::Error::Status(code, resp)) => {
-                        log::warn!("__fetch non-2xx status: {} for {}", code, url);
-                        (code, resp)
-                    },
-                    Err(e) => {
-                        log::error!("__fetch transport error: {:?}", e);
-                        return Err(rquickjs::Error::Exception);
-                    }
-                };
-
-                {
-                    // Extensions that need a session (hstream's XSRF flow) read these.
-                    let set_cookie: Vec<String> = response
-                        .all("set-cookie")
-                        .into_iter()
-                        .map(str::to_string)
-                        .collect();
-                    let mut body = String::new();
-                    let read_result = response.into_reader()
-                        .take(10_000_000)
-                        .read_to_string(&mut body);
-
-                    let _ = read_result;
-
-                    if status >= 400 {
-                        log::warn!("__fetch {} response body: {}", status, &body[..body.len().min(500)]);
-                    }
-
-                    // Return response object (including non-2xx so JS can inspect errors)
-                    Ok(serde_json::json!({
-                        "status": status,
-                        "body": body,
-                        "set_cookie": set_cookie
-                    }).to_string())
-                }
+                let (method, headers, body) = fetch_options(&options);
+                http_fetch(&url, &method, &headers, body.as_deref())
+                    .map(|v| v.to_string())
+                    .map_err(|_| rquickjs::Error::Exception)
             })?;
-
             ctx.globals().set("__fetch", fetch_fn)?;
+
+            // __fetchAll([{ url, options }]) -> JSON array, one entry per request in
+            // order: the same { status, body, set_cookie } as __fetch, or { error }.
+            // The requests run concurrently; QuickJS itself stays on this thread.
+            let fetch_all_fn = rquickjs::Function::new(ctx.clone(), |requests: rquickjs::Array| {
+                let mut parsed = Vec::with_capacity(requests.len());
+                for item in requests.iter::<rquickjs::Object>() {
+                    let item = item?;
+                    let url: String = item.get("url")?;
+                    let options = item.get::<_, Option<rquickjs::Object>>("options")?;
+                    let (method, headers, body) = match options {
+                        Some(o) => fetch_options(&o),
+                        None => ("GET".to_string(), Vec::new(), None),
+                    };
+                    parsed.push((url, method, headers, body));
+                }
+                let results: Vec<serde_json::Value> = std::thread::scope(|s| {
+                    let handles: Vec<_> = parsed
+                        .iter()
+                        .map(|(url, method, headers, body)| s.spawn(move || http_fetch(url, method, headers, body.as_deref())))
+                        .collect();
+                    handles
+                        .into_iter()
+                        .map(|h| match h.join() {
+                            Ok(Ok(v)) => v,
+                            Ok(Err(e)) => serde_json::json!({ "error": e }),
+                            Err(_) => serde_json::json!({ "error": "request thread panicked" }),
+                        })
+                        .collect()
+                });
+                Ok::<_, rquickjs::Error>(serde_json::Value::Array(results).to_string())
+            })?;
+            ctx.globals().set("__fetchAll", fetch_all_fn)?;
 
             // Add __log function that outputs to Rust logger
             let log_fn = rquickjs::Function::new(ctx.clone(), |message: String| {
@@ -311,11 +190,6 @@ impl ExtensionRuntime {
             })?;
 
             ctx.globals().set("__log", log_fn)?;
-
-            let decrypt_fn = rquickjs::Function::new(ctx.clone(), |tbp: String| {
-                Ok::<String, rquickjs::Error>(decrypt_tobeparsed(&tbp))
-            })?;
-            ctx.globals().set("__decryptAllanime", decrypt_fn)?;
 
             // Load the extension code.
             // Wrap in CatchResultExt so any JS exception surfaces with message/stack

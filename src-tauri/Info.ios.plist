@@ -6,5 +6,9 @@
 	<string>Otaku uses the camera only to scan the pairing QR code shown on your Mac.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Otaku talks to your Mac on your Wi-Fi to pair, sync and stream downloads.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_otaku-sync._tcp</string>
+	</array>
 </dict>
 </plist>

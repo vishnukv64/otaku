@@ -15,7 +15,8 @@ export const Route = createFileRoute('/downloads')({
 
 function DownloadsPage() {
   return (
-    <div className="min-h-screen bg-[var(--color-bg-primary)]">
+    // lg:px-8 + the content's own px-6 = the 56px page gutter every other Zine page uses.
+    <div className="mx-auto min-h-screen max-w-4k bg-[var(--color-bg-primary)] lg:px-8">
       <DownloadPageContent />
     </div>
   )

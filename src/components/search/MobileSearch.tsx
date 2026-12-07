@@ -3,7 +3,12 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { Search, Loader2, X, WifiOff } from 'lucide-react'
-import { jikanSearchAnime, jikanSearchManga, jikanSeasonNow, getLibraryWithMedia } from '@/utils/tauri-commands'
+import {
+  jikanSearchAnime,
+  jikanSearchManga,
+  jikanSeasonNow,
+  getLibraryWithMedia,
+} from '@/utils/tauri-commands'
 import { MediaDetailModal } from '@/components/media/MediaDetailModal'
 import { MangaDetailModal } from '@/components/media/MangaDetailModal'
 import { useSettingsStore } from '@/store/settingsStore'
@@ -68,7 +73,12 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
       .then((r) => {
         if (stale) return
         setTrending(
-          filterNsfwContent(r.results, (i) => i.genres, nsfwFilter, (i) => i.title)
+          filterNsfwContent(
+            r.results,
+            (i) => i.genres,
+            nsfwFilter,
+            (i) => i.title
+          )
             .slice(0, 8)
             .map((x) => ({ ...x, mediaType: 'anime' as const }))
         )
@@ -120,7 +130,12 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
         if (a.status === 'rejected' && m.status === 'rejected') throw a.reason
         const pick = (s: typeof a, type: Hit['mediaType']): Hit[] =>
           s.status === 'fulfilled'
-            ? filterNsfwContent(s.value.results, (i) => i.genres, nsfwFilter, (i) => i.title)
+            ? filterNsfwContent(
+                s.value.results,
+                (i) => i.genres,
+                nsfwFilter,
+                (i) => i.title
+              )
                 .slice(0, 10)
                 .map((r) => ({ ...r, mediaType: type }))
             : []
@@ -157,63 +172,81 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
   }
 
   const groups = [
-    { label: isOnline ? 'Anime' : 'In your library', items: scope === 'manga' ? [] : anime, type: 'anime' as const },
+    {
+      label: isOnline ? 'Anime' : 'In your library',
+      items: scope === 'manga' ? [] : anime,
+      type: 'anime' as const,
+    },
     { label: 'Manga', items: scope === 'anime' || !isOnline ? [] : manga, type: 'manga' as const },
   ].filter((g) => g.items.length > 0)
   // Offline results are a single "In your library" group (anime + manga together).
   const shown = isOnline
     ? groups
-    : [{ label: 'In your library', items: [...anime, ...manga].filter((h) => scope === 'all' || h.mediaType === scope), type: 'anime' as const }].filter(
-        (g) => g.items.length > 0
-      )
+    : [
+        {
+          label: 'In your library',
+          items: [...anime, ...manga].filter((h) => scope === 'all' || h.mediaType === scope),
+          type: 'anime' as const,
+        },
+      ].filter((g) => g.items.length > 0)
   const q = query.trim()
 
   return (
     <>
       {isOpen && (
-        <div className="fixed inset-0 z-[101] flex flex-col bg-[var(--color-bg-primary)] pt-[var(--sat)]">
-          <div className="flex items-center gap-2 px-3 py-2">
+        // Zine phone search (zine-search.html): ruled serif query field, segmented scope, ruled result rows.
+        <div
+          role="dialog"
+          aria-label="Search"
+          className="fixed inset-0 z-[101] flex flex-col bg-paper text-ink pt-[var(--sat)]"
+        >
+          <div className="flex items-center gap-2 border-b border-rule px-3 py-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)]" size={18} />
+              <Search className="absolute left-1 top-1/2 -translate-y-1/2 text-ink-3" size={18} />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search anime & manga..."
+                aria-label="Search anime & manga"
                 enterKeyHint="search"
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                className="h-11 w-full rounded-full bg-[var(--color-glass-bg)] pl-10 pr-11 text-base text-white placeholder-[var(--color-text-muted)] focus:outline-none"
+                className="h-11 w-full bg-transparent pl-8 pr-11 font-display text-[19px] text-ink placeholder:text-ink-3 focus:outline-none"
               />
               {loading ? (
-                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-[var(--color-accent-primary)]" size={18} />
+                <Loader2
+                  className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-cobalt"
+                  size={18}
+                />
               ) : (
                 query && (
                   <button
                     onClick={() => setQuery('')}
                     aria-label="Clear"
-                    className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-[var(--color-text-secondary)]"
+                    className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-ink"
                   >
                     <X size={18} />
                   </button>
                 )
               )}
             </div>
-            <button onClick={onClose} className="min-h-[44px] px-2 text-sm font-semibold text-[var(--color-accent-light)]">
+            <button onClick={onClose} className="min-h-[44px] px-2 text-sm font-bold text-cobalt">
               Cancel
             </button>
           </div>
 
           {q && (
-            <div className="mx-3 mb-2 flex gap-1 rounded-[var(--radius-lg)] bg-[var(--color-glass-bg)] p-1">
+            <div className="mx-3 my-2 flex border border-ink" role="group" aria-label="Scope">
               {(['all', 'anime', 'manga'] as Scope[]).map((s) => (
                 <button
                   key={s}
                   onClick={() => setScope(s)}
-                  className={`min-h-[36px] flex-1 rounded-[var(--radius-md)] text-sm font-semibold capitalize ${
-                    scope === s ? 'bg-[var(--color-accent-primary)] text-white' : 'text-[var(--color-text-secondary)]'
+                  aria-pressed={scope === s}
+                  className={`min-h-[36px] flex-1 text-sm font-semibold capitalize ${
+                    scope === s ? 'bg-ink text-paper' : 'text-ink'
                   }`}
                 >
                   {s}
@@ -224,7 +257,7 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
 
           <div className="flex-1 overflow-y-auto pb-[var(--sab)]">
             {!isOnline && q && (
-              <div className="mx-3 mb-2 flex items-start gap-2 rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] px-3 py-2 text-xs text-[var(--color-text-secondary)]">
+              <div className="mx-3 mb-2 flex items-start gap-2 border border-rule px-3 py-2 text-xs text-ink-2">
                 <WifiOff size={14} className="mt-0.5" />
                 <span>
                   You’re offline.
@@ -236,12 +269,17 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
 
             {!q ? (
               <div className="px-4 py-6">
-                <p className="text-center text-sm text-[var(--color-text-secondary)]">Start typing to search anime & manga</p>
+                <p className="text-center font-display italic text-[17px] text-ink-2">
+                  Start typing to search anime & manga
+                </p>
                 {recent.length > 0 && (
                   <div className="mt-6">
                     <div className="mb-1 flex items-center justify-between">
-                      <span className="text-xs uppercase tracking-wider text-[var(--color-text-muted)]">Recent</span>
-                      <button onClick={clearRecent} className="min-h-[44px] px-2 text-sm text-[var(--color-accent-light)]">
+                      <span className="font-display text-[22px] font-bold text-ink">Recent</span>
+                      <button
+                        onClick={clearRecent}
+                        className="min-h-[44px] px-2 text-sm font-bold text-cobalt"
+                      >
                         Clear
                       </button>
                     </div>
@@ -249,9 +287,9 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
                       <button
                         key={r}
                         onClick={() => setQuery(r)}
-                        className="flex min-h-[48px] w-full items-center gap-3 border-b border-[var(--color-glass-border)] text-left text-[15px] text-white"
+                        className="flex min-h-[48px] w-full items-center gap-3 border-b border-rule text-left text-[15px] text-ink"
                       >
-                        <Search size={16} className="text-[var(--color-text-muted)]" />
+                        <Search size={16} className="text-ink-3" />
                         {r}
                       </button>
                     ))}
@@ -259,18 +297,20 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
                 )}
                 {isOnline && !trendingFailed && (
                   <div className="mt-6">
-                    <span className="text-xs uppercase tracking-wider text-[var(--color-text-muted)]">Trending</span>
+                    <span className="block border-b-2 border-rule-strong pb-1 font-display text-[22px] font-bold text-ink">
+                      Trending
+                    </span>
                     {trending === null
                       ? [0, 1, 2, 3].map((i) => (
-                          <div key={i} className="h-12 animate-pulse border-b border-[var(--color-glass-border)] py-3">
-                            <div className="h-full w-2/3 rounded bg-[var(--color-glass-bg)]" />
+                          <div key={i} className="h-12 border-b border-rule py-3">
+                            <div className="h-full w-2/3 bg-raised" />
                           </div>
                         ))
                       : trending.map((t) => (
                           <button
                             key={t.id}
                             onClick={() => select(t)}
-                            className="flex min-h-[48px] w-full items-center gap-3 border-b border-[var(--color-glass-border)] text-left text-[15px] text-white"
+                            className="flex min-h-[48px] w-full items-center gap-3 border-b border-rule text-left font-display text-[17px] text-ink"
                           >
                             <span className="line-clamp-1">{t.title}</span>
                           </button>
@@ -280,10 +320,10 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
               </div>
             ) : error ? (
               <div className="flex flex-col items-center px-6 py-12 text-center">
-                <p className="text-sm text-[var(--color-text-secondary)]">{error}</p>
+                <p className="text-sm text-ink-2">{error}</p>
                 <button
                   onClick={() => setRetry((n) => n + 1)}
-                  className="mt-4 min-h-[44px] rounded-full bg-[var(--color-accent-primary)] px-6 text-sm font-semibold text-white"
+                  className="mt-4 min-h-[44px] border border-ink px-5 text-sm font-semibold text-ink"
                 >
                   Retry
                 </button>
@@ -291,34 +331,37 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
             ) : shown.length > 0 ? (
               shown.map((g) => (
                 <section key={g.label}>
-                  <h2 className="px-4 py-2 text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
+                  <h2 className="mx-4 mt-3 border-b-2 border-rule-strong pb-1 font-display text-[20px] font-bold text-ink">
                     {g.label} · {g.items.length}
                   </h2>
                   {g.items.map((r) => (
                     <button
                       key={`${r.mediaType}-${r.id}`}
                       onClick={() => select(r)}
-                      className="flex min-h-[72px] w-full items-center gap-3 px-4 py-2 text-left active:bg-[var(--color-glass-bg-hover)]"
+                      className="mx-4 flex min-h-[72px] w-[calc(100%-2rem)] items-center gap-3 border-b border-rule py-2 text-left active:bg-hover"
                     >
                       <div className="relative shrink-0">
                         {r.cover_url ? (
-                          <img src={r.cover_url} alt="" className="h-16 w-12 rounded-md object-cover" />
+                          <img src={r.cover_url} alt="" className="h-[54px] w-10 object-cover" />
                         ) : (
-                          <div className="h-16 w-12 rounded-md bg-[var(--color-glass-bg)]" />
+                          <div className="h-[54px] w-10 bg-raised" />
                         )}
-                        <span
-                          className={`absolute -right-1 -top-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-white ${
-                            r.mediaType === 'anime' ? 'bg-blue-500' : 'bg-purple-500'
-                          }`}
-                        >
+                        <span className="absolute -right-1 -top-1 border border-ink bg-paper px-1 text-[10px] font-bold text-ink">
                           {r.mediaType === 'anime' ? 'A' : 'M'}
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h3 className="line-clamp-2 text-[15px] font-medium text-white">{r.title}</h3>
-                        <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-[var(--color-text-secondary)]">
-                          <span>{r.mediaType === 'anime' ? 'Anime' : 'Manga'}{r.year ? ` · ${r.year}` : ''}</span>
-                          {r.rating ? <span className="text-amber-400">★ {r.rating.toFixed(1)}</span> : null}
+                        <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-tight text-ink">
+                          {r.title}
+                        </h3>
+                        <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-ink-3">
+                          <span>
+                            {r.mediaType === 'anime' ? 'Anime' : 'Manga'}
+                            {r.year ? ` · ${r.year}` : ''}
+                          </span>
+                          {r.rating ? (
+                            <span className="font-bold text-ink">★ {r.rating.toFixed(1)}</span>
+                          ) : null}
                           {r.status && <span>{r.status}</span>}
                         </p>
                       </div>
@@ -327,8 +370,7 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
                 </section>
               ))
             ) : !loading ? (
-              <div className="py-16 text-center text-[var(--color-text-secondary)]">
-                <Search size={40} className="mx-auto mb-3 opacity-50" />
+              <div className="py-16 text-center font-display italic text-[17px] text-ink-2">
                 <p>No results found for "{query}"</p>
               </div>
             ) : null}
@@ -344,7 +386,9 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
           onMediaChange={(media) => setSelected(media ? { ...media, mediaType: 'anime' } : null)}
         />
       )}
-      {selected?.mediaType === 'manga' && <MangaDetailModal manga={selected} onClose={() => setSelected(null)} />}
+      {selected?.mediaType === 'manga' && (
+        <MangaDetailModal manga={selected} onClose={() => setSelected(null)} />
+      )}
     </>
   )
 }

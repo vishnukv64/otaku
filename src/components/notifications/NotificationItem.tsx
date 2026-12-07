@@ -34,14 +34,14 @@ function formatRelativeTime(timestamp: number): string {
 function getBadgeConfig(category: ReturnType<typeof getNotifCategory>) {
   switch (category) {
     case 'episode':
-      return { label: 'New Episode', className: 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)] border-[rgba(229,9,20,0.2)]' }
+      return { label: 'New episode', className: 'text-cobalt' }
     case 'chapter':
-      return { label: 'New Chapter', className: 'bg-[rgba(229,9,20,0.15)] text-[var(--color-accent-light)] border-[rgba(229,9,20,0.2)]' }
+      return { label: 'New chapter', className: 'text-cobalt' }
     case 'download':
-      return { label: 'Download', className: 'bg-[rgba(70,211,105,0.12)] text-green-400 border-[rgba(70,211,105,0.2)]' }
+      return { label: 'Download', className: 'text-[var(--color-green)]' }
     case 'system':
     default:
-      return { label: 'System', className: 'bg-[rgba(128,128,128,0.12)] text-[var(--color-text-muted)] border-[rgba(128,128,128,0.2)]' }
+      return { label: 'System', className: 'text-ink-3' }
   }
 }
 
@@ -66,7 +66,9 @@ export function NotificationItem({
   const mobile = isMobile()
   const category = getNotifCategory(notification)
   const badge = getBadgeConfig(category)
-  const thumbnail = coverUrl || (notification.metadata?.thumbnail || notification.metadata?.image) as string | undefined
+  const thumbnail =
+    coverUrl ||
+    ((notification.metadata?.thumbnail || notification.metadata?.image) as string | undefined)
   const { src: thumbnailSrc } = useProxiedImage(thumbnail || '')
   const isUnread = !notification.read
   const isRead = notification.read
@@ -74,11 +76,9 @@ export function NotificationItem({
   return (
     <div
       className={`
-        group relative flex items-start gap-3 p-3 rounded-[var(--radius-md)]
-        cursor-pointer transition-all mb-0.5
-        hover:bg-white/[0.03]
-        ${isUnread ? 'border-l-[3px] border-l-[var(--color-accent-primary)]' : ''}
-        ${isRead ? 'opacity-65' : ''}
+        group relative flex items-start gap-3 border-b border-rule py-3 pr-8 pl-3
+        cursor-pointer hover:bg-hover
+        ${isUnread ? 'shadow-[inset_3px_0_0_var(--color-cobalt)]' : ''}
       `}
       onClick={handleClick}
     >
@@ -87,35 +87,33 @@ export function NotificationItem({
         <img
           src={thumbnailSrc}
           alt=""
-          className="w-[38px] h-[52px] rounded-[var(--radius-sm)] object-cover bg-white/5 flex-shrink-0"
+          className="h-[60px] w-10 shrink-0 bg-raised object-cover"
           onError={() => setImgError(true)}
         />
       ) : (
-        <div className="w-[38px] h-[52px] rounded-[var(--radius-sm)] bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0">
-          <Info size={18} className="text-[var(--color-text-muted)]" />
+        <div className="flex h-[60px] w-10 shrink-0 items-center justify-center border border-rule">
+          <Info size={18} className="text-ink-3" />
         </div>
       )}
 
       {/* Content */}
       <div className="flex-1 min-w-0">
         {/* Type badge */}
-        <span className={`inline-flex items-center gap-[3px] px-[7px] py-[1px] rounded-full text-[0.6rem] font-bold uppercase tracking-wider mb-[3px] border ${badge.className}`}>
-          {badge.label}
-        </span>
+        <span className={`font-display text-[13px] italic ${badge.className}`}>{badge.label}</span>
 
-        <div className="font-semibold text-[0.8125rem] leading-[1.3] mb-0.5 text-[var(--color-text-primary)]">
+        <div
+          className={`font-display text-[17px] leading-snug ${isRead ? 'font-medium text-ink-2' : 'font-semibold text-ink'}`}
+        >
           {notification.title}
         </div>
 
         {notification.message && (
-          <p className="text-[0.75rem] text-[var(--color-text-secondary)] leading-[1.3] mb-[3px] line-clamp-2">
+          <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink-2">
             {notification.message}
           </p>
         )}
 
-        <div className="text-[0.6875rem] text-[var(--color-text-muted)]">
-          {formatRelativeTime(notification.timestamp)}
-        </div>
+        <div className="mt-1 text-xs text-ink-3">{formatRelativeTime(notification.timestamp)}</div>
       </div>
 
       {/* Action button */}
@@ -126,7 +124,7 @@ export function NotificationItem({
               e.stopPropagation()
               onAction(notification)
             }}
-            className="px-2.5 py-1 bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-primary)]/80 text-white rounded text-[0.7rem] font-medium transition-colors"
+            className="min-h-[36px] bg-cobalt px-3 text-[13px] font-semibold text-on-accent hover:bg-cobalt-hover"
           >
             {notification.action.label}
           </button>
@@ -142,15 +140,36 @@ export function NotificationItem({
               setMenuOpen(true)
             }}
             aria-label="Notification actions"
-            className="flex-shrink-0 -mr-1 flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-text-secondary)]"
+            className="flex-shrink-0 -mr-1 flex h-11 w-11 items-center justify-center text-ink-2"
           >
             <MoreHorizontal size={20} />
           </button>
-          <BottomSheet isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={notification.title}>
+          <BottomSheet
+            isOpen={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            title={notification.title}
+          >
             {!notification.read && (
-              <SheetOption icon={<Check size={18} />} onClick={() => { setMenuOpen(false); onMarkRead(notification.id) }}>Mark as read</SheetOption>
+              <SheetOption
+                icon={<Check size={18} />}
+                onClick={() => {
+                  setMenuOpen(false)
+                  onMarkRead(notification.id)
+                }}
+              >
+                Mark as read
+              </SheetOption>
             )}
-            <SheetOption destructive icon={<Trash2 size={18} />} onClick={() => { setMenuOpen(false); onDismiss(notification.id) }}>Delete</SheetOption>
+            <SheetOption
+              destructive
+              icon={<Trash2 size={18} />}
+              onClick={() => {
+                setMenuOpen(false)
+                onDismiss(notification.id)
+              }}
+            >
+              Delete
+            </SheetOption>
           </BottomSheet>
         </>
       ) : (
@@ -159,8 +178,9 @@ export function NotificationItem({
             e.stopPropagation()
             onDismiss(notification.id)
           }}
-          className="absolute top-2 right-2 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-white/10"
+          className="absolute top-2 right-1 grid h-8 w-8 place-items-center text-ink-3 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-hover hover:text-ink"
           title="Dismiss"
+          aria-label="Dismiss notification"
         >
           <X size={14} />
         </button>

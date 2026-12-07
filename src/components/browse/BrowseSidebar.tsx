@@ -7,7 +7,15 @@
  */
 
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react'
+import {
+  BookOpen,
+  Calendar,
+  ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Star,
+  Tag as TagIcon,
+} from 'lucide-react'
 import type { Tag } from '@/utils/tauri-commands'
 
 export interface BrowseFilters {
@@ -87,211 +95,184 @@ export function BrowseSidebar({
     onFiltersChange({ ...filters, genres: next })
   }
 
-  const visibleGenres = genresExpanded ? genres : genres.slice(0, 7)
+  const visibleGenres = genresExpanded ? genres : genres.slice(0, 8)
+  const navIcons = { browse: BookOpen, season: Calendar, 'top-rated': Star, genres: TagIcon }
+  const label = 'block text-[13px] font-bold text-ink-2 mb-1.5'
+  const select =
+    'w-full min-h-[40px] px-3 text-sm bg-sheet border border-rule text-ink focus:outline-none focus:border-cobalt'
+  const chip = (on: boolean) =>
+    `min-h-[32px] px-3 text-[13px] font-semibold border ${
+      on ? 'bg-ink text-paper border-ink' : 'border-rule text-ink hover:border-ink'
+    }`
 
+  // Zine browse rail (zine-anime.html .side): titled panel, icon nav, labelled filters, square tag chips.
   return (
     <aside
-      className={`relative flex-shrink-0 transition-all duration-300 border-r border-[var(--color-glass-border)] ${
-        collapsed ? 'w-0 min-w-0' : 'w-[240px]'
-      }`}
+      className={`relative flex-shrink-0 border-r border-rule ${collapsed ? 'w-14' : 'w-[264px]'}`}
+      aria-label="Browse filters"
     >
-      {/* Collapse Toggle */}
-      <button
-        onClick={onToggle}
-        className="absolute -right-4 top-6 z-10 w-4 h-12 flex items-center justify-center rounded-r-lg bg-[var(--color-panel)] border border-l-0 border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] transition-colors"
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-      >
-        {collapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
-      </button>
+      <div className="sticky top-[var(--nav-height)] max-h-[calc(100vh-var(--nav-height))] overflow-y-auto scrollbar-hide pt-6 pb-8 pr-5">
+        <div className="flex items-center justify-between mb-3">
+          {!collapsed && <h2 className="font-display text-[22px] font-bold text-ink">Browse</h2>}
+          <button
+            onClick={onToggle}
+            className="w-11 h-11 grid place-items-center text-ink hover:bg-hover"
+            aria-label={collapsed ? 'Show filters' : 'Hide filters'}
+            aria-expanded={!collapsed}
+          >
+            {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+          </button>
+        </div>
 
-      <div className={`sticky top-[var(--nav-height)] h-[calc(100vh-var(--nav-height))] overflow-y-auto scrollbar-hide py-6 px-4 ${collapsed ? 'invisible' : ''}`}>
-        {/* Navigation */}
-        <nav className="mb-6">
-          {navItems.map((item) => (
-            <button
-              key={item.key}
-              onClick={() => onNavChange(item.key)}
-              className={`w-full text-left px-3 py-2 text-sm rounded-lg transition-all duration-150 ${
-                activeNav === item.key
-                  ? 'text-white bg-[rgba(229,9,20,0.12)] border-l-[3px] border-[var(--color-accent-mid)]'
-                  : 'text-[var(--color-text-secondary)] hover:text-white hover:bg-[var(--color-glass-bg)]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-
-        {/* Filters */}
-        <div className="space-y-5">
-            {/* Year */}
-            <div>
-              <label className="block text-[0.65rem] uppercase tracking-wider text-[var(--color-text-muted)] mb-2 after:content-[''] after:block after:mt-1.5 after:h-px after:bg-[var(--color-glass-border)]">
-                Year
-              </label>
-              <select
-                value={filters.year || ''}
-                onChange={(e) =>
-                  onFiltersChange({
-                    ...filters,
-                    year: e.target.value ? Number(e.target.value) : undefined,
-                  })
-                }
-                className="w-full px-3 py-2 text-sm bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] rounded-[var(--radius-md)] text-white focus:outline-none focus:border-[var(--color-accent-primary)]"
-              >
-                <option value="">Any Year</option>
-                {yearOptions.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Type Pills */}
-            <div>
-              <label className="block text-[0.65rem] uppercase tracking-wider text-[var(--color-text-muted)] mb-2 after:content-[''] after:block after:mt-1.5 after:h-px after:bg-[var(--color-glass-border)]">
-                Type
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {types.map((type) => (
+        {!collapsed && (
+          <>
+            <nav className="mb-6 flex flex-col">
+              {navItems.map((item) => {
+                const Icon = navIcons[item.key]
+                const on = activeNav === item.key
+                return (
                   <button
-                    key={type}
-                    onClick={() => toggleType(type)}
-                    className={`px-2.5 py-1 text-xs rounded-full border transition-all duration-150 ${
-                      filters.types.includes(type)
-                        ? 'bg-[rgba(229,9,20,0.15)] border-[var(--color-accent-mid)] text-white shadow-[0_0_8px_rgba(229,9,20,0.2)]'
-                        : 'bg-transparent border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:text-white hover:border-[var(--color-glass-border-hover)]'
+                    key={item.key}
+                    onClick={() => onNavChange(item.key)}
+                    aria-current={on ? 'page' : undefined}
+                    className={`flex items-center gap-3 min-h-[40px] px-2.5 text-left text-[15px] ${
+                      on
+                        ? 'bg-raised text-ink font-bold'
+                        : 'text-ink-2 hover:bg-hover hover:text-ink'
                     }`}
                   >
-                    {type}
+                    <Icon size={18} />
+                    {item.label}
                   </button>
-                ))}
+                )
+              })}
+            </nav>
+
+            <div className="space-y-5">
+              <div>
+                <label className={label} htmlFor="browse-year">
+                  Year
+                </label>
+                <select
+                  id="browse-year"
+                  value={filters.year || ''}
+                  onChange={(e) =>
+                    onFiltersChange({
+                      ...filters,
+                      year: e.target.value ? Number(e.target.value) : undefined,
+                    })
+                  }
+                  className={select}
+                >
+                  <option value="">Any Year</option>
+                  {yearOptions.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
               </div>
-            </div>
 
-            {/* Status Pills */}
-            <div>
-              <label className="block text-[0.65rem] uppercase tracking-wider text-[var(--color-text-muted)] mb-2 after:content-[''] after:block after:mt-1.5 after:h-px after:bg-[var(--color-glass-border)]">
-                Status
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {statuses.map((status) => (
-                  <button
-                    key={status}
-                    onClick={() => toggleStatus(status)}
-                    className={`px-2.5 py-1 text-xs rounded-full border transition-all duration-150 ${
-                      filters.statuses.includes(status)
-                        ? 'bg-[rgba(229,9,20,0.15)] border-[var(--color-accent-mid)] text-white shadow-[0_0_8px_rgba(229,9,20,0.2)]'
-                        : 'bg-transparent border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:text-white hover:border-[var(--color-glass-border-hover)]'
-                    }`}
-                  >
-                    {status}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 18+ Content */}
-            <div>
-              <label className="block text-[0.65rem] uppercase tracking-wider text-[var(--color-text-muted)] mb-2 after:content-[''] after:block after:mt-1.5 after:h-px after:bg-[var(--color-glass-border)]">
-                Rating
-              </label>
-              <button
-                onClick={() => onFiltersChange({ ...filters, nsfw: !filters.nsfw })}
-                className={`px-2.5 py-1 text-xs rounded-full border transition-all duration-150 ${
-                  filters.nsfw
-                    ? 'bg-[rgba(229,9,20,0.15)] border-[var(--color-accent-mid)] text-white shadow-[0_0_8px_rgba(229,9,20,0.2)]'
-                    : 'bg-transparent border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:text-white hover:border-[var(--color-glass-border-hover)]'
-                }`}
-              >
-                18+
-              </button>
-            </div>
-
-            {/* Score Slider */}
-            <div>
-              <label className="block text-[0.65rem] uppercase tracking-wider text-[var(--color-text-muted)] mb-2 after:content-[''] after:block after:mt-1.5 after:h-px after:bg-[var(--color-glass-border)]">
-                Min Score
-              </label>
-              <input
-                type="range"
-                min={0}
-                max={10}
-                step={0.5}
-                value={filters.minScore}
-                onChange={(e) =>
-                  onFiltersChange({ ...filters, minScore: Number(e.target.value) })
-                }
-                className="w-full accent-[var(--color-accent-primary)]"
-              />
-              <div className="flex justify-between text-xs text-[var(--color-text-muted)] mt-1">
-                <span>0</span>
-                <span className="text-[var(--color-gold)] font-semibold">{filters.minScore}</span>
-                <span>10</span>
-              </div>
-            </div>
-
-            {/* Genre Checkboxes */}
-            <div>
-              <label className="block text-[0.65rem] uppercase tracking-wider text-[var(--color-text-muted)] mb-2 after:content-[''] after:block after:mt-1.5 after:h-px after:bg-[var(--color-glass-border)]">
-                Genres
-              </label>
-              {genresLoading ? (
-                <div className="text-xs text-[var(--color-text-muted)] py-2">Loading genres...</div>
-              ) : (
-                <div className="flex flex-col gap-0.5">
-                  {visibleGenres.map((genre) => (
+              <fieldset>
+                <legend className={label}>Type</legend>
+                <div className="flex flex-wrap gap-1.5">
+                  {types.map((type) => (
                     <button
-                      key={genre.id!}
-                      onClick={() => toggleGenre(genre.id!)}
-                      className={`flex items-center gap-2 px-2 py-1.5 text-xs rounded-md transition-all duration-150 ${
-                        filters.genres.has(genre.id!)
-                          ? 'bg-[rgba(229,9,20,0.12)] text-white'
-                          : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-glass-bg)]'
-                      }`}
+                      key={type}
+                      onClick={() => toggleType(type)}
+                      aria-pressed={filters.types.includes(type)}
+                      className={chip(filters.types.includes(type))}
                     >
-                      <span
-                        className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center transition-colors ${
-                          filters.genres.has(genre.id!)
-                            ? 'bg-[var(--color-accent-primary)] border-[var(--color-accent-primary)]'
-                            : 'border-[var(--color-glass-border)]'
-                        }`}
-                      >
-                        {filters.genres.has(genre.id!) && (
-                          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                        )}
-                      </span>
-                      {genre.name}
+                      {type}
                     </button>
                   ))}
-                  {genres.length > 7 && (
-                    <button
-                      onClick={() => setGenresExpanded(!genresExpanded)}
-                      className="flex items-center gap-1 px-2 py-1.5 text-xs text-[var(--color-accent-light)] hover:text-[var(--color-accent-mid)] transition-colors"
-                    >
-                      <ChevronDown
-                        size={12}
-                        className={`transition-transform ${genresExpanded ? 'rotate-180' : ''}`}
-                      />
-                      {genresExpanded ? 'Show less' : `Show all ${genres.length}`}
-                    </button>
-                  )}
                 </div>
-              )}
-            </div>
-          </div>
+              </fieldset>
 
-        {/* Reset Filters */}
-        {onReset && (
-          <button
-            onClick={onReset}
-            className="w-full mt-4 px-3 py-2 text-sm rounded-[var(--radius-md)] bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] text-[var(--color-text-secondary)] hover:text-white hover:border-[var(--color-glass-border-hover)] transition-all"
-          >
-            Reset Filters
-          </button>
+              <fieldset>
+                <legend className={label}>Status</legend>
+                <div className="flex flex-wrap gap-1.5">
+                  {statuses.map((status) => (
+                    <button
+                      key={status}
+                      onClick={() => toggleStatus(status)}
+                      aria-pressed={filters.statuses.includes(status)}
+                      className={chip(filters.statuses.includes(status))}
+                    >
+                      {status}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend className={label}>Rating</legend>
+                <button
+                  onClick={() => onFiltersChange({ ...filters, nsfw: !filters.nsfw })}
+                  aria-pressed={!!filters.nsfw}
+                  className={chip(!!filters.nsfw)}
+                >
+                  18+
+                </button>
+              </fieldset>
+
+              <div>
+                <label className={label} htmlFor="browse-score">
+                  Min Score <span className="ml-1 font-display text-ink">{filters.minScore}</span>
+                </label>
+                <input
+                  id="browse-score"
+                  type="range"
+                  min={0}
+                  max={10}
+                  step={0.5}
+                  value={filters.minScore}
+                  onChange={(e) =>
+                    onFiltersChange({ ...filters, minScore: Number(e.target.value) })
+                  }
+                  className="w-full accent-[var(--color-cobalt)]"
+                />
+              </div>
+
+              <fieldset>
+                <legend className={label}>Genres</legend>
+                {genresLoading ? (
+                  <div className="text-[13px] text-ink-3 py-2">Loading genres…</div>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    {visibleGenres.map((genre) => (
+                      <button
+                        key={genre.id!}
+                        onClick={() => toggleGenre(genre.id!)}
+                        aria-pressed={filters.genres.has(genre.id!)}
+                        className={chip(filters.genres.has(genre.id!))}
+                      >
+                        {genre.name}
+                      </button>
+                    ))}
+                    {genres.length > 8 && (
+                      <button
+                        onClick={() => setGenresExpanded(!genresExpanded)}
+                        className="inline-flex min-h-[32px] items-center gap-1 px-1 text-[13px] font-bold text-cobalt"
+                      >
+                        <ChevronDown size={14} className={genresExpanded ? 'rotate-180' : ''} />
+                        {genresExpanded ? 'Show less' : `Show all ${genres.length}`}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </fieldset>
+            </div>
+
+            {onReset && (
+              <button
+                onClick={onReset}
+                className="w-full mt-6 min-h-[40px] px-3 text-sm font-semibold border border-ink text-ink hover:bg-hover"
+              >
+                Reset Filters
+              </button>
+            )}
+          </>
         )}
       </div>
     </aside>
