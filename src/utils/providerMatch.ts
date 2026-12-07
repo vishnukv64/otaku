@@ -35,7 +35,12 @@ export async function getProviderMatch(extId: string, mediaId: string | number) 
   return (await load())[keyOf(extId, mediaId)] ?? null
 }
 
+// Auto matches for this app session, as promises: the player joins the detail page's
+// resolution (even one still in flight) instead of re-running every title search.
+const autoMatches = new Map<string, Promise<AnikotoResolvedSlug | null>>()
+
 export async function setProviderMatch(extId: string, mediaId: string | number, match: ProviderMatch) {
+  autoMatches.delete(keyOf(extId, mediaId))
   const map = await load()
   map[keyOf(extId, mediaId)] = match
   await setAppSetting(DB_KEY, JSON.stringify(map))
@@ -50,7 +55,18 @@ export async function resolveProviderSlug(
 ): Promise<(AnikotoResolvedSlug & { manual?: boolean }) | null> {
   const picked = await getProviderMatch(extId, mediaId)
   if (picked) return { id: picked.id, title: picked.title, query: '', score: Infinity, manual: true }
-  return resolveAnikotoSlug(details, search)
+  const key = keyOf(extId, mediaId)
+  let pending = autoMatches.get(key)
+  if (!pending) {
+    pending = resolveAnikotoSlug(details, search)
+    autoMatches.set(key, pending)
+    // Only a found match is remembered: a miss or a failed search is retried next time.
+    pending.then(
+      (m) => m || autoMatches.delete(key),
+      () => autoMatches.delete(key)
+    )
+  }
+  return pending
 }
 
 /** Distinct titles of the show (English, romaji, native, synonyms) for the picker chips. */

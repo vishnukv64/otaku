@@ -170,12 +170,27 @@ function WatchPage() {
       return
     }
 
+    let cancelled = false
     const loadDetails = async () => {
-      let result: MediaDetails | null = null
+      // The detail page (or an earlier watch) saved this show: start from that copy
+      // and refresh from Jikan in the background, instead of making the player wait
+      // seconds on Jikan before it can even resolve the provider.
+      const fresh = fetchFreshDetails()
+      let result = await loadCachedDetails()
+      if (result) {
+        void fresh.then((r) => {
+          if (r && !cancelled) setDetails(r)
+        })
+      } else {
+        result = await fresh
+      }
+      if (cancelled) return
+      await applyDetails(result)
+    }
 
-      // Try to load from Jikan API first
+    const fetchFreshDetails = async (): Promise<MediaDetails | null> => {
       try {
-        result = await jikanAnimeDetails(parseInt(malId))
+        const result = await jikanAnimeDetails(parseInt(malId))
 
         // Sort episodes in ascending order by episode number
         if (result.episodes) {
@@ -230,56 +245,61 @@ function WatchPage() {
         } catch (saveErr) {
           console.error('Failed to save media details:', saveErr)
         }
+        return result
       } catch (apiErr) {
-        console.warn('[Watch] API failed, trying cache:', apiErr)
-
-        // API failed - try to load from cache
-        try {
-          const cached = await getCachedMediaDetails(malId)
-          if (cached) {
-            // Convert cached data to MediaDetails format
-            result = {
-              id: cached.media.id,
-              title: cached.media.title,
-              english_name: cached.media.english_name,
-              native_name: cached.media.native_name,
-              description: cached.media.description,
-              cover_url: cached.media.cover_url,
-              trailer_url: cached.media.trailer_url,
-              type: cached.media.content_type,
-              status: cached.media.status,
-              year: cached.media.year,
-              rating: cached.media.rating,
-              episode_count: cached.media.episode_count,
-              episode_duration: cached.media.episode_duration,
-              season:
-                cached.media.season_quarter && cached.media.season_year
-                  ? { quarter: cached.media.season_quarter, year: cached.media.season_year }
-                  : undefined,
-              aired_start: cached.media.aired_start_year
-                ? {
-                    year: cached.media.aired_start_year,
-                    month: cached.media.aired_start_month,
-                    date: cached.media.aired_start_date,
-                  }
-                : undefined,
-              genres: cached.media.genres ? JSON.parse(cached.media.genres) : [],
-              episodes: cached.episodes.map((ep) => ({
-                id: ep.id,
-                number: ep.number,
-                title: ep.title,
-                thumbnail: ep.thumbnail_url,
-              })),
-            }
-            // Sort episodes
-            result.episodes.sort((a, b) => a.number - b.number)
-            console.log('[Watch] Loaded from cache:', cached.episodes.length, 'episodes')
-          }
-        } catch (cacheErr) {
-          console.error('[Watch] Cache also failed:', cacheErr)
-        }
+        console.warn('[Watch] Jikan details failed:', apiErr)
+        return null
       }
+    }
 
+    const loadCachedDetails = async (): Promise<MediaDetails | null> => {
+      try {
+        const cached = await getCachedMediaDetails(malId)
+        // Without episodes there is nothing to play: wait for Jikan instead.
+        if (!cached?.episodes.length) return null
+        const result: MediaDetails = {
+          id: cached.media.id,
+          title: cached.media.title,
+          english_name: cached.media.english_name,
+          native_name: cached.media.native_name,
+          description: cached.media.description,
+          cover_url: cached.media.cover_url,
+          trailer_url: cached.media.trailer_url,
+          type: cached.media.content_type,
+          status: cached.media.status,
+          year: cached.media.year,
+          rating: cached.media.rating,
+          episode_count: cached.media.episode_count,
+          episode_duration: cached.media.episode_duration,
+          season:
+            cached.media.season_quarter && cached.media.season_year
+              ? { quarter: cached.media.season_quarter, year: cached.media.season_year }
+              : undefined,
+          aired_start: cached.media.aired_start_year
+            ? {
+                year: cached.media.aired_start_year,
+                month: cached.media.aired_start_month,
+                date: cached.media.aired_start_date,
+              }
+            : undefined,
+          genres: cached.media.genres ? JSON.parse(cached.media.genres) : [],
+          episodes: cached.episodes.map((ep) => ({
+            id: ep.id,
+            number: ep.number,
+            title: ep.title,
+            thumbnail: ep.thumbnail_url,
+          })),
+        }
+        result.episodes.sort((a, b) => a.number - b.number)
+        console.log('[Watch] Loaded from cache:', cached.episodes.length, 'episodes')
+        return result
+      } catch (cacheErr) {
+        console.warn('[Watch] Cached details failed:', cacheErr)
+        return null
+      }
+    }
+
+    const applyDetails = async (result: MediaDetails | null) => {
       // If we have no data from either source, show error
       if (!result) {
         setError('Failed to load anime details - no cached data available')
@@ -404,6 +424,9 @@ function WatchPage() {
     }
 
     loadDetails()
+    return () => {
+      cancelled = true
+    }
   }, [
     malId,
     initialEpisodeId,
@@ -648,13 +671,14 @@ function WatchPage() {
     return () => {
       cancelled = true
     }
-    // rawDetails, not the provider-merged copy: stills arriving must not reload the stream.
+    // The episode's number, not the details object: neither provider stills nor the
+    // background Jikan refresh of cached details may reload a playing stream.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     currentEpisodeId,
     currentEpisode?.id,
+    currentEpisode?.number,
     malId,
-    rawDetails,
     videoServerInfo,
     anikotoExtId,
     anikotoSlug,
