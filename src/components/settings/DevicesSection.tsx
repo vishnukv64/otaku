@@ -4,9 +4,13 @@ import { QRCodeSVG } from 'qrcode.react'
 import { Loader2, Smartphone } from 'lucide-react'
 import { SettingSection } from './SettingSection'
 import { SettingRow } from './SettingRow'
-import { useSyncStore } from '@/store/syncStore'
+import { SettingToggle } from './SettingToggle'
+import { useSyncEnabled, useSyncStore } from '@/store/syncStore'
+import { isMobile } from '@/utils/platform'
 import {
   formatSynced,
+  syncSetRelayUrl,
+  validRelayUrl,
   syncApprovePair,
   syncCancelPairing,
   syncRelaySignin,
@@ -25,8 +29,122 @@ interface PairRequest {
 
 const btn = ' bg-raised px-3 py-1.5 text-sm font-medium text-ink hover:bg-hover disabled:opacity-50'
 
-/** Mac (desktop) side of Pair & sync: QR + code, approve words, linked phones with revoke. */
+/**
+ * Settings › Pair & sync. The switch is off by default and gates everything else; the
+ * backend runs no engine, listener or relay while it is off. When on: an optional relay
+ * URL (bring your own; there is no hosted one), relay sign-in only when one is set, and
+ * on the Mac the pairing QR and linked phones.
+ */
 export function DevicesSection() {
+  const enabled = useSyncEnabled()
+  const setEnabled = useSyncStore((s) => s.setEnabled)
+  const [busy, setBusy] = useState(false)
+  const toggle = async (on: boolean) => {
+    setBusy(true)
+    try {
+      await setEnabled(on)
+    } catch (e) {
+      notifyError('Pair & sync', String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <SettingSection
+        title="Pair & sync (experimental)"
+        description="Sync progress, library and stats between your Mac and iPhone"
+      >
+        <SettingRow
+          label="Pair & sync"
+          description="Off by default. Works on your Wi-Fi; to sync away from home, add a relay you host. There is no hosted relay."
+        >
+          <SettingToggle value={enabled} onChange={(on) => void toggle(on)} disabled={busy} />
+        </SettingRow>
+        {enabled && <RelayRows />}
+      </SettingSection>
+      {enabled && !isMobile() && <MacDevices />}
+    </>
+  )
+}
+
+function RelayRows() {
+  const { status, refresh, watch } = useSyncStore()
+  const [draft, setDraft] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => watch(), [watch])
+  const relay = status?.relay
+  const value = draft ?? relay?.url ?? ''
+  const bad = validRelayUrl(value) === null
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true)
+    try {
+      await fn()
+    } catch (e) {
+      notifyError('Relay', String(e))
+    } finally {
+      setBusy(false)
+      void refresh()
+    }
+  }
+  const save = () => {
+    const url = validRelayUrl(value)
+    if (url === null || url === (relay?.url ?? '')) return
+    void run(() => syncSetRelayUrl(url)).then(() => setDraft(null))
+  }
+
+  return (
+    <>
+      <SettingRow
+        label="Relay URL"
+        description={
+          bad
+            ? 'Use a wss:// or ws:// address, or leave it empty.'
+            : 'Optional. Your own relay, for syncing away from your Wi-Fi. Empty = Wi-Fi only.'
+        }
+      >
+        <input
+          type="url"
+          inputMode="url"
+          aria-label="Relay URL"
+          aria-invalid={bad}
+          value={value}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={save}
+          onKeyDown={(e) => e.key === 'Enter' && save()}
+          className={`min-h-[44px] w-[240px] border bg-sheet px-3 text-sm text-ink outline-none focus:border-cobalt max-sm:w-full ${bad ? 'border-flag' : 'border-rule'}`}
+          placeholder="wss://relay.example.com"
+          spellCheck={false}
+          autoCapitalize="off"
+        />
+      </SettingRow>
+      {relay?.url && (
+        <SettingRow
+          label="Relay sign-in"
+          description={
+            relay.signedIn
+              ? `Signed in${relay.email ? ` as ${relay.email}` : ''}`
+              : 'Only if your relay asks for a sign-in. An open relay needs none.'
+          }
+        >
+          {relay.signedIn ? (
+            <button className={btn} onClick={() => void run(syncRelaySignout)} disabled={busy}>
+              Sign out
+            </button>
+          ) : (
+            <button className={btn} onClick={() => void run(syncRelaySignin)} disabled={busy}>
+              Sign in
+            </button>
+          )}
+        </SettingRow>
+      )}
+    </>
+  )
+}
+
+/** Mac side of Pair & sync: QR + code, approve words, linked phones with revoke. */
+function MacDevices() {
   const { status, refresh, watch } = useSyncStore()
   const [pairing, setPairing] = useState<PairingInfo | null>(null)
   const [request, setRequest] = useState<PairRequest | null>(null)
@@ -80,29 +198,8 @@ export function DevicesSection() {
     })
 
   const phones = status?.devices.filter((d) => d.role === 'phone') ?? []
-  const relay = status?.relay
-
   return (
-    <SettingSection title="Devices" description="Pair a phone to sync progress, library and stats">
-      <SettingRow
-        label="Relay"
-        description={
-          relay?.signedIn
-            ? `Signed in${relay.email ? ` as ${relay.email}` : ''} · ${relay.url}`
-            : `Sign in to ${relay?.url ?? 'the Praxis relay'} to pair away from your Wi-Fi. LAN pairing works without it.`
-        }
-      >
-        {relay?.signedIn ? (
-          <button className={btn} onClick={() => void run(syncRelaySignout)} disabled={busy}>
-            Sign out
-          </button>
-        ) : (
-          <button className={btn} onClick={() => void run(syncRelaySignin)} disabled={busy}>
-            Sign in
-          </button>
-        )}
-      </SettingRow>
-
+    <SettingSection title="Devices" description="Pair a phone and manage linked phones">
       <SettingRow
         label="Link a phone"
         description="Open Otaku on your phone → You → Pair & sync, then scan."
@@ -135,10 +232,8 @@ export function DevicesSection() {
             <div>
               Expires in {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} · single use
             </div>
-            {!pairing.signedIn && (
-              <div className="text-[var(--color-warn)]">
-                Not signed in to the relay, so this works on your Wi-Fi only.
-              </div>
+            {!pairing.relayUrl && (
+              <div className="text-ink-2">No relay set, so the phone must be on this Wi-Fi.</div>
             )}
           </div>
         </div>

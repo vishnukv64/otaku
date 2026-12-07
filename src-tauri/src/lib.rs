@@ -321,13 +321,8 @@ pub fn run() {
         // Add database to app state
         app_handle.manage(AppState::new(database));
 
-        // Pair & sync engine (phone <-> Mac)
-        match sync::Engine::start(app_handle.clone(), db_pool.as_ref().clone()).await {
-            Ok(engine) => {
-                app_handle.manage(engine);
-            }
-            Err(e) => log::error!("Failed to start sync engine: {}", e),
-        }
+        // Pair & sync (phone <-> Mac): opt-in; the engine starts only when switched on.
+        app_handle.manage(sync::SyncState::boot(app_handle.clone(), db_pool.as_ref().clone()).await);
 
         // Initialize download manager with database
         let downloads_dir = app_dir.join("downloads");
@@ -672,6 +667,8 @@ pub fn run() {
       commands::set_desktop_notifications_enabled,
       commands::get_desktop_notifications_enabled,
       // Pair & sync
+      sync::sync_enabled,
+      sync::sync_set_enabled,
       sync::sync_status,
       sync::sync_start_pairing,
       sync::sync_cancel_pairing,

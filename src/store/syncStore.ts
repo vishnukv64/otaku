@@ -1,10 +1,21 @@
+import { useEffect } from 'react'
 import { create } from 'zustand'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
-import { syncStatus, type PresenceData, type SyncStatus } from '@/utils/sync-commands'
+import {
+  syncEnabled,
+  syncSetEnabled,
+  syncStatus,
+  type PresenceData,
+  type SyncStatus,
+} from '@/utils/sync-commands'
 
 interface SyncStore {
+  /** Pair & sync switch; null until loaded. Everything sync-related renders only when true. */
+  enabled: boolean | null
   status: SyncStatus | null
   error: string | null
+  loadEnabled: () => Promise<void>
+  setEnabled: (on: boolean) => Promise<void>
   refresh: () => Promise<void>
   /** Subscribe to engine events; returns the unsubscribe. Call once from a mounted component. */
   watch: () => () => void
@@ -24,9 +35,24 @@ export function withPresence(
 }
 
 export const useSyncStore = create<SyncStore>((set, get) => ({
+  enabled: null,
   status: null,
   error: null,
+  loadEnabled: async () => {
+    try {
+      set({ enabled: await syncEnabled() })
+    } catch {
+      set({ enabled: false })
+    }
+  },
+  setEnabled: async (on) => {
+    await syncSetEnabled(on)
+    set({ enabled: on, status: null, error: null })
+    if (on) await get().refresh()
+  },
   refresh: async () => {
+    // The engine is not running while sync is off: nothing to ask.
+    if (!get().enabled) return
     try {
       set({ status: await syncStatus(), error: null })
     } catch (e) {
@@ -34,7 +60,9 @@ export const useSyncStore = create<SyncStore>((set, get) => ({
     }
   },
   watch: () => {
-    void get().refresh()
+    void (get().enabled === null ? get().loadEnabled() : Promise.resolve()).then(() =>
+      get().refresh()
+    )
     let off: UnlistenFn[] = []
     let dead = false
     void Promise.all([
@@ -57,3 +85,17 @@ export const useSyncStore = create<SyncStore>((set, get) => ({
     }
   },
 }))
+
+/** Pair & sync is switched on (false while unknown). Loads the setting once. */
+export function useSyncEnabled(): boolean {
+  const enabled = useSyncStore((s) => s.enabled)
+  const load = useSyncStore((s) => s.loadEnabled)
+  useEffect(() => {
+    if (enabled === null) {
+      loading ??= load().finally(() => (loading = null))
+    }
+  }, [enabled, load])
+  return enabled === true
+}
+
+let loading: Promise<void> | null = null

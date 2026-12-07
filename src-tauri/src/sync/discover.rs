@@ -37,12 +37,23 @@ fn dial_addrs(ips: impl IntoIterator<Item = Ipv4Addr>, ports: &[u16]) -> Vec<Str
 
 /// Mac: publish the sync listener on `port`. Addresses follow the Mac's interfaces as
 /// they change (`enable_addr_auto`), which is the case the phone needs this for. The
-/// returned daemon must stay alive for the advert to.
+/// returned guard must stay alive for the advert to; dropping it shuts the daemon down
+/// (sync switched off), since the daemon thread otherwise outlives its handle.
 #[cfg(desktop)]
-pub fn publish(dev_id: &str, port: u16) -> Result<mdns_sd::ServiceDaemon, String> {
+pub fn publish(dev_id: &str, port: u16) -> Result<Advert, String> {
     let d = mdns_sd::ServiceDaemon::new().map_err(|e| e.to_string())?;
     d.register(record(dev_id, port, "").map_err(|e| e.to_string())?.enable_addr_auto()).map_err(|e| e.to_string())?;
-    Ok(d)
+    Ok(Advert(d))
+}
+
+#[cfg(desktop)]
+pub struct Advert(mdns_sd::ServiceDaemon);
+
+#[cfg(desktop)]
+impl Drop for Advert {
+    fn drop(&mut self) {
+        let _ = self.0.shutdown();
+    }
 }
 
 #[cfg(not(target_os = "ios"))]

@@ -14,7 +14,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet'
 import { SettingToggle } from '@/components/settings/SettingToggle'
 import { Remote } from '@/components/sync/Remote'
 import { searchString } from '@/utils/mediaHelpers'
-import { useSyncStore } from '@/store/syncStore'
+import { useSyncEnabled, useSyncStore } from '@/store/syncStore'
 import {
   formatSynced,
   isPairPayload,
@@ -59,7 +59,7 @@ type Step =
 const ERRORS: Record<string, { title: string; body: string }> = {
   expired: {
     title: 'Code expired',
-    body: 'Pairing codes last 2 minutes. Show a new QR on your Mac (Settings → Devices) and scan again.',
+    body: 'Pairing codes last 2 minutes. Show a new QR on your Mac (Settings → Pair & sync) and scan again.',
   },
   relay_unreachable: {
     title: 'Can’t reach the relay',
@@ -67,11 +67,11 @@ const ERRORS: Record<string, { title: string; body: string }> = {
   },
   wrong_account: {
     title: 'Wrong account',
-    body: 'The relay refused this sign-in. Sign in to the same Praxis account on your Mac, then pair again.',
+    body: 'The relay refused this sign-in. Sign in to the same relay account on your Mac, then pair again.',
   },
   signin_required: {
     title: 'Sign in to sync',
-    body: 'Your Mac’s relay sign-in expired, so the relay turned this phone away. Sign in with the same Praxis account as your Mac to reconnect, or open Otaku on your Mac while on the same Wi-Fi.',
+    body: 'Your Mac’s relay sign-in expired, so the relay turned this phone away. Sign in with the same relay account as your Mac to reconnect, or open Otaku on your Mac while on the same Wi-Fi.',
   },
   rejected: { title: 'Rejected on Mac', body: 'The pairing request was declined on your Mac.' },
   version: {
@@ -135,7 +135,26 @@ function Screen({
   )
 }
 
+/** Pair & sync is opt-in: while it is off the route only points at the switch. */
 function PairPage() {
+  const on = useSyncEnabled()
+  const loaded = useSyncStore((s) => s.enabled !== null)
+  if (!loaded) return null
+  if (!on)
+    return (
+      <Screen
+        title="Pair & sync is off"
+        sub="Pair & sync is experimental and off by default. Turn it on in Settings → Pair & sync, on this phone and on your Mac."
+      >
+        <Link to="/settings" className={primaryBtn}>
+          Open Settings
+        </Link>
+      </Screen>
+    )
+  return <PairFlow />
+}
+
+function PairFlow() {
   const { status, error, refresh, watch } = useSyncStore()
   const { remote } = Route.useSearch()
   const [step, setStep] = useState<Step>(remote ? { s: 'remote', id: remote } : { s: 'list' })
@@ -316,11 +335,7 @@ function PairPage() {
           </Screen>
         )
       return (
-        <Detail
-          d={d}
-          onBack={() => setStep({ s: 'list' })}
-          onRemote={() => openRemote(d.id)}
-        />
+        <Detail d={d} onBack={() => setStep({ s: 'list' })} onRemote={() => openRemote(d.id)} />
       )
     }
     case 'remote': {
@@ -375,7 +390,8 @@ function PairPage() {
                 </p>
               )}
 
-              {status?.error === 'signin_required' && (
+              {/* Relay sign-in exists only when a relay URL is set (Settings → Pair & sync). */}
+              {status?.error === 'signin_required' && status.relay.url && (
                 <div className="px-4 pt-3">
                   <button
                     className={primaryBtn}
@@ -655,7 +671,7 @@ function Scanner({
   return (
     <Screen
       title="Scan the QR"
-      sub="On your Mac open Settings → Devices and show the code."
+      sub="On your Mac open Settings → Pair & sync and show the code."
       onBack={onBack}
     >
       <div className="relative aspect-square overflow-hidden  bg-black">

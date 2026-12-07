@@ -102,6 +102,8 @@ pub struct Engine {
     scanned: Mutex<Option<QrPayload>>,
     conns: Mutex<HashMap<u64, Conn>>,
     loops: Mutex<HashMap<String, tokio::task::AbortHandle>>,
+    /// Background work that is not a room loop (stamp loop, LAN server, LAN sessions); aborted by `stop`.
+    tasks: Mutex<Vec<tokio::task::AbortHandle>>,
     pub error: Mutex<Option<String>>,
     presence: Mutex<HashMap<String, Value>>,
 }
@@ -179,6 +181,12 @@ fn dial_error_code(e: &net::DialError, role: Role, own: &str) -> &'static str {
     }
 }
 
+/// Whether a room needs a dial loop: a guest always (LAN, then relay); a host only to
+/// sit in its relay room, so never when no relay is set.
+fn needs_loop(role: Role, link: &Link) -> bool {
+    role == Role::Guest || !link.relay.is_empty()
+}
+
 /// Where a host's token/LAN advert goes: every connection on which we are the host.
 fn advert_targets(conns: &HashMap<u64, Conn>) -> Vec<(UnboundedSender<String>, [u8; 32])> {
     conns.values().filter(|c| c.host).map(|c| (c.tx.clone(), c.key)).collect()
@@ -213,6 +221,7 @@ impl Engine {
             scanned: Mutex::new(None),
             conns: Mutex::new(HashMap::new()),
             loops: Mutex::new(HashMap::new()),
+            tasks: Mutex::new(Vec::new()),
             error: Mutex::new(None),
             presence: Mutex::new(HashMap::new()),
         });
@@ -220,15 +229,40 @@ impl Engine {
             e.spawn_maintain(&p.room_id, if p.role == "phone" { Role::Host } else { Role::Guest });
         }
         let t = e.clone();
-        tokio::spawn(async move {
+        e.track(tokio::spawn(async move {
             loop {
                 let _ = store::stamp(&t.pool, &t.hlc, &t.dev_id).await;
                 tokio::time::sleep(Duration::from_secs(3)).await;
             }
-        });
+        }));
         #[cfg(desktop)]
         e.clone().serve_lan();
         Ok(e)
+    }
+
+    fn track<T>(&self, h: tokio::task::JoinHandle<T>) {
+        self.track_abort(h.abort_handle());
+    }
+
+    fn track_abort(&self, h: tokio::task::AbortHandle) {
+        let mut t = self.tasks.lock().unwrap();
+        t.retain(|h| !h.is_finished());
+        t.push(h);
+    }
+
+    /// Sync switched off: end every room loop, session, the LAN listener and its mDNS
+    /// advert. Pairings and the change log stay in the DB.
+    pub fn stop(&self) {
+        self.cancel_pairing();
+        for (_, h) in self.loops.lock().unwrap().drain() {
+            h.abort();
+        }
+        for h in self.tasks.lock().unwrap().drain(..) {
+            h.abort();
+        }
+        self.conns.lock().unwrap().clear();
+        self.presence.lock().unwrap().clear();
+        self.lan_port.store(0, Ordering::Relaxed);
     }
 
     pub fn notify(&self) {
@@ -256,7 +290,7 @@ impl Engine {
     }
 
     pub async fn relay_url(&self) -> String {
-        get(&self.pool, "sync.relay_url").await.unwrap_or_else(|| link::DEFAULT_RELAY.into())
+        get(&self.pool, "sync.relay_url").await.unwrap_or_default()
     }
 
     pub async fn relay_token(&self) -> String {
@@ -395,6 +429,11 @@ impl Engine {
                     .map_err(|err| log::warn!("pairing: LAN {} failed: {err}", qr.lan))
                     .ok();
             }
+            if chan.is_none() && qr.link.relay.is_empty() {
+                let detail = "No relay is set, so the phone and the Mac must be on the same Wi-Fi.";
+                e.emit("sync://pair-state", json!({"state": "error", "code": "relay_unreachable", "detail": detail}));
+                return;
+            }
             if chan.is_none() {
                 e.emit("sync://pair-state", json!({"state": "connecting", "via": "relay"}));
                 let token = if qr.token.is_empty() { e.relay_token().await } else { qr.token.clone() };
@@ -484,6 +523,10 @@ impl Engine {
         let mut backoff = 1u64;
         loop {
             let Some((link, peer_token, lan, peer_id)) = self.room_ctx(&room).await else { return };
+            // A host only dials the relay; with none set, phones reach it through the LAN listener.
+            if !needs_loop(role, &link) {
+                return;
+            }
             let wt = link.write_b64();
             let mut chan = None;
             if role == Role::Guest && !lan.is_empty() {
@@ -495,6 +538,8 @@ impl Engine {
             let own = self.relay_token().await;
             let dial = match chan {
                 Some(c) => Ok(c),
+                // LAN only: no relay to fall back to, so no error either; retry the LAN after backoff.
+                None if link.relay.is_empty() => Err(net::DialError::Unreachable(net::NO_RELAY.into())),
                 None => {
                     let r = if role == Role::Host { "host" } else { "guest" };
                     first_admitted(&relay_tokens(role, &peer_token, &own), |t| {
@@ -513,6 +558,7 @@ impl Engine {
                         _ => {}
                     }
                 }
+                Err(_) if link.relay.is_empty() => log::debug!("sync: Mac not on the LAN, no relay set"),
                 Err(err) => {
                     log::warn!("sync: relay dial failed: {err}");
                     *self.error.lock().unwrap() = Some(dial_error_code(&err, role, &own).to_string());
@@ -931,7 +977,11 @@ impl Engine {
             match e.lan_link(&room, q.get("wt").map(String::as_str).unwrap_or("")).await {
                 Some(link) => up
                     .on_upgrade(move |sock| async move {
-                        e.session(&link, Role::Host, net::axum_chan(sock), None).await;
+                        // Own task so `stop` can end LAN sessions too.
+                        let s = e.clone();
+                        let h = tokio::spawn(async move { s.session(&link, Role::Host, net::axum_chan(sock), None).await });
+                        e.track_abort(h.abort_handle());
+                        let _ = h.await;
                     })
                     .into_response(),
                 None => StatusCode::FORBIDDEN.into_response(),
@@ -943,7 +993,8 @@ impl Engine {
                 None => StatusCode::FORBIDDEN.into_response(),
             }
         }
-        tokio::spawn(async move {
+        let e = self.clone();
+        e.track(tokio::spawn(async move {
             let app = Router::new().route("/sync/:room", get(ws)).route("/sync/redeem", post(redeem)).with_state(self.clone());
             // Fixed port so the address a phone saved at pairing still works after the
             // Mac app restarts (a random port changed every launch); random if taken.
@@ -962,7 +1013,7 @@ impl Engine {
             if let Err(e) = axum::serve(ln, app).await {
                 log::error!("sync LAN server: {e}");
             }
-        });
+        }));
     }
 }
 
@@ -990,6 +1041,14 @@ mod tests {
 
     fn conn(room: &str) -> Conn {
         Conn { room: room.into(), tx: tokio::sync::mpsc::unbounded_channel().0, key: [0; 32], sent: 0, lan: false, host: false }
+    }
+
+    #[test]
+    fn no_relay_means_no_host_dial_loop() {
+        let lan_only = Link::generate("", true);
+        assert!(!needs_loop(Role::Host, &lan_only), "a Mac with no relay waits on its LAN listener");
+        assert!(needs_loop(Role::Guest, &lan_only), "a phone still redials the LAN");
+        assert!(needs_loop(Role::Host, &Link::generate("wss://relay.example.com", true)));
     }
 
     #[test]

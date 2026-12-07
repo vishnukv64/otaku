@@ -1,33 +1,32 @@
-# Pair & sync: Otaku phone ↔ Otaku Mac over the Praxis relay
+# Pair & sync: Otaku phone ↔ Otaku Mac over the LAN or your own relay
 
-Status: **design, awaiting approval** (Phase 6 of the mobile UI build). Mock: `.praxis/design/01a1b642-4348-7d3e-9cf2-fde051ed2e46/files/pair.html`.
+Status: **experimental, off by default** (Settings › Pair & sync). Mock: `.praxis/design/01a1b642-4348-7d3e-9cf2-fde051ed2e46/files/pair.html`.
 
 ## Goal
 
 Pair the Otaku phone app with Otaku on the user's Mac by scanning a QR code, then keep watch progress, library and reading progress in sync both ways, share usage stats, hand an episode/chapter off between devices, and let the phone act as a remote for the Mac player.
 
-## What we reuse from the Praxis relay (`praxis-harness/collab`, `deploy/relay`)
+## Protocol
 
-| Piece | Praxis | Otaku reuse |
-|---|---|---|
-| Link | `collab/link.go`: room id + 32-byte AES-256 room key + 16-byte write token; `host/r/<room>.<secret>` | Same format inside the QR (`otaku://pair?l=<FullLink>`), so the relay sees a normal room |
-| Transport | WebSocket `wss://<relay>/r/<room>?role=host|guest`, admission ack, reconnect with backoff (`collab/relay.go`) | Mac dials as **host**, phone as **guest**; same admission and reconnect rules |
-| Encryption | `collab/crypto.go` AES-256-GCM, 12-byte nonce; wire = JSON `{Nonce, Body}` (Go `[]byte` → base64) | Same sealing, in Rust with the `aes-gcm` + `base64` crates Otaku already depends on |
-| Frames | `collab/frame.go` `{kind, data, seq, dev}`; `seq` is a strictly increasing µs counter sealed with the frame (replay guard) | Same envelope, Otaku frame kinds (below) |
-| Verification | Praxis phone pairing: both screens show the same words derived from the key before approval | 4 words from `SHA-256(roomKey)`, compared on both screens; the 6-digit code is the typed form of the same link (short-lived lookup on the Mac) |
-| Auth | Hosted relay needs a relay token (`Authorization: Bearer`), issued after Google sign-in, **`@example.com` accounts only**, 7-day HMAC; `prx relay login` stores it | See "Relay access" — this is the open decision |
+| Piece | Design |
+|---|---|
+| Link | Room id + 32-byte AES-256 room key + 16-byte write token; `host/r/<room>.<secret>` (`/r/<room>.<secret>` with no relay), carried in the QR (`otaku://pair?l=<FullLink>`) |
+| Transport | WebSocket `wss://<relay>/r/<room>?role=host|guest` with an admission ack and reconnect with backoff; the Mac dials as **host**, the phone as **guest**. On the same Wi-Fi the phone dials the Mac's LAN listener directly |
+| Encryption | AES-256-GCM, 12-byte nonce; wire = JSON `{Nonce, Body}` (base64), via the `aes-gcm` + `base64` crates |
+| Frames | `{kind, data, seq, dev}`; `seq` is a strictly increasing µs counter sealed with the frame (replay guard) |
+| Verification | 4 words from `SHA-256(roomKey)`, compared on both screens before approval; the 6-digit code is the typed form of the same link (short-lived lookup on the Mac) |
+| Auth | Optional relay token (`Authorization: Bearer`) for relays that require a sign-in; an open relay needs none |
 
-The relay stays **content-blind**: it only routes ciphertext by room id. No relay change is needed for the protocol itself.
+A relay stays **content-blind**: it only routes ciphertext by room id.
 
-## Relay access (decision needed)
+## Relay: bring your own
 
-The hosted Praxis relay (`wss://relay.example.com`) only admits `@example.com` Google accounts. Options:
+There is **no hosted relay** and no relay URL in the code. Pair & sync works without one:
 
-1. **Hosted Praxis relay, your account (recommended for now).** The Mac reads the relay token that `prx relay login` already stores (`praxis-relay` credential) or runs its own PKCE sign-in (`/login` + `/login/exchange`). The phone gets a guest token the same way the Praxis phone does (`/phone-room` ticket). Works today for you; not for public Otaku users.
-2. **Self-hosted open relay.** Run `praxis-harness/cmd/relay` (anonymous, no sign-in) somewhere Otaku can reach. Works for anyone, adds a service to run.
-3. **LAN only.** No relay: the Mac exposes the same sealed protocol on its local video server; works only on the same Wi-Fi.
+1. **LAN (default).** The Mac runs a sealed-protocol listener on the local network and advertises it over Bonjour/mDNS; the phone dials it directly and re-finds it by device id when its IP changes. Works only on the same Wi-Fi.
+2. **Your own relay (optional).** Set a `wss://` (or `ws://`) URL in Settings › Pair & sync to sync away from home. If the relay asks for a sign-in, a "Relay sign-in" row appears (PKCE against the relay's `/login`); an open relay needs none.
 
-Plan: implement the protocol once with a pluggable relay URL + optional token; ship (1) + (3) (LAN direct when both are on the same Wi-Fi, relay otherwise), keep (2) a config switch.
+With no relay URL set the app never dials a relay.
 
 ## Otaku frame kinds
 
@@ -54,7 +53,7 @@ Plan: implement the protocol once with a pluggable relay URL + optional token; s
 
 ## Pairing flow (matches the mock)
 
-1. Mac: Settings › Devices › Pair a phone → generates a link (`GenerateLink(relay, write=true)` equivalent), shows QR + 6-digit code (2 min, single use), dials the relay as host.
+1. Mac: Settings › Pair & sync › Link a phone → generates a link (`GenerateLink(relay, write=true)` equivalent), shows QR + 6-digit code (2 min, single use), dials the relay as host when one is set.
 2. Phone: You › Pair with Mac → camera (or type the code) → dials as guest → both show 4 words → user approves on the Mac.
 3. Phone names itself; both store `{device_id, name, room_id, room_key, write_token, relay_url, paired_at}` in a new `paired_devices` table (room key in the OS keychain where available).
 4. Unpair on either side deletes the key and sends `bye`; the other side drops the room.
@@ -63,11 +62,11 @@ Plan: implement the protocol once with a pluggable relay URL + optional token; s
 
 - **Mac (Rust, `src-tauri`):** `sync/` module: link + sealing + WebSocket client (add `tokio-tungstenite`), change log + merge, LAN listener on the existing video server port, Tauri commands/events for the UI.
 - **Phone:** same Rust module (it compiles for iOS); camera QR scan via a small Tauri plugin or the WebView `getUserMedia` + a JS QR decoder (decide in implementation; WebView path avoids native plugin work).
-- **UI:** the screens in `pair.html` (You row, Settings › Devices, scan/verify/name/connecting/ready, device list/detail, sync status chip, conflict summary, combined Stats, handoff card, remote, send-to-Mac, error states).
+- **UI:** the screens in `pair.html` (You row, Settings › Pair & sync, scan/verify/name/connecting/ready, device list/detail, sync status chip, conflict summary, combined Stats, handoff card, remote, send-to-Mac, error states).
 
 ## Risks
 
-- Relay access is limited to `@example.com` accounts on the hosted relay (see above).
+- Away-from-home sync needs a relay the user runs; without one, sync waits until both devices share a Wi-Fi.
 - iOS camera permission + background WebSocket limits: sync runs while the app is foregrounded; on resume it pulls.
 - Schema drift: `hello` carries a schema version; a too-old peer gets the "Update Otaku on your Mac" state.
 

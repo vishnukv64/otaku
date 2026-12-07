@@ -23,8 +23,8 @@ Otaku is a cross-platform app for streaming anime and reading manga, built with 
 
 - **Stream anime** from several sources behind one search, with HLS quality selection, sub/dub, skip intro and resume
 - **Read manga** paged (left-to-right or right-to-left), as a double spread or as a webtoon scroll
-- **Phone as remote**: pair a phone with the Mac by QR code, then play, pause, seek and skip from the couch, or hand the episode over to the phone
-- **Sync**: library, watch progress and reading position move between paired devices over the LAN or through the relay
+- **Phone as remote** (experimental, opt-in): pair a phone with the Mac by QR code, then play, pause, seek and skip from the couch, or hand the episode over to the phone
+- **Sync** (experimental, opt-in): library, watch progress and reading position move between paired devices over your Wi-Fi, or through a relay you host
 - **Offline downloads** for episodes and chapters
 - **Native notifications** for new episodes, finished downloads and updates, delivered to the system notification centre
 - **Paper and night themes**, chosen by hand or following the system
@@ -79,13 +79,16 @@ Otaku is a cross-platform app for streaming anime and reading manga, built with 
 - Chapter navigation with progress tracking and resume
 - Download chapters for offline reading
 
-### Phone as Remote and Sync
+### Phone as Remote and Sync (experimental)
+
+Off by default. Turn it on in **Settings → Pair & sync** on both the Mac and the phone; while it is off, Otaku opens no sync listener, advertises nothing on the network and contacts no relay.
 
 - Pair a phone with the Mac from the **Pair** page by scanning a QR code
 - The phone shows what the Mac is playing and controls it: play/pause, seek, ±10 s, skip intro, volume and fullscreen
 - Hand an episode over from the Mac to the phone, or back, at the same position
 - Library, favourites, watch progress and reading position sync between paired devices
-- Works over the local network, and through the relay when the devices are on different networks
+- Works over the local network (found again over Bonjour when the Mac's IP changes)
+- There is no hosted relay. To sync when the devices are on different networks, set the URL of a relay you run (`wss://…`) in Settings → Pair & sync
 
 ### Library Management
 

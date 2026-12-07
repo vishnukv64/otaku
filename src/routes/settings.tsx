@@ -98,18 +98,15 @@ const settingsNavItems: {
     sub: 'Control your data and privacy settings',
     group: 'Data',
   },
-  // Mac side of Pair & sync; the phone pairs from You › Pair with Mac instead.
-  ...(isMobile()
-    ? []
-    : [
-        {
-          key: 'devices' as const,
-          label: 'Devices',
-          icon: Smartphone,
-          sub: 'Pair your iPhone and sync progress',
-          group: 'Data' as const,
-        },
-      ]),
+  // Pair & sync switch (both platforms; off by default). The Mac also pairs phones here;
+  // the phone pairs from You › Pair with Mac once it is on.
+  {
+    key: 'devices' as const,
+    label: 'Pair & sync',
+    icon: Smartphone,
+    sub: 'Experimental, off by default',
+    group: 'Data' as const,
+  },
   {
     key: 'about',
     label: 'About',
@@ -823,12 +820,12 @@ function SettingsScreen() {
             </div>
           )}
 
-          {/* Devices (Mac): pair a phone by QR, approve, revoke */}
+          {/* Pair & sync: opt-in switch, optional relay; Mac also pairs, approves, revokes */}
           {activePage === 'devices' && (
             <div>
               <SubHead
-                title="Devices"
-                dek="Pair Otaku on your iPhone to sync watch and reading progress"
+                title="Pair & sync"
+                dek="Sync watch and reading progress between your Mac and iPhone"
               />
               <DevicesSection />
             </div>

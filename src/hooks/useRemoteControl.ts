@@ -8,6 +8,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { syncSend, type PresenceData } from '@/utils/sync-commands'
 import { handoffSearch, presenceDue } from '@/utils/remote'
 import { isMobile } from '@/utils/platform'
+import { useSyncEnabled } from '@/store/syncStore'
 
 const send = (data: PresenceData | null) => syncSend('presence', data).catch(() => 0)
 
@@ -29,8 +30,9 @@ export function useRemoteControl(onRemote: RefObject<(msg: unknown) => void>): v
 /** Mac: a phone's "Play on Mac" opens the player at that episode and position. Mount once at the root. */
 export function useHandoffListener(): void {
   const navigate = useNavigate()
+  const on = useSyncEnabled()
   useEffect(() => {
-    if (isMobile()) return
+    if (isMobile() || !on) return
     let live = true
     let off: (() => void) | undefined
     listen<{ data: unknown }>('sync://handoff', (e) => {
@@ -43,7 +45,7 @@ export function useHandoffListener(): void {
       live = false
       off?.()
     }
-  }, [navigate])
+  }, [navigate, on])
 }
 
 /**
@@ -51,7 +53,10 @@ export function useHandoffListener(): void {
  * that matters, about once a second while playing, a heartbeat while paused,
  * and `null` on unmount.
  */
-export function usePresenceSender(presence: PresenceData | null): void {
+export function usePresenceSender(playing: PresenceData | null): void {
+  // Sync off: nothing to tell, so nothing goes over IPC every second.
+  const on = useSyncEnabled()
+  const presence = on ? playing : null
   const latest = useRef(presence)
   const sent = useRef<{ data: PresenceData | null; at: number }>({ data: null, at: 0 })
 

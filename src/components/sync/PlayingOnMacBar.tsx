@@ -5,18 +5,19 @@
 import { useEffect } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Pause, Play } from 'lucide-react'
-import { useSyncStore } from '@/store/syncStore'
+import { useSyncEnabled, useSyncStore } from '@/store/syncStore'
 import { syncRemote } from '@/utils/sync-commands'
 import { isMobile } from '@/utils/platform'
 
 export function PlayingOnMacBar() {
+  const on = useSyncEnabled()
   const watch = useSyncStore((s) => s.watch)
   const mac = useSyncStore((s) =>
     s.status?.devices.find((d) => d.role === 'mac' && d.connected && d.presence?.title)
   )
-  useEffect(() => (isMobile() ? watch() : undefined), [watch])
+  useEffect(() => (isMobile() && on ? watch() : undefined), [watch, on])
   const p = mac?.presence
-  if (!isMobile() || !mac || !p?.title) return null
+  if (!on || !isMobile() || !mac || !p?.title) return null
   const playing = p.playing ?? false
   return (
     <>

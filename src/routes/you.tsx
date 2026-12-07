@@ -30,7 +30,7 @@ import {
 } from '@/utils/tauri-commands'
 import { useDownloadStatus } from '@/hooks/useDownloadStatus'
 import { PairMac } from '@/components/ui/OtakuIcons'
-import { useSyncStore } from '@/store/syncStore'
+import { useSyncEnabled, useSyncStore } from '@/store/syncStore'
 import { PlayingOnMacBar } from '@/components/sync/PlayingOnMacBar'
 import { syncLabel } from '@/utils/sync-commands'
 import { useNotificationStore } from '@/store/notificationStore'
@@ -132,8 +132,9 @@ function YouHub() {
   const [storage, setStorage] = useState<number | null>(null)
   const { activeCount } = useDownloadStatus()
   const sync = useSyncStore((s) => s.status)
+  const syncOn = useSyncEnabled()
   const watchSync = useSyncStore((s) => s.watch)
-  useEffect(() => watchSync(), [watchSync])
+  useEffect(() => (syncOn ? watchSync() : undefined), [watchSync, syncOn])
   const unread = useNotificationStore(
     (s) =>
       s.notifications.filter((n) => !n.read && !n.dismissed && !isReleaseSummaryNotification(n))
@@ -222,29 +223,34 @@ function YouHub() {
         <Tile to="/library" icon={<Library size={22} />} title="Library" meta="Your saved titles" />
       </div>
 
-      <SectionHead>Sync</SectionHead>
-      <nav className="mx-4 border-t border-rule" aria-label="Sync">
-        <Row
-          to="/pair"
-          icon={<PairMac size={18} />}
-          title={sync?.devices.length ? 'Devices & sync' : 'Pair with Mac'}
-          sub={sync ? syncLabel(sync) : 'Sync progress, library and stats'}
-          end={
-            <span
-              aria-hidden="true"
-              className={`h-2 w-2 shrink-0 rounded-full ${
-                sync?.state === 'synced'
-                  ? 'bg-[var(--color-green)]'
-                  : sync?.state === 'error'
-                    ? 'bg-flag'
-                    : sync && sync.state !== 'idle'
-                      ? 'bg-[var(--color-warn)]'
-                      : 'bg-ink-3'
-              }`}
+      {/* Pair & sync is opt-in (Settings › Pair & sync): no entry while it is off. */}
+      {syncOn && (
+        <>
+          <SectionHead>Sync</SectionHead>
+          <nav className="mx-4 border-t border-rule" aria-label="Sync">
+            <Row
+              to="/pair"
+              icon={<PairMac size={18} />}
+              title={sync?.devices.length ? 'Devices & sync' : 'Pair with Mac'}
+              sub={sync ? syncLabel(sync) : 'Sync progress, library and stats'}
+              end={
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 shrink-0 rounded-full ${
+                    sync?.state === 'synced'
+                      ? 'bg-[var(--color-green)]'
+                      : sync?.state === 'error'
+                        ? 'bg-flag'
+                        : sync && sync.state !== 'idle'
+                          ? 'bg-[var(--color-warn)]'
+                          : 'bg-ink-3'
+                  }`}
+                />
+              }
             />
-          }
-        />
-      </nav>
+          </nav>
+        </>
+      )}
 
       <SectionHead>App</SectionHead>
       <nav className="mx-4 border-t border-rule" aria-label="App">

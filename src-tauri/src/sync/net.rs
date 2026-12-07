@@ -16,6 +16,9 @@ pub struct Chan {
     pub lan: bool,
 }
 
+/// Dial error text when no relay URL is configured (LAN-only).
+pub const NO_RELAY: &str = "no relay URL set";
+
 #[derive(Debug)]
 pub enum DialError {
     Unreachable(String),
@@ -79,6 +82,10 @@ where
 
 /// Relay dial: Bearer token, wait for {"relay":"admitted"} (mirrors collab/relay.go).
 pub async fn dial_relay(link: &Link, role: &str, token: &str) -> Result<Chan, DialError> {
+    // No relay configured: LAN only. Refuse before any network I/O.
+    if link.relay.is_empty() {
+        return Err(DialError::Unreachable(NO_RELAY.into()));
+    }
     let mut req = format!("{}?role={role}", link.ws_url()).into_client_request().map_err(|e| DialError::Unreachable(e.to_string()))?;
     if !token.is_empty() {
         if let Ok(v) = HeaderValue::from_str(&format!("Bearer {token}")) {
@@ -88,7 +95,7 @@ pub async fn dial_relay(link: &Link, role: &str, token: &str) -> Result<Chan, Di
     req.headers_mut().insert("X-Praxis-Purpose", HeaderValue::from_static("otaku-sync"));
     // The relay serves rooms with Go's x/net/websocket Handler, which answers 403 to a
     // handshake without a parseable Origin (non-browser clients send none). Same value
-    // as the Praxis Go client.
+    // as the reference Go client.
     req.headers_mut().insert("Origin", HeaderValue::from_static("https://omp.sh/"));
     let (mut ws, _) = tokio::time::timeout(Duration::from_secs(10), tokio_tungstenite::connect_async(req))
         .await
@@ -172,6 +179,9 @@ pub fn token_claims(token: &str) -> Option<(String, i64)> {
 /// PKCE sign-in against the relay's /login page via a loopback callback. Returns the token.
 pub async fn relay_signin(relay_ws: &str, open: impl FnOnce(&str)) -> Result<String, String> {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    if relay_ws.trim().is_empty() {
+        return Err(NO_RELAY.into());
+    }
     let base = http_base(relay_ws);
     let ln = tokio::net::TcpListener::bind("127.0.0.1:0").await.map_err(|e| e.to_string())?;
     let state = B64.encode(rand::random::<[u8; 16]>());
@@ -222,6 +232,14 @@ pub async fn relay_signin(relay_ws: &str, open: impl FnOnce(&str)) -> Result<Str
 mod tests {
     use super::*;
 
+    #[tokio::test]
+    async fn empty_relay_never_dials() {
+        let l = Link::generate("", true);
+        let e = dial_relay(&l, "host", "tok").await.err().expect("must refuse");
+        assert_eq!(e.to_string().contains(NO_RELAY), true);
+        assert_eq!(relay_signin("", |_| panic!("must not open a browser")).await, Err(NO_RELAY.to_string()));
+    }
+
     #[test]
     fn claims_decode() {
         let p = B64.encode(r#"{"email":"a@example.com","exp":123}"#);
@@ -239,12 +257,12 @@ mod tests {
 mod live {
     use super::*;
 
-    /// OTAKU_RELAY_TOKEN=<prxr1…> cargo test --lib sync::net::live -- --ignored --nocapture
+    /// OTAKU_RELAY_URL=wss://<your relay> OTAKU_RELAY_TOKEN=<token> cargo test --lib sync::net::live -- --ignored --nocapture
     #[tokio::test]
     #[ignore]
     async fn relay_host_and_guest_exchange() {
-        let token = std::env::var("OTAKU_RELAY_TOKEN").expect("token");
-        let link = Link::generate(super::super::link::DEFAULT_RELAY, true);
+        let token = std::env::var("OTAKU_RELAY_TOKEN").unwrap_or_default();
+        let link = Link::generate(&std::env::var("OTAKU_RELAY_URL").expect("OTAKU_RELAY_URL"), true);
         let host = dial_relay(&link, "host", &token).await;
         println!("host: {:?}", host.as_ref().err().map(|e| e.to_string()));
         let mut host = host.unwrap();
