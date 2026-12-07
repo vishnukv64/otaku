@@ -578,9 +578,10 @@ export function VideoPlayer({
   }, [])
 
   // Initialize HLS and load video
+  const hasSources = sources.length > 0
   useEffect(() => {
     const video = videoRef.current
-    if (!video || sources.length === 0) return
+    if (!video || !hasSources) return
 
     if (!currentSource || !currentSource.url) {
       // Defer setState to avoid synchronous setState in effect body
@@ -973,11 +974,12 @@ export function VideoPlayer({
       }
     }
     // currentSource fields as primitive deps avoid re-running when the
-    // memoized object reference changes but playback inputs do not.
+    // memoized object reference changes but playback inputs do not, e.g. the
+    // watch page replacing a quick source list with the full one.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     selectedServer,
-    sources,
+    hasSources,
     videoServer,
     currentSource?.url,
     currentSource?.referrer,

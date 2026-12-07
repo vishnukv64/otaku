@@ -132,8 +132,14 @@ async fn kaa(mal_id: i64, episode: u32) {
     let id = format!("{}::{}", slug, episode);
     let sources = tokio::task::spawn_blocking(move || ExtensionRuntime::new(ext).unwrap().get_sources(&id)).await.unwrap().unwrap();
     println!("getSources         {}  ({} sources)", ms(t.elapsed()), sources.sources.len());
+    for s in &sources.sources {
+        println!("  {} {}", s.server, s.audio_locale.as_deref().unwrap_or("?"));
+    }
+    let (t, e, id) = (Instant::now(), extension("kaa-extension.ts"), format!("{}::{}::ja-JP", slug, episode));
+    let sub = tokio::task::spawn_blocking(move || ExtensionRuntime::new(e).unwrap().get_sources(&id)).await.unwrap().unwrap();
+    println!("getSources ja-JP   {}  ({} sources)", ms(t.elapsed()), sub.sources.len());
     let src = sources.sources.first().expect("no sources");
-    let click_to_sources = total.elapsed();
+    let click_to_sources = total.elapsed() - t.elapsed();
 
     let proxy = Proxy::start(src.referrer.as_deref().unwrap_or("https://krussdomi.com/")).await;
     let (d, master) = proxy.get(&proxy.url("hls", &src.url), None).await;

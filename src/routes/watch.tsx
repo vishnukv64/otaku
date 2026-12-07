@@ -627,13 +627,36 @@ function WatchPage() {
             return
           }
 
-          const result = await getVideoSources(
-            anikotoExtId,
-            `${anikotoSlug}::${currentEpisode.number}`
-          )
+          const episodeKey = `${anikotoSlug}::${currentEpisode.number}`
+          const playable = (r: VideoSources | null) => !!r?.sources.some((s) => s.url)
+          const full = getVideoSources(anikotoExtId, episodeKey)
+          let result: VideoSources | null = null
+          if (streamingProvider === 'kaa') {
+            // The sub-only lookup skips the dub locales and their slowest servers, so the
+            // player starts on it and the full list (dub, other servers) replaces it when
+            // it lands; same url, so the stream keeps playing.
+            const quick = getVideoSources(anikotoExtId, `${episodeKey}::ja-JP`).catch(() => null)
+            const first = await Promise.race([
+              quick,
+              full.then(
+                () => null,
+                () => null
+              ),
+            ])
+            if (playable(first) && !cancelled) {
+              setSources(first)
+              setLoading(false)
+              result = first
+            }
+          }
+          try {
+            const all = await full
+            if (playable(all) || !result) result = all
+          } catch (err) {
+            if (!result) throw err
+          }
 
-          const hasFinalPlayableSources = result.sources.some((s) => s.url && s.url.length > 0)
-          if (!hasFinalPlayableSources) {
+          if (!result || !playable(result)) {
             const providerName = streamingProviderLabel(streamingProvider)
             throw new Error(
               `${providerName} returned no playable sources. Switch provider in Settings or use the button here.`

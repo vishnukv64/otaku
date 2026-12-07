@@ -4,11 +4,18 @@ import type { MediaDetails, SearchResults, VideoSources } from '@/types/extensio
 
 type Fetch = (url: string, options: { method: string; body?: string }) => string
 
-function loadExtension(fetchImpl: Fetch) {
-  return new Function('__fetch', '__log', `${KAA_EXTENSION}; return extensionObject;`)(
-    fetchImpl,
-    vi.fn()
-  ) as {
+// Same contract as the Rust __fetchAll: one parsed { status, body } (or { error }) per request.
+const fetchAllOf =
+  (fetchImpl: Fetch) => (requests: { url: string; options: { method: string } }[]) =>
+    JSON.stringify(requests.map((r) => JSON.parse(fetchImpl(r.url, r.options))))
+
+function loadExtension(fetchImpl: Fetch, fetchAll = fetchAllOf(fetchImpl)) {
+  return new Function(
+    '__fetch',
+    '__fetchAll',
+    '__log',
+    `${KAA_EXTENSION}; return extensionObject;`
+  )(fetchImpl, fetchAll, vi.fn()) as {
     search: (query: string, page: number) => SearchResults
     getDetails: (id: string) => MediaDetails
     getSources: (episodeId: string) => VideoSources
@@ -104,10 +111,11 @@ describe('KAA extension', () => {
       '[0,{&quot;format&quot;:[0,&quot;srt&quot;],&quot;language&quot;:[0,&quot;en&quot;],&quot;filename&quot;:[0,&quot;x_en.srt&quot;],&quot;name&quot;:[0,&quot;English&quot;],&quot;source&quot;:[0,&quot;bilibili&quot;],&quot;src&quot;:[0,&quot;https://subs.test/x_en.srt&quot;]}],' +
       '[0,{&quot;language&quot;:[0,&quot;th&quot;],&quot;name&quot;:[0,&quot;Thai&quot;],&quot;src&quot;:[0,&quot;//subs.test/th.vtt&quot;]}]' +
       ']],&quot;thumbnails&quot;:[0,&quot;https://subst.test/p.vtt&quot;]}">'
-    const ext = loadExtension((() => JSON.stringify({ status: 200, body: html })) as never) as unknown as {
-      player: (url: string) => { subtitles: unknown[] }
+    const ext = loadExtension(fakeKaa()) as unknown as {
+      player: (html: string | null) => { subtitles: unknown[]; manifest: string | null }
     }
-    expect(ext.player('https://player.test/x').subtitles).toEqual([
+    expect(ext.player(null).manifest).toBeNull()
+    expect(ext.player(html).subtitles).toEqual([
       { url: 'https://subs.test/x_en.srt', language: 'en', label: 'English' },
       { url: 'https://subs.test/th.vtt', language: 'th', label: 'Thai' },
     ])
@@ -128,6 +136,22 @@ describe('KAA extension', () => {
       expect.objectContaining({ audio_type: 'dub', audio_locale: 'en-US', episode_synopsis: 'dub syn' }),
     ])
     expect(subtitles).toEqual([{ url: 'https://subst.test/en.vtt', language: 'en', label: 'English' }])
+  })
+
+  it('limits getSources to one audio locale with a ::locale suffix', () => {
+    const { sources } = loadExtension(fakeKaa()).getSources('frieren-1::3::ja-JP')
+    expect(sources.map((s) => s.audio_locale)).toEqual(['ja-JP'])
+  })
+
+  it('batches getSources: only the later episode page is a lone request', () => {
+    const fetch = vi.fn(fakeKaa())
+    const fetchAll = vi.fn(fetchAllOf(fakeKaa()))
+    expect(loadExtension(fetch, fetchAll).getSources('frieren-1::3').sources).toHaveLength(2)
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      'https://kaa.lt/api/show/frieren-1/episodes?lang=ja-JP&ep=3',
+    ])
+    // show + sub page, dub page, both episodes, both player pages
+    expect(fetchAll.mock.calls.map(([reqs]) => reqs.length)).toEqual([2, 1, 2, 2])
   })
 
   it('fills age rating, audio locales, banner, dates and broadcast slot', () => {

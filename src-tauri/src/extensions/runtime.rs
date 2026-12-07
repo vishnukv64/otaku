@@ -12,6 +12,69 @@ use rquickjs::{CatchResultExt, CaughtError, Context, Runtime};
 use std::collections::HashSet;
 use std::sync::Arc;
 
+lazy_static::lazy_static! {
+    // One agent for every extension call: ureq::get() builds a fresh agent per
+    // request, so each call paid a new TCP + TLS handshake to the same host.
+    static ref HTTP: ureq::Agent = ureq::AgentBuilder::new()
+        .max_idle_connections_per_host(8)
+        .build();
+}
+
+/// One extension HTTP request. Non-2xx responses are returned (with their body)
+/// so the extension can inspect them; only transport failures are errors.
+fn http_fetch(url: &str, method: &str, headers: &[(String, String)], body: Option<&str>) -> Result<serde_json::Value, String> {
+    use std::io::Read;
+
+    let mut request = match method {
+        "POST" => HTTP.post(url),
+        _ => HTTP.get(url),
+    };
+    for (k, v) in headers {
+        request = request.set(k, v);
+    }
+    // send_bytes keeps the extension's Content-Type (send_string forces text/plain,
+    // which breaks JSON APIs).
+    let result = match body {
+        Some(b) => request.send_bytes(b.as_bytes()),
+        None => request.call(),
+    };
+    // ureq treats non-2xx as Err, but extensions want the body (GraphQL errors).
+    let (status, response) = match result {
+        Ok(resp) => (resp.status(), resp),
+        Err(ureq::Error::Status(code, resp)) => {
+            log::warn!("__fetch non-2xx status: {} for {}", code, url);
+            (code, resp)
+        }
+        Err(e) => {
+            log::error!("__fetch transport error: {:?}", e);
+            return Err(e.to_string());
+        }
+    };
+    // Extensions that need a session (hstream's XSRF flow) read these.
+    let set_cookie: Vec<String> = response.all("set-cookie").into_iter().map(str::to_string).collect();
+    let mut text = String::new();
+    let _ = response.into_reader().take(10_000_000).read_to_string(&mut text);
+    if status >= 400 {
+        log::warn!("__fetch {} response body: {}", status, text.chars().take(500).collect::<String>());
+    }
+    Ok(serde_json::json!({ "status": status, "body": text, "set_cookie": set_cookie }))
+}
+
+/// Read `{ method, headers, body }` the way __fetch always has.
+fn fetch_options(options: &rquickjs::Object) -> (String, Vec<(String, String)>, Option<String>) {
+    let method = options.get::<_, Option<String>>("method").unwrap_or(None).unwrap_or_else(|| "GET".to_string());
+    let mut headers = Vec::new();
+    if let Ok(Some(h)) = options.get::<_, Option<rquickjs::Object>>("headers") {
+        for key in h.keys::<String>().flatten() {
+            if let Ok(value) = h.get::<_, String>(&key) {
+                headers.push((key, value));
+            }
+        }
+    }
+    let body = options.get::<_, Option<String>>("body").unwrap_or(None);
+    (method, headers, body)
+}
+
 /// Extension runtime for executing JavaScript code safely
 pub struct ExtensionRuntime {
     extension: Arc<Extension>,
@@ -78,87 +141,47 @@ impl ExtensionRuntime {
             "#, allow_adult_js).as_str(),
             )?;
 
-            // Register __fetch as a Rust function using ureq (pure sync, no tokio)
+            // __fetch(url, { method, headers, body }) -> JSON { status, body, set_cookie }
             let fetch_fn = rquickjs::Function::new(ctx.clone(), |url: String, options: rquickjs::Object| {
-                use std::io::Read;
-
-                log::debug!("__fetch called");
-
-                // Parse options
-                let method = options.get::<_, Option<String>>("method")
-                    .unwrap_or(None)
-                    .unwrap_or_else(|| "GET".to_string());
-
-                // Build request using ureq
-                let mut request = match method.as_str() {
-                    "POST" => ureq::post(&url),
-                    _ => ureq::get(&url),
-                };
-
-                // Add headers if provided
-                if let Ok(Some(headers)) = options.get::<_, Option<rquickjs::Object>>("headers") {
-                    for key in headers.keys::<String>() {
-                        if let Ok(k) = key {
-                            if let Ok(value) = headers.get::<_, String>(&k) {
-                                request = request.set(&k, &value);
-                            }
-                        }
-                    }
-                }
-
-                // Get optional body for POST requests
-                let body = options.get::<_, Option<String>>("body")
-                    .unwrap_or(None);
-
-                // Execute request (send body for POST, call() for GET)
-                // Use send_bytes to preserve the Content-Type header set by the extension
-                // (send_string overrides Content-Type to text/plain, which breaks JSON APIs)
-                let result = match body {
-                    Some(b) => request.send_bytes(b.as_bytes()),
-                    None => request.call(),
-                };
-                // Extract response from either Ok or Status error
-                // (ureq treats non-2xx as Err, but we want the body for GraphQL error messages)
-                let (status, response) = match result {
-                    Ok(resp) => (resp.status(), resp),
-                    Err(ureq::Error::Status(code, resp)) => {
-                        log::warn!("__fetch non-2xx status: {} for {}", code, url);
-                        (code, resp)
-                    },
-                    Err(e) => {
-                        log::error!("__fetch transport error: {:?}", e);
-                        return Err(rquickjs::Error::Exception);
-                    }
-                };
-
-                {
-                    // Extensions that need a session (hstream's XSRF flow) read these.
-                    let set_cookie: Vec<String> = response
-                        .all("set-cookie")
-                        .into_iter()
-                        .map(str::to_string)
-                        .collect();
-                    let mut body = String::new();
-                    let read_result = response.into_reader()
-                        .take(10_000_000)
-                        .read_to_string(&mut body);
-
-                    let _ = read_result;
-
-                    if status >= 400 {
-                        log::warn!("__fetch {} response body: {}", status, &body[..body.len().min(500)]);
-                    }
-
-                    // Return response object (including non-2xx so JS can inspect errors)
-                    Ok(serde_json::json!({
-                        "status": status,
-                        "body": body,
-                        "set_cookie": set_cookie
-                    }).to_string())
-                }
+                let (method, headers, body) = fetch_options(&options);
+                http_fetch(&url, &method, &headers, body.as_deref())
+                    .map(|v| v.to_string())
+                    .map_err(|_| rquickjs::Error::Exception)
             })?;
-
             ctx.globals().set("__fetch", fetch_fn)?;
+
+            // __fetchAll([{ url, options }]) -> JSON array, one entry per request in
+            // order: the same { status, body, set_cookie } as __fetch, or { error }.
+            // The requests run concurrently; QuickJS itself stays on this thread.
+            let fetch_all_fn = rquickjs::Function::new(ctx.clone(), |requests: rquickjs::Array| {
+                let mut parsed = Vec::with_capacity(requests.len());
+                for item in requests.iter::<rquickjs::Object>() {
+                    let item = item?;
+                    let url: String = item.get("url")?;
+                    let options = item.get::<_, Option<rquickjs::Object>>("options")?;
+                    let (method, headers, body) = match options {
+                        Some(o) => fetch_options(&o),
+                        None => ("GET".to_string(), Vec::new(), None),
+                    };
+                    parsed.push((url, method, headers, body));
+                }
+                let results: Vec<serde_json::Value> = std::thread::scope(|s| {
+                    let handles: Vec<_> = parsed
+                        .iter()
+                        .map(|(url, method, headers, body)| s.spawn(move || http_fetch(url, method, headers, body.as_deref())))
+                        .collect();
+                    handles
+                        .into_iter()
+                        .map(|h| match h.join() {
+                            Ok(Ok(v)) => v,
+                            Ok(Err(e)) => serde_json::json!({ "error": e }),
+                            Err(_) => serde_json::json!({ "error": "request thread panicked" }),
+                        })
+                        .collect()
+                });
+                Ok::<_, rquickjs::Error>(serde_json::Value::Array(results).to_string())
+            })?;
+            ctx.globals().set("__fetchAll", fetch_all_fn)?;
 
             // Add __log function that outputs to Rust logger
             let log_fn = rquickjs::Function::new(ctx.clone(), |message: String| {

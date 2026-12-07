@@ -125,23 +125,25 @@ pub async fn get_video_sources(
     extension_id: String,
     episode_id: String,
 ) -> Result<VideoSources, String> {
-    let extensions = state.extensions.read()
-        .map_err(|e| format!("Failed to lock extensions: {}", e))?;
+    let extension = {
+        let extensions = state.extensions.read()
+            .map_err(|e| format!("Failed to lock extensions: {}", e))?;
+        extensions.iter()
+            .find(|ext| ext.metadata.id == extension_id)
+            .ok_or_else(|| format!("Extension not found: {}", extension_id))?
+            .clone()
+    };
 
-    let extension = extensions.iter()
-        .find(|ext| ext.metadata.id == extension_id)
-        .ok_or_else(|| format!("Extension not found: {}", extension_id))?
-        .clone();
-
-    drop(extensions);
-
-    let runtime = ExtensionRuntime::new(extension)
-        .map_err(|e| format!("Failed to create runtime: {}", e))?;
-
-    let sources = runtime.get_sources(&episode_id)
-        .map_err(|e| format!("Failed to get sources: {}", e))?;
-
-    Ok(sources)
+    // Seconds of blocking HTTP: keep it off the async workers (the player runs
+    // a sub-only and a full lookup at once).
+    tokio::task::spawn_blocking(move || {
+        let runtime = ExtensionRuntime::new(extension)
+            .map_err(|e| format!("Failed to create runtime: {}", e))?;
+        runtime.get_sources(&episode_id)
+            .map_err(|e| format!("Failed to get sources: {}", e))
+    })
+    .await
+    .map_err(|e| format!("Task error: {}", e))?
 }
 
 /// Event name for anime discover streaming
