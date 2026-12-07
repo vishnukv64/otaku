@@ -26,7 +26,20 @@ import { ReaderControls } from './ReaderControls'
 import { ReaderSettings } from './ReaderSettings'
 import { MobileChapterSheet, MobileReaderSettings } from './MobileReaderSheets'
 import { ChapterList } from './ChapterList'
-import { chapterSwipe, isTap, readerTapAction, TAP_SLOP, type ChapterSwipe } from './readerTap'
+import {
+  chapterSwipe,
+  FIT,
+  isDoubleTap,
+  isTap,
+  panView,
+  pinchView,
+  readerTapAction,
+  settleView,
+  TAP_SLOP,
+  touchGesture,
+  type ChapterSwipe,
+  type ZoomView,
+} from './readerTap'
 import { tapZone } from '@/hooks/usePlayerGestures'
 
 /** Taps on these never toggle the chrome or turn pages. */
@@ -314,6 +327,101 @@ export function MangaReader({
   const isVerticalScrollMode =
     effectiveReadingMode === 'vertical' || effectiveReadingMode === 'webtoon'
 
+  // Phone pinch zoom: a transform on the layer that holds the pages, so the chrome never zooms.
+  // The webview's own pinch stays blocked (main.tsx); this layer owns two-finger touches instead.
+  const zoomLayerRef = useRef<HTMLDivElement>(null)
+  const viewRef = useRef<ZoomView>(FIT)
+  const [zoomScale, setZoomScale] = useState(1)
+  const applyView = useCallback((v: ZoomView, animate = false) => {
+    viewRef.current = v
+    const el = zoomLayerRef.current
+    if (!el) return
+    el.style.transition = animate ? 'transform 150ms ease-out' : ''
+    el.style.transform = v.s === 1 ? '' : `translate(${v.x}px, ${v.y}px) scale(${v.s})`
+  }, [])
+  const resetZoom = useCallback(
+    (animate = false) => {
+      if (viewRef.current.s !== 1) applyView(FIT, animate)
+      setZoomScale(1)
+    },
+    [applyView]
+  )
+  // New page, chapter or mode starts at fit. Scroll modes change page while scrolling, so not there.
+  const zoomResetPage = isVerticalScrollMode ? 0 : currentPage
+  useEffect(() => resetZoom(), [chapterId, effectiveReadingMode, zoomResetPage, resetZoom])
+
+  useEffect(() => {
+    if (!mobile) return
+    const container = containerRef.current
+    if (!container) return
+    let g:
+      | { kind: 'pinch'; v0: ZoomView; m0: { x: number; y: number }; d0: number }
+      | { kind: 'pan'; x: number; y: number }
+      | null = null
+    const local = (t: Touch) => {
+      const r = container.getBoundingClientRect()
+      return { x: t.clientX - r.left, y: t.clientY - r.top }
+    }
+    const pinchOf = (e: TouchEvent) => {
+      const a = local(e.touches[0])
+      const b = local(e.touches[1])
+      return { m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d: Math.hypot(a.x - b.x, a.y - b.y) }
+    }
+    // (Re)start from whatever fingers are down, so lifting one finger of a pinch keeps panning.
+    const begin = (e: TouchEvent) => {
+      const kind = touchGesture(e.touches.length, viewRef.current.s > 1)
+      if (kind === 'pinch') {
+        const { m, d } = pinchOf(e)
+        g = d > 0 ? { kind, v0: viewRef.current, m0: m, d0: d } : null
+      } else if (kind === 'pan') {
+        g = { kind, ...local(e.touches[0]) }
+      } else g = null
+    }
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.target instanceof Element && e.target.closest(NO_TAP)) return void (g = null)
+      zoomLayerRef.current?.style.removeProperty('transition')
+      begin(e)
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      const el = zoomLayerRef.current
+      if (!g || !el) return
+      e.preventDefault() // no native scroll or swipe under a pinch/pan
+      const w = el.offsetWidth
+      const h = el.offsetHeight
+      if (g.kind === 'pinch' && e.touches.length >= 2) {
+        const { m, d } = pinchOf(e)
+        applyView(pinchView(g.v0, g.m0, g.d0, m, d, w, h))
+      } else if (g.kind === 'pan' && e.touches.length === 1) {
+        const p = local(e.touches[0])
+        const { view, restY } = panView(viewRef.current, p.x - g.x, p.y - g.y, w, h)
+        g = { kind: 'pan', ...p }
+        applyView(view)
+        // Scroll modes: past the top/bottom of the zoomed viewport, scroll the pages instead.
+        const scroller = el.querySelector<HTMLElement>('[data-reader-scroll]')
+        if (restY && scroller) scroller.scrollBy({ top: -restY / view.s, behavior: 'instant' })
+      }
+    }
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!g) return
+      if (e.touches.length === 0) {
+        const v = settleView(viewRef.current)
+        if (v !== viewRef.current) applyView(v, true)
+        setZoomScale(viewRef.current.s)
+        g = null
+      } else begin(e)
+    }
+    container.addEventListener('touchstart', onTouchStart, { passive: true })
+    container.addEventListener('touchmove', onTouchMove, { passive: false })
+    container.addEventListener('touchend', onTouchEnd, { passive: true })
+    container.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    return () => {
+      container.removeEventListener('touchstart', onTouchStart)
+      container.removeEventListener('touchmove', onTouchMove)
+      container.removeEventListener('touchend', onTouchEnd)
+      container.removeEventListener('touchcancel', onTouchEnd)
+    }
+  }, [mobile, applyView])
+
   // Clear image preload cache when chapter changes
   useEffect(() => {
     clearProxyImageCache()
@@ -459,26 +567,14 @@ export function MangaReader({
     if (!container) return
 
     let startX = 0
-    let pinch: { dist: number; zoom: number } | null = null
-    const dist = (e: TouchEvent) =>
-      Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
-      )
+    // A pinch, or a pan of a zoomed page, is never a page turn.
+    let skip = false
     const onTouchStart = (e: TouchEvent) => {
       startX = e.touches[0].clientX
-      if (e.touches.length === 2)
-        pinch = { dist: dist(e), zoom: useReaderStore.getState().settings.zoom }
-    }
-    const onTouchMove = (e: TouchEvent) => {
-      if (pinch && e.touches.length === 2)
-        useReaderStore.getState().setZoom(pinch.zoom * (dist(e) / pinch.dist))
+      skip = touchGesture(e.touches.length, viewRef.current.s > 1) !== null
     }
     const onTouchEnd = (e: TouchEvent) => {
-      if (pinch) {
-        if (e.touches.length === 0) pinch = null
-        return
-      }
+      if (skip || e.touches.length > 0) return
       if (!useReaderStore.getState().settings.swipeToNavigate) return
       const deltaX = e.changedTouches[0].clientX - startX
       if (Math.abs(deltaX) < 50) return // ignore small swipes
@@ -498,11 +594,9 @@ export function MangaReader({
     }
 
     container.addEventListener('touchstart', onTouchStart, { passive: true })
-    container.addEventListener('touchmove', onTouchMove, { passive: true })
     container.addEventListener('touchend', onTouchEnd, { passive: true })
     return () => {
       container.removeEventListener('touchstart', onTouchStart)
-      container.removeEventListener('touchmove', onTouchMove)
       container.removeEventListener('touchend', onTouchEnd)
     }
   }, [mobile, isVerticalScrollMode, settings.readingDirection, handleNextPage, handlePreviousPage])
@@ -627,7 +721,10 @@ export function MangaReader({
       show(null)
     }
     const onTouchStart = (e: TouchEvent) => {
-      if (e.touches.length !== 1 || (e.target instanceof Element && e.target.closest(NO_TAP)))
+      if (
+        touchGesture(e.touches.length, viewRef.current.s > 1) !== null ||
+        (e.target instanceof Element && e.target.closest(NO_TAP))
+      )
         return reset()
       const t = e.touches[0]
       const r = container.getBoundingClientRect()
@@ -677,6 +774,7 @@ export function MangaReader({
 
   // One tap path for every mode: tell taps from scrolls/drags, then toggle or turn the page.
   const pressRef = useRef<{ x: number; y: number; t: number } | null>(null)
+  const lastTapRef = useRef<{ x: number; y: number; t: number } | null>(null)
   const handlePointerDown = (e: React.PointerEvent) => {
     pressRef.current =
       e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null
@@ -691,11 +789,18 @@ export function MangaReader({
       !isTap(e.clientX - press.x, e.clientY - press.y, now - press.t, now - lastScrollAtRef.current)
     )
       return
+    // Zoomed: every tap toggles the chrome, and a double tap (two toggles, so no net change)
+    // also returns the page to fit.
+    const zoomed = viewRef.current.s > 1
+    const tap = { x: e.clientX, y: e.clientY, t: now }
+    if (zoomed && isDoubleTap(lastTapRef.current, tap)) resetZoom(true)
+    lastTapRef.current = tap
     const rect = e.currentTarget.getBoundingClientRect()
     const action = readerTapAction(tapZone(e.clientX - rect.left, rect.width), {
       scrollMode: isVerticalScrollMode,
       tapToNavigate: settings.tapToNavigate,
       rtl: settings.readingDirection === 'rtl',
+      zoomed,
     })
     if (action === 'toggleControls') {
       if (hideControlsTimeoutRef.current) clearTimeout(hideControlsTimeoutRef.current)
@@ -808,8 +913,14 @@ export function MangaReader({
         filter: `brightness(${settings.brightness})`,
       }}
     >
-      {/* Main content */}
-      {renderContent()}
+      {/* Main content, inside the pinch-zoom layer */}
+      <div
+        ref={zoomLayerRef}
+        className="flex min-h-0 w-full flex-1 flex-col"
+        style={{ transformOrigin: '0 0' }}
+      >
+        {renderContent()}
+      </div>
 
       {/* Chapter-swipe label that follows the finger once a swipe would count */}
       {isVerticalScrollMode && (
@@ -898,13 +1009,13 @@ export function MangaReader({
       )}
 
       {/* Zoom tag (phone) */}
-      {mobile && showControls && Math.abs(settings.zoom - 1) > 0.01 && (
+      {mobile && showControls && Math.abs(settings.zoom * zoomScale - 1) > 0.01 && (
         <div
           className="absolute left-3 z-[150] inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-[5px] text-[13px] font-semibold text-white"
           style={{ top: 'calc(var(--sat) + 70px)' }}
         >
           <ZoomIn size={14} aria-hidden="true" />
-          {Math.round(settings.zoom * 100)}%
+          {Math.round(settings.zoom * zoomScale * 100)}%
         </div>
       )}
 

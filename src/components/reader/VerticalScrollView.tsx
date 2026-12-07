@@ -304,6 +304,7 @@ export function VerticalScrollView({
   return (
     <div
       ref={containerRef}
+      data-reader-scroll
       className={cn('w-full h-full overflow-y-auto overflow-x-hidden', className)}
       style={{
         WebkitOverflowScrolling: 'touch', // Smooth momentum scrolling on iOS/macOS
