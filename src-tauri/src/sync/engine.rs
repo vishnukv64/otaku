@@ -467,7 +467,9 @@ impl Engine {
     /// and, when it answers at a new address, store that address.
     async fn rediscover(&self, room: &str, mac_id: &str, stale: &str, wt: &str) -> Option<Chan> {
         let port = stale.rsplit_once(':').and_then(|(_, p)| p.parse().ok()).unwrap_or(LAN_PORT);
-        for addr in discover::find(mac_id, port).await.into_iter().filter(|a| a != stale) {
+        let found = discover::find(mac_id, port).await;
+        log::info!("sync: LAN discovery for the Mac: {found:?}");
+        for addr in found.into_iter().filter(|a| a != stale) {
             if let Ok(c) = net::dial_lan(&addr, room, wt).await {
                 log::info!("sync: found the Mac on the LAN at {addr} (stored {stale})");
                 let _ = sqlx::query("UPDATE paired_devices SET lan_addr=? WHERE room_id=?").bind(&addr).bind(room).execute(&self.pool).await;

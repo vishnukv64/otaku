@@ -64,10 +64,13 @@ pub async fn find(dev_id: &str, port: u16) -> Vec<String> {
             dial_addrs(addrs.filter_map(|a| match a.ip() { std::net::IpAddr::V4(v4) => Some(v4), _ => None }), &[port])
         }
         Ok(Err(e)) => {
-            log::debug!("sync discovery: {host}: {e}");
+            log::info!("sync discovery: {host}: {e}");
             vec![]
         }
-        Err(_) => vec![],
+        Err(_) => {
+            log::info!("sync discovery: {host}: no answer in {WAIT:?}");
+            vec![]
+        }
     }
 }
 
