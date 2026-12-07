@@ -1,4 +1,4 @@
-/* Generated from .praxis/design/redesign-2026-12/mocks-src/landing.mjs (direction B, Night Press). */
+/* Generated from .praxis/design/redesign-2026-12/mocks-src/landing.mjs (direction B, Night Press, hero A poster wall). */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0}
@@ -100,3 +100,20 @@ body{background:var(--bg);overflow-x:clip} /* clip, not hidden: hidden makes bod
 @media (max-width:640px){.wrap,.fin{padding:0 16px}.hero{padding-top:56px}.bento{grid-template-columns:1fr}.cell.full{grid-column:auto}.plats{grid-template-columns:1fr}
  .stage .main{transform:none;animation:none;border-radius:6px}.stage .ph{width:30%;border-radius:14px}.stage .ph.l{left:-2%}.stage .ph.r{right:-2%}.sec{padding:72px 0}.duo .b{right:0}}
 @media (prefers-reduced-motion:reduce){.stage .main{transform:none}.ticker div{animation:none}}
+
+.hx-wall{position:relative;overflow:hidden;padding-top:0}
+.wall{position:absolute;left:0;right:0;top:0;height:min(980px,108svh);perspective:1600px;pointer-events:none;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.wall-in{position:absolute;left:50%;top:-30%;width:1900px;display:flex;gap:20px;transform:translateX(-50%) rotateX(32deg) rotateZ(-14deg);transform-origin:50% 0}
+.col{flex:1;min-width:0}
+.col img{width:100%;height:auto;margin-bottom:20px;border-radius:6px;box-shadow:0 18px 40px -18px #000;filter:brightness(.78) saturate(.9)}
+.track{animation:drift 90s linear infinite}
+.col:nth-child(even) .track{animation-direction:reverse}
+@keyframes drift{to{transform:translateY(-50%)}}
+.hx-wall::before{content:"";position:absolute;left:0;right:0;top:0;height:min(980px,108svh);pointer-events:none;background:radial-gradient(ellipse 46% 52% at 50% 40%,rgba(18,19,22,.94) 0,rgba(18,19,22,.86) 45%,rgba(18,19,22,.35) 80%,rgba(18,19,22,.15));z-index:1}
+.hx-wall .wrap{position:relative;z-index:2}
+.hx-wall .hero-copy{padding-top:120px}
+.hx-wall .ticker{position:relative;z-index:2;background:var(--bg)}
+@media (max-width:1023px){.wall-in{width:1300px}}
+@media (max-width:640px){.hx-wall .hero-copy{padding-top:64px}.wall-in{width:900px;gap:12px}.col img{margin-bottom:12px;filter:brightness(.6) saturate(.85)}
+ .hx-wall::before{background:radial-gradient(ellipse 90% 46% at 50% 36%,rgba(18,19,22,.95) 0,rgba(18,19,22,.9) 55%,rgba(18,19,22,.4) 85%,rgba(18,19,22,.2))}}
+@media (prefers-reduced-motion:reduce){.track{animation:none}}
