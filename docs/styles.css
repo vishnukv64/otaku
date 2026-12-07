@@ -35,7 +35,7 @@ html{overflow-x:clip}
 [data-theme=night]{color-scheme:dark;--bg:var(--night);--surface:var(--night-sheet);--line:var(--night-rule);--text:var(--night-ink);--text-2:var(--night-ink-2);--accent:var(--night-accent);--on-accent:var(--night)}
 body{background:var(--bg);color:var(--text);font:16px/1.55 var(--fb)}
 
-body{background:var(--bg);overflow-x:hidden}
+body{background:var(--bg);overflow-x:clip} /* clip, not hidden: hidden makes body a scroll container and breaks the sticky .bar */
 .grid-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--night-rule) 1px,transparent 1px),linear-gradient(90deg,var(--night-rule) 1px,transparent 1px);background-size:64px 64px;opacity:.35;-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%)}
 .wrap{max-width:1280px;margin:0 auto;padding:0 40px}
 .bar{position:sticky;top:0;z-index:5;background:rgba(18,19,22,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
