@@ -118,6 +118,24 @@ fn s<'a>(v: &'a Value, k: &str) -> &'a str {
     v[k].as_str().unwrap_or("")
 }
 
+/// A host's hello carries its current relay token and LAN address, so a phone never
+/// keeps the copy it got at pairing after the Mac re-signs in or changes IP.
+fn advertise(mut hello: Value, token: &str, lan: Option<String>) -> Value {
+    hello["relayToken"] = token.into();
+    if let Some(l) = lan {
+        hello["lan"] = l.into();
+    }
+    hello
+}
+
+/// (relay token, LAN address) from a host hello when either differs from the stored
+/// row. A field the host did not send (older build) keeps the stored value.
+fn refreshed(p: &Peer, hello: &Value) -> Option<(String, String)> {
+    let tok = hello["relayToken"].as_str().unwrap_or(&p.relay_token);
+    let lan = hello["lan"].as_str().unwrap_or(&p.lan_addr);
+    (tok != p.relay_token || lan != p.lan_addr).then(|| (tok.to_string(), lan.to_string()))
+}
+
 impl Engine {
     pub async fn start(app: AppHandle, pool: SqlitePool) -> Result<Arc<Engine>, String> {
         store::init(&pool).await.map_err(|e| e.to_string())?;
@@ -197,6 +215,12 @@ impl Engine {
         get(&self.pool, "sync.relay_token").await.unwrap_or_default()
     }
 
+    /// `<ip>:<port>` phones can dial, once the LAN listener is up.
+    fn lan_addr(&self) -> Option<String> {
+        let port = self.lan_port.load(Ordering::Relaxed);
+        (port != 0).then(|| net::lan_ip().map(|ip| format!("{ip}:{port}"))).flatten()
+    }
+
     pub async fn peers(&self) -> Vec<Peer> {
         sqlx::query_as("SELECT * FROM paired_devices ORDER BY paired_at").fetch_all(&self.pool).await.unwrap_or_default()
     }
@@ -211,7 +235,7 @@ impl Engine {
         self.cancel_pairing();
         let relay = self.relay_url().await;
         let token = self.relay_token().await;
-        let lan = net::lan_ip().map(|ip| format!("{ip}:{}", self.lan_port.load(Ordering::Relaxed))).unwrap_or_default();
+        let lan = self.lan_addr().unwrap_or_default();
         let link = Link::generate(&relay, true);
         let code = format!("{:06}", rand::random::<u32>() % 1_000_000);
         let expires = now_ms() + PAIR_TTL_MS;
@@ -296,7 +320,7 @@ impl Engine {
             (p.link.clone(), p.expires)
         };
         let _ = expires;
-        let lan = net::lan_ip().map(|ip| format!("{ip}:{}", self.lan_port.load(Ordering::Relaxed))).unwrap_or_default();
+        let lan = self.lan_addr().unwrap_or_default();
         Some(link::qr_payload(&link, &lan, &self.device_name().await, &self.relay_token().await))
     }
 
@@ -493,7 +517,19 @@ impl Engine {
         let d = &f.data;
         match (f.kind.as_str(), role) {
             ("hello", Role::Host) => return self.host_hello(link, d, conn, &tx).await,
-            ("hello", Role::Guest) => self.start_sync(conn).await,
+            ("hello", Role::Guest) => {
+                if let Some((tok, lan)) = self.peer_by_room(&link.room).await.and_then(|p| refreshed(&p, d)) {
+                    let _ = sqlx::query("UPDATE paired_devices SET relay_token=?, lan_addr=? WHERE room_id=?")
+                        .bind(&tok)
+                        .bind(&lan)
+                        .bind(&link.room)
+                        .execute(&self.pool)
+                        .await;
+                    log::info!("sync: host relay token/LAN address refreshed (lan {lan})");
+                    self.notify();
+                }
+                self.start_sync(conn).await
+            }
             ("pair-ok", Role::Guest) => {
                 let qr = pairing?;
                 let res = sqlx::query(
@@ -562,7 +598,7 @@ impl Engine {
                 return no("unauthorized");
             }
             let _ = sqlx::query("UPDATE paired_devices SET name=?,platform=? WHERE id=?").bind(s(d, "name")).bind(s(d, "platform")).bind(&p.id).execute(&self.pool).await;
-            let h = self.hello(link).await;
+            let h = advertise(self.hello(link).await, &self.relay_token().await, self.lan_addr());
             self.send(tx, &link.key, "hello", h);
             self.start_sync(conn).await;
             return None;
@@ -859,6 +895,41 @@ mod tests {
 
     fn conn(room: &str) -> Conn {
         Conn { room: room.into(), tx: tokio::sync::mpsc::unbounded_channel().0, key: [0; 32], sent: 0, lan: false }
+    }
+
+    fn peer(token: &str, lan: &str) -> Peer {
+        Peer {
+            id: "mac".into(), name: "My Mac".into(), platform: "macos".into(), role: "mac".into(), room_id: "r".into(),
+            room_key: String::new(), write_token: String::new(), relay_url: String::new(), relay_token: token.into(),
+            lan_addr: lan.into(), sync_progress: 1, sync_library: 1, sync_reading: 1, acked_seq: 0, items_in: 0, items_out: 0,
+            last_synced: None, paired_at: String::new(),
+        }
+    }
+
+    #[test]
+    fn host_hello_advertises_current_token_and_lan() {
+        let h = advertise(json!({"id": "mac"}), "tok2", Some("192.168.1.12:47913".into()));
+        assert_eq!((s(&h, "id"), s(&h, "relayToken"), s(&h, "lan")), ("mac", "tok2", "192.168.1.12:47913"));
+        // No LAN listener yet: no address, but the (possibly empty) token is still current.
+        let h = advertise(json!({}), "", None);
+        assert!(h.get("lan").is_none());
+        assert_eq!(h["relayToken"], "");
+    }
+
+    #[test]
+    fn guest_refreshes_stale_row_from_host_hello() {
+        let stale = peer("tok1", "192.168.68.109:47913");
+        let h = advertise(json!({}), "tok2", Some("192.168.1.12:47913".into()));
+        assert_eq!(refreshed(&stale, &h), Some(("tok2".into(), "192.168.1.12:47913".into())));
+        // Only the address moved.
+        let h = advertise(json!({}), "tok1", Some("192.168.1.12:47913".into()));
+        assert_eq!(refreshed(&stale, &h), Some(("tok1".into(), "192.168.1.12:47913".into())));
+        // Up to date: no write.
+        assert_eq!(refreshed(&peer("tok2", "192.168.1.12:47913"), &advertise(json!({}), "tok2", Some("192.168.1.12:47913".into()))), None);
+        // Host without a LAN listener keeps the stored address; a signed-out host clears the token.
+        assert_eq!(refreshed(&stale, &advertise(json!({}), "", None)), Some((String::new(), "192.168.68.109:47913".into())));
+        // Older host build sends neither field: nothing changes.
+        assert_eq!(refreshed(&stale, &json!({"id": "mac", "schema": SCHEMA})), None);
     }
 
     #[test]
