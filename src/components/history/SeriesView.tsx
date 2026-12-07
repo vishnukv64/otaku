@@ -7,6 +7,7 @@
 import { useRef, useEffect, useCallback } from 'react'
 import { Loader2 } from 'lucide-react'
 import { SeriesCard } from './SeriesCard'
+import { useIncognitoStore } from '@/store/incognitoStore'
 import type { MediaHistorySummary, HistoryEntry as HistoryEntryType } from '@/utils/tauri-commands'
 
 interface SeriesViewProps {
@@ -24,6 +25,7 @@ export function SeriesView({
   onLoadMore,
   onEntryRemoved,
 }: SeriesViewProps) {
+  const incognito = useIncognitoStore((s) => s.on)
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   const handleIntersection = useCallback(
@@ -63,9 +65,13 @@ export function SeriesView({
             <polyline points="12 6 12 12 16 14" />
           </svg>
         </div>
-        <h3 className="text-lg font-semibold text-ink-2 mb-1">No history yet</h3>
+        <h3 className="text-lg font-semibold text-ink-2 mb-1">
+          {incognito ? 'Nothing here yet' : 'No history yet'}
+        </h3>
         <p className="text-sm text-ink-3 text-center max-w-xs">
-          Start watching or reading to see your activity here
+          {incognito
+            ? 'Turn incognito off and the episodes and chapters you finish will be listed here.'
+            : 'Start watching or reading to see your activity here'}
         </p>
       </div>
     )

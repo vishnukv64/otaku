@@ -63,6 +63,7 @@ export interface PresenceInput {
   volume: number
   muted: boolean
   skipLabel: string | null
+  incognito?: boolean
 }
 
 /** The presence payload the Mac player sends; null when there is nothing to report. */
@@ -84,6 +85,7 @@ export function buildPresence(p: PresenceInput): PresenceData | null {
     muted: p.muted,
     hasSkip: p.skipLabel !== null,
     skipLabel: p.skipLabel ?? undefined,
+    ...(p.incognito && { incognito: true }),
   }
 }
 

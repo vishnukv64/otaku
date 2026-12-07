@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import Hls from 'hls.js'
 import { usePipStore } from '@/store/pipStore'
+import { incognitoLatch, useIncognitoStore } from '@/store/incognitoStore'
 import { saveWatchProgress, type VideoServerUrls } from '@/utils/tauri-commands'
 import { isAndroid, isMobile } from '@/utils/platform'
 
@@ -40,6 +41,15 @@ export function MiniPlayer() {
   const updateTime = usePipStore((s) => s.updateTime)
   const expandToFull = usePipStore((s) => s.expandToFull)
   const closePip = usePipStore((s) => s.closePip)
+  const incognito = useIncognitoStore((s) => s.on)
+  // Saves on close/expand: none from an incognito stretch of this mini-player session.
+  const latchRef = useRef<{ seen: () => boolean }>({ seen: () => false })
+  useEffect(() => {
+    if (!isActive) return
+    const latch = incognitoLatch()
+    latchRef.current = latch
+    return latch.stop
+  }, [isActive])
   const navigate = useNavigate()
 
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -296,10 +306,9 @@ export function MiniPlayer() {
   useEffect(() => {
     if (!isActive || !data || !('mediaSession' in navigator)) return
 
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: `Episode ${data.episodeNumber}`,
-      artist: data.animeTitle,
-    })
+    navigator.mediaSession.metadata = new MediaMetadata(
+      incognito ? { title: 'Otaku' } : { title: `Episode ${data.episodeNumber}`, artist: data.animeTitle }
+    )
 
     const video = videoRef.current
 
@@ -323,7 +332,7 @@ export function MiniPlayer() {
       navigator.mediaSession.setActionHandler('seekbackward', null)
       navigator.mediaSession.setActionHandler('seekforward', null)
     }
-  }, [isActive, data?.animeTitle, data?.episodeNumber]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isActive, data?.animeTitle, data?.episodeNumber, incognito]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Video event handlers
   useEffect(() => {
@@ -408,7 +417,8 @@ export function MiniPlayer() {
         data.episodeNumber,
         video.currentTime,
         video.duration,
-        percentComplete >= 85
+        percentComplete >= 85,
+        latchRef.current.seen()
       ).catch(() => {})
     }
     closePip()
@@ -427,7 +437,8 @@ export function MiniPlayer() {
         data.episodeNumber,
         video.currentTime,
         video.duration,
-        percentComplete >= 85
+        percentComplete >= 85,
+        latchRef.current.seen()
       ).catch(() => {})
     }
 

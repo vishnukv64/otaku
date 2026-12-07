@@ -211,7 +211,7 @@ function ReadPage() {
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
           }
-          await saveMediaDetails(mediaEntry)
+          await saveMediaDetails(mediaEntry, true)
 
           // Also cache chapters for offline reading
           if (result.chapters.length > 0) {

@@ -60,7 +60,7 @@ import { useChapterDownloadEvents } from '@/hooks/useChapterDownloadEvents'
 import { useProxiedImage } from '@/hooks/useProxiedImage'
 import { isNsfwContent } from '@/utils/nsfw-filter'
 import type { SearchResult, MangaDetails, Chapter } from '@/types/extension'
-import { notifySuccess, notifyError, notifyInfo } from '@/utils/notify'
+import { notifySuccess, notifyError, notifyInfo, blockedByIncognito } from '@/utils/notify'
 import { MobileMangaDetail } from '@/components/mobile/detail/MobileMangaDetail'
 import { isMobile } from '@/utils/platform'
 import { DetailTabBar } from './DetailTabBar'
@@ -418,7 +418,7 @@ function MangaDetailModalDesktop({ manga, extensionId = '', onClose }: MangaDeta
   const handleToggleChapterRead = async (e: React.MouseEvent, chapter: Chapter) => {
     e.stopPropagation()
     const mediaId = manga?.id
-    if (!mediaId) return
+    if (!mediaId || blockedByIncognito()) return
     const isRead = chapterReadSet.has(chapter.id)
     try {
       if (isRead) {

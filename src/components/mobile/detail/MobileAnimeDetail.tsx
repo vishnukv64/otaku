@@ -98,7 +98,13 @@ import {
   type DownloadAudioTab,
   type DownloadSourceChoice,
 } from '@/utils/downloadOptions'
-import { notifySuccess, notifyError, notifyInfo, toastSuccess } from '@/utils/notify'
+import {
+  notifySuccess,
+  notifyError,
+  notifyInfo,
+  toastSuccess,
+  blockedByIncognito,
+} from '@/utils/notify'
 import { TagSelector, TagChips } from '@/components/library'
 import { Description } from '@/components/ui/Description'
 import { BottomSheet, SheetOption } from '@/components/ui/BottomSheet'
@@ -735,6 +741,7 @@ export function MobileAnimeDetail({
   }
 
   const toggleWatched = async (e: Episode) => {
+    if (blockedByIncognito()) return
     const cur = history.get(e.id)
     try {
       if (hasWatched(cur)) {

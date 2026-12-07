@@ -42,7 +42,13 @@ import {
   ThumbsDown,
   DownloadCloud,
 } from 'lucide-react'
-import { notifySuccess, notifyError, notifyInfo, toastSuccess } from '@/utils/notify'
+import {
+  notifySuccess,
+  notifyError,
+  notifyInfo,
+  toastSuccess,
+  blockedByIncognito,
+} from '@/utils/notify'
 import type { SearchResult, MediaDetails, Episode } from '@/types/extension'
 import {
   jikanAnimeDetails,
@@ -422,6 +428,7 @@ function MediaDetailModalDesktop({
     epNumber: number
   ) => {
     e.stopPropagation()
+    if (blockedByIncognito()) return
     const current = episodeWatchHistory.get(epId)
     const isWatched = current?.completed || (current?.progress_seconds ?? 0) > 0
     try {
@@ -2260,7 +2267,7 @@ function MediaDetailModalDesktop({
                             </button>
                             <button
                               onClick={async () => {
-                                if (!details) return
+                                if (!details || blockedByIncognito()) return
                                 const now = new Date().toISOString()
                                 const newHistory = new Map(episodeWatchHistory)
                                 for (const ep of details.episodes) {

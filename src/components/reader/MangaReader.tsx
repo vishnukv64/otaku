@@ -13,6 +13,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { ChevronRight, ChevronLeft, Hand, Info, Loader2, WifiOff, ZoomIn } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useReaderStore } from '@/store/readerStore'
+import { incognitoLatch } from '@/store/incognitoStore'
 import { saveReadingProgress } from '@/utils/tauri-commands'
 import { useMediaStatusContext } from '@/contexts/MediaStatusContext'
 import type { ChapterImage, Chapter } from '@/types/extension'
@@ -247,6 +248,14 @@ export function MangaReader({
     setWasMarkedComplete(false)
   }, [chapterId])
 
+  // Per chapter: a save from an incognito stretch (debounced or on unmount) never lands after it is off.
+  const incognitoRef = useRef<{ seen: () => boolean }>({ seen: () => false })
+  useEffect(() => {
+    const latch = incognitoLatch()
+    incognitoRef.current = latch
+    return latch.stop
+  }, [chapterId])
+
   // Save reading progress when page changes
   useEffect(() => {
     // Check for undefined/null explicitly (not !currentChapter, which would be true for chapter 0)
@@ -263,7 +272,8 @@ export function MangaReader({
           currentChapter,
           currentPage,
           totalPages,
-          isCompleted
+          isCompleted,
+          incognitoRef.current.seen()
         )
 
         // Refresh media status when chapter is marked as completed (only once per chapter)
@@ -308,7 +318,8 @@ export function MangaReader({
           cChapter,
           cPage,
           tPages,
-          cPage >= tPages * (threshold / 100)
+          cPage >= tPages * (threshold / 100),
+          incognitoRef.current.seen()
         ).catch((err) => console.error('Failed to save reading progress on unmount:', err))
       }
 

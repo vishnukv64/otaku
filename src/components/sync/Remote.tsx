@@ -136,6 +136,7 @@ function NowPlaying({
         {p.poster && <img src={p.poster} alt="" className="h-full w-full object-cover" />}
         <span className="absolute bottom-0 left-0 max-w-full bg-[#121316] px-2.5 py-1.5 text-[12px] leading-tight font-semibold text-[#edebe6]">
           {playing ? 'Playing' : 'Paused'} on {d.name}
+          {p.incognito && ' · Incognito'}
         </span>
       </div>
       <h2 className="font-display text-[26px] leading-[1.12] font-bold tracking-[-0.01em] text-ink">{p.title}</h2>
