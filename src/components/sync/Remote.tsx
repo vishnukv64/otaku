@@ -36,7 +36,11 @@ const CHIP = {
 function Bar({ chip, onBack }: { chip: keyof typeof CHIP; onBack: () => void }) {
   const c = CHIP[chip]
   return (
-    <header className="flex min-h-[52px] items-center gap-1 border-b border-rule py-1 pr-2 pl-1">
+    // Stands in for the app bar on phone, so it takes the top safe area.
+    <header
+      className="flex min-h-[52px] items-center gap-1 border-b border-rule bg-paper pr-2 pb-1 pl-1"
+      style={{ paddingTop: 'max(var(--sat, 0px), 4px)' }}
+    >
       <button type="button" onClick={onBack} className="min-h-[44px] px-3 text-[15px] text-cobalt">
         ‹ Back
       </button>

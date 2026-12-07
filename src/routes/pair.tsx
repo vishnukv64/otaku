@@ -4,7 +4,7 @@
  * plus device detail (toggles, unpair sheet) and the phone-as-remote screen.
  */
 
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { listen } from '@tauri-apps/api/event'
 import jsQR from 'jsqr'
@@ -134,6 +134,16 @@ function PairPage() {
   const { status, error, refresh, watch } = useSyncStore()
   const { remote } = Route.useSearch()
   const [step, setStep] = useState<Step>(remote ? { s: 'remote', id: remote } : { s: 'list' })
+  const navigate = useNavigate()
+  // The remote has its own bar (mock: zine-remote.html); ?remote= tells AppShell to drop the app bar.
+  const openRemote = (id: string) => {
+    setStep({ s: 'remote', id })
+    void navigate({ to: '/pair', search: { remote: id }, replace: true })
+  }
+  const closeRemote = (id: string) => {
+    setStep({ s: 'detail', id })
+    void navigate({ to: '/pair', search: {}, replace: true })
+  }
 
   useEffect(() => watch(), [watch])
 
@@ -303,13 +313,13 @@ function PairPage() {
         <Detail
           d={d}
           onBack={() => setStep({ s: 'list' })}
-          onRemote={() => setStep({ s: 'remote', id: d.id })}
+          onRemote={() => openRemote(d.id)}
         />
       )
     }
     case 'remote': {
       const d = status?.devices.find((x) => x.id === step.id)
-      return <Remote d={d} onBack={() => setStep({ s: 'detail', id: step.id })} />
+      return <Remote d={d} onBack={() => closeRemote(step.id)} />
     }
     default:
       return (

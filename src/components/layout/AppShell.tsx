@@ -36,7 +36,10 @@ export function AppShell({ children }: AppShellProps) {
     // so `fixed inset-0` fills the entire screen including behind safe areas.
     return (
       <div className="fixed inset-0 flex flex-col bg-[var(--color-bg-primary)]">
-        <MobileAppBar onSearchClick={spotlight.open} />
+        {/* The phone remote (/pair?remote=) brings its own bar. */}
+        {!(currentPath === '/pair' && (routerState.location.search as { remote?: string }).remote) && (
+          <MobileAppBar onSearchClick={spotlight.open} />
+        )}
         <main className="flex-1 overflow-y-auto min-h-0">{children}</main>
         <BottomTabBar />
         <SpotlightSearch isOpen={spotlight.isOpen} onClose={spotlight.close} />
