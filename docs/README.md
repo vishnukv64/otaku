@@ -10,7 +10,8 @@ docs/
 ├── styles.css      # Its styles (generated)
 ├── script.js       # OS detection + live download links (hand-written)
 ├── logo-kana.svg   # The オ mark, also the favicon (generated)
-├── favicon.ico     # Fallback icon for old browsers
+├── favicon.ico     # Fallback icon for old browsers (copy of src-tauri/icons/icon.ico)
+├── apple-touch-icon.png  # 180×180 home-screen icon, cut from src-tauri/icons/icon.png
 └── screenshots/    # App screenshots, used here and in the root README
 ```
 
