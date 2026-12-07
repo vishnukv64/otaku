@@ -8,6 +8,8 @@ mod jikan;
 mod media;
 mod notifications;
 mod orientation;
+#[cfg(test)]
+mod playback_bench;
 mod request_headers;
 mod release_checker;
 mod status_normalizer;

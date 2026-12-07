@@ -18,23 +18,41 @@ const extensionObject = {
   referer: "https://kaa.lt/",
   streamReferer: "https://krussdomi.com/",
 
-  request: function(url, options) {
-    const opts = options || {};
+  fetchOptions: function(opts) {
     const headers = {
       'Accept': opts.accept || 'application/json',
       'Referer': extensionObject.referer,
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0'
     };
     if (opts.body) headers['Content-Type'] = 'application/json';
-    const response = JSON.parse(__fetch(url, {
-      method: opts.body ? 'POST' : 'GET',
-      headers: headers,
-      body: opts.body
-    }));
+    return { method: opts.body ? 'POST' : 'GET', headers: headers, body: opts.body };
+  },
+
+  request: function(url, options) {
+    const response = JSON.parse(__fetch(url, extensionObject.fetchOptions(options || {})));
     if (response.status < 200 || response.status >= 300) {
       throw new Error('KAA returned HTTP ' + response.status + ' for ' + url);
     }
     return response.body || '';
+  },
+
+  // GETs run concurrently; each entry is the body, or null when that request failed.
+  requestAll: function(urls, accept) {
+    if (!urls.length) return [];
+    const options = extensionObject.fetchOptions({ accept: accept });
+    return JSON.parse(__fetchAll(urls.map(url => ({ url: url, options: options })))).map(r =>
+      r && !r.error && r.status >= 200 && r.status < 300 ? (r.body || '') : null
+    );
+  },
+
+  apiAll: function(paths) {
+    return extensionObject.requestAll(paths.map(p => extensionObject.baseUrl + '/api' + p)).map(text => {
+      try { return text == null ? null : JSON.parse(text || 'null'); } catch (e) { return null; }
+    });
+  },
+
+  episodePage: function(slug, lang, start) {
+    return extensionObject.showPath(slug) + '/episodes?lang=' + (lang || 'ja-JP') + '&ep=' + encodeURIComponent(String(start));
   },
 
   api: function(path, body) {
@@ -88,10 +106,11 @@ const extensionObject = {
   },
 
   // Find "ep-{n}-{hash}" for one episode, fetching only the page that holds it.
-  episodeSlug: function(slug, number, lang) {
+  // firstPage: the already-fetched ?ep=1 response, when the caller batched it.
+  episodeSlug: function(slug, number, lang, firstPage) {
     const target = Number(number);
     const path = extensionObject.showPath(slug) + '/episodes?lang=' + (lang || 'ja-JP') + '&ep=';
-    const first = extensionObject.api(path + '1') || {};
+    const first = (firstPage === undefined ? extensionObject.api(path + '1') : firstPage) || {};
     let list = Array.isArray(first.result) ? first.result : [];
     let found = list.find(ep => Number(ep.episode_number) === target);
     if (!found && Array.isArray(first.pages)) {
@@ -116,12 +135,10 @@ const extensionObject = {
   // The player page's serialized props carry the stream's real manifest URL
   // (it differs per server: hls.krussdomi.com, bl.krussdomi.com, ...) and its
   // subtitle tracks.
-  player: function(playerUrl) {
-    let html;
-    try {
-      html = extensionObject.request(playerUrl, { accept: 'text/html' });
-    } catch (error) {
-      try { __log('[KAA] player page failed: ' + (error && error.message ? error.message : String(error))); } catch (_) {}
+  // html: the player page, or null when fetching it failed.
+  player: function(html) {
+    if (html == null) {
+      try { __log('[KAA] player page failed'); } catch (_) {}
       return { manifest: null, previewVtt: null, subtitles: [] };
     }
     const props = html.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
@@ -238,36 +255,57 @@ const extensionObject = {
       const number = parts[1];
       if (!slug || !number) return { sources: [], subtitles: [] };
 
-      const show = extensionObject.api(extensionObject.showPath(slug)) || {};
+      // Each step is one batch of concurrent requests rather than one request per
+      // locale and server in a row: show + sub episode page, the other locales'
+      // pages, every locale's episode, then every server's player page.
+      // Optional "::{locale}" suffix: only that audio (the player asks for ja-JP first
+      // to start a round trip sooner, then for everything).
+      const only = parts[2];
+      const first = extensionObject.apiAll([extensionObject.showPath(slug), extensionObject.episodePage(slug, 'ja-JP', 1)]);
+      const locales = extensionObject.locales(first[0] || {}).filter(l => !only || l === only);
+      const pages = { 'ja-JP': first[1] };
+      const rest = locales.filter(l => !(l in pages));
+      extensionObject.apiAll(rest.map(l => extensionObject.episodePage(slug, l, 1))).forEach((page, i) => { pages[rest[i]] = page; });
+
+      const episodes = [];
+      for (const locale of locales) {
+        const epSlug = extensionObject.episodeSlug(slug, number, locale, pages[locale]);
+        if (epSlug) episodes.push({ locale: locale, epSlug: epSlug });
+      }
+      const datas = extensionObject.apiAll(episodes.map(e => extensionObject.showPath(slug) + '/episode/' + encodeURIComponent(e.epSlug)));
+
+      const jobs = [];
+      episodes.forEach((e, i) => {
+        const data = datas[i];
+        if (!data) return;
+        for (const server of Array.isArray(data.servers) ? data.servers : []) {
+          const src = String((server && server.src) || '');
+          // BirdStream's DASH player ("...&type=dash") yields a broken bl.krussdomi.com URL.
+          if (src && !/[?&]type=dash(&|$)/.test(src)) jobs.push({ locale: e.locale, data: data, server: server, src: src });
+        }
+      });
+      const playerPages = extensionObject.requestAll(jobs.map(j => j.src), 'text/html');
+
       const sources = [];
       const subtitles = [];
-      for (const locale of extensionObject.locales(show)) {
-        const epSlug = extensionObject.episodeSlug(slug, number, locale);
-        if (!epSlug) continue;
-        let data;
-        try { data = extensionObject.api(extensionObject.showPath(slug) + '/episode/' + encodeURIComponent(epSlug)) || {}; } catch (e) { continue; }
-        const servers = Array.isArray(data.servers) ? data.servers : [];
-        const dub = locale !== 'ja-JP';
-        for (const server of servers) {
-          const src = String((server && server.src) || '');
-          if (!src || /[?&]type=dash/.test(src)) continue;
-          const player = extensionObject.player(src);
-          if (!player.manifest) continue;
-          if (!dub && !subtitles.length) for (const sub of player.subtitles) subtitles.push(sub);
-          sources.push({
-            url: player.manifest,
-            quality: 'Auto',
-            type: 'hls',
-            server: server.name || 'KAA',
-            referrer: extensionObject.streamReferer,
-            audio_type: dub ? 'dub' : 'sub',
-            audio_locale: locale,
-            episode_synopsis: data.episode_synopsis || null,
-            subtitles: player.subtitles,
-            preview_vtt: player.previewVtt
-          });
-        }
-      }
+      jobs.forEach((job, i) => {
+        const player = extensionObject.player(playerPages[i]);
+        if (!player.manifest) return;
+        const dub = job.locale !== 'ja-JP';
+        if (!dub && !subtitles.length) for (const sub of player.subtitles) subtitles.push(sub);
+        sources.push({
+          url: player.manifest,
+          quality: 'Auto',
+          type: 'hls',
+          server: job.server.name || 'KAA',
+          referrer: extensionObject.streamReferer,
+          audio_type: dub ? 'dub' : 'sub',
+          audio_locale: job.locale,
+          episode_synopsis: job.data.episode_synopsis || null,
+          subtitles: player.subtitles,
+          preview_vtt: player.previewVtt
+        });
+      });
       return { sources: sources, subtitles: subtitles };
     } catch (error) {
       try { __log('[KAA] getSources failed: ' + (error && error.message ? error.message : String(error))); } catch (_) {}
