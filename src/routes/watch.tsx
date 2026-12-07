@@ -66,6 +66,7 @@ import {
   canSeekLocalDownload,
   getInitialPlaybackTime,
   isLocalHlsPlaylist,
+  keepsPresetResume,
   shouldUseLocalDownload,
 } from '@/utils/downloadedPlayback'
 
@@ -129,8 +130,8 @@ function WatchPage() {
   )
   const shownResumeToastRef = useRef<string | null>(handoffTime ? (initialEpisodeId ?? null) : null)
   const shownOfflineToastRef = useRef<string | null>(null)
-  /** When expanding from PiP, skip the DB resume time (pip time takes priority) */
-  const pipResumeOverrideRef = useRef(handoffTime !== undefined)
+  /** Episode whose start position came from a handoff or PiP expand; saved progress must not replace it. */
+  const presetResumeRef = useRef<string | null>(handoffTime !== undefined ? (initialEpisodeId ?? null) : null)
 
   // Check if we're expanding from PiP mini player
   const pipExpandTime = usePipStore((s) => s.expandTime)
@@ -156,7 +157,7 @@ function WatchPage() {
   useEffect(() => {
     if (pipExpandTime !== null && pipData) {
       setResumeTime(pipExpandTime)
-      pipResumeOverrideRef.current = true
+      presetResumeRef.current = pipData.episodeId
       // Suppress the resume toast since user is already aware they're resuming from PiP
       shownResumeToastRef.current = pipData.episodeId
       clearPipExpandTime()
@@ -437,10 +438,8 @@ function WatchPage() {
       try {
         // Step 1: Load watch progress FIRST (skip if PiP already set the time)
         try {
-          if (pipResumeOverrideRef.current) {
-            // PiP expand already set the resume time — don't overwrite with DB value
-            pipResumeOverrideRef.current = false
-          } else {
+          if (!keepsPresetResume(presetResumeRef.current, currentEpisodeId)) {
+            presetResumeRef.current = null
             const progress = await getWatchProgress(currentEpisodeId)
 
             if (progress && progress.progress_seconds > 0) {
@@ -457,7 +456,7 @@ function WatchPage() {
             } else {
               setResumeTime(0)
             }
-          } // close else (pip override check)
+          }
         } catch {
           setResumeTime(0)
         }

@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { canSeekLocalDownload, getInitialPlaybackTime, shouldUseLocalDownload } from './downloadedPlayback'
+import {
+  canSeekLocalDownload,
+  getInitialPlaybackTime,
+  keepsPresetResume,
+  shouldUseLocalDownload,
+} from './downloadedPlayback'
+
+describe('keepsPresetResume', () => {
+  it('keeps a handoff or PiP position on every load of its episode', () => {
+    expect(keepsPresetResume('61967-2', '61967-2')).toBe(true)
+  })
+  it('uses saved progress once the episode changes or nothing was preset', () => {
+    expect(keepsPresetResume('61967-2', '61967-3')).toBe(false)
+    expect(keepsPresetResume(null, '61967-2')).toBe(false)
+  })
+})
 
 describe('shouldUseLocalDownload', () => {
   it('keeps local HLS playlists even when the playlist file is small', () => {
