@@ -1,323 +1,64 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="night">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Otaku - Stream anime, read manga, and manage your library. A modern cross-platform application for anime and manga enthusiasts built with Tauri and React. Available on macOS, Windows, Linux, and Android.">
-    <meta name="keywords" content="anime, manga, streaming, desktop app, android, mobile, tauri, react, otaku">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://vishnukv64.github.io/otaku/">
-    <meta property="og:title" content="Otaku - Anime & Manga Streaming">
-    <meta property="og:description" content="Stream anime, read manga, and manage your library. Available on macOS, Windows, Linux, and Android.">
-    <meta property="og:image" content="https://vishnukv64.github.io/otaku/screenshots/home-screen.png">
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://vishnukv64.github.io/otaku/">
-    <meta property="twitter:title" content="Otaku - Anime & Manga Streaming">
-    <meta property="twitter:description" content="Stream anime, read manga, and manage your library. Available on macOS, Windows, Linux, and Android.">
-    <meta property="twitter:image" content="https://vishnukv64.github.io/otaku/screenshots/home-screen.png">
-
-    <title>Otaku - Anime & Manga Streaming</title>
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Otaku: anime and manga, one app</title>
+<meta name="description" content="Watch anime and read manga on Mac, phone and PC. One library, synced, with your phone as the remote. Free and open source for macOS, iOS, Android, Windows and Linux.">
+<meta name="theme-color" content="#121316">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vishnukv64.github.io/otaku/">
+<meta property="og:title" content="Otaku: anime and manga, one app">
+<meta property="og:description" content="Watch anime and read manga on Mac, phone and PC. One library, synced, with your phone as the remote. Free and open source for macOS, iOS, Android, Windows and Linux.">
+<meta property="og:image" content="https://vishnukv64.github.io/otaku/screenshots/home-screen.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Otaku: anime and manga, one app">
+<meta name="twitter:description" content="Watch anime and read manga on Mac, phone and PC. One library, synced, with your phone as the remote. Free and open source for macOS, iOS, Android, Windows and Linux.">
+<meta name="twitter:image" content="https://vishnukv64.github.io/otaku/screenshots/home-screen.png">
+<link rel="icon" href="logo-kana.svg" type="image/svg+xml">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="stylesheet" href="styles.css">
 </head>
-<body>
-    <!-- Background Effects -->
-    <div class="cyber-grid"></div>
-    <div class="neon-glow neon-glow-1"></div>
-    <div class="neon-glow neon-glow-2"></div>
-    <div class="neon-glow neon-glow-3"></div>
+<body><a class="skip" href="#main">Skip to content</a>
 
-    <!-- Navigation -->
-    <nav class="nav">
-        <div class="nav-container">
-            <div class="nav-brand">
-                <img src="nav-icon.png" alt="Otaku" class="nav-logo" style="border-radius:50%;">
-                <span class="nav-text"><span class="neon-text">OTAKU</span></span>
-            </div>
-            <a href="https://github.com/vishnukv64/otaku" target="_blank" class="github-btn">
-                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
-                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-                </svg>
-                <span>Star on GitHub</span>
-            </a>
-        </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-container">
-            <div class="hero-badge">
-                <span class="badge-dot"></span>
-                <span id="version-badge">Loading... • Cross-Platform</span>
-            </div>
-
-            <h1 class="hero-title">
-                <span class="title-main">Stream Anime</span>
-                <span class="title-highlight">Read Manga</span>
-                <span class="title-sub">All in One Place</span>
-            </h1>
-
-            <p class="hero-description">
-                A powerful cross-platform application built with <span class="text-glow">Tauri 2</span> and <span class="text-glow">React</span>.
-                Available on macOS, Windows, Linux, and <span class="text-glow">Android</span>.
-            </p>
-
-            <div class="hero-actions">
-                <button id="download-btn" class="btn-primary" disabled>
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"/>
-                    </svg>
-                    <span id="download-text">Loading...</span>
-                </button>
-                <div class="download-info" id="download-info"></div>
-            </div>
-
-            <div class="hero-platforms" id="hero-platforms">
-                <!-- Populated by JS -->
-            </div>
-
-            <div class="hero-preview">
-                <div class="preview-glow"></div>
-                <img src="screenshots/home-screen.png" alt="Otaku App Preview" class="preview-img">
-            </div>
-        </div>
-    </section>
-
-    <!-- Features Section -->
-    <section class="features">
-        <div class="section-header">
-            <span class="section-label">FEATURES</span>
-            <h2 class="section-title">Everything You Need</h2>
-            <p class="section-description">Powerful features for anime and manga enthusiasts</p>
-        </div>
-
-        <div class="features-tags">
-            <div class="feature-tag">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="2" y="7" width="20" height="15" rx="2" ry="2"/>
-                        <polyline points="17 2 12 7 7 2"/>
-                    </svg>
-                </div>
-                <span>Anime Streaming</span>
-            </div>
-
-            <div class="feature-tag">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                    </svg>
-                </div>
-                <span>Manga Reader</span>
-            </div>
-
-            <div class="feature-tag">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                    </svg>
-                </div>
-                <span>Library Management</span>
-            </div>
-
-            <div class="feature-tag">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="7 10 12 15 17 10"/>
-                        <line x1="12" y1="15" x2="12" y2="3"/>
-                    </svg>
-                </div>
-                <span>Offline Downloads</span>
-            </div>
-
-            <div class="feature-tag">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M12 1v6m0 6v6m9-9h-6m-6 0H1"/>
-                    </svg>
-                </div>
-                <span>HLS Streaming</span>
-            </div>
-
-            <div class="feature-tag">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-                    </svg>
-                </div>
-                <span>Release Notifications</span>
-            </div>
-
-            <div class="feature-tag">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
-                        <line x1="12" y1="18" x2="12.01" y2="18"/>
-                    </svg>
-                </div>
-                <span>Android & Mobile</span>
-            </div>
-
-            <div class="feature-tag">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-                        <line x1="8" y1="21" x2="16" y2="21"/>
-                        <line x1="12" y1="17" x2="12" y2="21"/>
-                    </svg>
-                </div>
-                <span>Cross-Platform</span>
-            </div>
-
-            <div class="feature-tag">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                        <polyline points="14 2 14 8 20 8"/>
-                    </svg>
-                </div>
-                <span>Chapter Tracking</span>
-            </div>
-
-            <div class="feature-tag">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                    </svg>
-                </div>
-                <span>Favorites</span>
-            </div>
-
-            <div class="feature-tag">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                    </svg>
-                </div>
-                <span>Watch Progress</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- Screenshots Section -->
-    <section class="screenshots">
-        <div class="section-header interface-header">
-            <span class="section-label">INTERFACE</span>
-
-            <div class="pain-points">
-                <span class="strikethrough">Domain juggling</span>
-                <span class="pain-separator">•</span>
-                <span class="strikethrough">Ads & pop-ups</span>
-                <span class="pain-separator">•</span>
-                <span class="strikethrough">Broken links</span>
-            </div>
-
-            <h2 class="section-title">
-                Just <span class="cursive-highlight">pure and clean</span> design
-            </h2>
-
-            <p class="section-description">
-                Uninterrupted watching & reading — <em>the way it should be</em>
-            </p>
-        </div>
-
-        <div class="carousel">
-            <div class="carousel-track" id="carousel">
-                <div class="carousel-slide active">
-                    <img src="screenshots/home-screen.png" alt="Home Screen">
-                    <div class="slide-info">
-                        <h3>Home Screen</h3>
-                        <p>Discover trending anime and personalized recommendations</p>
-                    </div>
-                </div>
-                <div class="carousel-slide">
-                    <img src="screenshots/anime-browser.png" alt="Anime Browser">
-                    <div class="slide-info">
-                        <h3>Anime Browser</h3>
-                        <p>Browse thousands of titles with advanced filtering</p>
-                    </div>
-                </div>
-                <div class="carousel-slide">
-                    <img src="screenshots/video-player.png" alt="Video Player">
-                    <div class="slide-info">
-                        <h3>Video Player</h3>
-                        <p>Full-featured player with quality selection</p>
-                    </div>
-                </div>
-                <div class="carousel-slide">
-                    <img src="screenshots/manga-reader.png" alt="Manga Reader">
-                    <div class="slide-info">
-                        <h3>Manga Reader</h3>
-                        <p>Immersive reading with multiple viewing modes</p>
-                    </div>
-                </div>
-                <div class="carousel-slide">
-                    <img src="screenshots/library-view.png" alt="Library">
-                    <div class="slide-info">
-                        <h3>Library</h3>
-                        <p>Organize your entire collection</p>
-                    </div>
-                </div>
-            </div>
-            <button class="carousel-btn carousel-prev" id="prev-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="15 18 9 12 15 6"/>
-                </svg>
-            </button>
-            <button class="carousel-btn carousel-next" id="next-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="9 18 15 12 9 6"/>
-                </svg>
-            </button>
-            <div class="carousel-dots" id="carousel-dots"></div>
-        </div>
-    </section>
-
-    <!-- CTA Section -->
-    <section class="cta">
-        <div class="cta-container">
-            <h2 class="cta-title">Ready to Start?</h2>
-            <p class="cta-description">Download Otaku and experience anime & manga streaming like never before</p>
-            <button id="cta-download-btn" class="btn-primary btn-large" disabled>
-                <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"/>
-                </svg>
-                <span id="cta-download-text">Loading...</span>
-            </button>
-            <p class="cta-meta">Free & Open Source • MIT License</p>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <img src="nav-icon.png" alt="Otaku" class="footer-logo" style="border-radius:50%;">
-                <span class="footer-text">OTAKU</span>
-            </div>
-            <div class="footer-links">
-                <a href="https://github.com/vishnukv64/otaku">GitHub</a>
-                <a href="https://github.com/vishnukv64/otaku/issues">Issues</a>
-                <a href="https://github.com/vishnukv64/otaku#readme">Docs</a>
-            </div>
-            <div class="footer-copy">Made with ♥ © 2026 Otaku • MIT License</div>
-            <div class="footer-disclaimer" style="margin-top:16px;font-size:0.7rem;color:#606060;text-align:center;max-width:600px;">
-                Otaku does not store any media files on its servers. All content is provided by third-party extensions. This application is for educational purposes only.
-            </div>
-        </div>
-    </footer>
-
-    <script src="script.js"></script>
-</body>
-</html>
+<div class="grid-bg" aria-hidden="true"></div>
+<header class="bar"><div class="wrap"><span class="lock"><svg viewBox="0 0 64 64" class="kana" aria-hidden="true"><g stroke-width="8" stroke-linejoin="miter" fill="none"><path class="k-i" d="M10 22H54 M38 8V49Q38 56 31 56H26"/><path class="k-a" d="M36 27L11 52"/></g></svg><span>Otaku</span></span><nav aria-label="Primary"><a href="#features">Features</a><a href="#remote">Remote</a><a href="#download">Download</a><a href="https://github.com/vishnukv64/otaku">GitHub</a></nav><a class="btn pri sm" href="#download">Download</a></div></header>
+<main id="main">
+<section class="hero" aria-labelledby="h1"><div class="wrap">
+ <span class="tag"><b></b><span id="version-badge">For macOS, iOS, Android, Windows and Linux</span></span>
+ <h1 id="h1">Every episode. Every chapter. <em>One app.</em></h1>
+ <p class="lede">Otaku streams anime and reads manga from the sources you already use, keeps your library in sync across Mac and phone, and turns the phone into a remote.</p>
+ <div class="cta"><a class="btn pri" id="download-btn" href="#download"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="download-text">Download for free</span></a><a class="btn" href="https://github.com/vishnukv64/otaku"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>Star on GitHub</a></div>
+ <p class="dlinfo" id="download-info"></p>
+ <div class="stage"><div class="glow" aria-hidden="true"></div>
+  <div class="main"><img src="screenshots/desktop-home-night.webp" alt="Otaku home in the night theme with the Frieren hero and top 10" width="1440" height="900" loading="eager" fetchpriority="high" decoding="async"></div>
+  <img src="screenshots/phone-home-night.webp" alt="Phone home screen" width="390" height="844" loading="lazy" decoding="async" class="ph l"><img src="screenshots/phone-remote-night.webp" alt="Phone remote controlling the Mac" width="390" height="844" loading="lazy" decoding="async" class="ph r">
+ </div>
+</div>
+<div class="ticker"><ul aria-label="What is inside"><li>Anime</li><li>Manga</li><li>Offline downloads</li><li>Phone remote</li><li>LAN and relay sync</li><li>Native notifications</li><li>Paper and night themes</li><li>Open source</li></ul></div>
+</section>
+<section class="sec" id="features" aria-labelledby="fh"><div class="wrap">
+ <p class="kicker">Features</p><h2 id="fh">Built for the person who follows thirty shows.</h2>
+ <p class="sub">Ink-on-night type, one cobalt accent and the posters front and centre. Same tokens as the app.</p>
+ <div class="bento">
+  <article class="cell w4" data-reveal><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg><h3>Anime, streamed or saved</h3><p>Five providers behind one search: KickAssAnime, Anikoto, haho.moe and more. Sub or dub, skip intro, resume where you stopped.</p><div class="shot"><img src="screenshots/desktop-watch-night.webp" alt="Video player playing Frieren" width="1440" height="900" loading="lazy" decoding="async"></div></article>
+  <article class="cell w2" data-reveal><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><h3>Manga that reads like paper</h3><p>Paged left-to-right or right-to-left, double spread or webtoon scroll. Pinch to zoom on the phone, keys on the Mac.</p><div class="shot ph"><img src="screenshots/phone-reader-night.webp" alt="Phone manga reader" width="390" height="844" loading="lazy" decoding="async"></div></article>
+  <article class="cell w2" data-reveal><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><h3>Offline downloads</h3><p>Queue whole seasons in 1080p. Finished episodes can delete themselves so the disk does not fill up.</p></article>
+  <article class="cell w2" data-reveal><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.5L4 9M4 13a8 8 0 0 0 14 4.5l2-2.5M4 4v5h5M20 20v-5h-5"/></svg><h3>Library and progress in sync</h3><p>Library, watch progress and reading position move between Mac and phone, over the LAN or the relay when you are away.</p></article>
+  <article class="cell w2 full" data-reveal><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><h3>Native notifications</h3><p>New episodes, finished downloads and updates arrive in the system notification centre, not as pop-ups inside the app.</p></article>
+  <article class="cell w3" data-reveal><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg><h3>Paper by day, ink by night</h3><p>Two themes, set by hand or by the system: a light paper page and a night page with the same cobalt accent.</p><div class="shot"><img src="screenshots/desktop-library-light.webp" alt="Library in the paper theme" width="1440" height="900" loading="lazy" decoding="async"></div></article>
+  <article class="cell w3" data-reveal><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><h3>Detail pages worth reading</h3><p>Synopsis, studio, score and every episode with its own still. Start, resume or download from one place.</p><div class="shot"><img src="screenshots/desktop-detail-night.webp" alt="Frieren detail page in the night theme" width="1440" height="900" loading="lazy" decoding="async"></div></article>
+ </div>
+</div></section>
+<section class="sec" id="remote" aria-labelledby="rh"><div class="wrap split">
+ <div><p class="kicker">Phone as remote</p><h2 id="rh">The couch is the best seat.</h2><p class="sub">Pair once with a QR code. Play, pause, seek and skip the intro on the Mac from the couch, or hand the episode over and keep watching on the phone.</p></div>
+ <div class="duo" data-reveal><img src="screenshots/desktop-pair-light.webp" alt="Pair page with a QR code" width="1440" height="900" loading="lazy" decoding="async"><img src="screenshots/phone-remote-night.webp" alt="Phone remote" width="390" height="844" loading="lazy" decoding="async" class="b"></div>
+</div></section>
+<section class="sec" id="download" aria-labelledby="dh"><div class="wrap">
+ <p class="kicker">Download</p><h2 id="dh">Free on every screen you own.</h2><p class="sub">Builds come from GitHub Actions and are attached to each release.</p>
+ <ul class="plats"><li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3c-1 .1-2.2.8-2.8 1.6-.6.7-1.1 1.8-.9 2.8 1.1 0 2.2-.6 2.8-1.4.6-.8 1-1.9.9-3zM19.5 16.6c-.5 1.2-.8 1.7-1.5 2.7-1 1.4-2.3 3.1-4 3.1-1.5 0-1.9-1-3.9-1s-2.5 1-4 1c-1.7 0-2.9-1.6-3.9-3C.4 15.6.1 11 1.7 8.6 2.8 6.9 4.6 5.9 6.3 5.9s2.8 1 4.2 1 2.3-1 4.3-1c1.5 0 3.1.8 4.2 2.2-3.7 2-3.1 7.3.5 8.5z" transform="translate(1.5 -.5) scale(.9)"/></svg><div><h3>macOS</h3><p>Apple silicon and Intel. Homebrew or a DMG.</p></div><a class="btn sm" href="https://github.com/vishnukv64/otaku/releases/latest" data-dl="mac">Download DMG</a></li><li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3c-1 .1-2.2.8-2.8 1.6-.6.7-1.1 1.8-.9 2.8 1.1 0 2.2-.6 2.8-1.4.6-.8 1-1.9.9-3zM19.5 16.6c-.5 1.2-.8 1.7-1.5 2.7-1 1.4-2.3 3.1-4 3.1-1.5 0-1.9-1-3.9-1s-2.5 1-4 1c-1.7 0-2.9-1.6-3.9-3C.4 15.6.1 11 1.7 8.6 2.8 6.9 4.6 5.9 6.3 5.9s2.8 1 4.2 1 2.3-1 4.3-1c1.5 0 3.1.8 4.2 2.2-3.7 2-3.1 7.3.5 8.5z" transform="translate(1.5 -.5) scale(.9)"/></svg><div><h3>iOS</h3><p>Pairs with the Mac as a remote. The IPA is attached to signed releases.</p></div><a class="btn sm" href="https://github.com/vishnukv64/otaku/releases">Release page</a></li><li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10h12v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM6 9a6 6 0 0 1 12 0zM8 4.5 9.5 6.5M16 4.5 14.5 6.5M3.5 11v5M20.5 11v5M9 19v2.5M15 19v2.5"/></svg><div><h3>Android</h3><p>APK for arm64 phones and tablets.</p></div><a class="btn sm" href="https://github.com/vishnukv64/otaku/releases/latest" data-dl="android">Download APK</a></li><li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3zM12 4.3 21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z"/></svg><div><h3>Windows</h3><p>x64 installer (NSIS) or MSI.</p></div><a class="btn sm" href="https://github.com/vishnukv64/otaku/releases/latest" data-dl="windows">Download installer</a></li><li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-2 0-3 1.7-3 4 0 1.5-.5 2.6-1.5 4S5 14.5 5 16.5c0 2.2 3 4.5 7 4.5s7-2.3 7-4.5c0-2-1.5-4-2.5-5.5S15 8.5 15 7c0-2.3-1-4-3-4z"/><circle cx="10.5" cy="8" r=".6"/><circle cx="13.5" cy="8" r=".6"/></svg><div><h3>Linux</h3><p>AppImage, .deb and .rpm.</p></div><a class="btn sm" href="https://github.com/vishnukv64/otaku/releases/latest" data-dl="linux">Download for Linux</a></li></ul><figure class="brew"><figcaption>Homebrew (macOS, recommended)</figcaption><pre><code>brew tap vishnukv64/otaku
+brew install --cask otaku</code></pre><button type="button" class="copy" data-copy="brew tap vishnukv64/otaku&#10;brew install --cask otaku" aria-label="Copy Homebrew commands"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg><span>Copy</span></button></figure>
+</div></section>
+</main><footer class="foot"><div class="fin"><span class="lock"><svg viewBox="0 0 64 64" class="kana" aria-hidden="true"><g stroke-width="8" stroke-linejoin="miter" fill="none"><path class="k-i" d="M10 22H54 M38 8V49Q38 56 31 56H26"/><path class="k-a" d="M36 27L11 52"/></g></svg><span>Otaku</span></span><nav aria-label="Footer"><a href="https://github.com/vishnukv64/otaku">GitHub</a><a href="https://github.com/vishnukv64/otaku/issues">Issues</a><a href="https://github.com/vishnukv64/otaku#readme">Docs</a><a href="https://github.com/vishnukv64/otaku/blob/main/CHANGELOG.md">Changelog</a></nav><p>Free and open source, MIT licence. Otaku hosts no content; it reads from third-party sources.</p></div></footer>
+<script src="script.js" defer></script>
+</body></html>
