@@ -5,11 +5,38 @@ All notable changes to Otaku will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-08
+
+A full redesign of Otaku on desktop and phone, plus a new landing page.
+
+### Added
+- **New look ("Zine").** Editorial serif headlines, hairline rules and a paper/ink/cobalt palette on every screen, desktop and phone. Settings › General has a **Light / Night / System** theme switch. The player and reader always stay dark.
+- **New logo.** The Kana オ mark replaces the old badge in the app, the app icons and the website.
+- **Incognito mode.** A switch in the top-right corner of every screen. While it's on, nothing you watch or read is saved: no progress, Continue Watching, history, library auto-status or notifications. It turns off again on every launch.
+- **Phone as a remote (experimental).** Control the Mac's player from your phone: play/pause, seek, ±10 s, previous/next, skip intro, volume and fullscreen. A "Playing on Mac" bar shows what's on, and "Play on Mac" hands an episode over to the Mac.
+- **Reader gestures.**
+  - Tap shows or hides the controls in every mode.
+  - In vertical mode, swipe left/right moves to the next/previous chapter.
+  - Pinch-zoom works in every mode, with pan and double-tap to reset.
+- **Native notifications.** New episodes, finished or failed downloads, sync and updates now use native macOS/iOS notifications. Quick confirmations no longer pop up, but they are still listed under the bell.
+- **New website.** A new landing page with real screenshots, a download button for every platform and a one-line Homebrew install.
 
 ### Changed
-- **Pair & sync is experimental and off by default** (Settings → Pair & sync). While off, no sync listener, network advert or relay connection starts. Installs that already have a paired device keep it on, and keep the relay their pairing uses.
-- No relay is built in: sync works over the local network, and you can set the URL of a relay you run to sync across networks. Relay sign-in appears only when a relay URL is set.
+- **Videos start about 4× faster** with KickAssAnime: around 5 s from click to first frame instead of around 20 s.
+- **Back from the player** now opens the show's Episodes tab, however playback started.
+- **Library** shows a count on every status tab.
+- **Pair & sync is now opt-in and has no built-in relay.**
+  - Turn it on in Settings › Pair & sync. It works over Wi-Fi and finds your Mac automatically.
+  - You can enter your own relay URL if you run one.
+  - Devices that were already paired keep working after the update.
+
+### Removed
+- **The AllAnime provider** (anime and manga). Its sources now require a captcha. KickAssAnime replaces it, and your library, history and downloads are kept.
+
+### Fixed
+- **Sync reconnects:** a paired phone reconnects after the Mac's network address changes or its sign-in is renewed.
+- **KickAssAnime servers:** the broken BirdStream server is no longer offered.
+- **Episode thumbnails:** the episode grid waits for the real thumbnails instead of showing the series poster.
 
 ## [1.6.5] - 2026-11-10
 
