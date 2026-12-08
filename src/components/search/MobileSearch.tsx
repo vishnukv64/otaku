@@ -12,6 +12,7 @@ import {
 import { MediaDetailModal } from '@/components/media/MediaDetailModal'
 import { MangaDetailModal } from '@/components/media/MangaDetailModal'
 import { useSettingsStore } from '@/store/settingsStore'
+import { isIncognito } from '@/store/incognitoStore'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
 import type { SearchResult } from '@/types/extension'
@@ -158,7 +159,8 @@ export function MobileSearch({ isOpen, onClose }: { isOpen: boolean; onClose: ()
   }, [query, nsfwFilter, isOpen, isOnline, retry])
 
   const select = (hit: Hit) => {
-    if (query.trim()) {
+    // Incognito: existing recents stay, nothing new is added.
+    if (query.trim() && !isIncognito()) {
       const next = [query.trim(), ...recent.filter((r) => r !== query.trim())].slice(0, 8)
       setRecent(next)
       localStorage.setItem(RECENT_KEY, JSON.stringify(next))

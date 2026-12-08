@@ -23,6 +23,8 @@ use sqlx;
 pub struct AppState {
     pub extensions: RwLock<Vec<Extension>>,
     pub database: Arc<Database>,
+    /// Incognito: session-only (off on every launch). While set, nothing watched or read is recorded.
+    pub incognito: AtomicBool,
 }
 
 impl AppState {
@@ -30,8 +32,24 @@ impl AppState {
         Self {
             extensions: RwLock::new(Vec::new()),
             database: Arc::new(database),
+            incognito: AtomicBool::new(false),
         }
     }
+
+    pub fn incognito(&self) -> bool {
+        self.incognito.load(Ordering::Relaxed)
+    }
+}
+
+/// Turn incognito on or off for this session. Not persisted.
+#[tauri::command]
+pub fn set_incognito(state: State<'_, AppState>, on: bool) {
+    state.incognito.store(on, Ordering::Relaxed);
+}
+
+#[tauri::command]
+pub fn get_incognito(state: State<'_, AppState>) -> bool {
+    state.incognito()
 }
 
 /// Load an extension from JavaScript code
@@ -1373,9 +1391,7 @@ pub async fn save_watch_progress(
     duration: Option<f64>,
     completed: bool,
 ) -> Result<(), String> {
-    use crate::database::watch_history::{save_watch_progress as save_progress, WatchProgress};
-
-    let progress = WatchProgress {
+    let progress = crate::database::watch_history::WatchProgress {
         media_id,
         episode_id,
         episode_number,
@@ -1383,8 +1399,18 @@ pub async fn save_watch_progress(
         duration,
         completed,
     };
+    record_watch_progress(&state, &progress).await
+}
 
-    save_progress(state.database.pool(), &progress)
+/// The one gate for watch history (and the library auto-status it sets): a no-op while incognito.
+async fn record_watch_progress(
+    state: &AppState,
+    progress: &crate::database::watch_history::WatchProgress,
+) -> Result<(), String> {
+    if state.incognito() {
+        return Ok(());
+    }
+    crate::database::watch_history::save_watch_progress(state.database.pool(), progress)
         .await
         .map_err(|e| format!("Failed to save watch progress: {}", e))
 }
@@ -1483,9 +1509,7 @@ pub async fn save_reading_progress(
     total_pages: Option<i32>,
     completed: bool,
 ) -> Result<(), String> {
-    use crate::database::reading_history::{save_reading_progress as save_progress, ReadingProgress};
-
-    let progress = ReadingProgress {
+    let progress = crate::database::reading_history::ReadingProgress {
         media_id,
         chapter_id,
         chapter_number,
@@ -1493,8 +1517,18 @@ pub async fn save_reading_progress(
         total_pages,
         completed,
     };
+    record_reading_progress(&state, &progress).await
+}
 
-    save_progress(state.database.pool(), &progress)
+/// The one gate for reading history (and the library auto-status it sets): a no-op while incognito.
+async fn record_reading_progress(
+    state: &AppState,
+    progress: &crate::database::reading_history::ReadingProgress,
+) -> Result<(), String> {
+    if state.incognito() {
+        return Ok(());
+    }
+    crate::database::reading_history::save_reading_progress(state.database.pool(), progress)
         .await
         .map_err(|e| format!("Failed to save reading progress: {}", e))
 }
@@ -1873,8 +1907,14 @@ pub async fn bulk_remove_from_library(
 pub async fn save_media_details(
     state: State<'_, AppState>,
     media: crate::database::media::MediaEntry,
+    from_playback: Option<bool>,
 ) -> Result<(), String> {
     use crate::database::media::save_media;
+
+    // Opening the player/reader would stamp "you opened this"; detail pages and downloads still save (download FK).
+    if from_playback.unwrap_or(false) && state.incognito() {
+        return Ok(());
+    }
 
     save_media(state.database.pool(), &media)
         .await
@@ -2745,6 +2785,10 @@ pub async fn create_notification(
     }
 
     let notification_id = notification.id.clone();
+
+    if state.incognito() {
+        return Ok(notification_id);
+    }
 
     notifications::save_notification_public(state.database.pool(), &notification)
         .await
@@ -3839,5 +3883,44 @@ pub async fn get_desktop_notifications_enabled(
     match get_app_setting(state, "desktop_notifications_enabled".to_string()).await? {
         Some(v) => Ok(v != "false" && v != "0"),
         None => Ok(true),
+    }
+}
+
+#[cfg(test)]
+mod incognito_tests {
+    use super::*;
+    use crate::database::{reading_history::ReadingProgress, watch_history::WatchProgress};
+
+    async fn counts(p: &sqlx::SqlitePool) -> [i64; 4] {
+        let mut out = [0; 4];
+        for (i, t) in ["watch_history", "reading_history", "library", "sync_changes"].iter().enumerate() {
+            out[i] = sqlx::query_scalar(&format!("SELECT COUNT(*) FROM {t}")).fetch_one(p).await.unwrap();
+        }
+        out
+    }
+
+    #[tokio::test]
+    async fn incognito_records_nothing_and_off_records_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = AppState::new(Database::new(dir.path().join("t.db")).await.unwrap());
+        let p = state.database.pool().clone();
+        crate::sync::store::init(&p).await.unwrap();
+        sqlx::query("INSERT INTO media(id,extension_id,title,media_type) VALUES('m1','x','Show','anime'),('m2','x','Book','manga')")
+            .execute(&p).await.unwrap();
+        sqlx::query("DELETE FROM sync_changes").execute(&p).await.unwrap();
+        let w = WatchProgress { media_id: "m1".into(), episode_id: "e1".into(), episode_number: 1, progress_seconds: 1400.0, duration: Some(1440.0), completed: true };
+        let r = ReadingProgress { media_id: "m2".into(), chapter_id: "c1".into(), chapter_number: 1.0, current_page: 18, total_pages: Some(18), completed: true };
+
+        let before = counts(&p).await;
+        state.incognito.store(true, Ordering::Relaxed);
+        record_watch_progress(&state, &w).await.unwrap();
+        record_reading_progress(&state, &r).await.unwrap();
+        assert_eq!(counts(&p).await, before, "incognito must not touch history, library or sync_changes");
+
+        state.incognito.store(false, Ordering::Relaxed);
+        record_watch_progress(&state, &w).await.unwrap();
+        record_reading_progress(&state, &r).await.unwrap();
+        let after = counts(&p).await;
+        assert!(after[0] == 1 && after[1] == 1 && after[3] > 0, "off records again: {after:?}");
     }
 }

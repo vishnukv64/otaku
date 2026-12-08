@@ -21,7 +21,7 @@ import { useSettingsStore } from '@/store/settingsStore'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
 import { MediaDetailModal } from './MediaDetailModal'
 import type { SearchResult } from '@/types/extension'
-import { notifySuccess, notifyError } from '@/utils/notify'
+import { notifySuccess, notifyError, blockedByIncognito } from '@/utils/notify'
 import { isMobile } from '@/utils/platform'
 import { BottomSheet, SheetOption } from '@/components/ui/BottomSheet'
 
@@ -105,6 +105,7 @@ export function ContinueWatchingSection() {
     navigate({ to: '/watch', search: { malId: entry.media.id } })
 
   const markWatched = async (entry: ContinueWatchingEntry) => {
+    if (blockedByIncognito()) return
     try {
       await saveWatchProgress(
         entry.media.id,

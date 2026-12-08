@@ -7,7 +7,7 @@ mod frame;
 mod hlc;
 mod link;
 mod net;
-mod store;
+pub(crate) mod store;
 
 pub use engine::Engine;
 use serde_json::{json, Value};

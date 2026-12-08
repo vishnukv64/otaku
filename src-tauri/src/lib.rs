@@ -475,6 +475,9 @@ pub fn run() {
       commands::clear_completed_downloads,
       commands::clear_failed_downloads,
       commands::clear_cancelled_downloads,
+      // Incognito
+      commands::set_incognito,
+      commands::get_incognito,
       // Watch History
       commands::save_watch_progress,
       commands::get_watch_progress,

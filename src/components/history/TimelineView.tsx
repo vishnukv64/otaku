@@ -8,6 +8,7 @@
 import { useRef, useEffect, useCallback } from 'react'
 import { Loader2 } from 'lucide-react'
 import { HistoryEntry } from './HistoryEntry'
+import { useIncognitoStore } from '@/store/incognitoStore'
 import type { HistoryEntry as HistoryEntryType } from '@/utils/tauri-commands'
 
 interface TimelineViewProps {
@@ -58,6 +59,7 @@ export function TimelineView({
   onLoadMore,
   onEntryRemoved,
 }: TimelineViewProps) {
+  const incognito = useIncognitoStore((s) => s.on)
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   const handleIntersection = useCallback(
@@ -97,9 +99,13 @@ export function TimelineView({
             <polyline points="12 6 12 12 16 14" />
           </svg>
         </div>
-        <h3 className="text-lg font-semibold text-ink-2 mb-1">No history yet</h3>
+        <h3 className="text-lg font-semibold text-ink-2 mb-1">
+          {incognito ? 'Nothing here yet' : 'No history yet'}
+        </h3>
         <p className="text-sm text-ink-3 text-center max-w-xs">
-          Start watching or reading to see your activity here
+          {incognito
+            ? 'Turn incognito off and the episodes and chapters you finish will be listed here.'
+            : 'Start watching or reading to see your activity here'}
         </p>
       </div>
     )

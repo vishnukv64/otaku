@@ -44,6 +44,7 @@ export function PlayingOnMacBar() {
             <small className="block truncate text-[13px] text-ink-2">
               {p.episodeNumber ? `EP ${p.episodeNumber} · ` : ''}
               {playing ? 'Playing' : 'Paused'} on {mac.name}
+              {p.incognito && ' · Incognito'}
             </small>
           </span>
         </Link>

@@ -16,6 +16,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { useNotificationStore, type NotificationType } from '@/store/notificationStore'
 import { createNotification } from '@/utils/tauri-commands'
 import { isMobile } from '@/utils/platform'
+import { isIncognito, useIncognitoStore } from '@/store/incognitoStore'
 import {
   isPermissionGranted,
   requestPermission,
@@ -50,7 +51,8 @@ export function notify(options: NotifyOptions): string {
   const id = `notify-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
   const type = options.type || 'info'
 
-  if (!options.toastOnly) {
+  // Incognito: nothing reaches the bell or the DB.
+  if (!options.toastOnly && !isIncognito()) {
     useNotificationStore.getState().addNotification({
       id,
       type,
@@ -167,6 +169,26 @@ function showToast(
       },
     }
   )
+}
+
+/** Incognito feedback: always an in-app toast (it is about this screen, never a native banner). */
+export function incognitoToast(title: string, message: string, duration = 4000) {
+  showToast(`incognito-${Date.now()}`, 'info', title, message, duration)
+}
+
+/** First download while incognito: say once that downloads are kept. */
+export function noteIncognitoDownload() {
+  const s = useIncognitoStore.getState()
+  if (!s.on || s.downloadNoted) return
+  useIncognitoStore.setState({ downloadNoted: true })
+  incognitoToast('Downloads are kept', 'Incognito does not hide downloaded files.', 6000)
+}
+
+/** Manual mark watched/read while incognito: blocked, says so. True = the caller must stop. */
+export function blockedByIncognito(): boolean {
+  if (!isIncognito()) return false
+  incognitoToast('Incognito is on', 'Not saved.')
+  return true
 }
 
 /** True while the app is not on screen (phone backgrounded / locked). */

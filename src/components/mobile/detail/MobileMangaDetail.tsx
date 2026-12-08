@@ -68,7 +68,7 @@ import { useChapterDownloadEvents } from '@/hooks/useChapterDownloadEvents'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { useProxiedImage } from '@/hooks/useProxiedImage'
 import { isNsfwContent } from '@/utils/nsfw-filter'
-import { notifySuccess, notifyError, notifyInfo } from '@/utils/notify'
+import { notifySuccess, notifyError, notifyInfo, blockedByIncognito } from '@/utils/notify'
 import type { SearchResult, MangaDetails, Chapter } from '@/types/extension'
 import { PushedScreen } from './PushedScreen'
 import { isRecentlyReleased, rangeSelection, timeAgo } from './helpers'
@@ -426,6 +426,7 @@ export function MobileMangaDetail({ manga, extensionId = '', onClose }: Props) {
   }
 
   const toggleRead = async (c: Chapter) => {
+    if (blockedByIncognito()) return
     try {
       if (readSet.has(c.id)) {
         await saveReadingProgress(manga.id, c.id, c.number, 0, undefined, false)

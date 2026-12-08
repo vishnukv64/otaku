@@ -37,6 +37,8 @@ import { useActiveSkip, useSeekPreview } from '@/hooks/usePlayerExtras'
 import { usePlayerStore, type SubtitleFontFamily } from '@/store/playerStore'
 import { useSettingsStore } from '@/store/settingsStore'
 import { usePipStore } from '@/store/pipStore'
+import { incognitoLatch, useIncognitoStore } from '@/store/incognitoStore'
+import { IncognitoSwitch } from '@/components/ui/IncognitoSwitch'
 import { notifySuccess } from '@/utils/notify'
 import { isMobile, isAndroid, isIOS } from '@/utils/platform'
 import {
@@ -240,6 +242,7 @@ export function VideoPlayer({
   const markWatchedThreshold = useSettingsStore((state) => state.markWatchedThreshold)
   const defaultVolume = useSettingsStore((state) => state.defaultVolume)
   const autoDeleteWatched = useSettingsStore((state) => state.autoDeleteWatched)
+  const incognito = useIncognitoStore((s) => s.on)
 
   // Get updateSettings from playerStore for persisting volume
   const updatePlayerSettings = usePlayerStore((state) => state.updateSettings)
@@ -1018,10 +1021,15 @@ export function VideoPlayer({
     if (!('mediaSession' in navigator)) return
     const video = videoRef.current
 
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: currentEpisode != null ? `Episode ${currentEpisode}` : 'Playing',
-      artist: animeTitle || undefined,
-    })
+    // Incognito: Now Playing shows nothing about what plays; media keys still work.
+    navigator.mediaSession.metadata = new MediaMetadata(
+      incognito
+        ? { title: 'Otaku' }
+        : {
+            title: currentEpisode != null ? `Episode ${currentEpisode}` : 'Playing',
+            artist: animeTitle || undefined,
+          }
+    )
 
     navigator.mediaSession.setActionHandler('play', () => video?.play().catch(() => {}))
     navigator.mediaSession.setActionHandler('pause', () => video?.pause())
@@ -1053,7 +1061,7 @@ export function VideoPlayer({
       navigator.mediaSession.setActionHandler('previoustrack', null)
       navigator.mediaSession.setActionHandler('nexttrack', null)
     }
-  }, [animeTitle, currentEpisode, disableSeeking, onNextEpisode, onPreviousEpisode])
+  }, [animeTitle, currentEpisode, disableSeeking, onNextEpisode, onPreviousEpisode, incognito])
 
   // Video event handlers
   useEffect(() => {
@@ -1272,6 +1280,9 @@ export function VideoPlayer({
       return
     }
 
+    // Pause/hide/unmount saves run later: one from an incognito stretch must not land after it is off.
+    const latch = incognitoLatch()
+
     const saveProgress = async () => {
       const video = videoRef.current
       if (!video || video.currentTime === 0 || video.currentTime < 5) {
@@ -1289,7 +1300,8 @@ export function VideoPlayer({
           currentEpisode,
           video.currentTime,
           video.duration,
-          completed
+          completed,
+          latch.seen()
         )
 
         // Track when episode first reaches completion threshold
@@ -1330,6 +1342,7 @@ export function VideoPlayer({
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       video?.removeEventListener('pause', handlePauseSave)
       saveProgress()
+      latch.stop()
 
       // Auto-delete with 5-minute cooldown — only after leaving the player
       if (autoDeleteWatched && completedAtRef.current && mediaId && currentEpisode) {
@@ -2045,8 +2058,9 @@ export function VideoPlayer({
           volume,
           muted: isMuted,
           skipLabel: activeSkip?.label ?? null,
+          incognito,
         }),
-      [animeTitle, mediaId, episodeId, currentEpisode, episodeTitle, posterUrl, currentTime, duration, isPlaying, volume, isMuted, activeSkip]
+      [animeTitle, mediaId, episodeId, currentEpisode, episodeTitle, posterUrl, currentTime, duration, isPlaying, volume, isMuted, activeSkip, incognito]
     )
   )
   const onRemote = useRef<(msg: unknown) => void>(() => {})
@@ -2392,6 +2406,8 @@ export function VideoPlayer({
                   </div>
                 )}
               </div>
+              {/* Rightmost; hides with the chrome during playback (user call), shows when paused or moved. */}
+              <IncognitoSwitch overlay compact={mobile} className="ml-auto" />
             </div>
 
             {/* ── Bottom Controls ───────────────────────────────────── */}

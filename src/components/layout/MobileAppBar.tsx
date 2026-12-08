@@ -1,6 +1,7 @@
 import { Link, useRouter, useRouterState } from '@tanstack/react-router'
 import { Bell, ChevronLeft, EllipsisVertical, Search } from 'lucide-react'
 import { Lockup } from '@/components/ui/Logo'
+import { IncognitoSwitch } from '@/components/ui/IncognitoSwitch'
 import { useNotificationStore } from '@/store/notificationStore'
 import { isReleaseSummaryNotification } from '@/components/notifications/ReleaseRadarGroupCard'
 
@@ -121,6 +122,8 @@ export function MobileAppBar({ onSearchClick }: { onSearchClick: () => void }) {
             )}
           </>
         )}
+        {/* Always the rightmost item, on every variant */}
+        <IncognitoSwitch compact className="ml-1" />
       </div>
     </header>
   )

@@ -226,7 +226,7 @@ function WatchPage() {
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
           }
-          await saveMediaDetails(mediaEntry)
+          await saveMediaDetails(mediaEntry, true)
 
           // Also cache episodes for offline playback
           if (result.episodes.length > 0) {

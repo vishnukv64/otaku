@@ -7,6 +7,7 @@ import { NotificationCenter } from '@/components/notifications'
 import { isReleaseSummaryNotification } from '@/components/notifications/ReleaseRadarGroupCard'
 import { useNotificationStore } from '@/store/notificationStore'
 import { Lockup } from '@/components/ui/Logo'
+import { IncognitoSwitch } from '@/components/ui/IncognitoSwitch'
 import { isMobile } from '@/utils/platform'
 import { getCurrentAnimeSeason } from '@/utils/mediaHelpers'
 
@@ -172,6 +173,8 @@ export function TopNav({ onSearchClick }: TopNavProps) {
           <Link to="/settings" className={toolButton} aria-label="Settings">
             <Settings size={20} />
           </Link>
+
+          <IncognitoSwitch className="ml-1.5" />
         </div>
       </header>
 

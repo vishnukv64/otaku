@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { BottomSheet, SheetOption } from '@/components/ui/BottomSheet'
 import { LockControls, SeekBack10, SeekFwd10 } from '@/components/ui/OtakuIcons'
+import { IncognitoSwitch } from '@/components/ui/IncognitoSwitch'
 import { SEEK_STEP, usePlayerGestures } from '@/hooks/usePlayerGestures'
 import type { SubtitleFontFamily } from '@/store/playerStore'
 import { isAndroid } from '@/utils/platform'
@@ -605,7 +606,14 @@ export function MobilePlayerControls(p: MobilePlayerControlsProps) {
         {/* Top bar */}
         <div
           className="absolute inset-x-0 top-0 flex items-center gap-1 px-2"
-          style={{ paddingTop: p.landscape ? 'max(env(safe-area-inset-top), 4px)' : 4 }}
+          style={
+            p.landscape
+              ? {
+                  paddingTop: 'max(env(safe-area-inset-top), 4px)',
+                  paddingRight: 'max(env(safe-area-inset-right), 8px)',
+                }
+              : { paddingTop: 4 }
+          }
         >
           <button
             type="button"
@@ -637,6 +645,12 @@ export function MobilePlayerControls(p: MobilePlayerControlsProps) {
           >
             <Settings size={22} />
           </button>
+          {/* Rightmost; hides with the chrome during playback (user call), shows when paused or tapped. */}
+          <IncognitoSwitch
+            compact
+            overlay
+            className={shown ? 'pointer-events-auto' : 'pointer-events-none'}
+          />
         </div>
 
         {/* Centre */}

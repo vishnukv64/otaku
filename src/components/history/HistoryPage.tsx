@@ -9,7 +9,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Search, Trash2, Loader2, LayoutList, LayoutGrid } from 'lucide-react'
+import { Search, Trash2, Loader2, LayoutList, LayoutGrid, HatGlasses } from 'lucide-react'
 import { PageHead, Seg } from '@/components/you/PageHead'
 import { toolBtn } from '@/components/you/toolBtn'
 import {
@@ -21,6 +21,7 @@ import {
   type MediaHistorySummary,
 } from '@/utils/tauri-commands'
 import { useSettingsStore } from '@/store/settingsStore'
+import { useIncognitoStore } from '@/store/incognitoStore'
 import { filterNsfwContent } from '@/utils/nsfw-filter'
 import { notifySuccess, notifyError } from '@/utils/notify'
 import { TimelineView } from './TimelineView'
@@ -35,6 +36,7 @@ const PAGE_SIZE = 50
 
 export function HistoryPage() {
   const nsfwFilter = useSettingsStore((state) => state.nsfwFilter)
+  const incognito = useIncognitoStore((s) => s.on)
 
   const [viewMode, setViewMode] = useState<ViewMode>('timeline')
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
@@ -254,6 +256,19 @@ export function HistoryPage() {
           Clear All
         </button>
       </PageHead>
+
+      {incognito && (
+        <p
+          role="note"
+          className="mb-3.5 flex max-w-[72ch] items-start gap-2.5 border border-l-4 border-ink px-3.5 py-3 text-sm leading-[1.45] text-ink"
+        >
+          <HatGlasses size={18} className="mt-px flex-none" aria-hidden="true" />
+          <span>
+            <b>Incognito is on.</b> What you watch and read now won’t appear here, in Continue
+            watching, in Stats or on your other devices.
+          </span>
+        </p>
+      )}
 
       {/* Content */}
       {loadError && !initialLoading ? (

@@ -6,6 +6,8 @@
  */
 
 import { invoke } from '@tauri-apps/api/core'
+import { useIncognitoStore } from '@/store/incognitoStore'
+import { noteIncognitoDownload } from '@/utils/notify'
 
 /**
  * `invoke` for commands whose backend state is registered late in startup (download
@@ -595,6 +597,7 @@ export async function startDownload(
   subtitleLabel?: string,
   subtitleLanguage?: string
 ): Promise<string> {
+  noteIncognitoDownload()
   return await invoke('start_download', {
     mediaId,
     episodeId,
@@ -795,7 +798,9 @@ export interface WatchHistory {
 }
 
 /**
- * Save or update watch progress for an episode
+ * Save or update watch progress for an episode.
+ * Incognito on → kept in memory only. `incognito` = the caller's latch (see
+ * `incognitoLatch`): a save scheduled during incognito is dropped once it is off.
  */
 export async function saveWatchProgress(
   mediaId: string,
@@ -803,8 +808,27 @@ export async function saveWatchProgress(
   episodeNumber: number,
   progressSeconds: number,
   duration?: number,
-  completed: boolean = false
+  completed: boolean = false,
+  incognito = false
 ): Promise<void> {
+  const inc = useIncognitoStore.getState()
+  if (inc.on) {
+    const now = new Date().toISOString()
+    const prev = inc.watch.get(episodeId)
+    inc.watch.set(episodeId, {
+      id: 0,
+      media_id: mediaId,
+      episode_id: episodeId,
+      episode_number: episodeNumber,
+      progress_seconds: progressSeconds,
+      duration,
+      completed: completed || !!prev?.completed,
+      last_watched: now,
+      created_at: prev?.created_at ?? now,
+    })
+    return
+  }
+  if (incognito) return
   return await invoke('save_watch_progress', {
     mediaId,
     episodeId,
@@ -819,7 +843,10 @@ export async function saveWatchProgress(
  * Get watch progress for a specific episode
  */
 export async function getWatchProgress(episodeId: string): Promise<WatchHistory | null> {
-  return await invoke('get_watch_progress', { episodeId })
+  return (
+    useIncognitoStore.getState().watch.get(episodeId) ??
+    (await invoke('get_watch_progress', { episodeId }))
+  )
 }
 
 /**
@@ -827,7 +854,21 @@ export async function getWatchProgress(episodeId: string): Promise<WatchHistory 
  * Returns all watch history entries for the given media in one query.
  */
 export async function getBatchWatchProgress(mediaId: string): Promise<WatchHistory[]> {
-  return await invoke('get_batch_watch_progress', { mediaId })
+  const rows = await invoke<WatchHistory[]>('get_batch_watch_progress', { mediaId })
+  return withSession(rows, useIncognitoStore.getState().watch, mediaId, (r) => r.episode_id)
+}
+
+/** DB rows with this session's incognito rows laid over them (same key wins). */
+function withSession<T extends { media_id: string }>(
+  rows: T[],
+  session: Map<string, T>,
+  mediaId: string,
+  key: (r: T) => string
+): T[] {
+  const mine = [...session.values()].filter((r) => r.media_id === mediaId)
+  if (!mine.length) return rows
+  const seen = new Set(mine.map(key))
+  return [...rows.filter((r) => !seen.has(key(r))), ...mine]
 }
 
 /**
@@ -869,7 +910,7 @@ export interface ReadingHistory {
 }
 
 /**
- * Save or update reading progress for a chapter
+ * Save or update reading progress for a chapter. Incognito routing as `saveWatchProgress`.
  */
 export async function saveReadingProgress(
   mediaId: string,
@@ -877,8 +918,27 @@ export async function saveReadingProgress(
   chapterNumber: number,
   currentPage: number,
   totalPages?: number,
-  completed: boolean = false
+  completed: boolean = false,
+  incognito = false
 ): Promise<void> {
+  const inc = useIncognitoStore.getState()
+  if (inc.on) {
+    const now = new Date().toISOString()
+    const prev = inc.reading.get(chapterId)
+    inc.reading.set(chapterId, {
+      id: 0,
+      media_id: mediaId,
+      chapter_id: chapterId,
+      chapter_number: chapterNumber,
+      current_page: currentPage,
+      total_pages: totalPages,
+      completed: completed || !!prev?.completed,
+      last_read: now,
+      created_at: prev?.created_at ?? now,
+    })
+    return
+  }
+  if (incognito) return
   return await invoke('save_reading_progress', {
     mediaId,
     chapterId,
@@ -893,14 +953,18 @@ export async function saveReadingProgress(
  * Get reading progress for a specific chapter
  */
 export async function getReadingProgress(chapterId: string): Promise<ReadingHistory | null> {
-  return await invoke('get_reading_progress', { chapterId })
+  return (
+    useIncognitoStore.getState().reading.get(chapterId) ??
+    (await invoke('get_reading_progress', { chapterId }))
+  )
 }
 
 /**
  * Get reading progress for all chapters of a manga (batch)
  */
 export async function getBatchReadingProgress(mediaId: string): Promise<ReadingHistory[]> {
-  return await invoke('get_batch_reading_progress', { mediaId })
+  const rows = await invoke<ReadingHistory[]>('get_batch_reading_progress', { mediaId })
+  return withSession(rows, useIncognitoStore.getState().reading, mediaId, (r) => r.chapter_id)
 }
 
 /**
@@ -1410,11 +1474,9 @@ export interface RatingComparisonEntry {
   difference: number
 }
 
-/**
- * Save media details to database
- */
-export async function saveMediaDetails(media: MediaEntry): Promise<void> {
-  return await invoke('save_media_details', { media })
+/** Save media details. `fromPlayback`: opened from the player/reader route (skipped while incognito). */
+export async function saveMediaDetails(media: MediaEntry, fromPlayback = false): Promise<void> {
+  return await invoke('save_media_details', { media, fromPlayback })
 }
 
 /** Episode entry for caching */
@@ -1678,6 +1740,7 @@ export async function startChapterDownload(
   imageUrls: string[],
   customPath?: string
 ): Promise<string> {
+  noteIncognitoDownload()
   return await invoke('start_chapter_download', {
     mediaId,
     mediaTitle,

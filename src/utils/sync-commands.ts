@@ -42,6 +42,8 @@ export interface PresenceData {
   /** Label of that segment, e.g. "Skip intro". */
   skipLabel?: string
   kind?: 'anime' | 'manga'
+  /** The Mac is in incognito: the remote says so (nothing from this is recorded). */
+  incognito?: boolean
 }
 
 /** Phone → Mac: start this on the Mac. */

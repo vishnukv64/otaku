@@ -21,6 +21,7 @@ import {
 import { isMobile } from '@/utils/platform'
 import { ReaderPagedLtr, ReaderWebtoon } from '@/components/ui/OtakuIcons'
 import { cn } from '@/lib/utils'
+import { IncognitoSwitch } from '@/components/ui/IncognitoSwitch'
 
 // Icon button style matching mock: 36x36, radius-md, glass border/bg
 const iconBtnClass =
@@ -149,6 +150,7 @@ export function ReaderControls({
           <button onClick={onOpenSettings} aria-label="Settings" className={mobBtn}>
             <Settings size={20} />
           </button>
+          <IncognitoSwitch compact overlay className="mr-1" />
         </div>
         <div
           data-reader-chrome
@@ -319,6 +321,7 @@ export function ReaderControls({
           <button onClick={onOpenSettings} className={iconBtnClass} title="Settings">
             <Settings className="w-[18px] h-[18px]" />
           </button>
+          <IncognitoSwitch overlay className="ml-1" />
         </div>
       </div>
 
