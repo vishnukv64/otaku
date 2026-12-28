@@ -653,6 +653,146 @@ pub fn anime_recommendations(mal_id: i64) -> Result<SearchResults, String> {
     })
 }
 
+// --- Recommendation engine data ---
+
+/// Community recommendations of one title: (MAL id, votes).
+pub type Votes = Vec<(String, i64)>;
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct RecoRelation {
+    /// AniList relation type, e.g. PREQUEL, PARENT, SUMMARY.
+    pub kind: String,
+    pub id: String,
+    /// yyyymm of the first airing.
+    pub date: Option<i64>,
+    pub format: Option<String>,
+}
+
+/// Details and franchise relations of one title.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct RecoMeta {
+    pub item: SearchResult,
+    pub adult: bool,
+    pub date: Option<i64>,
+    pub relations: Vec<RecoRelation>,
+}
+
+/// Pause before each background request, leaving the rate limits to the screens.
+fn background_pause(secs: u64) {
+    std::thread::sleep(std::time::Duration::from_secs(secs));
+}
+
+/// Votes from Jikan. A title Jikan does not know has none.
+pub fn jikan_reco_votes(mal_id: i64) -> Result<Votes, String> {
+    background_pause(1);
+    let path = format!("/anime/{}/recommendations", mal_id);
+    match JIKAN.get_parsed::<JikanResponse<Vec<JikanRecommendationEntry>>>(&path) {
+        Ok(r) => Ok(r.data.iter().map(|e| (e.entry.mal_id.to_string(), e.votes.unwrap_or(0) as i64)).collect()),
+        Err(e) if e.contains("Jikan API error 404") => Ok(vec![]),
+        Err(e) => Err(e),
+    }
+}
+
+/// One AniList page of anime by MAL id. Only the ids are sent.
+fn anilist_by_ids(ids: &[i64], fields: &str) -> Result<Vec<serde_json::Value>, String> {
+    background_pause(4);
+    let query = format!(
+        "query ($ids: [Int]) {{ Page(perPage: 50) {{ media(idMal_in: $ids, type: ANIME) {{ {} }} }} }}",
+        fields
+    );
+    let mut response = anilist_post(serde_json::json!({ "query": query, "variables": { "ids": ids } }))?;
+    match response.pointer_mut("/data/Page/media").map(serde_json::Value::take) {
+        Some(serde_json::Value::Array(media)) => Ok(media),
+        _ => Err(format!("AniList error: {}", response.get("errors").unwrap_or(&response))),
+    }
+}
+
+pub fn anilist_reco_votes(ids: &[i64]) -> Result<std::collections::HashMap<String, Votes>, String> {
+    let media = anilist_by_ids(
+        ids,
+        "idMal recommendations(sort: RATING_DESC, perPage: 25) { nodes { rating mediaRecommendation { idMal type } } }",
+    )?;
+    Ok(parse_anilist_votes(&media))
+}
+
+fn parse_anilist_votes(media: &[serde_json::Value]) -> std::collections::HashMap<String, Votes> {
+    let mut votes: std::collections::HashMap<String, Votes> = std::collections::HashMap::new();
+    for m in media {
+        let Some(id) = m.get("idMal").and_then(|v| v.as_i64()) else { continue };
+        let nodes = m.pointer("/recommendations/nodes").and_then(|n| n.as_array());
+        votes.entry(id.to_string()).or_default().extend(nodes.into_iter().flatten().filter_map(|n| {
+            let target = n.get("mediaRecommendation")?;
+            if target.get("type")?.as_str()? != "ANIME" {
+                return None;
+            }
+            Some((target.get("idMal")?.as_i64()?.to_string(), n.get("rating")?.as_i64()?))
+        }));
+    }
+    votes
+}
+
+pub fn anilist_reco_meta(ids: &[i64]) -> Result<Vec<RecoMeta>, String> {
+    // The alias keeps the month next to the year the shared fields ask for.
+    let fields = format!(
+        "{} begin: startDate {{ year month }} relations {{ edges {{ relationType(version: 2) node {{ idMal type format startDate {{ year month }} }} }} }}",
+        ANILIST_MEDIA_FIELDS
+    );
+    Ok(parse_anilist_meta(&anilist_by_ids(ids, &fields)?))
+}
+
+fn parse_anilist_meta(media: &[serde_json::Value]) -> Vec<RecoMeta> {
+    const FRANCHISE: [&str; 7] =
+        ["PREQUEL", "SEQUEL", "PARENT", "SIDE_STORY", "SUMMARY", "ALTERNATIVE", "SPIN_OFF"];
+    let year_month = |v: Option<&serde_json::Value>| {
+        let v = v?;
+        Some(v.get("year")?.as_i64()? * 100 + v.get("month").and_then(|m| m.as_i64()).unwrap_or(0))
+    };
+    let mut out: Vec<RecoMeta> = Vec::new();
+    for m in media {
+        let Some(item) = anilist_media_to_search_result(m, false) else { continue };
+        let edges = m.pointer("/relations/edges").and_then(|e| e.as_array());
+        let relations: Vec<RecoRelation> = edges
+            .into_iter()
+            .flatten()
+            .filter_map(|e| {
+                let kind = e.get("relationType")?.as_str()?;
+                let node = e.get("node")?;
+                let id = node.get("idMal")?.as_i64()?.to_string();
+                if !FRANCHISE.contains(&kind) || node.get("type")?.as_str()? != "ANIME" || id == item.id {
+                    return None;
+                }
+                Some(RecoRelation {
+                    kind: kind.to_string(),
+                    id,
+                    date: year_month(node.get("startDate")),
+                    format: node.get("format").and_then(|f| f.as_str()).map(str::to_string),
+                })
+            })
+            .collect();
+        let entry = RecoMeta {
+            adult: m.get("isAdult").and_then(|v| v.as_bool()).unwrap_or(false),
+            date: year_month(m.get("begin")),
+            item,
+            relations,
+        };
+        // AniList splits some MAL entries in two: keep the first part's details, all relations.
+        match out.iter_mut().find(|o| o.item.id == entry.item.id) {
+            Some(first) => {
+                let (mut a, b) = (entry, first.clone());
+                if b.date.unwrap_or(i64::MAX) <= a.date.unwrap_or(i64::MAX) {
+                    let extra = std::mem::replace(&mut a, b).relations;
+                    a.relations.extend(extra);
+                } else {
+                    a.relations.extend(b.relations);
+                }
+                *first = a;
+            }
+            None => out.push(entry),
+        }
+    }
+    out
+}
+
 pub fn genres_anime() -> Result<TagsResult, String> {
     or_anilist(jikan_genres_anime(), "genres", || {
         Ok(TagsResult {
@@ -1451,6 +1591,31 @@ mod schedule_tests {
             println!("live details: {} eps={} in {:?}", d.title, d.episodes.len(), started.elapsed());
             assert!(!d.episodes.is_empty());
         }
+    }
+
+    #[test]
+    fn parses_reco_batches_and_merges_split_entries() {
+        let entry = |year: i64, title: &str, edges: serde_json::Value| {
+            serde_json::json!({ "idMal": 5, "title": { "romaji": title }, "begin": { "year": year, "month": 3 }, "relations": { "edges": edges } })
+        };
+        let edge = |kind: &str, id: Option<i64>, media: &str| {
+            serde_json::json!({ "relationType": kind, "node": { "idMal": id, "type": media, "format": "TV", "startDate": { "year": 2020, "month": null } } })
+        };
+        let meta = parse_anilist_meta(&[
+            entry(2022, "Part B", serde_json::json!([edge("PREQUEL", Some(5), "ANIME"), edge("SEQUEL", Some(6), "ANIME")])),
+            entry(2021, "Part A", serde_json::json!([edge("PREQUEL", Some(4), "ANIME"), edge("PREQUEL", Some(9), "MANGA"), edge("OTHER", Some(8), "ANIME"), edge("SEQUEL", None, "ANIME")])),
+        ]);
+        assert_eq!(meta.len(), 1);
+        assert_eq!((meta[0].item.title.as_str(), meta[0].date), ("Part A", Some(202103)));
+        let mut ids: Vec<_> = meta[0].relations.iter().map(|r| (r.id.as_str(), r.date)).collect();
+        ids.sort();
+        assert_eq!(ids, [("4", Some(202000)), ("6", Some(202000))]);
+
+        let votes = parse_anilist_votes(&[serde_json::json!({ "idMal": 5, "recommendations": { "nodes": [
+            { "rating": 7, "mediaRecommendation": { "idMal": 1, "type": "ANIME" } },
+            { "rating": 7, "mediaRecommendation": { "idMal": 2, "type": "MANGA" } },
+            { "rating": 7, "mediaRecommendation": null } ] } })]);
+        assert_eq!(votes["5"], [("1".to_string(), 7)]);
     }
 
     #[test]

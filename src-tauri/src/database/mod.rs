@@ -21,6 +21,7 @@ pub mod export_import;
 pub mod discover_cache;
 pub mod migration_runner;
 pub mod recommendations;
+pub mod reco_sources;
 pub mod feedback;
 
 /// Database manager with connection pooling
@@ -114,6 +115,7 @@ impl Database {
             ("024_library_auto_download.sql", include_str!("../../migrations/024_library_auto_download.sql")),
             ("025_download_source_referrer.sql", include_str!("../../migrations/025_download_source_referrer.sql")),
             ("026_sync.sql", include_str!("../../migrations/026_sync.sql")),
+            ("027_reco_cache.sql", include_str!("../../migrations/027_reco_cache.sql")),
         ];
 
         for (name, migration_sql) in migrations {
