@@ -17,6 +17,8 @@ lazy_static::lazy_static! {
     // request, so each call paid a new TCP + TLS handshake to the same host.
     static ref HTTP: ureq::Agent = ureq::AgentBuilder::new()
         .max_idle_connections_per_host(8)
+        // ureq has no read timeout by default: one stalled host would hang the call forever.
+        .timeout_read(std::time::Duration::from_secs(20))
         .build();
 }
 
