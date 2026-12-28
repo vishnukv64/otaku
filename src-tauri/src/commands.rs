@@ -3785,7 +3785,9 @@ pub async fn get_content_recommendations(
     limit: i32,
 ) -> Result<Vec<crate::database::recommendations::RecommendationEntry>, String> {
     let pool = state.database.pool();
-    crate::database::recommendations::get_content_recommendations(pool, limit).await.map_err(|e| e.to_string())
+    let recs = crate::database::recommendations::get_content_recommendations(pool, limit).await.map_err(|e| e.to_string());
+    crate::database::reco_sources::spawn_refresh(pool.clone());
+    recs
 }
 
 #[tauri::command]
