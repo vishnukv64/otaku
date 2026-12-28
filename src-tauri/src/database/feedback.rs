@@ -16,6 +16,8 @@ pub struct MediaFeedback {
 
 /// Set feedback for a media item (upsert).
 pub async fn set_feedback(pool: &SqlitePool, media_id: &str, sentiment: &str) -> Result<()> {
+    // With its row stored, the title's genres count as feedback too.
+    super::reco_sources::ensure_media(pool, media_id).await?;
     sqlx::query(
         r#"
         INSERT INTO feedback (media_id, sentiment, created_at, updated_at)

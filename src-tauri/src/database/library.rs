@@ -83,6 +83,7 @@ pub async fn add_to_library(
     media_id: &str,
     status: LibraryStatus,
 ) -> Result<LibraryEntry> {
+    super::reco_sources::ensure_media(pool, media_id).await?;
     sqlx::query(
         r#"
         INSERT INTO library (media_id, status, favorite, added_at, updated_at)

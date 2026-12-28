@@ -522,6 +522,31 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn uncached_titles_accept_library_and_feedback_writes() {
+        use crate::database::{feedback::set_feedback, library::{add_to_library, LibraryStatus}};
+        let (_dir, db) = db().await;
+        let p = db.pool();
+        watched(p, 1, "Alpha").await;
+        for id in [50, 51] {
+            relate(p, id, 202001, &[]).await;
+        }
+        let page = json!([item(60, "Browse")]);
+        crate::database::discover_cache::save_discover_cache(p, "a", &page.to_string(), "anime").await.unwrap();
+        save(p, "1", "votes", &Some(vec![("50".to_string(), 9), ("51".to_string(), 8)])).await.unwrap();
+        assert_eq!(ids(p).await.len(), 2); // 50 and 51 share a title stem; one slot
+        let rows = "SELECT COUNT(*) FROM media";
+        // Listing recommendations stores nothing, so genre statistics stay put.
+        assert_eq!(sqlx::query_scalar::<_, i64>(rows).fetch_one(p).await.unwrap(), 2);
+
+        add_to_library(p, "50", LibraryStatus::PlanToWatch).await.unwrap();
+        add_to_library(p, "60", LibraryStatus::PlanToWatch).await.unwrap();
+        set_feedback(p, "51", "disliked").await.unwrap();
+        assert_eq!(sqlx::query_scalar::<_, i64>(rows).fetch_one(p).await.unwrap(), 5);
+        assert!(ids(p).await.is_empty());
+        assert!(add_to_library(p, "404", LibraryStatus::PlanToWatch).await.is_err());
+    }
+
+    #[tokio::test]
     async fn sequels_of_started_titles_join_the_pool_unless_given_up() {
         fn next_part(ids: &[i64]) -> Result<Vec<RecoMeta>, String> {
             let before = |id: &i64| RecoRelation { kind: "PREQUEL".into(), id: (id - 1).to_string(), date: Some(202001), format: None };
