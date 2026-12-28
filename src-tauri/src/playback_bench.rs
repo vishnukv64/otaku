@@ -189,7 +189,7 @@ async fn hstream(slug: &str) {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-#[ignore = "live: hits Jikan, kaa.lt, krussdomi and hstream"]
+#[ignore = "live: hits Jikan, kaa.al, krussdomi and hstream"]
 async fn playback_bench() {
     kaa(52991, 1).await;
     kaa(1735, 1).await;
