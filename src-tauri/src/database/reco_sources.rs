@@ -91,6 +91,20 @@ pub async fn given_up_ids(pool: &SqlitePool) -> Result<HashSet<String>> {
     .collect())
 }
 
+/// Titles whose next part is lifted: marked watching or completed in the library, or
+/// `engaged` without being on hold.
+pub async fn followed_ids(pool: &SqlitePool, engaged: &[String]) -> Result<HashSet<String>> {
+    let mut followed: HashSet<String> = engaged.iter().cloned().collect();
+    for row in sqlx::query("SELECT media_id, status FROM library").fetch_all(pool).await? {
+        match row.get("status") {
+            "watching" | "completed" => followed.insert(row.get("media_id")),
+            "on_hold" => followed.remove(row.get::<&str, _>("media_id")),
+            _ => false,
+        };
+    }
+    Ok(followed)
+}
+
 /// Titles whose community recommendations count: liked, a favourite, or really
 /// watched (two episodes' worth, or one film). Never dropped or disliked.
 pub async fn engaged_ids(pool: &SqlitePool) -> Result<Vec<String>> {
@@ -179,6 +193,11 @@ fn root<'a>(groups: &'a HashMap<String, String>, mut id: &'a str) -> &'a str {
 
 /// Claim on a franchise's one slot, smallest wins: link kind, then first airing.
 pub type Claim = (u8, i64);
+/// Shorter formats told alongside a series rather than as its next part.
+fn is_extra(format: Option<&str>) -> bool {
+    format.is_some_and(|f| ["OVA", "SPECIAL", "MUSIC"].iter().any(|e| f.eq_ignore_ascii_case(e)))
+}
+
 /// Links of a claim: directly after a started part, a side story of one, neither.
 const SEQUEL: u8 = 0;
 const SIDE: u8 = 1;
@@ -240,16 +259,27 @@ impl<'a> SeriesRule<'a> {
         if meta.relations.iter().any(|r| r.kind == "ALTERNATIVE" && self.started.contains(&r.id)) {
             return None;
         }
-        match self.earlier_started(meta, &mut HashSet::new()) {
+        match self.earlier_part(meta, self.continuing, &mut HashSet::new()) {
             None => Some((UNLINKED, 0)),
             Some(UNLINKED) => None,
+            // An OVA between two seasons must not take the second one's place.
+            Some(SEQUEL) if is_extra(meta.item.media_type.as_deref()) => Some((SIDE, meta.date.unwrap_or(i64::MAX))),
             Some(link) => Some((link, meta.date.unwrap_or(i64::MAX))),
         }
     }
 
-    /// How this title follows a started part; UNLINKED when none before it is
-    /// started, None when nothing comes before it. The part directly before counts; OVAs, specials and recaps in between are looked through.
-    fn earlier_started(&self, meta: &'a RecoMeta, seen: &mut HashSet<&'a str>) -> Option<u8> {
+    /// Whether this is the released next part of a title in `followed`. Needs relation data.
+    pub fn is_next_part(&self, id: &str, followed: &HashSet<String>) -> bool {
+        self.meta.get(id).is_some_and(|m| {
+            matches!(m.item.status.as_deref(), Some("Completed" | "Releasing" | "On Hiatus"))
+                && !is_extra(m.item.media_type.as_deref())
+                && self.earlier_part(m, followed, &mut HashSet::new()) == Some(SEQUEL)
+        })
+    }
+
+    /// How this title follows a part in `begun`; UNLINKED when none before it is
+    /// in there, None when nothing comes before it. The part directly before counts; OVAs, specials and recaps in between are looked through.
+    fn earlier_part(&self, meta: &'a RecoMeta, begun: &HashSet<String>, seen: &mut HashSet<&'a str>) -> Option<u8> {
         let mut found = None;
         for r in &meta.relations {
             // A prequel released later (Jujutsu Kaisen 0) is not an earlier part.
@@ -261,11 +291,10 @@ impl<'a> SeriesRule<'a> {
             if !matches!(r.kind.as_str(), "PREQUEL" | "PARENT") || !earlier || !seen.insert(&r.id) {
                 continue;
             }
-            let extra = self.recaps.contains(r.id.as_str())
-                || matches!(r.format.as_deref(), Some("OVA" | "SPECIAL" | "MUSIC"));
-            let ok = self.continuing.contains(&r.id)
+            let extra = self.recaps.contains(r.id.as_str()) || is_extra(r.format.as_deref());
+            let ok = begun.contains(&r.id)
                 || (extra
-                    && self.meta.get(&r.id).and_then(|m| self.earlier_started(m, seen)).is_some_and(|l| l != UNLINKED));
+                    && self.meta.get(&r.id).and_then(|m| self.earlier_part(m, begun, seen)).is_some_and(|l| l != UNLINKED));
             let link = match (ok, r.kind.as_str()) {
                 (false, _) => UNLINKED,
                 (true, "PREQUEL") => SEQUEL,
@@ -646,8 +675,75 @@ mod tests {
             sql(p, &format!("INSERT INTO feedback (media_id, sentiment) VALUES ('{id}', 'liked')")).await;
         }
         let score = get_content_recommendations(p, 50).await.unwrap()[0].score;
-        // Genre weight 1 + at most 0.3 of feedback + 0.3 x rating.
-        assert!((score - (1.0 + 0.3 + 0.3 * 8.0)).abs() < 1e-6, "{score}");
+        // Genre weight 1 + at most 0.3 of feedback + rating + 0.5 per tenfold typical popularity.
+        assert!((score - (1.0 + 0.3 + 8.0 + 0.5 * 70_000_f64.log10())).abs() < 1e-6, "{score}");
+    }
+
+    /// A released part `id` that follows `before` by `kind`, with this status and format.
+    async fn part(pool: &SqlitePool, id: i64, kind: &str, before: i64, status: &str, format: &str) {
+        let mut item = item(id, &format!("Part {id} x"));
+        (item.status, item.media_type) = (Some(status.into()), Some(format.into()));
+        let relations = vec![RecoRelation { kind: kind.into(), id: before.to_string(), date: Some(202001), format: Some("TV".into()) }];
+        media(pool, id, &format!("Part {id} x"), A, 6.5).await;
+        save(pool, &id.to_string(), "meta", &Some(RecoMeta { item, adult: false, date: Some(202101), relations })).await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn next_parts_are_lifted_one_per_block() {
+        let (_dir, db) = db().await;
+        let p = db.pool();
+        for id in 1..=7 {
+            watched(p, id * 10, &format!("Series {id} x")).await;
+        }
+        for id in 100..130 {
+            media(p, id, &format!("Filler {id} x"), A, 8.0).await;
+        }
+        for id in [11, 21, 31] {
+            part(p, id, "PREQUEL", id - 1, "Completed", "TV").await;
+        }
+        part(p, 41, "PARENT", 40, "Completed", "TV").await; // side story
+        part(p, 51, "PREQUEL", 50, "Not Yet Released", "TV").await;
+        part(p, 61, "PREQUEL", 60, "Completed", "OVA").await;
+        part(p, 71, "PREQUEL", 70, "Completed", "TV").await;
+        sql(p, "UPDATE library SET status = 'on_hold' WHERE media_id = '70'").await;
+
+        let got = ids(p).await;
+        let place = |id: &str| got.iter().position(|g| g == id).unwrap() + 1;
+        assert_eq!([place("11"), place("21"), place("31")], [5, 10, 15], "{got:?}");
+        for id in ["41", "51", "61", "71"] {
+            assert!(place(id) > 33, "{id} lifted: {got:?}");
+        }
+
+        // One that ranks first by itself stays there, and the block takes no second one.
+        sql(p, "UPDATE media SET rating = 9.5 WHERE id IN ('21', '31')").await;
+        let got = ids(p).await;
+        let places: Vec<_> = ["21", "31", "11"].iter().map(|id| got.iter().position(|g| g == id).unwrap() + 1).collect();
+        assert_eq!(places, [1, 6, 15], "{got:?}");
+        let recs = get_content_recommendations(p, 50).await.unwrap();
+        assert!(recs.windows(2).all(|w| w[0].score >= w[1].score));
+    }
+
+    #[tokio::test]
+    async fn popularity_counts_and_a_missing_one_is_neutral() {
+        let (_dir, db) = db().await;
+        let p = db.pool();
+        watched(p, 1, "Alpha").await;
+        for (id, users) in [(2, Some(1_000)), (3, None), (4, Some(500_000)), (6, Some(0))] {
+            media(p, id, &format!("Title {id} x"), A, 8.0).await;
+            let mut item = item(id, "x");
+            item.popularity = users;
+            // Rows cached without the field still load.
+            let mut row = serde_json::to_value(RecoMeta { item, adult: false, date: None, relations: vec![] }).unwrap();
+            if users.is_none() {
+                row["item"].as_object_mut().unwrap().remove("popularity");
+            }
+            save(p, &id.to_string(), "meta", &Some(row)).await.unwrap();
+        }
+        // No cached details at all. The browse value is a rank here, so it must not count.
+        let mut browse = item(5, "Title 5 x");
+        (browse.rating, browse.popularity) = (Some(8.0), Some(1));
+        crate::database::discover_cache::save_discover_cache(p, "a", &json!([browse]).to_string(), "anime").await.unwrap();
+        assert_eq!(ids(p).await, ["4", "3", "5", "2", "6"]);
     }
 
     #[tokio::test]

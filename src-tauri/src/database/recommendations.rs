@@ -271,10 +271,17 @@ pub async fn build_genre_profile(pool: &SqlitePool) -> Result<UserGenreProfile> 
     })
 }
 
-/// Weights tuned in the 2026-12 holdout evaluation.
+/// Weights from the 2026-12 holdout evaluation. Higher rating and popularity weights score
+/// better still there, but turn the list into a chart.
 const FEEDBACK_WEIGHT: f64 = 0.3;
-const RATING_WEIGHT: f64 = 0.3;
+const RATING_WEIGHT: f64 = 1.0;
 const COMMUNITY_WEIGHT: f64 = 0.3;
+/// Per tenfold more AniList users.
+const POPULARITY_WEIGHT: f64 = 0.5;
+/// About the median of a real candidate pool, so an unknown popularity neither helps nor hurts.
+const TYPICAL_POPULARITY: i32 = 70_000;
+/// Each block of this many places holds one next part of a followed series, while there are any.
+const NEXT_PART_EVERY: usize = 5;
 
 /// Genres the app treats as adult (NSFW_GENRES in src/utils/nsfw-filter.ts).
 const ADULT_GENRES: [&str; 8] =
@@ -321,8 +328,8 @@ fn titles(media: &MediaEntry) -> Vec<&str> {
     std::iter::once(media.title.as_str()).chain(media.english_name.as_deref()).collect()
 }
 
-/// Rank anime the user has not started by genre taste, rating and what fans of
-/// their engaged titles recommend.
+/// Rank anime the user has not started by genre taste, rating, popularity and what
+/// fans of their engaged titles recommend. Next parts of followed series are lifted, one per block.
 ///
 /// Candidates come from `media`, the browse cache, community recommendations and
 /// direct sequels of started titles, rated above 6.0. Library, started, disliked and (when hidden) adult titles are
@@ -437,7 +444,12 @@ pub async fn get_content_recommendations(
         }
 
         let genre_score = genres.iter().map(weight).sum::<f64>() / (genres.len() as f64).sqrt();
-        let score = genre_score + RATING_WEIGHT * rating + COMMUNITY_WEIGHT * fans.map_or(0.0, |f| f.0);
+        // Only `meta` counts AniList users; in browse results the field can be a MAL rank.
+        let popularity = meta.get(&id).and_then(|m| m.item.popularity).unwrap_or(TYPICAL_POPULARITY);
+        let score = genre_score
+            + RATING_WEIGHT * rating
+            + POPULARITY_WEIGHT * f64::from(popularity.max(1)).log10()
+            + COMMUNITY_WEIGHT * fans.map_or(0.0, |f| f.0);
 
         let reason = match fans.and_then(|f| names.get(f.2)) {
             _ if claim.0 != reco_sources::UNLINKED => "Continues a series you started".to_string(),
@@ -471,7 +483,33 @@ pub async fn get_content_recommendations(
         }
     }
 
-    Ok(kept.into_iter().take(limit.max(0) as usize).map(|(entry, _)| entry).collect())
+    // Votes and popularity favour first seasons, so most next parts would never reach the
+    // top. One per block, at its own rank or else in the last place, lifts them without
+    // letting them fill the list.
+    let followed = reco_sources::followed_ids(pool, &engaged).await?;
+    let (next, rest): (Vec<_>, Vec<_>) =
+        kept.into_iter().map(|(entry, _)| entry).partition(|e| series.is_next_part(&e.media.id, &followed));
+    let (mut next, mut rest) = (next.into_iter().peekable(), rest.into_iter().peekable());
+    let mut list: Vec<RecommendationEntry> = Vec::new();
+    let mut block_has_next = false;
+    while list.len() < limit.max(0) as usize {
+        let place = list.len() % NEXT_PART_EVERY;
+        block_has_next &= place != 0;
+        let take_next = match (next.peek(), rest.peek()) {
+            (Some(n), Some(r)) => !block_has_next && (place == NEXT_PART_EVERY - 1 || n.score >= r.score),
+            (Some(_), None) => true,
+            (None, Some(_)) => false,
+            (None, None) => break,
+        };
+        block_has_next |= take_next;
+        let Some(mut entry) = (if take_next { next.next() } else { rest.next() }) else { break };
+        if take_next {
+            // Scores follow the order: a lifted entry takes that of the one above.
+            entry.score = list.last().map_or(entry.score, |above| above.score);
+        }
+        list.push(entry);
+    }
+    Ok(list)
 }
 
 /// Find media similar to the user's top-rated/recent series, grouped by source.
