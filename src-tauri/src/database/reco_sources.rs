@@ -92,10 +92,12 @@ pub async fn given_up_ids(pool: &SqlitePool) -> Result<HashSet<String>> {
 }
 
 /// Titles whose next part is lifted: marked watching or completed in the library, or
-/// `engaged` without being on hold.
+/// `engaged` without being on hold. Never dropped or disliked.
 pub async fn followed_ids(pool: &SqlitePool, engaged: &[String]) -> Result<HashSet<String>> {
     let mut followed: HashSet<String> = engaged.iter().cloned().collect();
-    for row in sqlx::query("SELECT media_id, status FROM library").fetch_all(pool).await? {
+    let library = "SELECT media_id, status FROM library
+                   WHERE media_id NOT IN (SELECT media_id FROM feedback WHERE sentiment = 'disliked')";
+    for row in sqlx::query(library).fetch_all(pool).await? {
         match row.get("status") {
             "watching" | "completed" => followed.insert(row.get("media_id")),
             "on_hold" => followed.remove(row.get::<&str, _>("media_id")),
@@ -191,13 +193,13 @@ fn root<'a>(groups: &'a HashMap<String, String>, mut id: &'a str) -> &'a str {
     id
 }
 
-/// Claim on a franchise's one slot, smallest wins: link kind, then first airing.
-pub type Claim = (u8, i64);
 /// Shorter formats told alongside a series rather than as its next part.
 fn is_extra(format: Option<&str>) -> bool {
     format.is_some_and(|f| ["OVA", "SPECIAL", "MUSIC"].iter().any(|e| f.eq_ignore_ascii_case(e)))
 }
 
+/// Claim on a franchise's one slot, smallest wins: link kind, then first airing.
+pub type Claim = (u8, i64);
 /// Links of a claim: directly after a started part, a side story of one, neither.
 const SEQUEL: u8 = 0;
 const SIDE: u8 = 1;
@@ -706,6 +708,13 @@ mod tests {
         part(p, 61, "PREQUEL", 60, "Completed", "OVA").await;
         part(p, 71, "PREQUEL", 70, "Completed", "TV").await;
         sql(p, "UPDATE library SET status = 'on_hold' WHERE media_id = '70'").await;
+
+        // On hold, dropped and disliked series are not followed, whatever else is known of them.
+        sql(p, "UPDATE library SET status = 'dropped' WHERE media_id = '60';
+                INSERT INTO feedback (media_id, sentiment) VALUES ('50', 'disliked')").await;
+        let followed = followed_ids(p, &engaged_ids(p).await.unwrap()).await.unwrap();
+        assert_eq!(followed, HashSet::from(["10", "20", "30", "40"].map(String::from)));
+        sql(p, "UPDATE library SET status = 'watching' WHERE media_id = '60'; DELETE FROM feedback").await;
 
         let got = ids(p).await;
         let place = |id: &str| got.iter().position(|g| g == id).unwrap() + 1;
