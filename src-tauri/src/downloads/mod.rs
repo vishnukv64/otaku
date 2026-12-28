@@ -2327,12 +2327,12 @@ v/720.m3u8
     #[ignore]
     async fn kaa_network_download_resolves_audio() {
         let client = reqwest::Client::new();
-        let get = |u: &str| client.get(u.to_string()).header("Referer", "https://kaa.lt/").header("User-Agent", "Mozilla/5.0");
-        let eps: serde_json::Value = get("https://kaa.lt/api/show/sousou-no-frieren-2d15/episodes?lang=ja-JP&ep=1")
+        let get = |u: &str| client.get(u.to_string()).header("Referer", "https://kaa.al/").header("User-Agent", "Mozilla/5.0");
+        let eps: serde_json::Value = get("https://kaa.al/api/show/sousou-no-frieren-2d15/episodes?lang=ja-JP&ep=1")
             .send().await.unwrap().json().await.unwrap();
         let e = &eps["result"][0];
         let ep = format!("ep-{}-{}", e["episode_string"].as_str().unwrap(), e["slug"].as_str().unwrap());
-        let data: serde_json::Value = get(&format!("https://kaa.lt/api/show/sousou-no-frieren-2d15/episode/{}", ep))
+        let data: serde_json::Value = get(&format!("https://kaa.al/api/show/sousou-no-frieren-2d15/episode/{}", ep))
             .send().await.unwrap().json().await.unwrap();
         let src = data["servers"][0]["src"].as_str().unwrap().to_string();
         let html = get(&src).send().await.unwrap().text().await.unwrap().replace("&quot;", "\"").replace("&amp;", "&");

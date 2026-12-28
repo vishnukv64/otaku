@@ -1,4 +1,4 @@
-// KickAssAnime (kaa.lt) extension. Plain JSON API; streams are HLS on
+// KickAssAnime (kaa.al) extension. Plain JSON API; streams are HLS on
 // hls.krussdomi.com, played with a krussdomi.com Referer/Origin. Subtitles live in the player
 // page's serialized props, so getSources fetches that page once per server.
 //
@@ -12,10 +12,10 @@ const extensionObject = {
   version: "1.0.0",
   type: "anime",
   language: "en",
-  baseUrl: "https://kaa.lt",
-  // API calls need a kaa.lt Referer; the stream CDN only serves segments to
+  baseUrl: "https://kaa.al",
+  // API calls need a kaa.al Referer; the stream CDN only serves segments to
   // its player's origin (krussdomi.com), which the manifest host also accepts.
-  referer: "https://kaa.lt/",
+  referer: "https://kaa.al/",
   streamReferer: "https://krussdomi.com/",
 
   fetchOptions: function(opts) {

@@ -90,7 +90,7 @@ describe('KAA extension', () => {
     expect(results[0]).toMatchObject({
       id: 'frieren-1',
       title: 'Sousou no Frieren',
-      cover_url: 'https://kaa.lt/image/poster/frieren-hq.webp',
+      cover_url: 'https://kaa.al/image/poster/frieren-hq.webp',
       available_episodes: 3,
       title_synonyms: ['Frieren'],
     })
@@ -148,7 +148,7 @@ describe('KAA extension', () => {
     const fetchAll = vi.fn(fetchAllOf(fakeKaa()))
     expect(loadExtension(fetch, fetchAll).getSources('frieren-1::3').sources).toHaveLength(2)
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-      'https://kaa.lt/api/show/frieren-1/episodes?lang=ja-JP&ep=3',
+      'https://kaa.al/api/show/frieren-1/episodes?lang=ja-JP&ep=3',
     ])
     // show + sub page, dub page, both episodes, both player pages
     expect(fetchAll.mock.calls.map(([reqs]) => reqs.length)).toEqual([2, 1, 2, 2])
@@ -158,7 +158,7 @@ describe('KAA extension', () => {
     expect(loadExtension(fakeKaa()).getDetails('frieren-1')).toMatchObject({
       age_rating: 'PG-13',
       audio_locales: ['ja-JP', 'en-US'],
-      banner_url: 'https://kaa.lt/image/banner/b-hq.webp',
+      banner_url: 'https://kaa.al/image/banner/b-hq.webp',
       start_date: '2023-09-29T00:00:00.000Z',
       broadcast: { day: 'friday', time: '14:00' },
     })
