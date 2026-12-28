@@ -5,6 +5,15 @@ All notable changes to Otaku will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-28
+
+Fixes streaming, which had stopped working on both KickAssAnime and Anikoto.
+
+### Fixed
+- **KickAssAnime plays again.** The site moved to a new address (kaa.al), which had broken search, so nothing could play.
+- **Anikoto plays again.** Episodes were showing no video sources.
+- **No more endless waiting.** A provider that stops responding now times out after 20 seconds instead of hanging.
+
 ## [2.0.0] - 2026-12-08
 
 A full redesign of Otaku on desktop and phone, plus a new landing page.
