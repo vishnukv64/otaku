@@ -5,6 +5,21 @@ All notable changes to Otaku will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-28
+
+Better picks in "Recommended For You".
+
+### Added
+- **More to choose from.** Recommendations now also come from saved Discover titles, sequels to series you've started, and what fans of your favourites recommend.
+
+### Changed
+- **Better ranking.** Rating and popularity now count alongside your genres, and titles with many genre tags no longer have an advantage.
+- **Fewer wrong seasons.** Later seasons of series you haven't started, recaps and duplicate entries from the same series are left out. The next season of a series you follow can move up, unless you've already started a later one.
+- **More anime ids are sent to AniList and Jikan.** To work out series order, the app sends AniList the ids of the anime it has cached, including your library and adult titles. To find fan recommendations, it sends Jikan or AniList the ids of titles you liked or really watched. Watch times and episode history are not sent.
+
+### Fixed
+- Titles you've started or disliked are no longer recommended, and recommendations follow your adult-content setting.
+
 ## [2.0.1] - 2026-12-28
 
 Fixes streaming, which had stopped working on both KickAssAnime and Anikoto.
