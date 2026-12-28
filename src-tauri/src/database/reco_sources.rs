@@ -270,13 +270,32 @@ impl<'a> SeriesRule<'a> {
         }
     }
 
-    /// Whether this is the released next part of a title in `followed`. Needs relation data.
+    /// Whether this is the released next part of a title in `followed`, with nothing after
+    /// it started: a season the user skipped is no next part. Needs relation data.
     pub fn is_next_part(&self, id: &str, followed: &HashSet<String>) -> bool {
         self.meta.get(id).is_some_and(|m| {
             matches!(m.item.status.as_deref(), Some("Completed" | "Releasing" | "On Hiatus"))
                 && !is_extra(m.item.media_type.as_deref())
                 && self.earlier_part(m, followed, &mut HashSet::new()) == Some(SEQUEL)
+                && !self.later_part_started(m)
         })
+    }
+
+    /// Whether any sequel down the line is started, whatever its format. The line ends
+    /// where relation data is missing.
+    fn later_part_started(&self, meta: &'a RecoMeta) -> bool {
+        let (mut line, mut seen) = (vec![meta], HashSet::new());
+        while let Some(m) = line.pop() {
+            for r in m.relations.iter().filter(|r| r.kind == "SEQUEL") {
+                if self.started.contains(&r.id) {
+                    return true;
+                }
+                if seen.insert(&r.id) {
+                    line.extend(self.meta.get(&r.id));
+                }
+            }
+        }
+        false
     }
 
     /// How this title follows a part in `begun`; UNLINKED when none before it is
@@ -730,6 +749,40 @@ mod tests {
         assert_eq!(places, [1, 6, 15], "{got:?}");
         let recs = get_content_recommendations(p, 50).await.unwrap();
         assert!(recs.windows(2).all(|w| w[0].score >= w[1].score));
+    }
+
+    #[tokio::test]
+    async fn skipped_seasons_are_listed_but_not_lifted() {
+        async fn sequel(pool: &SqlitePool, id: i64, next: i64) {
+            let mut meta = load::<RecoMeta>(pool, "meta").await.unwrap().remove(&id.to_string()).unwrap();
+            meta.relations.push(RecoRelation { kind: "SEQUEL".into(), id: next.to_string(), date: Some(202201), format: Some("TV".into()) });
+            save(pool, &id.to_string(), "meta", &Some(meta)).await.unwrap();
+        }
+        let (_dir, db) = db().await;
+        let p = db.pool();
+        for id in [10, 13, 20, 24, 30, 40] {
+            watched(p, id, &format!("Series {id} x")).await;
+        }
+        for id in 100..130 {
+            media(p, id, &format!("Filler {id} x"), A, 8.0).await;
+        }
+        for id in [11, 21, 31, 41] {
+            part(p, id, "PREQUEL", id - 1, "Completed", "TV").await;
+        }
+        sequel(p, 11, 13).await; // later part started
+        sequel(p, 21, 22).await; // started two links on, past a film
+        part(p, 22, "PREQUEL", 21, "Completed", "Movie").await;
+        sequel(p, 22, 24).await;
+        sequel(p, 31, 32).await; // only planned; the links go round in a circle
+        part(p, 32, "PREQUEL", 31, "Completed", "TV").await;
+        sequel(p, 32, 31).await;
+        sql(p, "INSERT INTO library (media_id, status) VALUES ('32', 'plan_to_watch')").await;
+        sequel(p, 41, 42).await; // no data on what follows
+
+        let got = ids(p).await;
+        let place = |id: &str| got.iter().position(|g| g == id).unwrap() + 1;
+        assert_eq!([place("31"), place("41")], [5, 10], "{got:?}");
+        assert!(place("11") > 32 && place("21") > 32, "{got:?}");
     }
 
     #[tokio::test]
